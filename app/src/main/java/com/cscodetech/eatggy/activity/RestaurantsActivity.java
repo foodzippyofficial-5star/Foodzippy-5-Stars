@@ -1,0 +1,424 @@
+package com.cscodetech.eatggy.activity;
+
+import static com.cscodetech.eatggy.utiles.SessionManager.restid;
+
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.animation.Animation;
+import android.view.animation.ScaleAnimation;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.ListPopupWindow;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.DefaultItemAnimator;
+import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.bumptech.glide.Glide;
+import com.cscodetech.eatggy.R;
+import com.cscodetech.eatggy.adepter.CouponAdp;
+import com.cscodetech.eatggy.adepter.ProductMainAdapter;
+import com.cscodetech.eatggy.adepter.ReviewAdp;
+import com.cscodetech.eatggy.databinding.ActivityRestorentBinding;
+import com.cscodetech.eatggy.model.CouponItem;
+import com.cscodetech.eatggy.model.MenuitemDataItem;
+import com.cscodetech.eatggy.model.MyAddress;
+import com.cscodetech.eatggy.model.RestResponse;
+import com.cscodetech.eatggy.model.Restorent;
+import com.cscodetech.eatggy.model.RestuarantDataItem;
+import com.cscodetech.eatggy.model.User;
+import com.cscodetech.eatggy.retrofit.APIClient;
+import com.cscodetech.eatggy.retrofit.GetResult;
+import com.cscodetech.eatggy.utiles.CustPrograssbar;
+import com.cscodetech.eatggy.utiles.MyHelper;
+import com.cscodetech.eatggy.utiles.SessionManager;
+import com.google.android.material.appbar.AppBarLayout;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+
+import org.json.JSONObject;
+
+import java.util.List;
+
+import okhttp3.MediaType;
+import okhttp3.RequestBody;
+import retrofit2.Call;
+
+public class RestaurantsActivity extends AppCompatActivity implements ProductMainAdapter.RecyclerTouchListener, CouponAdp.RecyclerTouchListener, GetResult.MyListener {
+
+    private ActivityRestorentBinding binding;
+    SessionManager sessionManager;
+    MyAddress myAddress;
+    CustPrograssbar custPrograssbar;
+    User user;
+    MyHelper myHelper;
+    public static RestaurantsActivity activity;
+    ProductMainAdapter productMainAdapter;
+    int swichveg = 0;
+    String rID;
+    Restorent restorent;
+    BottomSheetDialog mBottomSheetDialog;
+    int counter = 0;
+    int progressCount = 0;
+
+    public static RestaurantsActivity getInstance() {
+        return activity;
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        binding = ActivityRestorentBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        myHelper = new MyHelper(this);
+        custPrograssbar = new CustPrograssbar();
+        sessionManager = new SessionManager(this);
+        user = sessionManager.getUserDetails("");
+        myAddress = sessionManager.getAddress();
+        activity = this;
+
+        rID = getIntent().getStringExtra("rid");
+        sessionManager.setStringData(restid, rID);
+
+        binding.recyclerProductMain.setLayoutManager(new LinearLayoutManager(this));
+        binding.recyclerProductMain.setItemAnimator(new DefaultItemAnimator());
+
+        binding.recyclerReview.setLayoutManager(new LinearLayoutManager(this));
+        binding.recyclerReview.setItemAnimator(new DefaultItemAnimator());
+
+        binding.recyclerCoupon.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+        binding.recyclerCoupon.setItemAnimator(new DefaultItemAnimator());
+
+        ScaleAnimation scal = new ScaleAnimation(1, 1.5f, 1, 1.2f, Animation.RELATIVE_TO_SELF, 0.5f, Animation.RELATIVE_TO_SELF, 0.5f);
+        scal.setDuration(10000);
+        scal.setFillAfter(true);
+        binding.image.setAnimation(scal);
+
+        getRestorent(rID);
+
+        update();
+
+        binding.txtViewcart.setOnClickListener(v -> startActivity(new Intent(this, CartActivity.class)));
+        binding.imgSearch.setOnClickListener(v ->  startActivity(new Intent(RestaurantsActivity.this, SearchProductActivity.class).putExtra("rid", rID)));
+        binding.imgBack.setOnClickListener(v -> finish());
+        binding.txtMenu.setOnClickListener(v -> setPopUpWindow(binding.txtMenu));
+        binding.imgFavrit.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (restorent.getResultData().getRestuarantData().get(0).getIsfavourite() == 0) {
+                    binding.imgFavrit.setImageResource(R.drawable.ic_favorite);
+                } else {
+                    binding.imgFavrit.setImageResource(R.drawable.ic_favorite_profile);
+                }
+
+                getRestorentFevrit(rID);
+            }
+        });
+
+        binding.imgCall.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(Intent.ACTION_CALL);
+                intent.setData(Uri.parse("tel:" + restorent.getResultData().getRestuarantData().get(0).getMobile()));
+                startActivity(intent);
+            }
+        });
+        binding.txtFulladdress.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    String geoUri = "http://maps.google.com/maps?q=loc:" + restorent.getResultData().getRestuarantData().get(0).getRestLats() + "," + restorent.getResultData().getRestuarantData().get(0).getRestLongs() + " ()";
+                    Intent intent1 = new Intent(Intent.ACTION_VIEW, Uri.parse(geoUri));
+                    startActivity(intent1);
+                } catch (Exception e) {
+                    Log.e("Erorro",""+e.getMessage());
+                }
+            }
+        });
+        binding.txtVegnon.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (swichveg == 1) {
+                    swichveg = 0;
+                    binding.txtVegnon.setCompoundDrawablesWithIntrinsicBounds(getDrawable(R.drawable.ic_toggle_inactive_veg), null, null, null);
+                } else {
+                    swichveg = 1;
+                    binding.txtVegnon.setCompoundDrawablesWithIntrinsicBounds(getDrawable(R.drawable.ic_toggle_active_veg), null, null, null);
+                }
+                getRestorent(getIntent().getExtras().getString("rid"));
+            }
+        });
+    }
+    private void getRestorentFevrit(String rid) {
+
+        custPrograssbar.prograssCreate(this);
+        JSONObject jsonObject = new JSONObject();
+        try {
+            jsonObject.put("uid", user.getId());
+            jsonObject.put("rid", rid);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        RequestBody bodyRequest = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
+        Call<JsonObject> call = APIClient.getInterface().getRestorentFavrit(bodyRequest);
+        GetResult getResult = new GetResult();
+        getResult.setMyListener(this);
+        getResult.callForLogin(call, "2");
+
+    }
+
+    private void getRestorent(String rid) {
+        custPrograssbar.prograssCreate(this);
+        JSONObject jsonObject = new JSONObject();
+        try {
+            jsonObject.put("uid", user.getId());
+            jsonObject.put("rid", rid);
+            jsonObject.put("fid", swichveg);
+            jsonObject.put("lats", myAddress.getLatMap());
+            jsonObject.put("longs", myAddress.getLongMap());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        RequestBody bodyRequest = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
+        Call<JsonObject> call = APIClient.getInterface().getRestorent(bodyRequest);
+        GetResult getResult = new GetResult();
+        getResult.setMyListener(this);
+        getResult.callForLogin(call, "1");
+    }
+
+    public void adepterUpdate() {
+        if (productMainAdapter != null) {
+            productMainAdapter.notifyDataSetChanged();
+        }
+    }
+
+    private void setPopUpWindow(View v) {
+
+        ListPopupWindow popupWindow;
+        popupWindow = new ListPopupWindow(this);
+
+        StableArrayAdapter adapter = new StableArrayAdapter(this, R.layout.item_menu);
+        popupWindow.setAnchorView(v);
+        popupWindow.setAdapter(adapter);
+        popupWindow.setWidth(500);
+        popupWindow.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+
+                binding.recyclerProductMain.post(() -> {
+
+                    float y = binding.recyclerProductMain.getY() + binding.recyclerProductMain.getChildAt(position).getY();
+                    binding.nestedScrollView.smoothScrollTo(0, (int) y);
+
+                });
+
+                popupWindow.dismiss();
+            }
+        });
+        popupWindow.show();
+
+
+    }
+
+    public class StableArrayAdapter extends ArrayAdapter<String> {
+
+
+        LayoutInflater lInflater;
+
+
+        public StableArrayAdapter(@NonNull Context context, int resource) {
+            super(context, resource);
+        }
+
+
+        // пункт списка
+        @Override
+        public View getView(final int position, View convertView, final ViewGroup parent) {
+            // используем созданные, но не используемые view
+            lInflater = getLayoutInflater();
+            View view = lInflater.inflate(R.layout.item_menu, null);
+
+            ((TextView) view.findViewById(R.id.shoe_select_text)).setText("" + restorent.getResultData().getProductData().get(position).getTitle());
+
+            ((TextView) view.findViewById(R.id.size)).setText("" + restorent.getResultData().getProductData().get(position).getMenuitemData().size());
+
+
+            return view;
+        }
+
+
+        @Override
+        public long getItemId(int position) {
+
+            return restorent.getResultData().getProductData().size();
+        }
+
+        @Override
+        public boolean hasStableIds() {
+            return true;
+        }
+
+        @Override
+        public int getCount() {
+            return restorent.getResultData().getProductData().size();
+        }
+
+    }
+
+
+    public void update() {
+        List<MenuitemDataItem> itemList = myHelper.getCData();
+        if (itemList.size() == 0) {
+            binding.lvlViewcart.setVisibility(View.GONE);
+        } else {
+            binding.lvlViewcart.setVisibility(View.VISIBLE);
+            double total = 0;
+            double aprice;
+            for (MenuitemDataItem item : itemList) {
+                aprice = 0;
+                if (item.getAddonPrice() != null) {
+                    String[] separated = item.getAddonPrice().split(",");
+                    for (String price : separated) {
+                        try {
+                            aprice += Double.parseDouble(price);
+                        } catch (NumberFormatException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                }
+                double temptotal = aprice + item.getPrice();
+                total += (temptotal * item.getQty());
+            }
+            binding.txtTotal.setText(sessionManager.getStringData(SessionManager.currency) + total);
+            binding.txtItem.setText(itemList.size() + " " + getString(R.string.item) + " ");
+        }
+    }
+
+    @Override
+    public void callback(JsonObject result, String callNo) {
+        try {
+            if (callNo.equalsIgnoreCase("1")) {
+                Handler handler = new Handler();
+                handler.postDelayed(() -> custPrograssbar.closePrograssBar(), 1000);
+                Gson gson = new Gson();
+                restorent = gson.fromJson(result.toString(), Restorent.class);
+                if (restorent.getResult().equalsIgnoreCase("true")) {
+                    RestuarantDataItem restuarantDataItem = restorent.getResultData().getRestuarantData().get(0);
+
+                    binding.appbar.addOnOffsetChangedListener(new AppBarLayout.OnOffsetChangedListener() {
+                        boolean isShow = false;
+                        int scrollRange = -1;
+
+                        @Override
+                        public void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
+                            if (scrollRange == -1) {
+                                scrollRange = appBarLayout.getTotalScrollRange();
+                            }
+                            if (scrollRange + verticalOffset == 0) {
+                                binding.toolbarTitle.setText(restuarantDataItem.getRestTitle());
+                                isShow = true;
+                            } else if (isShow) {
+                                binding.toolbarTitle.setText(" ");
+                                isShow = false;
+                            }
+                        }
+                    });
+
+                    binding.txtName.setText(restuarantDataItem.getRestTitle());
+                    binding.txtDistance.setText(restuarantDataItem.getRestDistance());
+                    binding.txtRating.setText(restuarantDataItem.getRestRating() + " (" + restorent.getResultData().getReviewData().size() + "+ review)");
+                    binding.txtTime.setText(restuarantDataItem.getRestDeliverytime() + " " + getString(R.string.mins));
+                    binding.txtCost.setText(sessionManager.getStringData(SessionManager.currency) + restuarantDataItem.getRestCostfortwo() + " ");
+                    binding.txtFulladdress.setText(restuarantDataItem.getRestFullAddress());
+                    binding.txtServes.setText(restuarantDataItem.getRestSdesc());
+
+                    progressCount = restorent.getResultData().getGalleryData().size();
+                    if (progressCount != 0) {
+                        Glide.with(this).load(APIClient.baseUrl + "/" + restorent.getResultData().getGalleryData().get(counter))
+                                .thumbnail(Glide.with(this).load(R.drawable.animationbg)).into(binding.image);
+                    } else {
+                        binding.crdImge.setVisibility(View.GONE);
+                    }
+
+                    if (restuarantDataItem.getRestIsVeg() == 1) {
+                        binding.lvlPureveg.setVisibility(View.VISIBLE);
+                        binding.lvlVegnoveg.setVisibility(View.GONE);
+                    } else {
+                        binding.lvlPureveg.setVisibility(View.GONE);
+                        binding.lvlVegnoveg.setVisibility(View.VISIBLE);
+                    }
+
+                    if (restuarantDataItem.getRestLicence() != null && !restuarantDataItem.getRestLicence().isEmpty()) {
+                        binding.txtFssai.setText(getString(R.string.lincense) + restuarantDataItem.getRestLicence());
+                    } else {
+                        binding.imgFas.setVisibility(View.GONE);
+                    }
+
+                    binding.txtNameresto.setText(restuarantDataItem.getRestTitle());
+                    binding.txtFulladdres.setText(restuarantDataItem.getRestFullAddress());
+                    productMainAdapter = new ProductMainAdapter(this, restorent.getResultData().getProductData(), restuarantDataItem.getRestIsopen());
+                    binding.recyclerProductMain.setAdapter(productMainAdapter);
+
+                    binding.txtOffer.setText(getString(R.string.offers) + "(" + restorent.getResultData().getCoupon().size() + ")");
+
+                    if (restorent.getResultData().getReviewData().size() != 0) {
+                        binding.imgNotfound.setVisibility(View.GONE);
+                        binding.recyclerReview.setVisibility(View.VISIBLE);
+                    } else {
+                        binding.imgNotfound.setVisibility(View.VISIBLE);
+                        binding.recyclerReview.setVisibility(View.GONE);
+                    }
+                    binding.recyclerReview.setAdapter(new ReviewAdp(restorent.getResultData().getReviewData()));
+
+                    if (restuarantDataItem.getIsfavourite() == 0) {
+                        binding.imgFavrit.setImageResource(R.drawable.ic_favorite_profile);
+                    } else {
+                        binding.imgFavrit.setImageResource(R.drawable.ic_favorite);
+                    }
+
+                    if (restuarantDataItem.getRestIsopen() == 0) {
+                        binding.txtTime.setText(R.string.close);
+                        binding.txtTime.setTextColor(getResources().getColor(R.color.red));
+                        binding.txtDtimesss.setText(R.string.atthemoment);
+                    }
+                }
+            } else if (callNo.equalsIgnoreCase("2")) {
+                custPrograssbar.closePrograssBar();
+                Gson gson = new Gson();
+                RestResponse restResponse = gson.fromJson(result.toString(), RestResponse.class);
+
+                if (restResponse.getResult().equalsIgnoreCase("true")) {
+                    if (restorent.getResultData().getRestuarantData().get(0).getIsfavourite() == 1) {
+                        restorent.getResultData().getRestuarantData().get(0).setIsfavourite(0);
+                    } else {
+                        restorent.getResultData().getRestuarantData().get(0).setIsfavourite(1);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.e("Error-->", e.toString());
+        }
+    }
+
+    @Override
+    public void onCouponItem(String titel, CouponItem couponItem) {
+        // Handle coupon item click
+    }
+
+    @Override
+    public void onClickCategoryItem(String item, int position) {
+        // Handle category item click
+    }
+}

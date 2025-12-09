@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#FC791A</color>
+    <color name="colorPrimaryclick">#F39957</color>
+    <color name="colorPrimaryDark">#FC791A</color>
+
+    <color name="colorAccent">#FC791A</color>
+    <color name="white">#171A29</color>
+    <color name="black">#FFFFFF</color>
+    <color name="black1">#F6F1F1</color>
+    <color name="yello">#FFC107</color>
+    <color name="colorgrey1">#F4F3F3</color>
+    <color name="colorgrey">#CFCFCF</color>
+    <color name="gray">#CFCFCF</color>
+    <color name="red">#DD2020</color>
+
+
+    <color name="tranfarnt">#00D32A1E</color>
+    <color name="colorgreen">#61B047</color>
+    <color name="colorsky">#6C98D5</color>
+
+</resources>

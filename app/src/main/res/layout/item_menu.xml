@@ -1,0 +1,31 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="10dip"
+    android:paddingTop="5dip"
+    android:paddingEnd="10dip"
+    android:paddingBottom="5dip">
+
+
+    <TextView
+
+        android:id="@+id/shoe_select_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_weight="1"
+
+        android:text="afafa"
+        android:textColor="@color/black1"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/size"
+        android:layout_width="50dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:text="czc"
+        android:gravity="center"
+        android:textColor="@color/black1"
+        android:textSize="12sp" />
+</LinearLayout>

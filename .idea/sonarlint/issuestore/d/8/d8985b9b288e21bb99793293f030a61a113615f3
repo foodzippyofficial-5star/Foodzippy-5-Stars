@@ -1,0 +1,23 @@
+
+K
+java:S1604‚"(Make this anonymous inner class a lambda(å¡ôÉùÿÿÿÿ8±ğ§°1
+K
+java:S1604Œ"(Make this anonymous inner class a lambda(ï¬®ûÿÿÿÿ8²ğ§°1
+F
+java:S1604˜"(Make this anonymous inner class a lambda(²—¬§8²ğ§°1
+K
+java:S1604¤"(Make this anonymous inner class a lambda(´øˆ¾øÿÿÿÿ8²ğ§°1
+£
+java:S1186^"€Add a nested comment explaining why this method is empty, throw an UnsupportedOperationException or complete the implementation.(ˆÌù±øÿÿÿÿ8µğ§°1
+p
+java:S3776Œ"RRefactor this method to reduce its Cognitive Complexity from 16 to the 15 allowed.(é˜Óé8Îğ§°1
+a
+java:S1155“">Use isEmpty() to check whether the collection is empty or not.(…¦Öàÿÿÿÿÿ8åğ§°1
+\
+java:S1155œ">Use isEmpty() to check whether the collection is empty or not.(¸Å©8æğ§°1
+T
+java:S2696À"6Make the enclosing method "static" or remove this set.(ÒˆĞÖ8øğ§°1
+V
+java:S1117á"8Rename "user" which hides the field declared at line 90.(Ç­‚û8ûğ§°1
+T
+java:S2696Á"6Make the enclosing method "static" or remove this set.(È†Û8À‘ğ§°1

@@ -1,0 +1,188 @@
+<resources>
+    <string name="app_name">أكل</string>
+    <string name="api_key">*******************</string>
+    <string name="home">بيت</string>
+    <string name="search">يبحث</string>
+    <string name="cart">عربة التسوق</string>
+    <string name="account">حساب</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">مرحبا جزء فارغ</string>
+    <string name="name">أدخل الاسم</string>
+    <string name="lname">إدخال اسم آخر</string>
+    <string name="bday">أدخل يوم الميلاد</string>
+    <string name="egovernment">أدخل الرقم التعريفي الحكومي</string>
+    <string name="availabal">الرصيد المتوفر:</string>
+    <string name="itmetoal">مجموع الاشياء</string>
+    <string name="enter_amount">أدخل المبلغ</string>
+    <string name="apply_coupon">تطبيق القسيمة</string>
+    <string name="coupom_apply">تم تطبيق رمز القسيمة!</string>
+    <string name="epassword">أدخل كلمة المرور</string>
+    <string name="econf">أدخل تأكيد</string>
+    <string name="sorrynotapply">عذرا لم يتم تطبيق رمز القسيمة هذا</string>
+    <string name="emobile">أدخل الموبايل</string>
+    <string name="checkmobile">"الرجاء التحقق من رقمك"</string>
+    <string name="ehouse">أدخل البيت</string>
+    <string name="eapartment">أدخل الشقة أو المبنى أو المعلم</string>
+    <string name="orderid">رقم التعريف الخاص بالطلب #</string>
+    <string name="howwasres">كيف كان طعام المطاعم</string>
+    <string name="yourrationand">يقطع تقييمك وتعليقاتك شوطًا طويلاً في مساعدة الأشخاص على تحديد مكان تناول الطعام</string>
+    <string name="howstheexperien">كيف هي التجربة مع فتى التوصيل</string>
+    <string name="yourreviewhelps">مراجعتك تساعد فتى التوصيل على أداء خدمة أسرع</string>
+    <string name="friend_you_refer">صديق تشير</string>
+    <string name="refercodecopy">إحالة نسخة الرمز</string>
+    <string name="mins">دقيقة</string>
+    <string name="fortwo">  لاثنين</string>
+    <string name="server">يخدم</string>
+    <string name="photos">\ n الصور</string>
+    <string name="lincense">رقم الرخصة.</string>
+    <string name="viewall">مشاهدة الكل</string>
+    <string name="notservice">غير صالح للخدمة</string>
+    <string name="atthemoment">في اللحظة</string>
+    <string name="close">يغلق</string>
+    <string name="item">غرض</string>
+    <string name="seemore">شاهد المزيد</string>
+    <string name="seeless">رؤية أقل</string>
+    <string name="youhavetrate">أنت لم تقيم هذا التسليم حتى الآن</string>
+    <string name="yourrationg">الضربات الخاصة بك للتسليم</string>
+    <string name="youhavetratedthis">أنت لم تقيم هذا الطعام حتى الآن</string>
+    <string name="yourfoodrating">قعقعة الطعام الخاص بك</string>
+    <string name="activate_money">تفعيل المال</string>
+    <string name="mobile">متحرك</string>
+    <string name="first_name">الاسم الأول</string>
+    <string name="last_name">اسم العائلة</string>
+    <string name="date_of_birth">تاريخ الميلاد</string>
+    <string name="government_id">معرف الحكومة</string>
+    <string name="confirm_details">تأكيد التفاصيل</string>
+    <string name="proceed_to_add_money">الشروع في إضافة المال</string>
+    <string name="note">ملحوظة</string>
+    <string name="note1">• لا يمكن تحويل المحفظة إلى حسابك المصرفي وفقًا لإرشادات RBI.</string>
+    <string name="note2">• يمكنك استخدام Wallet فقط في طلبات المطاعم.</string>
+    <string name="manage_addresses">إدارة العناوين</string>
+    <string name="saved_addresses">العناوين المحفوظة</string>
+    <string name="add_new_address">أضف عنوانًا جديدًا</string>
+    <string name="addition_note">ملاحظة إضافية</string>
+    <string name="tip_your_hunger">نصيحة منقذ الجوع</string>
+    <string name="tips1">اشكر شريكك في التوصيل على مساعدتك في البقاء آمنًا في الداخل. ادعمهم خلال هذه الأوقات الصعبة بنصيحة.</string>
+    <string name="bill_details">تفاصيل الفاتورة</string>
+    <string name="delivery_fee">رسوم التوصيل</string>
+    <string name="total_discount">إجمالي الخصم</string>
+    <string name="store_charge">مخزن المسؤول</string>
+    <string name="taxes_and_charges">الضرائب والرسوم</string>
+    <string name="wallet_amount">مبلغ المحفظة</string>
+    <string name="to_pay">للدفع</string>
+    <string name="good_food_is_always_cooking">الطعام الجيد دائمًا ما يطبخ</string>
+    <string name="yourcart">سلة التسوق الخاصة بك فارغة. \ n أضف شيئًا من القائمة</string>
+    <string name="browse_restaurants">تصفح المطاعم</string>
+    <string name="delivery_to_work">التسليم للعمل</string>
+    <string name="change">يتغير</string>
+    <string name="view_all">مشاهدة الكل</string>
+    <string name="proceed_to_pay">مواصلة الدفع</string>
+    <string name="almost_there">اوشكت على الوصول</string>
+    <string name="login_create">تسجيل الدخول / إنشاء حساب بسرعة لتقديم الطلب</string>
+    <string name="login">تسجيل الدخول</string>
+    <string name="restclose">المطعم مغلق حاليا.</string>
+    <string name="view_similar">عرض مماثل</string>
+    <string name="restaurant">مطعم</string>
+    <string name="delivery_location">حدد موقع التسليم الخاص بك</string>
+    <string name="this_help_us_deliver">هذا يساعدنا على توصيل طلبك من عتبة الباب</string>
+    <string name="set_location">تحديد المكان</string>
+    <string name="enter_new_password">أدخل كلمة مرور جديدة؟</string>
+    <string name="submit">يُقدِّم</string>
+    <string name="coupon_code">رمز الكوبون</string>
+    <string name="current_location">الموقع الحالي</string>
+    <string name="using_gps">باستخدام GPS</string>
+    <string name="faq">التعليمات</string>
+    <string name="favourites">المفضلة</string>
+    <string name="set_delivery_location">تحديد موقع التسليم</string>
+    <string name="ready_to_order">جاهز للطلب من أفضل المطاعم؟</string>
+    <string name="have_an_account">هل لديك حساب؟</string>
+    <string name="select_delivery_location">حدد موقع التسليم</string>
+    <string name="confirm_location">قم بتأكيد الموقع</string>
+    <string name="powered_by_cscodetech">مدعوم من cscodetech</string>
+    <string name="total_balance">إجمالي الرصيد</string>
+    <string name="add_money">إضافة المال</string>
+    <string name="transaction">عملية</string>
+    <string name="offers">عروض</string>
+    <string name="item_total">مجموع الاشياء</string>
+    <string name="delivery_tips">نصائح التسليم</string>
+    <string name="tax_and_charge">الضرائب والرسوم</string>
+    <string name="call">يتصل</string>
+    <string name="cancel_order">الغاء الطلب</string>
+    <string name="rate_your_order">قيم طلبك</string>
+    <string name="mode">وضع</string>
+    <string name="time">وقت</string>
+    <string name="delivery_time">موعد التسليم</string>
+    <string name="browse_menu">قائمة</string>
+    <string name="view_cart">عرض عربة التسوق</string>
+    <string name="search_item">بحث عن البند</string>
+    <string name="make_a_l">قم بعمل قائمة وسوف نحصل عليها!</string>
+    <string name="can_t_find">ألا تستطيع إيجاد ما تبحث عنه ؟</string>
+    <string name="search_restaurants">بحث في المطاعم ....</string>
+    <string name="fast_amp_easy_payments">عمليات دفع سريعة وسهلة</string>
+    <string name="instant_refunds">المبالغ المستردة الفورية</string>
+    <string name="no_document_upload_required">لا يلزم تحميل المستند</string>
+    <string name="a1">قم بتنشيط Wallet بإدخال أي رقم معرف حكومي (رقم الحساب الشخصي ، رخصة القيادة ، جواز السفر ، إلخ.)</string>
+    <string name="by_continuing_you_agree_to">من خلال المتابعة ، فإنك توافق على الشروط والأحكام الخاصة بن</string>
+
+    <string name="a3">• لا يمكن تحويل أي رصيد في حساب المحفظة النشط إلى حساب مصرفي وفقًا لإرشادات RBI.</string>
+    <string name="a4">• يمكنك استخدام Wallet فقط للدفع مقابل طلبات المطاعم على Swiggy حاليًا. ستتوفر Wallet قريبًا للدفع مقابل طلبات Grocery و Genie و POP أيضًا!</string>
+    <string name="house">منزل</string>
+    <string name="apartment_or_building_or_landmark">شقة أو مبنى أو معلم</string>
+    <string name="save_and_proceed">إحفظ وتابع</string>
+    <string name="edit">يحرر</string>
+    <string name="delete">يمسح</string>
+    <string name="device_location_is_off">موقع الجهاز متوقف</string>
+    <string name="t1">سيضمن تشغيل "موقع الجهاز" \ n دقة العنوان والتسليم الخالي من المتاعب</string>
+    <string name="select_delivery_address">حدد عنوان التسليم</string>
+    <string name="turn_on">شغله</string>
+    <string name="available_offer">العرض المتاح</string>
+    <string name="your_previous_cu">التخصيص السابق الخاص بك</string>
+    <string name="i_ll_choose">سأختار</string>
+    <string name="repeat">يكرر</string>
+    <string name="add">يضيف</string>
+    <string name="select_payment_method">اختار طريقة الدفع</string>
+    <string name="edit_account">تحرير الحساب</string>
+    <string name="update">تحديث</string>
+    <string name="my_account">حسابي</string>
+    <string name="favorites_amp_offers">المفضلة والعروض</string>
+    <string name="money">مال</string>
+    <string name="view_account_balance_amp_transaction_history">عرض رصيد الحساب ومحفوظات المعاملات</string>
+    <string name="invite_friends_and_earn">ادعُ الأصدقاء واكسب</string>
+    <string name="more_ways_to_earn">المزيد من طرق الكسب</string>
+    <string name="faq_s">التعليمات s</string>
+    <string name="guidelines">القواعد الارشادية</string>
+    <string name="help_amp_support">التعليمات والدعم</string>
+    <string name="help_you_better">تساعدك بشكل أفضل</string>
+    <string name="view_more_orders">عرض المزيد من الطلبات</string>
+    <string name="logout">تسجيل خروج</string>
+    <string name="popular_restaurants">مطاعم شعبية</string>
+    <string name="all_restaurants">كل المطاعم</string>
+    <string name="apply">يتقدم</string>
+    <string name="track_order">ترتيب المسار</string>
+    <string name="rate_order">ترتيب السعر</string>
+    <string name="your_rating_for_delivery">تقييمك للتسليم</string>
+    <string name="customizable">قابل للتخصيص</string>
+    <string name="language">لغة</string>
+    <string name="change_language">تغيير اللغة</string>
+
+
+
+
+    <string name="a2">• لتنشيط المحفظة ، وفقًا للوائح RBI ، يتعين على العملاء غير التابعين لبنك ICICI إدخال رقم معرف حكومي (رقم التعريف الشخصي ، وجواز السفر ، ورخصة القيادة ، إلخ) كحد أدنى. اعرف عميلك. ومع ذلك ، فإن عملاء بنك ICICI معفون من هذا لأن تفاصيل "اعرف عميلك" الخاصة بهم مع البنك.</string>
+    <string-array name="codeSelect">
+        <item>مِقلاة</item>
+        <item>رخصة قيادة</item>
+        <item>جواز سفر</item>
+        <item>هوية الناخب</item>
+        <item>اضر</item>
+    </string-array>
+
+    <string-array name="rating">
+        <item>سيئ جدا</item>
+        <item>سيء</item>
+        <item>متوسط</item>
+        <item>جيد</item>
+        <item>احببته</item>
+    </string-array>
+</resources>

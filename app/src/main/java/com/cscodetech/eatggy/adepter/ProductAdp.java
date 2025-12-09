@@ -1,0 +1,140 @@
+package com.cscodetech.eatggy.adepter;
+
+import static com.cscodetech.eatggy.utiles.SessionManager.currency;
+
+import android.content.Context;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Filter;
+import android.widget.Filterable;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
+import android.widget.TextView;
+
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.bumptech.glide.Glide;
+import com.cscodetech.eatggy.R;
+import com.cscodetech.eatggy.databinding.ItemProductBinding; // Generated ViewBinding class
+import com.cscodetech.eatggy.model.MenuitemDataItem;
+import com.cscodetech.eatggy.retrofit.APIClient;
+import com.cscodetech.eatggy.utiles.Product;
+import com.cscodetech.eatggy.utiles.SessionManager;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class ProductAdp extends RecyclerView.Adapter<ProductAdp.MyViewHolder> implements Filterable {
+    private Context mContext;
+    private List<MenuitemDataItem> categoryList;
+    private List<MenuitemDataItem> categoryListFiltered;
+
+    SessionManager sessionManager;
+    int isStore;
+
+    public interface RecyclerTouchListener {
+        public void onProductItem(String titel, int position);
+    }
+
+    public class MyViewHolder extends RecyclerView.ViewHolder {
+        private final ItemProductBinding binding; // ViewBinding instance
+
+        public MyViewHolder(ItemProductBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
+        }
+    }
+
+    public ProductAdp(Context mContext, List<MenuitemDataItem> categoryList, int isStore) {
+        this.mContext = mContext;
+        this.categoryList = categoryList;
+        sessionManager = new SessionManager(mContext);
+        this.isStore = isStore;
+    }
+
+    @Override
+    public MyViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+        ItemProductBinding binding = ItemProductBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        return new MyViewHolder(binding);
+    }
+
+    @Override
+    public void onBindViewHolder(final MyViewHolder holder, int position) {
+        MenuitemDataItem dataItem = categoryList.get(position);
+        holder.binding.txtTitele.setText(dataItem.getTitle());
+        if (dataItem.getItemImg() != null && !dataItem.getItemImg().isEmpty()) {
+            holder.binding.lvlImage.setVisibility(View.VISIBLE);
+            final float scale = mContext.getResources().getDisplayMetrics().density;
+            int pixels = (int) (130 * scale + 0.5f);
+            holder.binding.rltImage.getLayoutParams().height = pixels;
+            Glide.with(mContext).load(APIClient.baseUrl + "/" + dataItem.getItemImg()).thumbnail(Glide.with(mContext).load(R.drawable.animationbg)).into(holder.binding.imageView);
+        } else {
+            holder.binding.lvlImage.setVisibility(View.GONE);
+            holder.binding.rltImage.getLayoutParams().height = 130;
+        }
+        holder.binding.txtPrize.setText(sessionManager.getStringData(currency) + dataItem.getPrice());
+        holder.binding.txtDesc.setText("" + dataItem.getCdesc());
+
+        if (dataItem.getIsVeg() == 0) {
+            holder.binding.txtVegnonveg.setImageDrawable(mContext.getResources().getDrawable(R.drawable.ic_nonveg));
+        } else if (dataItem.getIsVeg() == 1) {
+            holder.binding.txtVegnonveg.setImageDrawable(mContext.getResources().getDrawable(R.drawable.ic_veg));
+        } else if (dataItem.getIsVeg() == 2) {
+            holder.binding.txtVegnonveg.setImageDrawable(mContext.getResources().getDrawable(R.drawable.ic_egg));
+        }
+
+        if (dataItem.getIsCustomize() == 1) {
+            holder.binding.txtCustamize.setVisibility(View.VISIBLE);
+        } else {
+            holder.binding.txtCustamize.setVisibility(View.GONE);
+        }
+        holder.binding.lvlItmeclik.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (dataItem.getItemImg() != null && !dataItem.getItemImg().isEmpty() && isStore == 1) {
+                    Product.bottonProductDetails(mContext, dataItem);
+                }
+            }
+        });
+        if (isStore == 1) {
+            Product.setJoinPlayrList(holder.binding.lvlCart, dataItem, mContext);
+        }
+    }
+
+    @Override
+    public int getItemCount() {
+        return categoryList.size();
+    }
+
+    @Override
+    public Filter getFilter() {
+        return new Filter() {
+            @Override
+            protected FilterResults performFiltering(CharSequence charSequence) {
+                String charString = charSequence.toString();
+                if (charString.isEmpty()) {
+                    categoryListFiltered = categoryList;
+                } else {
+                    List<MenuitemDataItem> filteredList = new ArrayList<>();
+                    for (MenuitemDataItem row : categoryList) {
+                        if (row.getIsVeg() == 1) {
+                            filteredList.add(row);
+                        }
+                    }
+                    categoryListFiltered = filteredList;
+                }
+                FilterResults filterResults = new FilterResults();
+                filterResults.values = categoryListFiltered;
+                return filterResults;
+            }
+
+            @Override
+            protected void publishResults(CharSequence charSequence, FilterResults filterResults) {
+                categoryListFiltered = (List<MenuitemDataItem>) filterResults.values;
+                notifyDataSetChanged();
+            }
+        };
+    }
+}

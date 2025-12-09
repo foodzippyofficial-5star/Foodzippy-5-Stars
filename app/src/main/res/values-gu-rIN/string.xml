@@ -1,0 +1,188 @@
+<resources>
+    <string name="app_name">ખાય છે</string>
+    <string name="api_key">*****</string>
+    <string name="home">ઘર</string>
+    <string name="search">શોધો</string>
+    <string name="cart">કાર્ટ</string>
+    <string name="account">એકાઉન્ટ</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">હેલો ખાલી ટુકડો</string>
+    <string name="name">નામ દાખલ કરો</string>
+    <string name="lname">છેલ્લું નામ દાખલ કરો</string>
+    <string name="bday">જન્મ દિવસ દાખલ કરો</string>
+    <string name="egovernment">સરકારી ID દાખલ કરો</string>
+    <string name="availabal">વધેલી રાશી:</string>
+    <string name="itmetoal">આઇટમ કુલ</string>
+    <string name="enter_amount">રકમ દાખલ કરો</string>
+    <string name="apply_coupon">કૂપન લાગુ કરો</string>
+    <string name="coupom_apply">કૂપન કોડ લાગુ કરવામાં આવ્યો છે!</string>
+    <string name="epassword">પાસવર્ડ દાખલ કરો</string>
+    <string name="econf">Confirm દાખલ કરો</string>
+    <string name="sorrynotapply">માફ કરશો આ કૂપન કોડ લાગુ નથી</string>
+    <string name="emobile">મોબાઇલ દાખલ કરો</string>
+    <string name="checkmobile">"કૃપા કરીને તમારો નંબર તપાસો"</string>
+    <string name="ehouse">ઘરમાં પ્રવેશ કરો</string>
+    <string name="eapartment">એપાર્ટમેન્ટ અથવા બિલ્ડિંગ અથવા લેન્ડમાર્ક દાખલ કરો</string>
+    <string name="orderid">ઓર્ડર આઈડી #</string>
+    <string name="howwasres">રેસ્ટોરાંનું ભોજન કેવું હતું</string>
+    <string name="yourrationand">તમારી રેટિંગ અને સમીક્ષાઓ લોકોને ક્યાં ખાવું તે નક્કી કરવામાં મદદ કરે છે</string>
+    <string name="howstheexperien">ડિલિવરી બોય સાથેનો અનુભવ કેવો છે</string>
+    <string name="yourreviewhelps">તમારી સમીક્ષા ડિલિવરી બોયને વધુ ઝડપી સેવા કરવામાં મદદ કરે છે</string>
+    <string name="friend_you_refer">મિત્ર તમે સંદર્ભ લો</string>
+    <string name="refercodecopy">કોડ કોપી નો સંદર્ભ લો</string>
+    <string name="mins">મિનિટ</string>
+    <string name="fortwo">  બે માટે</string>
+    <string name="server">સેવા આપે છે</string>
+    <string name="photos">\nફોટો</string>
+    <string name="lincense">લાયસન્સ નં.</string>
+    <string name="viewall">બધુજ જુઓ</string>
+    <string name="notservice">સેવાયોગ્ય નથી</string>
+    <string name="atthemoment">અત્યારે</string>
+    <string name="close">બંધ</string>
+    <string name="item">વસ્તુ</string>
+    <string name="seemore">વધુ જુઓ</string>
+    <string name="seeless">ઓછું જુઓ</string>
+    <string name="youhavetrate">તમે હજુ સુધી આ ડિલિવરીને રેટ કર્યું નથી</string>
+    <string name="yourrationg">ડિલિવરી માટે તમારી રેટિંગ</string>
+    <string name="youhavetratedthis">તમે હજુ સુધી આ ખોરાકને રેટ કર્યું નથી</string>
+    <string name="yourfoodrating">તમારું ફૂડ રેટિંગ</string>
+    <string name="activate_money">નાણાં સક્રિય કરો</string>
+    <string name="mobile">મોબાઈલ</string>
+    <string name="first_name">પ્રથમ નામ</string>
+    <string name="last_name">છેલ્લું નામ</string>
+    <string name="date_of_birth">જન્મ તારીખ</string>
+    <string name="government_id">સરકારી ID</string>
+    <string name="confirm_details">વિગતોની પુષ્ટિ કરો</string>
+    <string name="proceed_to_add_money">પૈસા ઉમેરવા માટે આગળ વધો</string>
+    <string name="note">નૉૅધ</string>
+    <string name="note1">• RBI માર્ગદર્શિકા મુજબ તમારા બેંક ખાતામાં વૉલેટ ટ્રાન્સફર કરી શકાતું નથી.</string>
+    <string name="note2">• તમે માત્ર રેસ્ટોરન્ટ ઓર્ડર પર જ Wallet નો ઉપયોગ કરી શકો છો.</string>
+    <string name="manage_addresses">એડ્રેસ મેનેજ કરો</string>
+    <string name="saved_addresses">સાચવેલા સરનામાં</string>
+    <string name="add_new_address">નવું સરનામું ઉમેરો</string>
+    <string name="addition_note">ઉમેરણ નોંધ</string>
+    <string name="tip_your_hunger">તમારી ભૂખ તારણહાર ટિપ</string>
+    <string name="tips1">તમને ઘરની અંદર સુરક્ષિત રહેવામાં મદદ કરવા બદલ તમારા ડિલિવરી પાર્ટનરનો આભાર. ટિપ સાથે આ મુશ્કેલ સમયમાં તેમને ટેકો આપો.</string>
+    <string name="bill_details">બિલની વિગતો</string>
+    <string name="delivery_fee">ડિલિવરી ફી</string>
+    <string name="total_discount">કુલ ડિસ્કાઉન્ટ</string>
+    <string name="store_charge">સ્ટોર ચાર્જ</string>
+    <string name="taxes_and_charges">કર અને શુલ્ક</string>
+    <string name="wallet_amount">વૉલેટની રકમ</string>
+    <string name="to_pay">ચૂકવવા</string>
+    <string name="good_food_is_always_cooking">સારો ખોરાક હંમેશા રાંધવામાં આવે છે</string>
+    <string name="yourcart">તમારું કાર્ટ ખાલી છે.\nમેનૂમાંથી કંઈક ઉમેરો</string>
+    <string name="browse_restaurants">રેસ્ટોરન્ટ્સ બ્રાઉઝ કરો</string>
+    <string name="delivery_to_work">કામ પર ડિલિવરી</string>
+    <string name="change">બદલો</string>
+    <string name="view_all">બધુજ જુઓ</string>
+    <string name="proceed_to_pay">ચૂકવણી કરવા માટે આગળ વધો</string>
+    <string name="almost_there">લગભગ ત્યાં</string>
+    <string name="login_create">ઓર્ડર આપવા માટે ઝડપથી લોગિન/એકાઉન્ટ બનાવો</string>
+    <string name="login">પ્રવેશ કરો</string>
+    <string name="restclose">રેસ્ટોરન્ટ હાલમાં બંધ છે.</string>
+    <string name="view_similar">સમાન જુઓ</string>
+    <string name="restaurant">રેસ્ટોરન્ટ</string>
+    <string name="delivery_location">તમારું ડિલિવરી સ્થાન સેટ કરો</string>
+    <string name="this_help_us_deliver">આ અમને તમારો ઓર્ડર ઘરના ઘર સુધી પહોંચાડવામાં મદદ કરે છે</string>
+    <string name="set_location">સ્થાન સેટ કરો</string>
+    <string name="enter_new_password">નવો પાસવર્ડ દાખલ કરીએ?</string>
+    <string name="submit">સબમિટ કરો</string>
+    <string name="coupon_code">કુપનનૉ ગુપ્ત્તાન્ક</string>
+    <string name="current_location">અત્યારની જ્ગ્યા</string>
+    <string name="using_gps">જીપીએસનો ઉપયોગ કરીને</string>
+    <string name="faq">FAQ</string>
+    <string name="favourites">મનપસંદ</string>
+    <string name="set_delivery_location">ડિલિવરી સ્થાન સેટ કરો</string>
+    <string name="ready_to_order">ટોચની રેસ્ટોરાંમાંથી ઓર્ડર આપવા માટે તૈયાર છો?</string>
+    <string name="have_an_account">શું તમારું એકાઉન્ટ છે?</string>
+    <string name="select_delivery_location">ડિલિવરી સ્થાન પસંદ કરો</string>
+    <string name="confirm_location">સ્થાનની પુષ્ટિ કરો</string>
+    <string name="powered_by_cscodetech">cscodetech દ્વારા સંચાલિત</string>
+    <string name="total_balance">કુલ બેલેન્સ</string>
+    <string name="add_money">પૈસા ઉમેરો</string>
+    <string name="transaction">સોદા</string>
+    <string name="offers">ઓફર કરે છે</string>
+    <string name="item_total">આઇટમ કુલ</string>
+    <string name="delivery_tips">ડિલિવરી ટિપ્સ</string>
+    <string name="tax_and_charge">ટેક્સ અને ચાર્જ</string>
+    <string name="call">કૉલ કરો</string>
+    <string name="cancel_order">આદેશ રદ</string>
+    <string name="rate_your_order">તમારા ઓર્ડરને રેટ કરો</string>
+    <string name="mode">મોડ</string>
+    <string name="time">સમય</string>
+    <string name="delivery_time">ડિલિવરી સમય</string>
+    <string name="browse_menu">મેનુ</string>
+    <string name="view_cart">કાર્ટ જુઓ</string>
+    <string name="search_item">આઇટમ શોધો</string>
+    <string name="make_a_l">સૂચિ બનાવો અને અમે તે મેળવીશું!</string>
+    <string name="can_t_find">તમે જે શોધી રહ્યા છો તે શોધી શકતા નથી?</string>
+    <string name="search_restaurants">રેસ્ટોરાં શોધો....</string>
+    <string name="fast_amp_easy_payments"><![CDATA[ઝડપી અને સરળ ચુકવણીઓ]]></string>
+    <string name="instant_refunds">ઇન્સ્ટન્ટ રિફંડ</string>
+    <string name="no_document_upload_required">કોઈ દસ્તાવેજ અપલોડ જરૂરી નથી</string>
+    <string name="a1">કોઈપણ સરકારી ID નંબર (PAN, ડ્રાઇવિંગ લાઇસન્સ, પાસપોર્ટ, વગેરે) દાખલ કરીને વૉલેટ સક્રિય કરો.</string>
+    <string name="by_continuing_you_agree_to"><![CDATA[ચાલુ રાખીને, તમે અમારા નિયમો અને શરતો સાથે સંમત થાઓ છો]]></string>
+
+    <string name="a3">• સક્રિય વોલેટ ખાતામાં કોઈપણ બેલેન્સ, RBI માર્ગદર્શિકા મુજબ બેંક ખાતામાં ટ્રાન્સફર કરી શકાતું નથી.</string>
+    <string name="a4">• તમે હાલમાં Swiggy પર રેસ્ટોરન્ટ ઓર્ડર માટે ચૂકવણી કરવા માટે જ Wallet નો ઉપયોગ કરી શકો છો. વોલેટ ટૂંક સમયમાં જ ગ્રોસરી, જીની અને પીઓપી ઓર્ડર માટે ચૂકવણી કરવા માટે ઉપલબ્ધ થશે!</string>
+    <string name="house">ઘર</string>
+    <string name="apartment_or_building_or_landmark">એપાર્ટમેન્ટ અથવા બિલ્ડિંગ અથવા લેન્ડમાર્ક</string>
+    <string name="save_and_proceed">સાચવો અને આગળ વધો</string>
+    <string name="edit">સંપાદિત કરો</string>
+    <string name="delete">કાઢી નાખો</string>
+    <string name="device_location_is_off">ઉપકરણ સ્થાન બંધ છે</string>
+    <string name="t1">ઉપકરણ સ્થાન ચાલુ કરવાથી \n ચોક્કસ સરનામું અને મુશ્કેલી મુક્ત ડિલિવરી સુનિશ્ચિત થશે</string>
+    <string name="select_delivery_address">ડિલિવરી સરનામું પસંદ કરો</string>
+    <string name="turn_on">ચાલુ કરો</string>
+    <string name="available_offer">ઉપલબ્ધ ઓફર</string>
+    <string name="your_previous_cu">તમારું અગાઉનું કસ્ટમાઇઝેશન</string>
+    <string name="i_ll_choose">હું પસંદ કરીશ</string>
+    <string name="repeat">પુનરાવર્તન કરો</string>
+    <string name="add">ઉમેરો</string>
+    <string name="select_payment_method">ચુકવણી પદ્ધતિ પસંદ કરો</string>
+    <string name="edit_account">એકાઉન્ટ સંપાદિત કરો</string>
+    <string name="update">અપડેટ કરો</string>
+    <string name="my_account">મારું ખાતું</string>
+    <string name="favorites_amp_offers"><![CDATA[મનપસંદ અને ઑફર્સ]]></string>
+    <string name="money">પૈસા</string>
+    <string name="view_account_balance_amp_transaction_history"><![CDATA[એકાઉન્ટ બેલેન્સ અને ટ્રાન્ઝેક્શન ઇતિહાસ જુઓ]]></string>
+    <string name="invite_friends_and_earn">મિત્રોને આમંત્રિત કરો અને કમાઓ</string>
+    <string name="more_ways_to_earn">કમાવાની વધુ રીતો</string>
+    <string name="faq_s">FAQ s</string>
+    <string name="guidelines">માર્ગદર્શિકા</string>
+    <string name="help_amp_support"><![CDATA[સહાય અને સમર્થન]]></string>
+    <string name="help_you_better">તમને વધુ સારી રીતે મદદ કરો</string>
+    <string name="view_more_orders">વધુ ઓર્ડર જુઓ</string>
+    <string name="logout">લૉગ આઉટ</string>
+    <string name="popular_restaurants">લોકપ્રિય રેસ્ટોરાં</string>
+    <string name="all_restaurants">બધા રેસ્ટોરન્ટ</string>
+    <string name="apply">અરજી કરો</string>
+    <string name="track_order">ટ્રેક ઓર્ડર</string>
+    <string name="rate_order">રેટ ઓર્ડર</string>
+    <string name="your_rating_for_delivery">ડિલિવરી માટે તમારું રેટિંગ</string>
+    <string name="customizable">વૈવિધ્યપૂર્ણ</string>
+    <string name="language">ભાષા</string>
+    <string name="change_language">ભાષા બદલો</string>
+
+
+
+
+    <string name="a2">• વોલેટને સક્રિય કરવા માટે, આરબીઆઈના નિયમો અનુસાર, બિન ICICI બેંક ગ્રાહકોએ ઓછામાં ઓછા તરીકે સરકારી ID નંબર (PAN, પાસપોર્ટ, ડ્રાઇવિંગ લાઇસન્સ વગેરે) દાખલ કરવો જરૂરી છે. કેવાયસી. જો કે, ICICI બેંકના ગ્રાહકોને આમાંથી મુક્તિ આપવામાં આવી છે કારણ કે તેમની KYC વિગતો બેંક પાસે છે.</string>
+    <string-array name="codeSelect">
+        <item>પાન</item>
+        <item>ગાડી ચલાવવાની પરવાનગી</item>
+        <item>પાસપોર્ટ</item>
+        <item>મતદાર આઈડી</item>
+        <item>આધાર</item>
+    </string-array>
+
+    <string-array name="rating">
+        <item>ખૂબ જ ખરાબ</item>
+        <item>ખરાબ</item>
+        <item>સરેરાશ</item>
+        <item>સારું</item>
+        <item>ગમ્યું</item>
+    </string-array>
+</resources>

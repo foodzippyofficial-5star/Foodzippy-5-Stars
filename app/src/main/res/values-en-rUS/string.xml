@@ -1,0 +1,184 @@
+<resources>
+    <string name="app_name">Eatggy</string>
+    <string name="api_key">******</string>
+    <string name="home">Home</string>
+    <string name="search">Search</string>
+    <string name="cart">Cart</string>
+    <string name="account">Account</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="name">Enter Name</string>
+    <string name="lname">Enter Last Name</string>
+    <string name="bday">Enter Birth Day</string>
+    <string name="egovernment">Enter Government ID</string>
+    <string name="availabal">Available balance:</string>
+    <string name="itmetoal">item total</string>
+    <string name="enter_amount">Enter Amount</string>
+    <string name="apply_coupon">Apply Coupon</string>
+    <string name="coupom_apply">Coupon code has been applied ! </string>
+    <string name="epassword">Enter Password</string>
+    <string name="econf">Enter Confirm</string>
+    <string name="sorrynotapply">Sorry this coupon code is not applied</string>
+    <string name="emobile">Enter Mobile</string>
+    <string name="checkmobile">"please check your number "</string>
+    <string name="ehouse">Enter House</string>
+    <string name="eapartment">Enter Apartment or Building or Landmark</string>
+    <string name="orderid">ORDERID #</string>
+    <string name="howwasres">How was the restaurants food</string>
+    <string name="yourrationand">Your rating and reviews go a long way in helping people decide where to eat</string>
+    <string name="howstheexperien">How s the experience with delivery boy</string>
+    <string name="yourreviewhelps">Your review helps delivery boy to do more faster service</string>
+    <string name="friend_you_refer">Friend you refer</string>
+    <string name="refercodecopy">Refer code copy</string>
+    <string name="mins">mins</string>
+    <string name="fortwo"> for two</string>
+    <string name="server">Serves</string>
+    <string name="photos">\nPHOTOS</string>
+    <string name="lincense">License No.</string>
+    <string name="viewall">View all</string>
+    <string name="notservice">Not Serviceable</string>
+    <string name="atthemoment">At the moment</string>
+    <string name="close">Close</string>
+    <string name="item">Item</string>
+    <string name="seemore">See More</string>
+    <string name="seeless">See Less</string>
+    <string name="youhavetrate">You haven t rated this delivery yet</string>
+    <string name="yourrationg">Your Ratting for Delivery</string>
+    <string name="youhavetratedthis">You haven t rated this food yet</string>
+    <string name="yourfoodrating">Your Food Ratting</string>
+    <string name="activate_money">Activate Money</string>
+    <string name="mobile">MOBILE</string>
+    <string name="first_name">FIRST NAME</string>
+    <string name="last_name">LAST NAME</string>
+    <string name="date_of_birth">DATE OF BIRTH</string>
+    <string name="government_id">GOVERNMENT ID</string>
+    <string name="confirm_details">CONFIRM DETAILS</string>
+    <string name="proceed_to_add_money">PROCEED TO ADD MONEY</string>
+    <string name="note">Note</string>
+    <string name="note1">• Wallet cannot be transferred to your bank account as per RBI guidelines.</string>
+    <string name="note2">• You can use Wallet only on Restaurant orders.</string>
+    <string name="manage_addresses">Manage Addresses</string>
+    <string name="saved_addresses">SAVED ADDRESSES</string>
+    <string name="add_new_address">ADD NEW ADDRESS</string>
+    <string name="addition_note">Addition note</string>
+    <string name="tip_your_hunger">Tip your hunger saviour</string>
+    <string name="tips1">Thank your delivery partner for helping you stay safe indoors. Support them throgh these tough time with a tip.</string>
+    <string name="bill_details">Bill Details</string>
+    <string name="delivery_fee">Delivery Fee</string>
+    <string name="total_discount">Total Discount</string>
+    <string name="store_charge">Store Charge</string>
+    <string name="taxes_and_charges">Taxes and charges</string>
+    <string name="wallet_amount">Wallet Amount</string>
+    <string name="to_pay">To Pay</string>
+    <string name="good_food_is_always_cooking">GOOD FOOD IS ALWAYS COOKING</string>
+    <string name="yourcart">Your cart is empty.\nAdd something from the menu</string>
+    <string name="browse_restaurants">BROWSE RESTAURANTS</string>
+    <string name="delivery_to_work">Delivery to work</string>
+    <string name="change">CHANGE</string>
+    <string name="view_all">View All</string>
+    <string name="proceed_to_pay">PROCEED TO PAY</string>
+    <string name="almost_there">ALMOST THERE</string>
+    <string name="login_create">Login/Create Account quickly to place order</string>
+    <string name="login">Login</string>
+    <string name="restclose">Restaurant is currently Close.</string>
+    <string name="view_similar">VIEW SIMILAR</string>
+    <string name="restaurant">restaurant</string>
+    <string name="delivery_location">Set your delivery location</string>
+    <string name="this_help_us_deliver">This help us deliver your order from the doorstep</string>
+    <string name="set_location">Set location</string>
+    <string name="enter_new_password">Enter New Password?</string>
+    <string name="submit">Submit</string>
+    <string name="coupon_code">Coupon Code</string>
+    <string name="current_location">Current Location</string>
+    <string name="using_gps">Using GPS</string>
+    <string name="faq">FAQ</string>
+    <string name="favourites">Favourites</string>
+    <string name="set_delivery_location">SET DELIVERY LOCATION</string>
+    <string name="ready_to_order">Ready to order from top restaurants?</string>
+    <string name="have_an_account">Have an account?</string>
+    <string name="select_delivery_location">SELECT DELIVERY LOCATION</string>
+    <string name="confirm_location">Confirm Location</string>
+    <string name="powered_by_cscodetech">Powered by cscodetech</string>
+    <string name="total_balance">Total Balance</string>
+    <string name="add_money">ADD MONEY</string>
+    <string name="transaction">Transaction</string>
+    <string name="offers">Offers</string>
+    <string name="item_total">Item Total</string>
+    <string name="delivery_tips">Delivery Tips</string>
+    <string name="tax_and_charge">Tax and Charge</string>
+    <string name="call">Call</string>
+    <string name="cancel_order">Cancel Order</string>
+    <string name="rate_your_order">Rate Your Order</string>
+    <string name="mode">Mode</string>
+    <string name="time">Time</string>
+    <string name="delivery_time">Delivery Time</string>
+    <string name="browse_menu">MENU</string>
+    <string name="view_cart">VIEW CART</string>
+    <string name="search_item">Search Item</string>
+    <string name="make_a_l">Make a list and we ll get it !</string>
+    <string name="can_t_find">Can t find what you re looking for ?</string>
+    <string name="search_restaurants">Search restaurants....</string>
+    <string name="fast_amp_easy_payments"><![CDATA[Fast & Easy Payments]]></string>
+    <string name="instant_refunds">Instant Refunds</string>
+    <string name="no_document_upload_required">No document upload required</string>
+    <string name="a1">Activate Wallet by entering any Government ID number (PAN, Driving License, Passport, etc.)</string>
+    <string name="by_continuing_you_agree_to"><![CDATA[By continuing, you agree to our Terms & Conditions]]></string>
+    <string name="a2">• To activate Wallet, as per RBI regulations, non ICICI Bank customers are required to enter a Government ID number (PAN, Passport, Driving Licence etc.) as a min. KYC. However, ICICI Bank customers are exempt from this as their KYC details are with the bank.</string>
+    <string name="a3">• Any balance in an activated Wallet account, cannot be transferred to a bank account as per RBI guidelines.</string>
+    <string name="a4">• You can use Wallet only to pay for restaurant orders on Swiggy currently. Wallet will soon be available to pay for Grocery, Genie and POP orders too!</string>
+    <string name="house">House</string>
+    <string name="apartment_or_building_or_landmark">Apartment or Building or Landmark</string>
+    <string name="save_and_proceed">SAVE AND PROCEED</string>
+    <string name="edit">EDIT</string>
+    <string name="delete">DELETE</string>
+    <string name="device_location_is_off">Device Location is off</string>
+    <string name="t1">Turning on device Location will ensure \n accurate address and hassle free delivery</string>
+    <string name="select_delivery_address">Select Delivery Address</string>
+    <string name="turn_on">Turn On</string>
+    <string name="available_offer">Available Offer</string>
+    <string name="your_previous_cu">Your previous customization</string>
+    <string name="i_ll_choose">I LL CHOOSE</string>
+    <string name="repeat">REPEAT</string>
+    <string name="add">ADD</string>
+    <string name="select_payment_method">Select Payment Method</string>
+    <string name="edit_account">Edit Account</string>
+    <string name="update">Update</string>
+    <string name="my_account">My Account</string>
+    <string name="favorites_amp_offers"><![CDATA[Favorites & Offers]]></string>
+    <string name="money">Money</string>
+    <string name="view_account_balance_amp_transaction_history"><![CDATA[View Account Balance & Transaction History]]></string>
+    <string name="invite_friends_and_earn">Invite Friends and Earn</string>
+    <string name="more_ways_to_earn">More ways to earn</string>
+    <string name="faq_s">FAQ s</string>
+    <string name="guidelines">Guidelines</string>
+    <string name="help_amp_support"><![CDATA[Help & Support]]></string>
+    <string name="help_you_better">Help you better</string>
+    <string name="view_more_orders">VIEW MORE ORDERS</string>
+    <string name="logout">LOGOUT</string>
+    <string name="popular_restaurants">POPULAR RESTAURANTS</string>
+    <string name="all_restaurants">ALL RESTAURANTS</string>
+    <string name="apply">Apply</string>
+    <string name="track_order">TRACK ORDER</string>
+    <string name="rate_order">RATE ORDER</string>
+    <string name="your_rating_for_delivery">Your rating for Delivery</string>
+    <string name="customizable">Customizable</string>
+    <string name="language">Language</string>
+    <string name="change_language">Change language</string>
+
+    <string-array name="codeSelect">
+        <item>PAN</item>
+        <item>DRIVING LICENSE</item>
+        <item>PASSPORT</item>
+        <item>VOTER ID</item>
+        <item>AADHAR</item>
+    </string-array>
+
+    <string-array name="rating">
+        <item>VERY BAD</item>
+        <item>BAD</item>
+        <item>AVERAGE</item>
+        <item>GOOD</item>
+        <item>LOVED IT</item>
+    </string-array>
+</resources>

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="issues">
+    <option name="index">
+      <map>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPartner/app/src/main/AndroidManifest.xml">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPartner/app/src/main/java/com/pocketporter/partner/adapter/LogisticAdapter.java">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPartner/app/src/main/java/com/pocketporter/partner/frgment/AccountFragment.java">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPartner/app/src/main/java/com/pocketporter/partner/frgment/LogisticFragment.java">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPartner/app/src/main/java/com/pocketporter/partner/model/Logistic.java">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPartner/app/src/main/java/com/pocketporter/partner/model/LogisticDetails.java">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPartner/app/src/main/java/com/pocketporter/partner/model/LogisticInfo.java">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPartner/app/src/main/java/com/pocketporter/partner/service/APIClient.java">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPartner/app/src/main/java/com/pocketporter/partner/service/UserService.java">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPartner/app/src/main/java/com/pocketporter/partner/ui/HomeActivity.java">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPartner/app/src/main/java/com/pocketporter/partner/ui/LogisticDetailsActivity.java">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPartner/app/src/main/java/com/pocketporter/partner/utility/SessionManager.java">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPartner/app/src/main/res/layout/activity_logistics_details.xml">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPartner/app/src/main/res/layout/fragment_logistic.xml">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPartner/app/src/main/res/layout/item_logistic.xml">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPartner/app/src/main/res/layout/tripe_deails_bottom.xml">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPartner/app/src/main/res/layout/tripe_deails_bottom1.xml">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPartner/app/src/main/res/menu/bottom_navigation_menu.xml">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPorter/app/src/main/java/com/cscodetech/pocketporter/activity/LogisticDetailsActivity.java">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPorter/app/src/main/res/layout/activity_logistic_detail.xml">
+          <value>
+            <set />
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/../../PocketPorter/PocketPorter/app/src/main/res/layout/activity_trip_detail.xml">
+          <value>
+            <set />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>

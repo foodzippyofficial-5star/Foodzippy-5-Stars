@@ -1,0 +1,13 @@
+
+ƒ
+java:S1488 "`Immediately return this expression instead of assigning it to the temporary variable "fragment".(Õ¿Øÿÿÿÿÿ8½Ğ«¤»2
+o
+java:S1104*"SMake vpPager a static final constant or non-public and provide accessors if needed.(äÍöp8½Ğ«¤»2
+I
+java:S1444*"-Make this "public static vpPager" field final(äÍöp8½Ğ«¤»2
+S
+java:S26965"6Make the enclosing method "static" or remove this set.(‰ÄÒƒ8¯Ñ«¤»2
+£
+java:S1186L"€Add a nested comment explaining why this method is empty, throw an UnsupportedOperationException or complete the implementation.(ø´´øÿÿÿÿ8¶Ñ«¤»2
+£
+java:S1186Q"€Add a nested comment explaining why this method is empty, throw an UnsupportedOperationException or complete the implementation.(ÿİç›üÿÿÿÿ8¶Ñ«¤»2
