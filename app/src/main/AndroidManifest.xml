@@ -140,6 +140,14 @@
             android:name=".activity.IntroActivity"
             android:exported="true"
             android:theme="@style/Theme.Csfoodapp.NoActionBar" />
+        <activity
+            android:name=".Intro2Activity"
+            android:exported="true"
+            android:theme="@style/Theme.Csfoodapp.NoActionBar" />
+        <activity
+            android:name=".Intro3Activity"
+            android:exported="true"
+            android:theme="@style/Theme.Csfoodapp.NoActionBar" />
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
