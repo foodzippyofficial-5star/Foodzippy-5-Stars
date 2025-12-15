@@ -73,7 +73,37 @@
             android:name=".activity.RestaurantsActivity"
             android:exported="true" />
         <activity
+            android:name=".activity.RestaurantDetailActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.ProfileActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.DineInActivity"
+            android:exported="true" />
+        <activity
             android:name=".activity.HomeActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.FlashActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.GuestHomeActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.PlusBenefitsActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.TakeawayActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.TakeawayDetailActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.DriveThruActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.SubscriptionActivity"
             android:exported="true" />
         <activity
             android:name=".activity.MapActivity"

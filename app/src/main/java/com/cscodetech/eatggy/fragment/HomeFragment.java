@@ -3,11 +3,14 @@ package com.cscodetech.eatggy.fragment;
 import static com.cscodetech.eatggy.utiles.Utility.changeAddress;
 
 import android.content.Intent;
+import android.media.MediaPlayer;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.VideoView;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -24,6 +27,7 @@ import com.cscodetech.eatggy.activity.RestaurantsActivity;
 import com.cscodetech.eatggy.activity.RestorentListActivity;
 import com.cscodetech.eatggy.adepter.BannerAdp;
 import com.cscodetech.eatggy.adepter.CategoryAdp;
+import com.cscodetech.eatggy.adepter.CuisineAdp;
 import com.cscodetech.eatggy.adepter.PopularRestaurantsAdp;
 import com.cscodetech.eatggy.adepter.RestaurantsAdp;
 import com.cscodetech.eatggy.databinding.FragmentHomeBinding;
@@ -53,6 +57,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     User user;
     RestaurantsAdp restaurantsAdp;
     PopularRestaurantsAdp popularRestaurantsAdp;
+    private VideoView videoBanner;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -61,8 +66,10 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         sessionManager = new SessionManager(getActivity());
         user = sessionManager.getUserDetails("");
 
-        if (user.getName() != null)
+        if (user != null && user.getName() != null)
             binding.txtTitleCategory.setText(user.getName() + ", " + getResources().getString(R.string.what_s_on_your_mind));
+        else
+            binding.txtTitleCategory.setText(getResources().getString(R.string.what_s_on_your_mind));
 
         setupRecyclerViews();
 
@@ -71,7 +78,6 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         getHome();
 
         binding.txtAddress.setOnClickListener(v -> startActivity(new Intent(getActivity(), DeliveryLocationActivity.class)));
-        binding.txtOffers.setOnClickListener(v -> startActivity(new Intent(getActivity(), OffersActivity.class)));
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             binding.recyclerRestorent.addOnScrollListener(new RecyclerView.OnScrollListener() {
@@ -98,8 +104,22 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     }
 
     private void setupRecyclerViews() {
-        binding.recyclerBanner.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.HORIZONTAL, false));
-        binding.recyclerBanner.setItemAnimator(new DefaultItemAnimator());
+        // Setup video banner
+        videoBanner = binding.videoBanner;
+        Uri videoUri = Uri.parse("android.resource://" + getActivity().getPackageName() + "/" + R.raw.banner_video);
+        videoBanner.setVideoURI(videoUri);
+        
+        // Loop the video
+        videoBanner.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+            @Override
+            public void onPrepared(MediaPlayer mp) {
+                mp.setLooping(true);
+                mp.setVolume(0f, 0f); // Mute the video
+            }
+        });
+        
+        // Start playing the video
+        videoBanner.start();
 
         binding.recyclerCategory.setLayoutManager(new GridLayoutManager(getActivity(), 2, GridLayoutManager.HORIZONTAL, false));
         binding.recyclerCategory.setItemAnimator(new DefaultItemAnimator());
@@ -109,25 +129,41 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
 
         binding.recyclerPopular.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.HORIZONTAL, false));
         binding.recyclerPopular.setItemAnimator(new DefaultItemAnimator());
+
+        // Setup cuisines recycler with grid layout
+        if (binding.recyclerCuisines != null) {
+            binding.recyclerCuisines.setLayoutManager(new GridLayoutManager(getActivity(), 4));
+            binding.recyclerCuisines.setItemAnimator(new DefaultItemAnimator());
+        }
     }
 
     private void updateAddressUI() {
-        if (myAddress.getType() != null) {
-            binding.txtType.setVisibility(View.VISIBLE);
-            binding.txtType.setText(myAddress.getType());
+        if (myAddress != null) {
+            if (myAddress.getType() != null) {
+                binding.txtType.setVisibility(View.VISIBLE);
+                binding.txtType.setText(myAddress.getType());
+            } else {
+                binding.txtType.setVisibility(View.GONE);
+            }
+            binding.txtAddress.setText(myAddress.getAddress());
         } else {
             binding.txtType.setVisibility(View.GONE);
+            binding.txtAddress.setText("Select Address");
         }
-        binding.txtAddress.setText(myAddress.getAddress());
     }
 
     private void getHome() {
         custPrograssbar.prograssCreate(getActivity());
         JSONObject jsonObject = new JSONObject();
         try {
-            jsonObject.put("uid", user.getId());
-            jsonObject.put("lats", myAddress.getLatMap());
-            jsonObject.put("longs", myAddress.getLongMap());
+            // Handle guest users with null user/address
+            String userId = (user != null && user.getId() != null) ? user.getId() : "0";
+            String latitude = (myAddress != null && myAddress.getLatMap() != null) ? myAddress.getLatMap() : "0";
+            String longitude = (myAddress != null && myAddress.getLongMap() != null) ? myAddress.getLongMap() : "0";
+            
+            jsonObject.put("uid", userId);
+            jsonObject.put("lats", latitude);
+            jsonObject.put("longs", longitude);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -152,12 +188,28 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     sessionManager.setStringData(SessionManager.walletname, home.getResultData().getMainData().getWname());
                     sessionManager.setStringData(SessionManager.currency, home.getResultData().getMainData().getCurrency());
 
-                    binding.recyclerBanner.setAdapter(new BannerAdp(getActivity(), home.getResultData().getBanner(), this));
-                    binding.recyclerCategory.setAdapter(new CategoryAdp(getActivity(), home.getResultData().getCatlist(), this));
-                    restaurantsAdp = new RestaurantsAdp(getActivity(), home.getResultData().getRestuarantData(), this);
-                    binding.recyclerRestorent.setAdapter(restaurantsAdp);
+                    // Banner video is already set up in setupRecyclerViews()
+
+                    // Set Popular Restaurants Adapter
                     popularRestaurantsAdp = new PopularRestaurantsAdp(getActivity(), home.getResultData().getPopularRestuarant(), this);
                     binding.recyclerPopular.setAdapter(popularRestaurantsAdp);
+
+                    // Set Category Adapter (What's on your mind)
+                    CategoryAdp categoryAdp = new CategoryAdp(getActivity(), home.getResultData().getCatlist(), this);
+                    binding.recyclerCategory.setAdapter(categoryAdp);
+
+                    // Set Cuisines Adapter (using CuisineAdp with pizza images, no click)
+                    try {
+                        if (binding.recyclerCuisines != null && home.getResultData().getCatlist() != null) {
+                            binding.recyclerCuisines.setAdapter(new CuisineAdp(getActivity(), home.getResultData().getCatlist()));
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+
+                    // Set All Restaurants Adapter
+                    restaurantsAdp = new RestaurantsAdp(getActivity(), home.getResultData().getRestuarantData(), this);
+                    binding.recyclerRestorent.setAdapter(restaurantsAdp);
 
                     if (home.getResultData().getMainData().getSnote().equalsIgnoreCase("1")) {
                         binding.lvlNote.setVisibility(View.VISIBLE);
@@ -165,7 +217,6 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     } else {
                         binding.lvlNote.setVisibility(View.GONE);
                     }
-                    binding.imgFooter.setVisibility(View.VISIBLE);
 
                     if (home.getResultData().getMainData().getIsDmode().equalsIgnoreCase("1")) {
                         HomeActivity.getInstance().isDevlopermode();
@@ -202,6 +253,11 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     @Override
     public void onResume() {
         super.onResume();
+        // Resume video playback when fragment becomes visible
+        if (videoBanner != null && !videoBanner.isPlaying()) {
+            videoBanner.start();
+        }
+        
         if (changeAddress && custPrograssbar != null && sessionManager != null) {
             changeAddress = false;
             myAddress = sessionManager.getAddress();
@@ -211,8 +267,22 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     }
 
     @Override
+    public void onPause() {
+        super.onPause();
+        // Pause video when fragment is not visible
+        if (videoBanner != null && videoBanner.isPlaying()) {
+            videoBanner.pause();
+        }
+    }
+
+    @Override
     public void onDestroyView() {
         super.onDestroyView();
+        // Stop and release video resources
+        if (videoBanner != null) {
+            videoBanner.stopPlayback();
+            videoBanner = null;
+        }
         binding = null;
     }
 }

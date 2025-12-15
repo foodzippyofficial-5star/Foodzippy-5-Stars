@@ -3,22 +3,26 @@
     <item
         android:id="@+id/menu_home"
         android:enabled="true"
-        android:icon="@drawable/ic_genie"
-        android:title="@string/home"/>
+        android:icon="@drawable/ic_back"
+        android:title="Home"/>
     <item
-        android:id="@+id/menu_serch"
+        android:id="@+id/menu_food"
         android:enabled="true"
-        android:icon="@drawable/ic_search"
-        android:title="@string/search"/>
-
+        android:icon="@drawable/food_icon"
+        android:title="Food"/>
     <item
-        android:id="@+id/menu_cart"
+        android:id="@+id/menu_flash"
         android:enabled="true"
-        android:icon="@drawable/ic_cart_bottom"
-        android:title="@string/cart"/>
+        android:icon="@drawable/flash_logo"
+        android:title="Flash"/>
     <item
-        android:id="@+id/menu_acount"
+        android:id="@+id/menu_high_protein"
         android:enabled="true"
-        android:icon="@drawable/ic_user"
-        android:title="@string/account"/>
+        android:icon="@drawable/high_protien_logo"
+        android:title="High Protein"/>
+    <item
+        android:id="@+id/menu_reorder"
+        android:enabled="true"
+        android:icon="@drawable/reorder_logo"
+        android:title="Reorder"/>
 </menu>

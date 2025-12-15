@@ -33,7 +33,7 @@
 
     </RelativeLayout>
 
-    <!-- Middle Section - Account Card (No Shadow) -->
+    <!-- Middle Section - Account Card (No Shadow + Border) -->
     <androidx.cardview.widget.CardView
         android:id="@+id/account_section"
         android:layout_width="match_parent"
@@ -44,7 +44,9 @@
         android:layout_marginTop="20dp"
         app:cardCornerRadius="15dp"
         app:cardElevation="0dp"
-        app:cardBackgroundColor="@color/white">
+        app:cardBackgroundColor="@color/white"
+        app:strokeColor="#E0E0E0"
+        app:strokeWidth="1dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -71,18 +73,33 @@
                 android:fontFamily="@font/gilroyregular" />
 
             <!-- Login Button -->
+
             <TextView
                 android:id="@+id/btn_login"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
                 android:layout_marginTop="15dp"
                 android:background="@drawable/rounded_button"
+                android:fontFamily="@font/gilroybold"
                 android:gravity="center"
                 android:text="Login"
                 android:textColor="@color/white"
                 android:textSize="16sp"
-                android:textStyle="bold"
-                android:fontFamily="@font/gilroybold" />
+                android:textStyle="bold" />
+
+            <!-- Guest Button -->
+            <TextView
+                android:id="@+id/btn_guest"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/rounded_button_outline"
+                android:fontFamily="@font/gilroybold"
+                android:gravity="center"
+                android:text="Continue as Guest"
+                android:textColor="#E23744"
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:layout_width="wrap_content"

@@ -131,6 +131,7 @@ public class CreateAcountActivity extends BaseActivity implements GetResult.MyLi
                 Toast.makeText(this, loginUser.getResponseMsg(), Toast.LENGTH_LONG).show();
                 if (loginUser.getResult().equalsIgnoreCase("true")) {
                     sessionManager.setBooleanData(login, true);
+                    sessionManager.setBooleanData(SessionManager.isGuest, false); // Clear guest flag
                     OneSignal.getUser().addTag("userid", loginUser.getUserLogin().getId());
                     sessionManager.setUserDetails("", loginUser.getUserLogin());
                     startActivity(new Intent(this, MapActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));

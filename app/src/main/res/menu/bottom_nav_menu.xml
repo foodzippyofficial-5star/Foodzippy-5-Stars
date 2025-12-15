@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_zippy"
+        android:icon="@drawable/zippy_logo"
+        android:title="Zippy" />
+
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/food_icon"
+        android:title="Food" />
+
+    <item
+        android:id="@+id/nav_takeaway"
+        android:icon="@drawable/take_away_logo"
+        android:title="Takeaway" />
+
+    <item
+        android:id="@+id/nav_dine_in"
+        android:icon="@drawable/dine_in_logo"
+        android:title="Dine-in" />
+</menu>
