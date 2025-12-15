@@ -1,5 +1,6 @@
 package com.cscodetech.eatggy.activity;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
@@ -22,6 +23,25 @@ public class SubscriptionActivity extends AppCompatActivity {
 
         // Back button
         binding.imgBack.setOnClickListener(v -> finish());
+
+        // Subscription card click - opens detail screen
+        binding.cardSubscription.setOnClickListener(v -> {
+            Intent intent = new Intent(SubscriptionActivity.this, SubscriptionDetailActivity.class);
+            startActivity(intent);
+        });
+
+        // Horizontal meal cards click -> open detail screen
+        try {
+            binding.cardMeal1.setOnClickListener(v -> {
+                startActivity(new Intent(SubscriptionActivity.this, SubscriptionDetailActivity.class));
+            });
+        } catch (Exception ignored) {}
+
+        try {
+            binding.cardMeal2.setOnClickListener(v -> {
+                startActivity(new Intent(SubscriptionActivity.this, SubscriptionDetailActivity.class));
+            });
+        } catch (Exception ignored) {}
 
         // Setup meal tabs (Breakfast, Lunch, Dinner in subscription card)
         setupMealTabs();

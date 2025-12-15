@@ -106,6 +106,9 @@
             android:name=".activity.SubscriptionActivity"
             android:exported="true" />
         <activity
+            android:name=".activity.SubscriptionDetailActivity"
+            android:exported="true" />
+        <activity
             android:name=".activity.MapActivity"
             android:exported="true" />
         <activity
