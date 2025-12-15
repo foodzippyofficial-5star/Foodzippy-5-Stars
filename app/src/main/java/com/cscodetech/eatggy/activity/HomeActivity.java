@@ -94,7 +94,7 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
             }
         } else {
             requestPermissions(new String[]{Manifest.permission.CALL_PHONE, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, 101);
-            binding.bottomNavigation.setSelectedItemId(R.id.menu_home);
+            binding.bottomNavigation.setSelectedItemId(R.id.menu_food);
         }
 
         cartCounter();
@@ -178,20 +178,23 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
     public boolean onNavigationItemSelected(MenuItem item) {
         int itemId = item.getItemId();
         if (itemId == R.id.menu_home) {
+            // Navigate back to GuestHomeActivity
+            startActivity(new Intent(this, GuestHomeActivity.class));
+            finish();
+            return true;
+        } else if (itemId == R.id.menu_food) {
             callFragment(new HomeFragment());
             return true;
-        } else if (itemId == R.id.menu_serch) {
-            startActivity(new Intent(this, SearchRestorentActivity.class));
+        } else if (itemId == R.id.menu_flash) {
+            // Show Flash content inside the HomeActivity so the bottom tab remains visible
+            callFragment(new com.cscodetech.eatggy.fragment.FlashFragment());
             return true;
-        } else if (itemId == R.id.menu_cart) {
-            startActivity(new Intent(this, CartActivity.class));
+        } else if (itemId == R.id.menu_high_protein) {
+            // High Protein - load fragment matching mock header
+            callFragment(new com.cscodetech.eatggy.fragment.HighProteinFragment());
             return true;
-        } else if (itemId == R.id.menu_acount) {
-            if (sessionManager.getBooleanData(login)) {
-                callFragment(new AccountFragment());
-            } else {
-                startActivity(new Intent(this, LoginActivity.class));
-            }
+        } else if (itemId == R.id.menu_reorder) {
+            callFragment(new com.cscodetech.eatggy.fragment.ReorderFragment());
             return true;
         }
         return false;
@@ -245,7 +248,7 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
                 sessionManager.setAddress(item);
                 if (mBottomSheetDialog != null)
                     mBottomSheetDialog.cancel();
-                binding.bottomNavigation.setSelectedItemId(R.id.menu_home);
+                binding.bottomNavigation.setSelectedItemId(R.id.menu_food);
             });
         }
 

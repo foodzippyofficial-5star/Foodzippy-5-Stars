@@ -62,7 +62,7 @@ public class ProductMainAdapter extends RecyclerView.Adapter<ProductMainAdapter.
     @Override
     public void onBindViewHolder(final MyViewHolder holder, int position) {
         setFadeAnimation(holder.itemView);
-        GridLayoutManager mLayoutManager1 = new GridLayoutManager(mContext, 1);
+        GridLayoutManager mLayoutManager1 = new GridLayoutManager(mContext, 2);
         mLayoutManager1.setOrientation(LinearLayoutManager.VERTICAL);
         holder.recyclerView.setLayoutManager(mLayoutManager1);
         holder.recyclerView.setAdapter(new ProductAdp(mContext, mCatlist.get(position).getMenuitemData(),isStore));

@@ -108,6 +108,7 @@ public class LoginActivity extends BaseActivity implements GetResult.MyListener 
                     sessionManager.setUserDetails("", loginUser.getUserLogin());
                     sessionManager.setIntData(wallet, Integer.parseInt(loginUser.getUserLogin().getWallet()));
                     sessionManager.setBooleanData(login, true);
+                    sessionManager.setBooleanData(SessionManager.isGuest, false); // Clear guest flag
                     OneSignal.getUser().addTag("userid", loginUser.getUserLogin().getId());
 
                     startActivity(new Intent(this, MapActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));

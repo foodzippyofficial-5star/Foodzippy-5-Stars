@@ -15,6 +15,7 @@ public class SessionManager {
     SharedPreferences.Editor mEditor;
     public static String intro = "intro";
     public static String login = "login";
+    public static String isGuest = "isGuest";
     public static String isopen = "isopen";
     public static String user = "users";
     public static String dcharge = "dcharge";

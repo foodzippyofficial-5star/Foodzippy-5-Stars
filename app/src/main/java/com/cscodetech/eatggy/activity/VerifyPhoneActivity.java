@@ -222,6 +222,7 @@ public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyLis
                 if (loginUser.getResult().equalsIgnoreCase("true")) {
                     sessionManager.setUserDetails("", loginUser.getUserLogin());
                     sessionManager.setBooleanData(login, true);
+                    sessionManager.setBooleanData(SessionManager.isGuest, false); // Clear guest flag
                     OneSignal.getUser().addTag("userid", loginUser.getUserLogin().getId());
 
                     Intent intent = new Intent(this, MapActivity.class);

@@ -30,7 +30,16 @@ public class IntroActivity extends AppCompatActivity {
 
         sessionManager = new SessionManager(IntroActivity.this);
 
-        if (sessionManager.getBooleanData(SessionManager.login) || sessionManager.getBooleanData(SessionManager.intro)) {
+        // Check if user is logged in
+        if (sessionManager.getBooleanData(SessionManager.login)) {
+            startActivity(new Intent(IntroActivity.this, HomeActivity.class));
+            finish();
+        } else if (sessionManager.getBooleanData(SessionManager.isGuest)) {
+            // User was in guest mode, take them back to guest home
+            startActivity(new Intent(IntroActivity.this, GuestHomeActivity.class));
+            finish();
+        } else if (sessionManager.getBooleanData(SessionManager.intro)) {
+            // Intro already seen, go to home
             startActivity(new Intent(IntroActivity.this, HomeActivity.class));
             finish();
         } else {

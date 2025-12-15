@@ -298,11 +298,11 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
 
             if (sessionManager.getIntData(coupon) == 0) {
                 binding.lvlDiscount.setVisibility(View.GONE);
-                binding.txtApplycode.setText(R.string.apply_coupon);
-                binding.txtApplycode.setTextColor(getResources().getColor(R.color.black));
+                // binding.txtApplycode.setText(R.string.apply_coupon);
+                // binding.txtApplycode.setTextColor(getResources().getColor(R.color.black));
             } else {
-                binding.txtApplycode.setText(R.string.coupom_apply);
-                binding.txtApplycode.setTextColor(getResources().getColor(R.color.colorgreen));
+                // binding.txtApplycode.setText(R.string.coupom_apply);
+                // binding.txtApplycode.setTextColor(getResources().getColor(R.color.colorgreen));
                 binding.lvlDiscount.setVisibility(View.VISIBLE);
                 binding.txtDiscount.setText(sessionManager.getStringData(currency) + sessionManager.getIntData(coupon));
             }

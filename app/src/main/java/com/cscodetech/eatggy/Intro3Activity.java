@@ -36,6 +36,17 @@ public class Intro3Activity extends AppCompatActivity {
         });
 
         binding.btnLogin.setOnClickListener(v -> handleLoginClick());
+        
+        binding.btnGuest.setOnClickListener(v -> handleGuestClick());
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.M)
+    private void handleGuestClick() {
+        // Navigate to Guest Home Activity and set guest flag
+        sessionManager.setBooleanData(SessionManager.intro, true);
+        sessionManager.setBooleanData(SessionManager.isGuest, true);
+        startActivity(new Intent(Intro3Activity.this, com.cscodetech.eatggy.activity.GuestHomeActivity.class));
+        finish();
     }
 
     @RequiresApi(api = Build.VERSION_CODES.M)
