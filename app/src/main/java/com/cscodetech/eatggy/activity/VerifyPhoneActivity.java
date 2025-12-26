@@ -14,22 +14,29 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.annotation.NonNull;
 
 import com.cscodetech.eatggy.databinding.ActivityOtpBinding;
 import com.cscodetech.eatggy.model.Login;
-import com.cscodetech.eatggy.model.RestResponse;
 import com.cscodetech.eatggy.model.User;
 import com.cscodetech.eatggy.retrofit.APIClient;
 import com.cscodetech.eatggy.retrofit.GetResult;
 import com.cscodetech.eatggy.utiles.CustPrograssbar;
 import com.cscodetech.eatggy.utiles.SessionManager;
 import com.cscodetech.eatggy.utiles.Utility;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.FirebaseException;
+import com.google.firebase.auth.AuthResult;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
+import com.google.firebase.auth.PhoneAuthCredential;
+import com.google.firebase.auth.PhoneAuthOptions;
+import com.google.firebase.auth.PhoneAuthProvider;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.onesignal.OneSignal;
 
-import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.concurrent.TimeUnit;
@@ -40,15 +47,18 @@ import retrofit2.Call;
 
 public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyListener {
 
+    private static final String TAG = "VerifyPhoneActivity";
     private ActivityOtpBinding binding;
 
-    private String verificationId;
-    private String phonenumber;
-    private String phonecode;
     private CustPrograssbar custPrograssbar;
     private SessionManager sessionManager;
     private User user;
-    private int verificationOTP;
+
+    // Firebase Phone Auth
+    private FirebaseAuth mAuth;
+    private String mVerificationId;
+    private PhoneAuthProvider.ForceResendingToken mResendToken;
+    private PhoneAuthProvider.OnVerificationStateChangedCallbacks mCallbacks;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,17 +69,50 @@ public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyLis
         sessionManager = new SessionManager(this);
         custPrograssbar = new CustPrograssbar();
 
-        if (isvarification == 2) {
-            user = (User) getIntent().getSerializableExtra("user");
-        } else {
-            user = sessionManager.getUserDetails("");
+        // Initialize Firebase Auth
+        mAuth = FirebaseAuth.getInstance();
+
+        // Always get user from session manager
+        user = sessionManager.getUserDetails("");
+        
+        if (user == null) {
+            Toast.makeText(this, "User data not found. Please try again.", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
         }
 
-        sendVerificationCode(user.getCcode() + user.getMobile());
+        // Setup Firebase callbacks
+        setupFirebaseCallbacks();
 
-        binding.txtMob.setText("We have sent you an SMS on " + user.getCcode() + " " + user.getMobile() + "\n with 6 digit verification code");
+        // Send OTP via Firebase
+        String phoneNumber = user.getCcode() + user.getMobile();
+        
+        // Ensure phone number starts with +
+        if (!phoneNumber.startsWith("+")) {
+            phoneNumber = "+" + phoneNumber;
+        }
+        
+        Log.d(TAG, "========= FIREBASE OTP DEBUG =========");
+        Log.d(TAG, "Country Code: " + user.getCcode());
+        Log.d(TAG, "Mobile: " + user.getMobile());
+        Log.d(TAG, "Full Phone Number: " + phoneNumber);
+        Log.d(TAG, "======================================");
+        
+        sendVerificationCode(phoneNumber);
+
+        binding.txtMob.setText("OTP sent to " + user.getCcode() + "-" + user.getMobile());
+        
+        // Safety timeout - close loader after 15 seconds if no callback received
+        new android.os.Handler().postDelayed(() -> {
+            if (custPrograssbar != null) {
+                custPrograssbar.closePrograssBar();
+            }
+        }, 15000);
 
         startTimer();
+        
+        // Set focus on first OTP field and open keyboard
+        binding.edOtp1.requestFocus();
 
         addOtpTextWatcher(binding.edOtp1, binding.edOtp2);
         addOtpTextWatcher(binding.edOtp2, binding.edOtp3);
@@ -94,8 +137,168 @@ public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyLis
             binding.btnReenter.setVisibility(View.GONE);
             binding.btnTimer.setVisibility(View.VISIBLE);
             startTimer();
-            sendVerificationCode(user.getCcode() + user.getMobile());
+            resendVerificationCode(user.getCcode() + user.getMobile());
         });
+        
+        binding.imgBack.setOnClickListener(view -> {
+            finish();
+        });
+    }
+
+    private void setupFirebaseCallbacks() {
+        mCallbacks = new PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
+
+            @Override
+            public void onVerificationCompleted(@NonNull PhoneAuthCredential credential) {
+                // Auto-verification (instant verification or auto-retrieval)
+                // This means Firebase verified the number automatically WITHOUT sending SMS
+                Log.d(TAG, "✓ onVerificationCompleted - Auto verified without OTP SMS");
+                runOnUiThread(() -> {
+                    custPrograssbar.closePrograssBar();
+                    Toast.makeText(VerifyPhoneActivity.this, "Auto-verified! No OTP needed.", Toast.LENGTH_SHORT).show();
+                    
+                    String code = credential.getSmsCode();
+                    if (code != null) {
+                        Log.d(TAG, "SMS Code received: " + code);
+                        // Auto-fill OTP fields
+                        if (code.length() == 6) {
+                            binding.edOtp1.setText(String.valueOf(code.charAt(0)));
+                            binding.edOtp2.setText(String.valueOf(code.charAt(1)));
+                            binding.edOtp3.setText(String.valueOf(code.charAt(2)));
+                            binding.edOtp4.setText(String.valueOf(code.charAt(3)));
+                            binding.edOtp5.setText(String.valueOf(code.charAt(4)));
+                            binding.edOtp6.setText(String.valueOf(code.charAt(5)));
+                        }
+                    } else {
+                        Log.d(TAG, "No SMS code - Instant verification");
+                    }
+                    
+                    // Sign in with credential
+                    signInWithPhoneAuthCredential(credential);
+                });
+            }
+
+            @Override
+            public void onVerificationFailed(@NonNull FirebaseException e) {
+                Log.e(TAG, "✗ onVerificationFailed: " + e.getMessage());
+                Log.e(TAG, "Error class: " + e.getClass().getSimpleName());
+                e.printStackTrace();
+                runOnUiThread(() -> {
+                    custPrograssbar.closePrograssBar();
+                    Toast.makeText(VerifyPhoneActivity.this, "Verification Failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                });
+            }
+
+            @Override
+            public void onCodeSent(@NonNull String verificationId, @NonNull PhoneAuthProvider.ForceResendingToken token) {
+                Log.d(TAG, "✓ onCodeSent - OTP SMS has been sent! Verification ID: " + verificationId);
+                runOnUiThread(() -> {
+                    custPrograssbar.closePrograssBar();
+                    
+                    // Save verification ID and resending token
+                    mVerificationId = verificationId;
+                    mResendToken = token;
+                    
+                    Toast.makeText(VerifyPhoneActivity.this, "OTP Sent! Check your SMS", Toast.LENGTH_SHORT).show();
+                });
+            }
+            
+            @Override
+            public void onCodeAutoRetrievalTimeOut(@NonNull String verificationId) {
+                Log.d(TAG, "⏱ onCodeAutoRetrievalTimeOut - Auto retrieval timed out");
+                runOnUiThread(() -> {
+                    custPrograssbar.closePrograssBar();
+                });
+            }
+        };
+    }
+
+    private void sendVerificationCode(String phoneNumber) {
+        custPrograssbar.prograssCreate(this);
+        
+        PhoneAuthOptions options = PhoneAuthOptions.newBuilder(mAuth)
+                .setPhoneNumber(phoneNumber)
+                .setTimeout(60L, TimeUnit.SECONDS)
+                .setActivity(this)
+                .setCallbacks(mCallbacks)
+                .build();
+        
+        PhoneAuthProvider.verifyPhoneNumber(options);
+        Log.d(TAG, "Sending OTP to: " + phoneNumber);
+    }
+
+    private void resendVerificationCode(String phoneNumber) {
+        custPrograssbar.prograssCreate(this);
+        
+        PhoneAuthOptions options = PhoneAuthOptions.newBuilder(mAuth)
+                .setPhoneNumber(phoneNumber)
+                .setTimeout(60L, TimeUnit.SECONDS)
+                .setActivity(this)
+                .setCallbacks(mCallbacks)
+                .setForceResendingToken(mResendToken)
+                .build();
+        
+        PhoneAuthProvider.verifyPhoneNumber(options);
+    }
+
+    private void verifyCode(String code) {
+        if (mVerificationId == null) {
+            Toast.makeText(this, "Please wait for OTP to be sent", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        custPrograssbar.prograssCreate(this);
+        PhoneAuthCredential credential = PhoneAuthProvider.getCredential(mVerificationId, code);
+        signInWithPhoneAuthCredential(credential);
+    }
+
+    private void signInWithPhoneAuthCredential(PhoneAuthCredential credential) {
+        mAuth.signInWithCredential(credential)
+                .addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {
+                    @Override
+                    public void onComplete(@NonNull Task<AuthResult> task) {
+                        custPrograssbar.closePrograssBar();
+                        
+                        if (task.isSuccessful()) {
+                            Log.d(TAG, "signInWithCredential:success");
+                            Toast.makeText(VerifyPhoneActivity.this, "OTP Verified Successfully!", Toast.LENGTH_SHORT).show();
+                            
+                            // OTP verified, proceed based on verification type
+                            switch (Utility.isvarification) {
+                                case 0:
+                                    // Forgot password flow
+                                    Intent intent = new Intent(VerifyPhoneActivity.this, ChanegPasswordActivity.class);
+                                    intent.putExtra("phone", user.getMobile());
+                                    startActivity(intent);
+                                    finish();
+                                    break;
+                                case 1:
+                                    // Signup flow - create user in backend then navigate to login
+                                    createUser();
+                                    break;
+                                case 2:
+                                    // Login flow - call login API with mobile only
+                                    loginUser();
+                                    break;
+                                case 3:
+                                    // Wallet activation
+                                    walletActivat = true;
+                                    finish();
+                                    break;
+                                default:
+                                    break;
+                            }
+                        } else {
+                            Log.e(TAG, "signInWithCredential:failure", task.getException());
+                            
+                            if (task.getException() instanceof FirebaseAuthInvalidCredentialsException) {
+                                Toast.makeText(VerifyPhoneActivity.this, "Invalid OTP. Please try again.", Toast.LENGTH_LONG).show();
+                            } else {
+                                Toast.makeText(VerifyPhoneActivity.this, "Verification failed: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
+                            }
+                        }
+                    }
+                });
     }
 
     private void addOtpTextWatcher(EditText current, EditText next) {
@@ -114,61 +317,6 @@ public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyLis
             @Override
             public void afterTextChanged(Editable s) {}
         });
-    }
-
-    private void verifyCode(String code) {
-        try {
-            if (verificationOTP == Integer.parseInt(code)) {
-                switch (Utility.isvarification) {
-                    case 0:
-                        Intent intent = new Intent(this, ChanegPasswordActivity.class);
-                        intent.putExtra("phone", user.getMobile());
-                        startActivity(intent);
-                        finish();
-                        break;
-                    case 1:
-                        createUser();
-                        break;
-                    case 2:
-                        break;
-                    case 3:
-                        walletActivat = true;
-                        finish();
-                        break;
-                    default:
-                        break;
-                }
-            } else {
-                User guest = new User();
-                guest.setId("0");
-                guest.setName("User");
-                guest.setCcode("user@gmail.com");
-                guest.setMobile("+91 8888888888");
-                guest.setRefercode("+91 8888888888");
-                sessionManager.setUserDetails("", guest);
-                Toast.makeText(this, "OTP Not Match", Toast.LENGTH_LONG).show();
-                finish();
-            }
-        } catch (NumberFormatException e) {
-            Toast.makeText(this, "Invalid OTP format", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void sendVerificationCode(String mobile) {
-        try {
-            JSONObject jsonObject = new JSONObject();
-            jsonObject.put("mobile", mobile);
-
-            RequestBody bodyRequest = RequestBody.create(jsonObject.toString(), MediaType.parse("application/json"));
-            Call<JsonObject> call = APIClient.getInterface().send_otp(bodyRequest);
-
-            GetResult getResult = new GetResult();
-            getResult.setMyListener(this);
-            getResult.callForLogin(call, "1");
-            custPrograssbar.prograssCreate(this);
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
     }
 
     private void createUser() {
@@ -191,12 +339,30 @@ public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyLis
         getResult.callForLogin(call, "2");
     }
 
+    private void loginUser() {
+        custPrograssbar.prograssCreate(this);
+        JSONObject jsonObject = new JSONObject();
+        try {
+            jsonObject.put("mobile", user.getMobile());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        RequestBody bodyRequest = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
+        Call<JsonObject> call = APIClient.getInterface().loginUser(bodyRequest);
+        GetResult getResult = new GetResult();
+        getResult.setMyListener(this);
+        getResult.callForLogin(call, "3");
+    }
+
     private void startTimer() {
         new CountDownTimer(60000, 1000) {
             @Override
             public void onTick(long millisUntilFinished) {
                 long seconds = TimeUnit.MILLISECONDS.toSeconds(millisUntilFinished);
-                binding.btnTimer.setText(seconds + " Second Wait");
+                long minutes = seconds / 60;
+                long secs = seconds % 60;
+                binding.btnTimer.setText(String.format("%02d:%02d", minutes, secs));
             }
 
             @Override
@@ -220,21 +386,35 @@ public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyLis
                 Toast.makeText(this, loginUser.getResponseMsg(), Toast.LENGTH_LONG).show();
 
                 if (loginUser.getResult().equalsIgnoreCase("true")) {
-                    sessionManager.setUserDetails("", loginUser.getUserLogin());
-                    sessionManager.setBooleanData(login, true);
-                    sessionManager.setBooleanData(SessionManager.isGuest, false); // Clear guest flag
-                    OneSignal.getUser().addTag("userid", loginUser.getUserLogin().getId());
-
-                    Intent intent = new Intent(this, MapActivity.class);
+                    // User successfully created, navigate to login page
+                    Toast.makeText(this, "Account created successfully! Please login.", Toast.LENGTH_LONG).show();
+                    Intent intent = new Intent(this, LoginActivity.class);
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(intent);
+                    finish();
                 }
-
-            } else if (callNo.equals("1")) {
+            } else if (callNo.equals("3")) {
+                // Login flow response
+                isvarification = -1;
                 Gson gson = new Gson();
-                RestResponse response = gson.fromJson(result.toString(), RestResponse.class);
-                if (response.getResult().equalsIgnoreCase("true")) {
-                    verificationOTP = response.getOtp();
+                Login loginUser = gson.fromJson(result.toString(), Login.class);
+                Toast.makeText(this, loginUser.getResponseMsg(), Toast.LENGTH_LONG).show();
+
+                if (loginUser.getResult().equalsIgnoreCase("true")) {
+                    // Login successful - save user data and navigate to GuestHomeActivity
+                    sessionManager.setUserDetails("", loginUser.getUserLogin());
+                    sessionManager.setIntData(SessionManager.wallet, Integer.parseInt(loginUser.getUserLogin().getWallet()));
+                    sessionManager.setBooleanData(SessionManager.login, true);
+                    sessionManager.setBooleanData(SessionManager.isGuest, false);
+                    sessionManager.setBooleanData(SessionManager.intro, true);
+                    
+                    OneSignal.getUser().addTag("userid", loginUser.getUserLogin().getId());
+                    
+                    Toast.makeText(this, "Login Successful!", Toast.LENGTH_SHORT).show();
+                    Intent intent = new Intent(this, GuestHomeActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
                 }
             }
 

@@ -52,6 +52,10 @@ public class CreateAcountActivity extends BaseActivity implements GetResult.MyLi
         custPrograssbar = new CustPrograssbar();
         sessionManager = new SessionManager(CreateAcountActivity.this);
         getCode();
+        
+        // Back button click listener
+        binding.imgBack.setOnClickListener(v -> finish());
+        
         binding.spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
@@ -101,26 +105,16 @@ public class CreateAcountActivity extends BaseActivity implements GetResult.MyLi
                 Gson gson = new Gson();
                 RestResponse response = gson.fromJson(result.toString(), RestResponse.class);
                 if (response.getResult().equals("true")) {
-                    if (response.getOtpAuth().equalsIgnoreCase("No")) {
-                        User user = new User();
-                        user.setCcode(codeSelect);
-                        user.setName("" + binding.edName.getText().toString());
-                        user.setMobile("" + binding.edMobilenumber.getText().toString());
-                        user.setPassword("" + binding.edPassword.getText().toString());
-                        user.setRefercode("" + binding.edRefercode.getText().toString());
-                        sessionManager.setUserDetails("", user);
-                        createUser();
-                    } else {
-                        Utility.isvarification = 1;
-                        User user = new User();
-                        user.setCcode(codeSelect);
-                        user.setName("" + binding.edName.getText().toString());
-                        user.setMobile("" + binding.edMobilenumber.getText().toString());
-                        user.setPassword("" + binding.edPassword.getText().toString());
-                        user.setRefercode("" + binding.edRefercode.getText().toString());
-                        sessionManager.setUserDetails("", user);
-                        startActivity(new Intent(this, VerifyPhoneActivity.class));
-                    }
+                    // Force OTP verification for all signups
+                    Utility.isvarification = 1;
+                    User user = new User();
+                    user.setCcode(codeSelect);
+                    user.setName("" + binding.edName.getText().toString());
+                    user.setMobile("" + binding.edMobilenumber.getText().toString());
+                    user.setPassword("" + binding.edPassword.getText().toString());
+                    user.setRefercode("" + binding.edRefercode.getText().toString());
+                    sessionManager.setUserDetails("", user);
+                    startActivity(new Intent(this, VerifyPhoneActivity.class));
                 } else {
                     Toast.makeText(CreateAcountActivity.this, response.getResponseMsg(), Toast.LENGTH_LONG).show();
                 }

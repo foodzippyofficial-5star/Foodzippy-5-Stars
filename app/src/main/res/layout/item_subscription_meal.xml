@@ -1,22 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="16dp"
-    android:layout_marginEnd="16dp"
-    android:layout_marginBottom="12dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="2dp"
-    android:backgroundTint="@android:color/white">
+    android:orientation="vertical"
+    android:background="@android:color/white"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="16dp">
 
+    <!-- Day Header with Calendar Icon -->
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp">
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="12dp">
 
-        <!-- Day Header -->
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:src="@drawable/ic_calendar_green"
+            android:layout_marginEnd="6dp" />
+
         <TextView
             android:id="@+id/txt_day"
             android:layout_width="wrap_content"
@@ -24,30 +31,36 @@
             android:text="Day 4"
             android:textColor="#1CA672"
             android:textSize="13sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="8dp" />
+            android:textStyle="bold" />
+    </LinearLayout>
 
-        <!-- Meal Item Row -->
+    <!-- Meal Item Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <!-- Left: Veg Indicator + Details -->
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginEnd="12dp">
 
-            <!-- Checkbox -->
-            <CheckBox
-                android:id="@+id/checkbox_meal"
+            <!-- Veg Indicator and Name -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:buttonTint="#1CA672" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
-            <!-- Meal Details -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="8dp">
+                <ImageView
+                    android:id="@+id/img_veg_indicator"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:src="@drawable/veg_indicator"
+                    android:layout_marginEnd="6dp" />
 
                 <TextView
                     android:id="@+id/txt_meal_name"
@@ -57,94 +70,150 @@
                     android:textColor="@android:color/black"
                     android:textSize="15sp"
                     android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/txt_meal_description"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="North indian Food accompanied with pickle and curd"
-                    android:textColor="#999999"
-                    android:textSize="12sp"
-                    android:maxLines="2"
-                    android:ellipsize="end" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
-
-                    <TextView
-                        android:id="@+id/txt_price"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="₹120"
-                        android:textColor="@android:color/black"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <View
-                        android:layout_width="0dp"
-                        android:layout_height="1dp"
-                        android:layout_weight="1" />
-
-                    <TextView
-                        android:id="@+id/btn_add_on"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Add on"
-                        android:textColor="@android:color/white"
-                        android:textSize="12sp"
-                        android:background="@drawable/btn_rounded_green"
-                        android:paddingStart="20dp"
-                        android:paddingEnd="20dp"
-                        android:paddingTop="6dp"
-                        android:paddingBottom="6dp" />
-                </LinearLayout>
             </LinearLayout>
 
-            <!-- Meal Image -->
-            <FrameLayout
-                android:layout_width="100dp"
-                android:layout_height="100dp"
-                android:layout_marginStart="12dp">
+            <!-- Description -->
+            <TextView
+                android:id="@+id/txt_meal_description"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Stuffed potato flatbread served with pickle and curd."
+                android:textColor="#888888"
+                android:textSize="12sp"
+                android:maxLines="2"
+                android:lineSpacingExtra="2dp"
+                android:ellipsize="end" />
 
-                <androidx.cardview.widget.CardView
+            <!-- Price and Add-on Button -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/txt_price"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="₹120"
+                    android:textColor="@android:color/black"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btn_add_on"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:text="Add-on"
+                    android:textColor="#1CA672"
+                    android:textSize="12sp"
+                    android:background="@drawable/btn_addon_outline"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Right: Meal Image with Plus Button -->
+        <FrameLayout
+            android:layout_width="110dp"
+            android:layout_height="110dp">
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp">
+
+                <ImageView
+                    android:id="@+id/img_meal"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    app:cardCornerRadius="8dp"
-                    app:cardElevation="0dp">
+                    android:scaleType="centerCrop" />
+            </androidx.cardview.widget.CardView>
 
-                    <ImageView
-                        android:id="@+id/img_meal"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:src="@drawable/subs_cake"
-                        android:scaleType="centerCrop" />
-                </androidx.cardview.widget.CardView>
+            <!-- Loading ProgressBar -->
+            <ProgressBar
+                android:id="@+id/img_progress"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_gravity="center"
+                android:indeterminateTint="#1CA672"
+                android:visibility="gone" />
 
-                <!-- Red Plus Button -->
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/btn_add_cart"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:layout_gravity="bottom|end"
-                    android:layout_marginEnd="4dp"
-                    android:layout_marginBottom="4dp"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="4dp"
-                    android:backgroundTint="#E23744">
+            <!-- Add Button (shown when quantity is 0) -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/btn_add_cart"
+                android:layout_width="70dp"
+                android:layout_height="28dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="6dp"
+                app:cardCornerRadius="6dp"
+                app:cardElevation="4dp"
+                android:backgroundTint="#1CA672">
 
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:src="@android:drawable/ic_input_add"
-                        android:tint="@android:color/white"
-                        android:padding="6dp" />
-                </androidx.cardview.widget.CardView>
-            </FrameLayout>
-        </LinearLayout>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:text="ADD"
+                    android:textColor="@android:color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:gravity="center" />
+            </androidx.cardview.widget.CardView>
+            
+            <!-- Quantity Controls (shown when quantity > 0) -->
+            <LinearLayout
+                android:id="@+id/layout_quantity"
+                android:layout_width="70dp"
+                android:layout_height="28dp"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="6dp"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                android:background="@drawable/bg_quantity_control">
+
+                <ImageView
+                    android:id="@+id/btn_minus"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:src="@drawable/ic_minus"
+                    android:padding="6dp"
+                    android:tint="@android:color/white" />
+
+                <TextView
+                    android:id="@+id/txt_quantity"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="1"
+                    android:textColor="@android:color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:gravity="center" />
+
+                <ImageView
+                    android:id="@+id/btn_plus"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:src="@drawable/ic_add"
+                    android:padding="6dp"
+                    android:tint="@android:color/white" />
+            </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+
+    <!-- Divider Line -->
+    <View
+        android:id="@+id/divider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#EEEEEE"
+        android:layout_marginTop="16dp" />
+</LinearLayout>

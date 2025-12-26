@@ -35,6 +35,8 @@ public class SessionManager {
     public static String couponid = "couponid";
     public static String storename = "storename";
     public static String restid = "restid";
+    public static String orderType = "order_type";
+    public static String takeawayTime = "takeaway_time";
 
 
     public static String terms = "terms";

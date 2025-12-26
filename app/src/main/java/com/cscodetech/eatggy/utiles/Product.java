@@ -139,12 +139,22 @@ public class Product {
         });
         imgPlus.setOnClickListener(v -> {
             if (dataItem.getIsCustomize() == 1 && dataItem.getAddondata() != null) {
-
                 bottonRepeat(mContext, dataItem);
-
-
+            } else {
+                // Normal item - increase quantity
+                count[0] = Integer.parseInt(txtcount.getText().toString());
+                count[0] = count[0] + 1;
+                txtcount.setText("" + count[0]);
+                dataItem.setQty(count[0]);
+                helper.updateData(dataItem.getId(), count[0]);
+                
+                if (RestaurantsActivity.getInstance() != null) {
+                    RestaurantsActivity.getInstance().update();
+                    RestaurantsActivity.getInstance().adepterUpdate();
+                }
+                if (CartActivity.getInstance() != null)
+                    CartActivity.getInstance().updateCount();
             }
-
         });
         lvlAddcart.setOnClickListener(v -> {
 

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="2dp"
+    android:backgroundTint="@android:color/white">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="14dp"
+        android:gravity="center_vertical">
+
+        <!-- Date Circle Shimmer -->
+        <View
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:background="#E0E0E0" />
+
+        <!-- Meal Info Shimmer -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="14dp"
+            android:orientation="vertical">
+
+            <View
+                android:layout_width="120dp"
+                android:layout_height="16dp"
+                android:background="#E0E0E0" />
+
+            <View
+                android:layout_width="80dp"
+                android:layout_height="14dp"
+                android:layout_marginTop="8dp"
+                android:background="#E0E0E0" />
+
+            <View
+                android:layout_width="100dp"
+                android:layout_height="12dp"
+                android:layout_marginTop="8dp"
+                android:background="#E0E0E0" />
+        </LinearLayout>
+
+        <!-- Meal Image Shimmer -->
+        <View
+            android:layout_width="65dp"
+            android:layout_height="65dp"
+            android:layout_marginStart="12dp"
+            android:background="#E0E0E0" />
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

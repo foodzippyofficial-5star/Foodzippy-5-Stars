@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="16dp"
+    android:layout_marginEnd="16dp"
+    android:layout_marginBottom="12dp"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="4dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Shimmer Image Placeholder -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="160dp"
+            android:background="#E0E0E0" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <!-- Name Shimmer -->
+            <View
+                android:layout_width="200dp"
+                android:layout_height="18dp"
+                android:background="#E0E0E0" />
+
+            <!-- Rating and Time Shimmer -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="40dp"
+                    android:layout_height="18dp"
+                    android:background="#E0E0E0" />
+
+                <View
+                    android:layout_width="60dp"
+                    android:layout_height="18dp"
+                    android:layout_marginStart="12dp"
+                    android:background="#E0E0E0" />
+
+                <View
+                    android:layout_width="80dp"
+                    android:layout_height="18dp"
+                    android:layout_marginStart="12dp"
+                    android:background="#E0E0E0" />
+
+            </LinearLayout>
+
+            <!-- Address Shimmer -->
+            <View
+                android:layout_width="150dp"
+                android:layout_height="14dp"
+                android:layout_marginTop="8dp"
+                android:background="#E0E0E0" />
+
+            <!-- Status Shimmer -->
+            <View
+                android:layout_width="50dp"
+                android:layout_height="14dp"
+                android:layout_marginTop="8dp"
+                android:background="#E0E0E0" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</androidx.cardview.widget.CardView>

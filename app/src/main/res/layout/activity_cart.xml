@@ -84,15 +84,16 @@
                     android:layout_margin="8dp"
                     android:background="#D0F4E8"
                     android:padding="12dp"
-                    android:gravity="center_vertical">
+                    android:gravity="center">
 
                     <TextView
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:text="₹70 saved! (including delivery fee savings)"
                         android:textColor="#00875A"
-                        android:textSize="12sp" />
+                        android:textSize="11sp"
+                        android:gravity="center"
+                        android:textAlignment="center" />
                 </LinearLayout>
 
                 <!-- Restaurant Info -->
@@ -102,6 +103,7 @@
                     android:layout_margin="8dp"
                     android:background="@drawable/roun_box"
                     android:gravity="center|top"
+
                     android:orientation="horizontal"
                     android:padding="12dp">
 
@@ -157,7 +159,7 @@
                         android:padding="12dp"
                         android:text="Add plus at ₹9"
                         android:textColor="#E23744"
-                        android:textSize="13sp"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <View
@@ -165,93 +167,12 @@
                         android:layout_height="1dp"
                         android:background="@color/colorgrey" />
 
-                    <!-- Static Cart Item Sample -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:padding="12dp"
-                        android:gravity="center_vertical">
-
-                        <ImageView
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:src="@drawable/ic_veg" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="8dp"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Chocolate Jar Cake"
-                                android:textColor="@color/black"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Mini=500gm"
-                                android:textColor="@color/gray"
-                                android:textSize="11sp"
-                                android:layout_marginTop="2dp" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical">
-
-                            <TextView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:text="-"
-                                android:gravity="center"
-                                android:textSize="18sp"
-                                android:textColor="@color/colorPrimary"
-                                android:background="?android:attr/selectableItemBackground" />
-
-                            <TextView
-                                android:layout_width="30dp"
-                                android:layout_height="wrap_content"
-                                android:text="1"
-                                android:gravity="center"
-                                android:textColor="@color/colorPrimary"
-                                android:textStyle="bold"
-                                android:textSize="14sp" />
-
-                            <TextView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:text="+"
-                                android:gravity="center"
-                                android:textSize="18sp"
-                                android:textColor="@color/colorPrimary"
-                                android:background="?android:attr/selectableItemBackground" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="₹109"
-                            android:textColor="@color/black"
-                            android:textSize="14sp"
-                            android:textStyle="bold"
-                            android:layout_marginStart="12dp" />
-                    </LinearLayout>
-
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/recycler_cart"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:padding="5dp"
-                        android:visibility="gone" />
+                        android:visibility="visible" />
 
                     <View
                         android:layout_width="match_parent"
@@ -266,7 +187,7 @@
                         android:padding="12dp"
                         android:text="Cooking requests          Cutlery Needed"
                         android:textColor="@color/gray"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
 
                     <View
                         android:layout_width="match_parent"
@@ -307,15 +228,18 @@
                         android:layout_height="wrap_content"
                         android:text="SAVINGS CORNER"
                         android:textColor="@color/black"
-                        android:textSize="14sp"
+                        android:textSize="13sp"
                         android:textStyle="bold"
                         android:padding="5dp" />
 
                     <!-- Apply Coupon -->
                     <LinearLayout
+                        android:id="@+id/lvl_coupon"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="@drawable/roun_box"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:orientation="vertical"
                         android:padding="12dp">
 
@@ -342,7 +266,7 @@
                                     android:layout_height="wrap_content"
                                     android:text="Apply Coupon"
                                     android:textColor="@color/black"
-                                    android:textSize="14sp"
+                                    android:textSize="13sp"
                                     android:textStyle="bold" />
 
                                 <TextView
@@ -350,7 +274,7 @@
                                     android:layout_height="wrap_content"
                                     android:text="Check for TOP Offers just for you! FAQ"
                                     android:textColor="@color/gray"
-                                    android:textSize="11sp"
+                                    android:textSize="10sp"
                                     android:layout_marginTop="2dp" />
                             </LinearLayout>
 
@@ -392,7 +316,7 @@
                                     android:layout_height="wrap_content"
                                     android:text="Don't miss out on savings"
                                     android:textColor="@color/black"
-                                    android:textSize="13sp"
+                                    android:textSize="12sp"
                                     android:textStyle="bold" />
 
                                 <TextView
@@ -400,7 +324,7 @@
                                     android:layout_height="wrap_content"
                                     android:text="Get max of ₹75. 3 months >"
                                     android:textColor="@color/gray"
-                                    android:textSize="11sp"
+                                    android:textSize="10sp"
                                     android:layout_marginTop="2dp" />
                             </LinearLayout>
 
@@ -409,7 +333,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="ADD"
                                 android:textColor="@color/colorPrimary"
-                                android:textSize="13sp"
+                                android:textSize="12sp"
                                 android:textStyle="bold"
                                 android:background="?android:attr/selectableItemBackground"
                                 android:padding="8dp" />
@@ -475,35 +399,46 @@
                         android:gravity="center_vertical">
 
                         <TextView
+                            android:id="@+id/tab_delivery_type"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="Delivery Type"
                             android:textColor="@color/black"
-                            android:textSize="14sp"
+                            android:textSize="13sp"
                             android:textStyle="bold"
                             android:background="@color/white"
-                            android:padding="8dp" />
+                            android:padding="8dp"
+                            android:clickable="true"
+                            android:focusable="true" />
 
                         <TextView
+                            android:id="@+id/tab_tip"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="Tip"
                             android:textColor="@color/gray"
-                            android:textSize="14sp"
+                            android:textSize="13sp"
                             android:gravity="center"
-                            android:padding="8dp" />
+                            android:padding="8dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:background="?android:attr/selectableItemBackground" />
 
                         <TextView
+                            android:id="@+id/tab_instructions"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="Instructions"
                             android:textColor="@color/gray"
-                            android:textSize="14sp"
+                            android:textSize="13sp"
                             android:gravity="center"
-                            android:padding="8dp" />
+                            android:padding="8dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:background="?android:attr/selectableItemBackground" />
                     </LinearLayout>
 
                     <View
@@ -513,13 +448,89 @@
                         android:layout_marginTop="8dp"
                         android:layout_marginBottom="8dp" />
 
-                    <TextView
+                    <!-- Content area that changes based on selected tab -->
+                    <LinearLayout
+                        android:id="@+id/tab_content_area"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="10-15 mins Delivery\non your flash Order"
-                        android:textColor="#E23744"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:orientation="vertical">
+
+                        <!-- Delivery Type Content -->
+                        <LinearLayout
+                            android:id="@+id/content_delivery_type"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="visible">
+
+                            <TextView
+                                android:id="@+id/txt_order_type"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="10-15 mins Delivery\non your flash Order"
+                                android:textColor="#E23744"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <!-- Tip Content -->
+                        <LinearLayout
+                            android:id="@+id/content_tip"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:id="@+id/txt_selected_tip"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="No tip added yet. Tap to add tip for delivery partner."
+                                android:textColor="@color/gray"
+                                android:textSize="11sp"
+                                android:paddingBottom="8dp" />
+
+                            <TextView
+                                android:id="@+id/btn_add_tip_tab"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Add Tip"
+                                android:textColor="#E23744"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                android:background="@drawable/box1"
+                                android:gravity="center"
+                                android:padding="10dp"
+                                android:clickable="true"
+                                android:focusable="true" />
+                        </LinearLayout>
+
+                        <!-- Instructions Content -->
+                        <LinearLayout
+                            android:id="@+id/content_instructions"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Special Instructions"
+                                android:textColor="@color/black"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                android:paddingBottom="8dp" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="• Please ring the doorbell\n• Leave at the door\n• Call before delivery\n• Avoid calling the bell"
+                                android:textColor="@color/gray"
+                                android:textSize="11sp"
+                                android:lineSpacingExtra="4dp" />
+                        </LinearLayout>
+                    </LinearLayout>
                 </LinearLayout>
 
 
@@ -688,33 +699,6 @@
 
                             <TextView
                                 android:id="@+id/txt_scharge"
-                                style="@style/Font"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-
-                                android:gravity="center|end"
-                                android:text="" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/lvl_dtips"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginLeft="8dp"
-                            android:layout_marginRight="10dp"
-                            android:padding="3dp">
-
-                            <TextView
-                                style="@style/Font"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-
-                                android:layout_weight="1"
-                                android:text="Delivery Tip" />
-
-                            <TextView
-                                android:id="@+id/txt_deliverytip"
                                 style="@style/Font"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
@@ -910,7 +894,7 @@
                     android:layout_height="wrap_content"
                     android:text="To Pay ₹440"
                     android:textColor="@color/black"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
 
                 <TextView

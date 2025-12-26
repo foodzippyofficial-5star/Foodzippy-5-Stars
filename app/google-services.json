@@ -1,167 +1,49 @@
 {
   "project_info": {
-    "project_number": "37533452916",
-    "firebase_url": "https://festvid-33316.firebaseio.com",
-    "project_id": "festvid-33316",
-    "storage_bucket": "festvid-33316.appspot.com"
+    "project_number": "138218711767",
+    "project_id": "foodzippy-4bf62",
+    "storage_bucket": "foodzippy-4bf62.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:37533452916:android:e01f739aa080f560af1f21",
-        "android_client_info": {
-          "package_name": "com.best.quiz"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMR2OG4ReUC0cnHkdixMqYobg_-tY7P74"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:37533452916:android:8c4e31ebf8f79af6af1f21",
-        "android_client_info": {
-          "package_name": "com.cscode.fishmeat"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMR2OG4ReUC0cnHkdixMqYobg_-tY7P74"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:37533452916:android:5eeecd4f07dc8a98af1f21",
-        "android_client_info": {
-          "package_name": "com.cscodetech.dailymilk"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "37533452916-p3dm01ffm0dsm6o1v0m0il91rj477r92.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.cscodetech.dailymilk",
-            "certificate_hash": "59c0cf8c2851a41f469cad7f022264ea40189d4f"
-          }
-        },
-        {
-          "client_id": "37533452916-u2k4avqpuuop8tibdo6toc9t2c57upir.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.cscodetech.dailymilk",
-            "certificate_hash": "74d6496eafc6adcbbed940628b3c3c666f75395a"
-          }
-        },
-        {
-          "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMR2OG4ReUC0cnHkdixMqYobg_-tY7P74"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:37533452916:android:27bc43a4bd830a24af1f21",
-        "android_client_info": {
-          "package_name": "com.cscodetech.dailymilkrider"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMR2OG4ReUC0cnHkdixMqYobg_-tY7P74"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:37533452916:android:d311e44d5ad4af92af1f21",
+        "mobilesdk_app_id": "1:138218711767:android:fe2cef9758f71b8dbc1e92",
         "android_client_info": {
           "package_name": "com.cscodetech.eatggy"
         }
       },
       "oauth_client": [
         {
-          "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
+          "client_id": "138218711767-haevmr0d408skhinkigm6l3d6ki3rhb1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.cscodetech.eatggy",
+            "certificate_hash": "5d8be439c992c8b580b5e4a1af33acccc3b28ef7"
+          }
+        },
+        {
+          "client_id": "138218711767-4fhpf7vg1vkagodfhpktq6hebdhsp88t.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyCMR2OG4ReUC0cnHkdixMqYobg_-tY7P74"
+          "current_key": "AIzaSyCNSTbzKXVR5aB5daxcG9zdKo3op6c7h-0"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
+              "client_id": "138218711767-4fhpf7vg1vkagodfhpktq6hebdhsp88t.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "138218711767-cji3tjbpt5sbjr2o7c9rgrcvo9tfli96.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.foodzippy.app"
+              }
             }
           ]
         }
@@ -169,28 +51,67 @@
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:37533452916:android:801f0427c08de9c3af1f21",
+        "mobilesdk_app_id": "1:138218711767:android:78e43315d7189e76bc1e92",
         "android_client_info": {
-          "package_name": "com.cscodetech.freshfastfooddeliveryboy"
+          "package_name": "com.foodzippy.app"
         }
       },
       "oauth_client": [
         {
-          "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
+          "client_id": "138218711767-6ild2f0fv5f4jmoklt4cmv363k8pc033.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.foodzippy.app",
+            "certificate_hash": "96420046802124d30c06bf8c32427c3338da76e4"
+          }
+        },
+        {
+          "client_id": "138218711767-7efilfr7nqmi8s0t3cjenm9s27h4ngkh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.foodzippy.app",
+            "certificate_hash": "68b6cad7ab7ee8666817f06effcd3a5f0474f9fc"
+          }
+        },
+        {
+          "client_id": "138218711767-974d4l27qbki29gngo4boql0gnu7u1p9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.foodzippy.app",
+            "certificate_hash": "f9d7e75748982825d9731f674961ae2abb73b3a1"
+          }
+        },
+        {
+          "client_id": "138218711767-u3hgbdvu9mijh1p8sd4e9ta94ev56ves.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.foodzippy.app",
+            "certificate_hash": "be9f8197b97615411335e34f49569af2d236660c"
+          }
+        },
+        {
+          "client_id": "138218711767-4fhpf7vg1vkagodfhpktq6hebdhsp88t.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyCMR2OG4ReUC0cnHkdixMqYobg_-tY7P74"
+          "current_key": "AIzaSyCNSTbzKXVR5aB5daxcG9zdKo3op6c7h-0"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
+              "client_id": "138218711767-4fhpf7vg1vkagodfhpktq6hebdhsp88t.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "138218711767-cji3tjbpt5sbjr2o7c9rgrcvo9tfli96.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.foodzippy.app"
+              }
             }
           ]
         }
@@ -198,499 +119,35 @@
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:37533452916:android:bb326465c2fea3cdaf1f21",
+        "mobilesdk_app_id": "1:138218711767:android:ac13f9c359331e34bc1e92",
         "android_client_info": {
-          "package_name": "com.cscodetech.partner"
+          "package_name": "com.foodzippy.true_basket"
         }
       },
       "oauth_client": [
         {
-          "client_id": "37533452916-9gkg352gje5msuhauvbqn069lmiar4at.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.cscodetech.partner",
-            "certificate_hash": "fda1a1d85f5b386ff089fa1c5735aedd96752560"
-          }
-        },
-        {
-          "client_id": "37533452916-e4ls9958b3vn1vj15th30u5m4tq0nslo.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.cscodetech.partner",
-            "certificate_hash": "da8ec92048795700240d9e5242985328f90929af"
-          }
-        },
-        {
-          "client_id": "37533452916-efc00b6lm582iqppefo4ibhge1l8jb7e.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.cscodetech.partner",
-            "certificate_hash": "74d6496eafc6adcbbed940628b3c3c666f75395a"
-          }
-        },
-        {
-          "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
+          "client_id": "138218711767-4fhpf7vg1vkagodfhpktq6hebdhsp88t.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyCMR2OG4ReUC0cnHkdixMqYobg_-tY7P74"
+          "current_key": "AIzaSyCNSTbzKXVR5aB5daxcG9zdKo3op6c7h-0"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
+              "client_id": "138218711767-4fhpf7vg1vkagodfhpktq6hebdhsp88t.apps.googleusercontent.com",
               "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:37533452916:android:810c4864ee704db7af1f21",
-        "android_client_info": {
-          "package_name": "com.cscodetech.pharmafast"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "37533452916-b8tkr96etchsmfn8ksvetgpf332m83qf.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.cscodetech.pharmafast",
-            "certificate_hash": "29eb0d9c60ffeb26468abe7f3a6db44ce42d2d96"
-          }
-        },
-        {
-          "client_id": "37533452916-n8qrqhn4hfcpamu04ucslth9p1544chp.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.cscodetech.pharmafast",
-            "certificate_hash": "280b7962ee84dd0e283cb6fffe7d2d2b297d471a"
-          }
-        },
-        {
-          "client_id": "37533452916-s45h8agcelseilf4seritn5196soadc8.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.cscodetech.pharmafast",
-            "certificate_hash": "74d6496eafc6adcbbed940628b3c3c666f75395a"
-          }
-        },
-        {
-          "client_id": "37533452916-t884lpjjf9efibg9gifjifohh5cll9j7.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.cscodetech.pharmafast",
-            "certificate_hash": "24542367c38f45c350088db4e12aed9d3b2396ca"
-          }
-        },
-        {
-          "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMR2OG4ReUC0cnHkdixMqYobg_-tY7P74"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
+            },
             {
-              "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:37533452916:android:e888525b4c820b6eaf1f21",
-        "android_client_info": {
-          "package_name": "com.cscodetech.store"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMR2OG4ReUC0cnHkdixMqYobg_-tY7P74"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:37533452916:android:fda89aef08b92ae2af1f21",
-        "android_client_info": {
-          "package_name": "com.cscodetech.supermarket"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "37533452916-0od9gs3tge96aj6e098cjq0bldojanbs.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.cscodetech.supermarket",
-            "certificate_hash": "6d55813b320eb8f11c1f98a078700a0d696ac39c"
-          }
-        },
-        {
-          "client_id": "37533452916-6q18jbgvhbh7b1131lta1dt8ouhn5kg8.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.cscodetech.supermarket",
-            "certificate_hash": "74d6496eafc6adcbbed940628b3c3c666f75395a"
-          }
-        },
-        {
-          "client_id": "37533452916-735nntkevhuma1i61f3btp14m75vn3bg.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.cscodetech.supermarket",
-            "certificate_hash": "36bb86f3614090acad5f9883730bc59d787c6e0b"
-          }
-        },
-        {
-          "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMR2OG4ReUC0cnHkdixMqYobg_-tY7P74"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:37533452916:android:e60ccf1bb7e3f04daf1f21",
-        "android_client_info": {
-          "package_name": "com.cscodetech.townclap"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "37533452916-imko87gf51s71urm7odmu4gqrlfllpbi.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.cscodetech.townclap",
-            "certificate_hash": "a564042875df59ac272df2a1f305fbe18fe2656d"
-          }
-        },
-        {
-          "client_id": "37533452916-rjesu4v9jh43719i4c6vh54vro3uo95q.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.cscodetech.townclap",
-            "certificate_hash": "99b55b4c21e07e896581c5aa26c25454597bdfc1"
-          }
-        },
-        {
-          "client_id": "37533452916-srkaj4ks6tl94k9niacjsv08cg4fn2nm.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.cscodetech.townclap",
-            "certificate_hash": "74d6496eafc6adcbbed940628b3c3c666f75395a"
-          }
-        },
-        {
-          "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMR2OG4ReUC0cnHkdixMqYobg_-tY7P74"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:37533452916:android:0054fd3fafb0d9dbaf1f21",
-        "android_client_info": {
-          "package_name": "com.festvid.feelthebeats.videolyrics"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMR2OG4ReUC0cnHkdixMqYobg_-tY7P74"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:37533452916:android:8b3f1c9fc1d2bc5daf1f21",
-        "android_client_info": {
-          "package_name": "com.freshfastfood"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "37533452916-3no20hafhe4b5ov600lc9c5sehpi8skv.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.freshfastfood",
-            "certificate_hash": "74d6496eafc6adcbbed940628b3c3c666f75395a"
-          }
-        },
-        {
-          "client_id": "37533452916-cate5taci0nkcufa6af6hgl0vv337e7v.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.freshfastfood",
-            "certificate_hash": "29eb0d9c60ffeb26468abe7f3a6db44ce42d2d96"
-          }
-        },
-        {
-          "client_id": "37533452916-u84fc1cuq7tqgp4ipu1jql4dh2mb7kbi.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.freshfastfood",
-            "certificate_hash": "1ef2a1a70e7d6979d63371ceab83a17eb7fd97f1"
-          }
-        },
-        {
-          "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMR2OG4ReUC0cnHkdixMqYobg_-tY7P74"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:37533452916:android:d8b2a2722d7d31a8af1f21",
-        "android_client_info": {
-          "package_name": "com.freshstock"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "37533452916-071c8nj0sfq1ub3gto8ogeae0rtu3pdl.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.freshstock",
-            "certificate_hash": "48cd301da0d0be8dd18a7ce0286b7c5115c033ce"
-          }
-        },
-        {
-          "client_id": "37533452916-1oe4lh75os58j2i99c9bql3baguuavsn.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.freshstock",
-            "certificate_hash": "29eb0d9c60ffeb26468abe7f3a6db44ce42d2d96"
-          }
-        },
-        {
-          "client_id": "37533452916-lg3cqqgcecj4us02o509gjs76fvvnopu.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.freshstock",
-            "certificate_hash": "c85d6972d9f218cb29aabb8c36e80ac95828f6b5"
-          }
-        },
-        {
-          "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMR2OG4ReUC0cnHkdixMqYobg_-tY7P74"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:37533452916:android:d26e94fa0e7566f5af1f21",
-        "android_client_info": {
-          "package_name": "com.freshstock.deliveryboy"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMR2OG4ReUC0cnHkdixMqYobg_-tY7P74"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:37533452916:android:02876ce5c37448b1af1f21",
-        "android_client_info": {
-          "package_name": "com.grocery.shope"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMR2OG4ReUC0cnHkdixMqYobg_-tY7P74"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:37533452916:android:d5f90b4b7b606d41af1f21",
-        "android_client_info": {
-          "package_name": "com.supermarket.deliveryboy"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMR2OG4ReUC0cnHkdixMqYobg_-tY7P74"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:37533452916:android:d9032f0682265000af1f21",
-        "android_client_info": {
-          "package_name": "com.supermarket.store"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCMR2OG4ReUC0cnHkdixMqYobg_-tY7P74"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "37533452916-hrgl8fc8gf8bslqevr55556b9qmuo4q4.apps.googleusercontent.com",
-              "client_type": 3
+              "client_id": "138218711767-cji3tjbpt5sbjr2o7c9rgrcvo9tfli96.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.foodzippy.app"
+              }
             }
           ]
         }

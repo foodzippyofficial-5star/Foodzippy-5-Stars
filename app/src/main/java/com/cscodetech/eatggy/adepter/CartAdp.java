@@ -9,9 +9,11 @@ import android.widget.TextView;
 
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.cscodetech.eatggy.R;
-import com.cscodetech.eatggy.databinding.ItemCartBinding; // Generated ViewBinding class
+import com.cscodetech.eatggy.databinding.ItemCartBinding;
 import com.cscodetech.eatggy.model.MenuitemDataItem;
+import com.cscodetech.eatggy.retrofit.APIClient;
 import com.cscodetech.eatggy.utiles.Product;
 import com.cscodetech.eatggy.utiles.SessionManager;
 
@@ -28,7 +30,7 @@ public class CartAdp extends RecyclerView.Adapter<CartAdp.MyViewHolder> {
     }
 
     public class MyViewHolder extends RecyclerView.ViewHolder {
-        private final ItemCartBinding binding; // ViewBinding instance
+        private final ItemCartBinding binding;
 
         public MyViewHolder(ItemCartBinding binding) {
             super(binding.getRoot());
@@ -51,24 +53,57 @@ public class CartAdp extends RecyclerView.Adapter<CartAdp.MyViewHolder> {
     @Override
     public void onBindViewHolder(final MyViewHolder holder, int position) {
         MenuitemDataItem dataItem = categoryList.get(position);
-        holder.binding.txtTitle.setText("" + dataItem.getTitle());
+        
+        // Set title with null check
+        String title = dataItem.getTitle();
+        if (title == null || title.isEmpty()) {
+            title = "Item " + (position + 1);
+        }
+        holder.binding.txtTitle.setText(title);
+
+        // Load item image
+        if (dataItem.getItemImg() != null && !dataItem.getItemImg().isEmpty()) {
+            String imageUrl = dataItem.getItemImg();
+            // Add base URL if not a full URL
+            if (!imageUrl.startsWith("http")) {
+                imageUrl = APIClient.baseUrl + "/" + imageUrl;
+            }
+            Glide.with(mContext)
+                .load(imageUrl)
+                .placeholder(R.drawable.test1)
+                .error(R.drawable.test1)
+                .centerCrop()
+                .into(holder.binding.imgItem);
+        } else {
+            holder.binding.imgItem.setImageResource(R.drawable.test1);
+        }
 
         new Product().setJoinPlayrList(holder.binding.lvlCart, dataItem, mContext);
 
-        if (dataItem.getAddonTitel() != null) {
-            holder.binding.txtPextra.setText("" + dataItem.getAddonTitel());
+        if (dataItem.getAddonTitel() != null && !dataItem.getAddonTitel().isEmpty()) {
+            holder.binding.txtPextra.setVisibility(android.view.View.VISIBLE);
+            holder.binding.txtPextra.setText(dataItem.getAddonTitel());
             String[] separated = dataItem.getAddonPrice().split(",");
             int aprice = 0;
             for (String price : separated) {
-                aprice = aprice + Integer.parseInt(price);
+                try {
+                    aprice = aprice + Integer.parseInt(price.trim());
+                } catch (NumberFormatException e) {
+                    // Ignore parsing errors
+                }
             }
             double tdata = dataItem.getPrice() + aprice;
             if (tdata == (long) tdata)
                 holder.binding.txtPrice.setText(sessionManager.getStringData(SessionManager.currency) + String.format("%d", (long) tdata));
             else
-                holder.binding.txtPrice.setText(sessionManager.getStringData(SessionManager.currency) + String.format("%s", tdata));
+                holder.binding.txtPrice.setText(sessionManager.getStringData(SessionManager.currency) + String.format("%.2f", tdata));
         } else {
-            holder.binding.txtPrice.setText(sessionManager.getStringData(SessionManager.currency) + dataItem.getPrice());
+            holder.binding.txtPextra.setVisibility(android.view.View.GONE);
+            double price = dataItem.getPrice();
+            if (price == (long) price)
+                holder.binding.txtPrice.setText(sessionManager.getStringData(SessionManager.currency) + String.format("%d", (long) price));
+            else
+                holder.binding.txtPrice.setText(sessionManager.getStringData(SessionManager.currency) + String.format("%.2f", price));
         }
 
         switch (dataItem.getIsVeg()) {
@@ -79,6 +114,9 @@ public class CartAdp extends RecyclerView.Adapter<CartAdp.MyViewHolder> {
                 holder.binding.txtTitle.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_veg, 0, 0, 0);
                 break;
             case 2:
+                holder.binding.txtTitle.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_veg, 0, 0, 0);
+                break;
+            default:
                 holder.binding.txtTitle.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_veg, 0, 0, 0);
                 break;
         }

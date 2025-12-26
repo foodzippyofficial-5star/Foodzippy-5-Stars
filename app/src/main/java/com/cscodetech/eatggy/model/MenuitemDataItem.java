@@ -34,6 +34,9 @@ public class MenuitemDataItem{
 	@SerializedName("is_veg")
 	private int isVeg;
 
+	@SerializedName("is_subscription")
+	private String isSubscription;
+
 	@SerializedName("addondata")
 	@Expose
 	private List<Addondata> addondata = null;
@@ -113,6 +116,14 @@ public class MenuitemDataItem{
 
 	public void setIsVeg(int isVeg) {
 		this.isVeg = isVeg;
+	}
+
+	public String getIsSubscription() {
+		return isSubscription;
+	}
+
+	public void setIsSubscription(String isSubscription) {
+		this.isSubscription = isSubscription;
 	}
 
 	public void setAddondata(List<Addondata> addondata) {

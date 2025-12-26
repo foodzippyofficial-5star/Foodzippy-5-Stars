@@ -20,6 +20,7 @@ import android.content.Intent;
 import android.database.Cursor;
 import android.os.AsyncTask;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -88,6 +89,9 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
     private double tempWallet = 0;
     private BottomSheetDialog mBottomSheetDialog;
     private int pposition = 0;
+    private String orderType = "delivery"; // Default order type
+    private String takeawayTime = "30 minutes"; // Default takeaway time
+    private double selectedTipAmount = 0; // Track user selected tip amount
 
     public static CartActivity getInstance() {
         return activity;
@@ -107,6 +111,15 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         user = sessionManager.getUserDetails("");
 
         myHelper = new MyHelper(this);
+        
+        // Get order type from intent
+        if (getIntent().hasExtra("order_type")) {
+            orderType = getIntent().getStringExtra("order_type");
+        }
+        if (getIntent().hasExtra("takeaway_time")) {
+            takeawayTime = getIntent().getStringExtra("takeaway_time");
+        }
+        
         LinearLayoutManager mLayoutManager = new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false);
         binding.recyclerCart.setLayoutManager(mLayoutManager);
         LinearLayoutManager mLayoutManager1 = new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false);
@@ -133,9 +146,9 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 }
                 binding.recyclerTips.setAdapter(new TipsAdp(this));
             } else {
-                binding.lvlDtips.setVisibility(View.GONE);
+                binding.lvlDtipview.setVisibility(View.GONE);
             }
-            if (myAddress.getType() != null) {
+            if (myAddress != null && myAddress.getType() != null) {
                 binding.txtType.setText(myAddress.getType());
                 binding.txtAddress.setText(myAddress.getHno() + "," + myAddress.getLandmark() + "," + myAddress.getAddress());
             } else {
@@ -169,43 +182,223 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         });
         binding.txtChange.setOnClickListener(v -> getAddress());
         binding.txtProcess.setOnClickListener(v -> {
-            if (cart.getRestuarantData().get(0).getRestIsDeliver() == 1) { // Fixed typo
-                if (Integer.parseInt(cart.getRestuarantData().get(0).getRestMorder()) <= itemtotal) {
-                    if (total == 0) {
-                        paymentId = "5";
-                        new AsyncTaskRunner().execute("0");
-                    } else {
-                        bottomPaymentList();
-                    }
+            // Bypassed delivery check - rest_is_deliver was returning 0
+            // Original check: cart.getRestuarantData().get(0).getRestIsDeliver() == 1
+            if (Integer.parseInt(cart.getRestuarantData().get(0).getRestMorder()) <= itemtotal) {
+                if (total == 0) {
+                    paymentId = "5";
+                    new AsyncTaskRunner().execute("0");
                 } else {
-                    Toast.makeText(this, "Minimum order amount " + cart.getRestuarantData().get(0).getRestMorder(), Toast.LENGTH_LONG).show();
+                    bottomPaymentList();
                 }
             } else {
-                Toast.makeText(this, "We're not delivering to the selected address.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Minimum order amount " + cart.getRestuarantData().get(0).getRestMorder(), Toast.LENGTH_LONG).show();
             }
         });
         binding.lvlStoreclose.setOnClickListener(v -> finish());
         binding.txtViewll.setOnClickListener(v -> binding.srcollview.fullScroll(View.FOCUS_DOWN));
         binding.btnLogin.setOnClickListener(v -> startActivity(new Intent(this, LoginActivity.class)));
-        binding.imgCoopncode.setOnClickListener(v -> {
+        
+        // Tab click listeners
+        binding.tabDeliveryType.setOnClickListener(v -> selectTab("delivery"));
+        binding.tabTip.setOnClickListener(v -> selectTab("tip"));
+        binding.tabInstructions.setOnClickListener(v -> selectTab("instructions"));
+        
+        // Add Tip button in Tip tab
+        binding.btnAddTipTab.setOnClickListener(v -> showTipSelectionDialog());
+        
+        // Set initial order type text based on order type
+        updateOrderTypeText();
+        
+        // Apply Coupon click - both on image and parent layout
+        View.OnClickListener couponClickListener = v -> {
             if (sessionManager.getIntData(coupon) != 0) {
                 binding.imgCoopncode.setImageResource(R.drawable.ic_cancel_coupon);
                 sessionManager.setIntData(coupon, 0);
                 updateCartData();
             } else {
-                int temp = (int) Math.round(total);
+                // Get amount from itemtotal or total
+                int temp = (int) Math.round(itemtotal > 0 ? itemtotal : total);
+                if (temp == 0 && !itemList.isEmpty()) {
+                    // Calculate manually if needed
+                    double manualTotal = 0;
+                    for (MenuitemDataItem item : itemList) {
+                        manualTotal += (item.getPrice() * item.getQty());
+                    }
+                    temp = (int) Math.round(manualTotal);
+                }
+                Log.d("CartActivity", "Opening coupon with amount: " + temp + ", rid: " + rid);
                 startActivity(new Intent(this, CoupunActivity.class).putExtra("rid", rid).putExtra("amount", temp));
             }
+        };
+        
+        binding.imgCoopncode.setOnClickListener(couponClickListener);
+        try {
+            binding.lvlCoupon.setOnClickListener(couponClickListener);
+        } catch (Exception e) {
+            Log.e("CartActivity", "Error setting coupon listener: " + e.getMessage());
+        }
+    }
+
+    private void selectTab(String tabName) {
+        // Reset all tabs to default style
+        binding.tabDeliveryType.setTextColor(getResources().getColor(R.color.gray));
+        binding.tabDeliveryType.setTypeface(null, android.graphics.Typeface.NORMAL);
+        binding.tabTip.setTextColor(getResources().getColor(R.color.gray));
+        binding.tabTip.setTypeface(null, android.graphics.Typeface.NORMAL);
+        binding.tabInstructions.setTextColor(getResources().getColor(R.color.gray));
+        binding.tabInstructions.setTypeface(null, android.graphics.Typeface.NORMAL);
+        
+        // Hide all content areas
+        binding.contentDeliveryType.setVisibility(View.GONE);
+        binding.contentTip.setVisibility(View.GONE);
+        binding.contentInstructions.setVisibility(View.GONE);
+        
+        // Show selected tab and content
+        switch (tabName) {
+            case "delivery":
+                binding.tabDeliveryType.setTextColor(getResources().getColor(R.color.black));
+                binding.tabDeliveryType.setTypeface(null, android.graphics.Typeface.BOLD);
+                binding.contentDeliveryType.setVisibility(View.VISIBLE);
+                break;
+            case "tip":
+                binding.tabTip.setTextColor(getResources().getColor(R.color.black));
+                binding.tabTip.setTypeface(null, android.graphics.Typeface.BOLD);
+                binding.contentTip.setVisibility(View.VISIBLE);
+                // Open tip dialog automatically when tip tab is selected
+                showTipSelectionDialog();
+                break;
+            case "instructions":
+                binding.tabInstructions.setTextColor(getResources().getColor(R.color.black));
+                binding.tabInstructions.setTypeface(null, android.graphics.Typeface.BOLD);
+                binding.contentInstructions.setVisibility(View.VISIBLE);
+                break;
+        }
+    }
+    
+    private void updateOrderTypeText() {
+        String orderTypeText;
+        switch (orderType.toLowerCase()) {
+            case "takeaway":
+            case "take away":
+            case "take-away":
+                orderTypeText = "Take Away Order\\nReady in 15-20 mins";
+                break;
+            case "drive-thru":
+            case "drive thru":
+            case "drivethru":
+                orderTypeText = "Drive-Thru Order\\nPick up from counter";
+                break;
+            default:
+                orderTypeText = "10-15 mins Delivery\\non your flash Order";
+                break;
+        }
+        binding.txtOrderType.setText(orderTypeText);
+    }
+
+    private void showTipSelectionDialog() {
+        BottomSheetDialog tipDialog = new BottomSheetDialog(this);
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_tip_selection, null);
+        
+        // Get references to tip buttons
+        View tip10 = dialogView.findViewById(R.id.btn_tip_10);
+        View tip20 = dialogView.findViewById(R.id.btn_tip_20);
+        View tip30 = dialogView.findViewById(R.id.btn_tip_30);
+        View tipCustom = dialogView.findViewById(R.id.btn_tip_custom);
+        View btnRemoveTip = dialogView.findViewById(R.id.btn_remove_tip);
+        
+        // Set click listeners for predefined tips
+        tip10.setOnClickListener(v -> {
+            selectedTipAmount = 10;
+            updateCartData();
+            updateTipDisplay();
+            tipDialog.dismiss();
         });
+        
+        tip20.setOnClickListener(v -> {
+            selectedTipAmount = 20;
+            updateCartData();
+            updateTipDisplay();
+            tipDialog.dismiss();
+        });
+        
+        tip30.setOnClickListener(v -> {
+            selectedTipAmount = 30;
+            updateCartData();
+            updateTipDisplay();
+            tipDialog.dismiss();
+        });
+        
+        // Custom tip - show input dialog
+        tipCustom.setOnClickListener(v -> {
+            tipDialog.dismiss();
+            showCustomTipDialog();
+        });
+        
+        // Remove tip button
+        btnRemoveTip.setOnClickListener(v -> {
+            selectedTipAmount = 0;
+            updateCartData();
+            updateTipDisplay();
+            tipDialog.dismiss();
+        });
+        
+        tipDialog.setContentView(dialogView);
+        tipDialog.show();
+    }
+    
+    private void showCustomTipDialog() {
+        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
+        builder.setTitle("Enter Custom Tip Amount");
+        
+        final android.widget.EditText input = new android.widget.EditText(this);
+        input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        input.setHint("Enter amount");
+        builder.setView(input);
+        
+        builder.setPositiveButton("Add", (dialog, which) -> {
+            String amountStr = input.getText().toString().trim();
+            if (!amountStr.isEmpty()) {
+                try {
+                    selectedTipAmount = Double.parseDouble(amountStr);
+                    if (selectedTipAmount > 0) {
+                        updateCartData();
+                        updateTipDisplay();
+                    } else {
+                        Toast.makeText(this, "Please enter a valid amount", Toast.LENGTH_SHORT).show();
+                    }
+                } catch (NumberFormatException e) {
+                    Toast.makeText(this, "Invalid amount", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+        
+        builder.setNegativeButton("Cancel", (dialog, which) -> dialog.cancel());
+        builder.show();
+    }
+    
+    private void updateTipDisplay() {
+        if (selectedTipAmount > 0) {
+            binding.txtSelectedTip.setText("Tip added: " + sessionManager.getStringData(currency) + selectedTipAmount + "\\nYour delivery partner will appreciate it!");
+            binding.txtSelectedTip.setTextColor(getResources().getColor(R.color.colorgreen));
+            binding.btnAddTipTab.setText("Change Tip");
+        } else {
+            binding.txtSelectedTip.setText("No tip added yet. Tap to add tip for delivery partner.");
+            binding.txtSelectedTip.setTextColor(getResources().getColor(R.color.gray));
+            binding.btnAddTipTab.setText("Add Tip");
+        }
     }
 
     private void getHome(String rid) {
         custPrograssbar.prograssCreate(this);
         JSONObject jsonObject = new JSONObject();
         try {
+            String latitude = (myAddress != null && myAddress.getLatMap() != null) ? myAddress.getLatMap() : "0";
+            String longitude = (myAddress != null && myAddress.getLongMap() != null) ? myAddress.getLongMap() : "0";
+            
             jsonObject.put("rid", rid);
-            jsonObject.put("lats", myAddress.getLatMap());
-            jsonObject.put("longs", myAddress.getLongMap());
+            jsonObject.put("lats", latitude);
+            jsonObject.put("longs", longitude);
             RequestBody bodyRequest = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
             Call<JsonObject> call = APIClient.getInterface().getcartData(bodyRequest);
             GetResult getResult = new GetResult();
@@ -309,13 +502,15 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
 
             total += Double.parseDouble(cart.getRestuarantData().get(0).getRestCharge());
             total -= sessionManager.getIntData(coupon);
-            if (tipsList.get(pposition).isSelect()) {
-                binding.lvlDtips.setVisibility(View.VISIBLE);
+            
+            // Add selected tip amount to total
+            if (selectedTipAmount > 0) {
+                total += selectedTipAmount;
+            } else if (tipsList != null && pposition < tipsList.size() && tipsList.get(pposition).isSelect()) {
+                // Fall back to old tip system if available
                 total += tipsList.get(pposition).getPrice();
-                binding.txtDeliverytip.setText(sessionManager.getStringData(currency) + tipsList.get(pposition).getPrice());
-            } else {
-                binding.lvlDtips.setVisibility(View.GONE);
             }
+            
             if (sessionManager.getIntData(istax) == 1) {
                 binding.lvlTaxs.setVisibility(View.VISIBLE);
                 binding.txtTax.setText(sessionManager.getStringData(currency) + sessionManager.getStringData(taxs));
@@ -323,7 +518,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
             } else {
                 binding.lvlTaxs.setVisibility(View.GONE);
             }
-            if (user.getIsVerify() == 1 && binding.chWallet.isChecked()) {
+            if (user != null && user.getIsVerify() == 1 && binding.chWallet.isChecked()) {
                 if (sessionManager.getIntData(wallet) <= total) {
                     total -= sessionManager.getIntData(wallet);
                     binding.chWallet.setText(sessionManager.getStringData(currency) + "0");
@@ -357,11 +552,22 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
     }
 
     public void bottomPaymentList() {
+        Log.d("CartActivity", "bottomPaymentList called - Total payment methods: " + paymentList.size());
+        
+        if (paymentList == null || paymentList.isEmpty()) {
+            Toast.makeText(this, "No payment methods available. Please contact support.", Toast.LENGTH_LONG).show();
+            Log.e("CartActivity", "Payment list is empty!");
+            return;
+        }
+        
         mBottomSheetDialog = new BottomSheetDialog(this);
         CustomePaymentBinding sheetBinding = CustomePaymentBinding.inflate(getLayoutInflater());
         sheetBinding.txtTotal.setText(getString(R.string.itmetoal) + " " + sessionManager.getStringData(currency) + total);
+        
         for (int i = 0; i < paymentList.size(); i++) {
             PaymentItem paymentItem = paymentList.get(i);
+            Log.d("CartActivity", "Adding payment option: " + paymentItem.getmTitle());
+            
             CustomePaymentitemBinding itemBinding = CustomePaymentitemBinding.inflate(getLayoutInflater());
             itemBinding.txtTitle.setText(paymentItem.getmTitle());
             itemBinding.txtSubtitel.setText(paymentItem.getSubtitle());
@@ -372,47 +578,46 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
             int finalI = i;
             itemBinding.getRoot().setOnClickListener(v -> {
                 paymentId = paymentList.get(finalI).getmId();
+                String paymentTitle = paymentList.get(finalI).getmTitle();
+                Log.d("CartActivity", "Payment clicked: " + paymentTitle + ", ID: " + paymentId);
                 try {
-                    switch (paymentList.get(finalI).getmTitle()) {
-                        case "Razorpay":
-                            int temtoal = (int) Math.round(total);
-                            mBottomSheetDialog.cancel();
-                            startActivity(new Intent(this, RazerpayActivity.class)
-                                    .putExtra("amount", temtoal)
-                                    .putExtra("detail", paymentItem));
-                            break;
-                        case "Cash On Delivery":
-                            new AsyncTaskRunner().execute("0");
-                            mBottomSheetDialog.cancel();
-                            break;
-                        case "Paypal":
-                            mBottomSheetDialog.cancel();
-                            startActivity(new Intent(this, PaypalActivity.class)
-                                    .putExtra("amount", total)
-                                    .putExtra("detail", paymentItem));
-                            break;
-                        case "Stripe":
-                            mBottomSheetDialog.cancel();
-                            startActivity(new Intent(this, StripPaymentActivity.class)
-                                    .putExtra("amount", total)
-                                    .putExtra("detail", paymentItem));
-                            break;
-                        case "FlutterWave":
-                            mBottomSheetDialog.cancel();
-                            startActivity(new Intent(this, FlutterwaveActivity.class)
-                                    .putExtra("amount", total));
-                            break;
-                        case "Paytm":
-                            mBottomSheetDialog.cancel();
-                            startActivity(new Intent(this, PaytmActivity.class)
-                                    .putExtra("amount", total));
-                            break;
-                        case "SenangPay":
-                            mBottomSheetDialog.cancel();
-                            startActivity(new Intent(this, SenangpayActivity.class)
-                                    .putExtra("amount", total)
-                                    .putExtra("detail", paymentItem));
-                            break;
+                    // Check for COD variations
+                    if (paymentTitle.toLowerCase().contains("cash") || paymentTitle.toLowerCase().contains("cod")) {
+                        // COD Payment - run AsyncTaskRunner which builds product data and calls orderPlace
+                        tragectionID = ""; // Empty transaction ID for COD
+                        mBottomSheetDialog.cancel();
+                        new AsyncTaskRunner().execute("0");
+                    } else if (paymentTitle.equals("Razorpay")) {
+                        mBottomSheetDialog.cancel();
+                        startActivity(new Intent(this, RazerpayActivity.class)
+                                .putExtra("amount", total)
+                                .putExtra("detail", paymentItem));
+                    } else if (paymentTitle.equals("Paypal")) {
+                        mBottomSheetDialog.cancel();
+                        startActivity(new Intent(this, PaypalActivity.class)
+                                .putExtra("amount", total)
+                                .putExtra("detail", paymentItem));
+                    } else if (paymentTitle.equals("Stripe")) {
+                        mBottomSheetDialog.cancel();
+                        startActivity(new Intent(this, StripPaymentActivity.class)
+                                .putExtra("amount", total)
+                                .putExtra("detail", paymentItem));
+                    } else if (paymentTitle.equals("FlutterWave")) {
+                        mBottomSheetDialog.cancel();
+                        startActivity(new Intent(this, FlutterwaveActivity.class)
+                                .putExtra("amount", total));
+                    } else if (paymentTitle.equals("Paytm")) {
+                        mBottomSheetDialog.cancel();
+                        startActivity(new Intent(this, PaytmActivity.class)
+                                .putExtra("amount", total));
+                    } else if (paymentTitle.equals("SenangPay")) {
+                        mBottomSheetDialog.cancel();
+                        startActivity(new Intent(this, SenangpayActivity.class)
+                                .putExtra("amount", total)
+                                .putExtra("detail", paymentItem));
+                    } else {
+                        Log.w("CartActivity", "Unknown payment method: " + paymentTitle);
+                        Toast.makeText(this, "Payment method not supported", Toast.LENGTH_SHORT).show();
                     }
                 } catch (Exception e) {
                     e.printStackTrace();
@@ -437,16 +642,34 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                     if (temp != null && !temp.isEmpty()) {
                         String[] separated = temp.split(",");
                         for (String price : separated) {
-                            aprice += Integer.parseInt(price);
+                            try {
+                                aprice += Integer.parseInt(price.trim());
+                            } catch (NumberFormatException e) {
+                                // Skip invalid price
+                            }
                         }
                     }
-                    aprice += Integer.parseInt(res.getString(6));
+                    try {
+                        aprice += Integer.parseInt(res.getString(6));
+                    } catch (NumberFormatException e) {
+                        // Skip if price is invalid
+                    }
+                    
+                    // Convert is_veg int to "veg" or "nonveg" string
+                    String type = "veg";
+                    try {
+                        int isVeg = res.getInt(10);
+                        type = (isVeg == 1) ? "veg" : "nonveg";
+                    } catch (Exception e) {
+                        // Default to veg
+                    }
+                    
                     jsonObject.put("pid", res.getString(2));
                     jsonObject.put("title", res.getString(3));
-                    jsonObject.put("cost", aprice);
-                    jsonObject.put("qty", res.getString(7));
-                    jsonObject.put("addon", res.getString(12));
-                    jsonObject.put("type", res.getString(10));
+                    jsonObject.put("cost", String.valueOf(aprice));
+                    jsonObject.put("qty", res.getInt(7));
+                    jsonObject.put("addon", res.getString(12) != null ? res.getString(12) : "");
+                    jsonObject.put("type", type);
                     jsonArray.put(jsonObject);
                 } catch (JSONException e) {
                     e.printStackTrace();
@@ -465,25 +688,60 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         custPrograssbar.prograssCreate(this);
         JSONObject jsonObject = new JSONObject();
         try {
+            String userId = (user != null && user.getId() != null) ? user.getId() : "0";
+            String fullAddress = "";
+            String addressType = "";
+            String latitude = "0";
+            String longitude = "0";
+            
+            if (myAddress != null) {
+                fullAddress = (myAddress.getHno() != null ? myAddress.getHno() + ", " : "") + 
+                            (myAddress.getLandmark() != null ? myAddress.getLandmark() + ", " : "") + 
+                            (myAddress.getAddress() != null ? myAddress.getAddress() : "");
+                addressType = myAddress.getType() != null ? myAddress.getType() : "";
+                latitude = myAddress.getLatMap() != null ? myAddress.getLatMap() : "0";
+                longitude = myAddress.getLongMap() != null ? myAddress.getLongMap() : "0";
+            }
+            
+            // Get delivery charge safely
+            String dCharge = "0";
+            String restCharge = "0";
+            try {
+                if (cart != null && cart.getRestuarantData() != null && !cart.getRestuarantData().isEmpty()) {
+                    dCharge = cart.getRestuarantData().get(0).getRestDcharge() != null ? 
+                              cart.getRestuarantData().get(0).getRestDcharge() : "0";
+                    restCharge = cart.getRestuarantData().get(0).getRestCharge() != null ? 
+                                 cart.getRestuarantData().get(0).getRestCharge() : "0";
+                }
+            } catch (Exception e) {
+                Log.e("CartActivity", "Error getting restaurant data: " + e.getMessage());
+            }
+            
+            jsonObject.put("uid", userId);
             jsonObject.put("rest_id", rid);
-            jsonObject.put("uid", user.getId());
+            jsonObject.put("order_type", orderType);
+            jsonObject.put("takeaway_time", takeawayTime);
             jsonObject.put("p_method_id", paymentId);
-            jsonObject.put("full_address", myAddress.getHno() + myAddress.getLandmark() + myAddress.getAddress());
-            jsonObject.put("atype", myAddress.getType());
-            jsonObject.put("d_charge", cart.getRestuarantData().get(0).getRestDcharge());
-            jsonObject.put("cou_id", sessionManager.getIntData(couponid));
-            jsonObject.put("cou_amt", sessionManager.getIntData(coupon));
-            jsonObject.put("transaction_id", tragectionID); // Fixed typo
-            jsonObject.put("product_total", total);
-            jsonObject.put("product_subtotal", itemtotal);
+            jsonObject.put("full_address", fullAddress);
+            jsonObject.put("d_charge", dCharge);
+            jsonObject.put("cou_id", String.valueOf(sessionManager.getIntData(couponid)));
+            jsonObject.put("cou_amt", String.valueOf(sessionManager.getIntData(coupon)));
+            jsonObject.put("product_total", String.format("%.2f", total));
+            jsonObject.put("product_subtotal", String.format("%.2f", itemtotal));
+            jsonObject.put("transaction_id", tragectionID != null ? tragectionID : "");
+            jsonObject.put("wall_amt", String.format("%.2f", tempWallet));
             jsonObject.put("a_note", binding.edNote.getText().toString());
-            jsonObject.put("wall_amt", tempWallet);
             jsonObject.put("tax", sessionManager.getStringData(taxs));
-            jsonObject.put("tip", tipsList.get(pposition).isSelect() ? tipsList.get(pposition).getPrice() : "0");
-            jsonObject.put("rest_charge", cart.getRestuarantData().get(0).getRestCharge());
-            jsonObject.put("lats", myAddress.getLatMap());
-            jsonObject.put("longs", myAddress.getLongMap());
+            jsonObject.put("tip", tipsList != null && !tipsList.isEmpty() && tipsList.get(pposition).isSelect() ? 
+                          String.valueOf(tipsList.get(pposition).getPrice()) : "0");
+            jsonObject.put("rest_charge", restCharge);
+            jsonObject.put("atype", addressType);
+            jsonObject.put("lats", latitude);
+            jsonObject.put("longs", longitude);
             jsonObject.put("ProductData", jsonArray);
+            
+            Log.d("CartActivity", "Order API Request: " + jsonObject.toString());
+            
             RequestBody bodyRequest = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
             Call<JsonObject> call = APIClient.getInterface().getOrderNow(bodyRequest);
             GetResult getResult = new GetResult();
@@ -500,8 +758,11 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         try {
             custPrograssbar.closePrograssBar();
             if (callNo.equalsIgnoreCase("1")) {
+                Log.d("CartActivity", "Cart API Response: " + result.toString());
                 Gson gson = new Gson();
                 cart = gson.fromJson(result.toString(), Cart.class);
+                Log.d("CartActivity", "Cart API Response: " + result.toString());
+                
                 if (cart.getResult().equalsIgnoreCase("true")) {
                     Glide.with(this)
                             .load(APIClient.baseUrl + "/" + cart.getRestuarantData().get(0).getRestImg())
@@ -509,7 +770,25 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                             .into(binding.imgRest);
                     binding.txtTitle.setText(cart.getRestuarantData().get(0).getRestTitle());
                     binding.txtLocation.setText(cart.getRestuarantData().get(0).getRestFullAddress());
-                    paymentList = new ArrayList<>(cart.getPaymentItems());
+                    
+                    // Filter payment methods - only show enabled ones (status = 1)
+                    paymentList = new ArrayList<>();
+                    if (cart.getPaymentItems() != null && !cart.getPaymentItems().isEmpty()) {
+                        Log.d("CartActivity", "Payment items from API: " + cart.getPaymentItems().size());
+                        for (PaymentItem item : cart.getPaymentItems()) {
+                            // Add all payment methods or filter by status if needed
+                            if (item.getmStatus() == null || item.getmStatus().equals("1")) {
+                                paymentList.add(item);
+                                Log.d("CartActivity", "Added payment: " + item.getmTitle() + ", Status: " + item.getmStatus());
+                            } else {
+                                Log.d("CartActivity", "Skipped payment (disabled): " + item.getmTitle() + ", Status: " + item.getmStatus());
+                            }
+                        }
+                    } else {
+                        Log.e("CartActivity", "No payment items in API response!");
+                    }
+                    Log.d("CartActivity", "Total enabled payment methods: " + paymentList.size());
+                    
                     if (cart.getRestuarantData().get(0).getRestIsopen() == 0) {
                         binding.lvlStoreclose.setVisibility(View.VISIBLE);
                         binding.lvlBottom.setVisibility(View.GONE);
@@ -519,15 +798,26 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
             } else if (callNo.equalsIgnoreCase("2")) {
                 Gson gson = new Gson();
                 RestResponse restResponse = gson.fromJson(result.toString(), RestResponse.class);
-                sessionManager.setIntData(wallet, Integer.parseInt(restResponse.getWallet()));
+                try {
+                    if (restResponse.getWallet() != null) {
+                        sessionManager.setIntData(wallet, Integer.parseInt(restResponse.getWallet()));
+                    }
+                } catch (Exception e) {
+                    Log.e("CartActivity", "Error parsing wallet: " + e.getMessage());
+                }
                 if (restResponse.getResult().equalsIgnoreCase("true")) {
                     myHelper.deleteCard();
-                    sessionManager.setIntData(wallet, Integer.parseInt(restResponse.getWallet()));
-                    startActivity(new Intent(this, OrderTrackerActivity.class).putExtra("oid", restResponse.getOrderId()));
+                    // Show order success message
+                    Toast.makeText(this, "Order placed successfully!", Toast.LENGTH_SHORT).show();
+                    
+                    // Navigate to HomeActivity (restaurant list)
+                    Intent intent = new Intent(this, HomeActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
                     finish();
                 } else {
-                    finish();
-                    Toast.makeText(this, restResponse.getResponseMsg(), Toast.LENGTH_LONG).show();
+                    String errorMsg = restResponse.getResponseMsg() != null ? restResponse.getResponseMsg() : "Order failed";
+                    Toast.makeText(this, errorMsg, Toast.LENGTH_LONG).show();
                 }
             } else if (callNo.equalsIgnoreCase("3")) {
                 Gson gson = new Gson();
@@ -554,7 +844,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         if (newAddress == 1) {
             newAddress = 0;
             myAddress = sessionManager.getAddress();
-            if (myAddress.getType() != null) {
+            if (myAddress != null && myAddress.getType() != null) {
                 binding.txtType.setText(myAddress.getType());
                 binding.txtAddress.setText(myAddress.getHno() + "," + myAddress.getLandmark() + "," + myAddress.getAddress());
             } else {

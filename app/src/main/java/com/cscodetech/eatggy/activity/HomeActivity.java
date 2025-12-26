@@ -150,6 +150,7 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
             if (!manager.isProviderEnabled(LocationManager.GPS_PROVIDER) && Utility.hasGPSDevice(this)) {
                 Utility.enableLoc(this);
                 mBottomSheetDialog.cancel();
+                
             }
         });
 

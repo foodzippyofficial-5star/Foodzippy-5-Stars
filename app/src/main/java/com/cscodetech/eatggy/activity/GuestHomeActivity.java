@@ -38,9 +38,11 @@ public class GuestHomeActivity extends AppCompatActivity {
                     startActivity(new Intent(GuestHomeActivity.this, HomeActivity.class));
                     return true;
                 } else if (itemId == R.id.nav_dine_in) {
-                    fragment = new GuestHomeFragment(); // Can be replaced with DineInFragment
+                    // Open the DineInActivity when the Dine-in tab is tapped
+                    startActivity(new Intent(GuestHomeActivity.this, DineInActivity.class));
+                    return true;
                 } else if (itemId == R.id.nav_zippy) {
-                    fragment = new GuestHomeFragment(); // Can be replaced with ZippyFragment
+                    fragment = new GuestHomeFragment(); // Can be replaced withZippyFragment
                 } else if (itemId == R.id.nav_takeaway) {
                     // Open the TakeawayActivity when the Takeaway tab is tapped
                     startActivity(new Intent(GuestHomeActivity.this, TakeawayActivity.class));
@@ -54,10 +56,7 @@ public class GuestHomeActivity extends AppCompatActivity {
 
     private boolean loadFragment(Fragment fragment) {
         if (fragment != null) {
-            getSupportFragmentManager()
-                    .beginTransaction()
-                    .replace(R.id.fragment_container, fragment)
-                    .commit();
+            getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, fragment).commit();
             return true;
         }
         return false;

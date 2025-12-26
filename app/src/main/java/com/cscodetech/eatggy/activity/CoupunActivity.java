@@ -13,7 +13,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 
 import com.cscodetech.eatggy.R;
 import com.cscodetech.eatggy.adepter.CouponAdpOne;
-import com.cscodetech.eatggy.databinding.ActivityCoupunBinding; // Generated ViewBinding class
+import com.cscodetech.eatggy.databinding.ActivityCoupunBinding;
 import com.cscodetech.eatggy.model.Coupon;
 import com.cscodetech.eatggy.model.CouponItem;
 import com.cscodetech.eatggy.model.RestResponse;
@@ -28,12 +28,15 @@ import com.google.gson.JsonObject;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
 import retrofit2.Call;
 
 public class CoupunActivity extends BaseActivity implements GetResult.MyListener, CouponAdpOne.RecyclerTouchListener {
-    private ActivityCoupunBinding binding; // ViewBinding instance
+    private ActivityCoupunBinding binding;
     User user;
     SessionManager sessionManager;
     int amount = 0;
@@ -52,10 +55,66 @@ public class CoupunActivity extends BaseActivity implements GetResult.MyListener
         user = sessionManager.getUserDetails("");
         binding.recyclerView.setLayoutManager(new GridLayoutManager(this, 1));
         binding.recyclerView.setItemAnimator(new DefaultItemAnimator());
-        getCoupuns();
+        
+        // Display cart amount
+        binding.txtCartAmount.setText("Your Cart: " + sessionManager.getStringData(SessionManager.currency) + amount);
+        
+        // Load static coupon data
+        loadStaticCoupons();
 
         // Set click listener for img_back
         binding.imgBack.setOnClickListener(v -> finish());
+        
+        // Set click listener for apply button
+        binding.btnApply.setOnClickListener(v -> {
+            String couponCode = binding.edCouponCode.getText().toString().trim();
+            if (!couponCode.isEmpty()) {
+                Toast.makeText(this, "Please select a coupon from the list", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "Please enter a coupon code", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void loadStaticCoupons() {
+        List<CouponItem> couponList = new ArrayList<>();
+        
+        // Create static coupon 1
+        CouponItem coupon1 = new CouponItem();
+        coupon1.setId("1");
+        coupon1.setCouponCode("ZIPPYIT");
+        coupon1.setCouponTitle("ZIPPYIT");
+        coupon1.setSubtitle("Add 199 more to avail this offer\nGet 40% off");
+        coupon1.setCDesc("Use code ZIPPYIT & get 40% off on orders above 199. Maximum discount: 80");
+        coupon1.setCValue("80");
+        coupon1.setMinAmt(199);
+        couponList.add(coupon1);
+        
+        // Create static coupon 2
+        CouponItem coupon2 = new CouponItem();
+        coupon2.setId("2");
+        coupon2.setCouponCode("ZIPPYIT");
+        coupon2.setCouponTitle("ZIPPYIT");
+        coupon2.setSubtitle("Add 199 more to avail this offer\nGet 40% off");
+        coupon2.setCDesc("Use code ZIPPYIT & get 40% off on orders above 199. Maximum discount: 80");
+        coupon2.setCValue("80");
+        coupon2.setMinAmt(199);
+        couponList.add(coupon2);
+        
+        // Create static coupon 3
+        CouponItem coupon3 = new CouponItem();
+        coupon3.setId("3");
+        coupon3.setCouponCode("ZIPPYIT");
+        coupon3.setCouponTitle("ZIPPYIT");
+        coupon3.setSubtitle("Add 199 more to avail this offer\nGet 40% off");
+        coupon3.setCDesc("Use code ZIPPYIT & get 40% off on orders above 199. Maximum discount: 80");
+        coupon3.setCValue("80");
+        coupon3.setMinAmt(199);
+        couponList.add(coupon3);
+        
+        // Set adapter with static data
+        CouponAdpOne couponAdp = new CouponAdpOne(this, couponList, this, amount);
+        binding.recyclerView.setAdapter(couponAdp);
     }
 
     private void getCoupuns() {

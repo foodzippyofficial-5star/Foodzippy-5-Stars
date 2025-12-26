@@ -1,5 +1,7 @@
 package com.cscodetech.eatggy.model;
 
+import java.util.List;
+
 public class SubscriptionMeal {
     private String id;
     private String name;
@@ -9,6 +11,9 @@ public class SubscriptionMeal {
     private String day;
     private String mealType;
     private boolean isSelected;
+    private boolean isVeg;
+    private List<Addondata> addondata;
+    private List<AddonItem> selectedAddons;
 
     public SubscriptionMeal(String id, String name, String description, String price, String image, String day, String mealType) {
         this.id = id;
@@ -19,6 +24,7 @@ public class SubscriptionMeal {
         this.day = day;
         this.mealType = mealType;
         this.isSelected = false;
+        this.isVeg = true; // Default to veg
     }
 
     public String getId() {
@@ -55,5 +61,33 @@ public class SubscriptionMeal {
 
     public void setSelected(boolean selected) {
         isSelected = selected;
+    }
+    
+    public boolean isVeg() {
+        return isVeg;
+    }
+    
+    public void setVeg(boolean veg) {
+        isVeg = veg;
+    }
+    
+    public List<Addondata> getAddondata() {
+        return addondata;
+    }
+    
+    public void setAddondata(List<Addondata> addondata) {
+        this.addondata = addondata;
+    }
+    
+    public List<AddonItem> getSelectedAddons() {
+        return selectedAddons;
+    }
+    
+    public void setSelectedAddons(List<AddonItem> selectedAddons) {
+        this.selectedAddons = selectedAddons;
+    }
+    
+    public boolean hasAddons() {
+        return addondata != null && !addondata.isEmpty();
     }
 }

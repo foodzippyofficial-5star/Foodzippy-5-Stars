@@ -114,4 +114,28 @@ public interface UserService {
 
     @POST(APIClient.APPEND_URL + "send_otp.php")
     Call<JsonObject> send_otp(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_services_banner.php")
+    Call<JsonObject> getServicesBanner(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_banner_api.php")
+    Call<JsonObject> getHomeBanners();
+
+    @POST(APIClient.APPEND_URL + "e_user_profile.php")
+    Call<JsonObject> getUserProfile(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_subscription_plans.php")
+    Call<JsonObject> getSubscriptionPlans(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_subscription_order.php")
+    Call<JsonObject> createSubscriptionOrder(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_user_subscription.php")
+    Call<JsonObject> getUserSubscriptions(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_skip_meal.php")
+    Call<JsonObject> skipMeal(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_request_holiday.php")
+    Call<JsonObject> requestHoliday(@Body RequestBody requestBody);
 }

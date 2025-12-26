@@ -87,20 +87,6 @@
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
-            <!-- Guest Button -->
-            <TextView
-                android:id="@+id/btn_guest"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/rounded_button_outline"
-                android:fontFamily="@font/gilroybold"
-                android:gravity="center"
-                android:text="Continue as Guest"
-                android:textColor="#E23744"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -111,6 +97,29 @@
                 android:textSize="11sp"
                 android:gravity="center"
                 android:fontFamily="@font/gilroyregular" />
+
+            <!-- Create Account Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="15dp"
+                android:text="Don't have an account?"
+                android:textColor="@color/black"
+                android:textSize="13sp"
+                android:fontFamily="@font/gilroyregular" />
+
+            <TextView
+                android:id="@+id/btn_create_account"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="5dp"
+                android:text="Create Account"
+                android:textColor="#E23744"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:fontFamily="@font/gilroybold" />
 
         </LinearLayout>
     </androidx.cardview.widget.CardView>

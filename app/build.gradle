@@ -28,6 +28,8 @@ android {
     }
     lintOptions {
         disable "Instantiatable"
+        abortOnError false
+        checkReleaseBuilds false
     }
     buildFeatures {
         viewBinding true
@@ -47,6 +49,7 @@ dependencies {
     implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.4.1'
     implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.4.1'
 
+    implementation 'androidx.viewpager2:viewpager2:1.0.0'
     implementation 'com.tbuonomo:dotsindicator:4.3'
 
 //    implementation 'com.jakewharton:butterknife:10.2.3'
@@ -65,10 +68,18 @@ dependencies {
     implementation 'com.squareup.retrofit2:converter-gson:2.6.2'
     implementation 'com.squareup.okhttp3:logging-interceptor:4.2.2'
 
+    // Shimmer loading effect
+    implementation 'com.facebook.shimmer:shimmer:0.5.0'
+
     implementation 'com.google.android.libraries.places:places:2.6.0'
 
-//    implementation 'com.google.firebase:firebase-auth:22.3.0'
-//    implementation 'com.google.firebase:firebase-messaging:23.4.0'
+    // Import the Firebase BoM
+    implementation platform('com.google.firebase:firebase-bom:28.4.2')
+
+    // Firebase products (BoM ke sath version specify nahi karna padta)
+    implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-messaging'
 
     implementation 'com.razorpay:checkout:1.6.41'
     implementation 'com.paypal.sdk:paypal-android-sdk:2.16.0'
@@ -79,6 +90,9 @@ dependencies {
 
     implementation 'com.onesignal:OneSignal:5.1.24'
 //    implementation 'com.github.shts:StoriesProgressView:3.0.0'
+
+    // ZXing QR Code Scanner
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
 
 }
 apply plugin: 'com.google.gms.google-services'

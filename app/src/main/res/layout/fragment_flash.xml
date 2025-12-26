@@ -16,10 +16,27 @@
             android:layout_width="match_parent"
             android:layout_height="220dp">
 
+            <ImageView
+                android:id="@+id/img_flash_banner"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+
             <VideoView
                 android:id="@+id/video_flash_header"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+                android:layout_height="match_parent"
+                android:visibility="gone" />
+
+            <ProgressBar
+                android:id="@+id/flash_banner_loader"
+                style="@android:style/Widget.ProgressBar.Large"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:indeterminate="true"
+                android:visibility="visible" />
         </FrameLayout>
 
         <LinearLayout
@@ -49,6 +66,7 @@
 
                 <!-- Brand item 1 (Burger Farm) -->
                 <LinearLayout
+                    android:id="@+id/brand_item_1"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_columnWeight="1"
@@ -73,6 +91,7 @@
 
                 <!-- Brand item 2 -->
                 <LinearLayout
+                    android:id="@+id/brand_item_2"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_columnWeight="1"
@@ -97,6 +116,7 @@
 
                 <!-- Brand item 3 -->
                 <LinearLayout
+                    android:id="@+id/brand_item_3"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_columnWeight="1"
@@ -121,6 +141,7 @@
 
                 <!-- Brand item 4 -->
                 <LinearLayout
+                    android:id="@+id/brand_item_4"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_columnWeight="1"
@@ -145,6 +166,7 @@
 
                 <!-- Second row sample items -->
                 <LinearLayout
+                    android:id="@+id/brand_item_5"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_columnWeight="1"
@@ -168,6 +190,7 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/brand_item_6"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_columnWeight="1"
@@ -188,9 +211,10 @@
                         android:textSize="12sp"
                         android:textColor="@color/black"
                         android:layout_marginTop="6dp" />
-                </LinearLayout>
+                </LinearLayout>ImageView
 
                 <LinearLayout
+                    android:id="@+id/brand_item_7"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_columnWeight="1"
@@ -214,6 +238,7 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/brand_item_8"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_columnWeight="1"

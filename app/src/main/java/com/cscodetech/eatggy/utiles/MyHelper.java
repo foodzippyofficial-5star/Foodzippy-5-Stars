@@ -90,6 +90,11 @@ public class MyHelper extends SQLiteOpenHelper {
 
     public boolean insertData(MenuitemDataItem rModel) {
 
+        Log.d("MyHelper", "=== insertData called ===");
+        Log.d("MyHelper", "Item Title: " + rModel.getTitle());
+        Log.d("MyHelper", "Item ID: " + rModel.getId());
+        Log.d("MyHelper", "Restaurant ID: " + rModel.getRid());
+
         int isV = isStore(rModel.getRid());
         if (isV != 0 && isV != Integer.parseInt(rModel.getRid())) {
             AlertDialog myQuittingDialogBox = new AlertDialog.Builder(contextA)
@@ -112,11 +117,13 @@ public class MyHelper extends SQLiteOpenHelper {
 
         } else {
             if (getID(rModel.getId()) == -1) {
+                Log.d("MyHelper", "Inserting new item into database");
                 SQLiteDatabase db = this.getWritableDatabase();
                 ContentValues contentValues = new ContentValues();
                 contentValues.put(ICOL_2, rModel.getRid());
                 contentValues.put(ICOL_3, rModel.getId());
                 contentValues.put(ICOL_4, rModel.getTitle());
+                Log.d("MyHelper", "Title being inserted: " + rModel.getTitle());
                 contentValues.put(ICOL_5, rModel.getItemImg());
                 contentValues.put(ICOL_6, rModel.getCdesc());
                 contentValues.put(ICOL_7, rModel.getPrice());

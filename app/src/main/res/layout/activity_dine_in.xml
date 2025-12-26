@@ -22,6 +22,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
 
+            <!-- Image/GIF Banner Background -->
+            <ImageView
+                android:id="@+id/img_banner"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+
             <!-- Overlay Header and Search -->
             <LinearLayout
                 android:layout_width="match_parent"
@@ -139,6 +147,7 @@
 
                 <!-- Restaurant Card 1 -->
                 <androidx.cardview.widget.CardView
+                    android:id="@+id/card_restaurant_1"
                     android:layout_width="180dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="12dp"
@@ -242,6 +251,7 @@
 
                 <!-- Restaurant Card 2 -->
                 <androidx.cardview.widget.CardView
+                    android:id="@+id/card_restaurant_2"
                     android:layout_width="180dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="12dp"
@@ -345,6 +355,7 @@
 
                 <!-- Restaurant Card 3 -->
                 <androidx.cardview.widget.CardView
+                    android:id="@+id/card_restaurant_3"
                     android:layout_width="180dp"
                     android:layout_height="wrap_content"
                     app:cardCornerRadius="12dp"
@@ -475,6 +486,7 @@
 
                 <!-- Spotlight Card 1 -->
                 <androidx.cardview.widget.CardView
+                    android:id="@+id/card_spotlight_1"
                     android:layout_width="220dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="12dp"
@@ -548,6 +560,7 @@
 
                 <!-- Spotlight Card 2 -->
                 <androidx.cardview.widget.CardView
+                    android:id="@+id/card_spotlight_2"
                     android:layout_width="220dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="12dp"
@@ -621,6 +634,7 @@
 
                 <!-- Spotlight Card 3 -->
                 <androidx.cardview.widget.CardView
+                    android:id="@+id/card_spotlight_3"
                     android:layout_width="220dp"
                     android:layout_height="wrap_content"
                     app:cardCornerRadius="12dp"
@@ -712,13 +726,16 @@
 
                 <!-- Events & Experiences -->
                 <androidx.cardview.widget.CardView
+                    android:id="@+id/card_events"
                     android:layout_width="0dp"
                     android:layout_height="100dp"
                     android:layout_weight="1"
                     android:layout_marginEnd="8dp"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="2dp"
-                    app:cardBackgroundColor="@color/white">
+                    app:cardBackgroundColor="@color/white"
+                    app:strokeWidth="2dp"
+                    app:strokeColor="#E0E0E0">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -747,13 +764,16 @@
 
                 <!-- Buffets -->
                 <androidx.cardview.widget.CardView
+                    android:id="@+id/card_buffets"
                     android:layout_width="0dp"
                     android:layout_height="100dp"
                     android:layout_weight="1"
                     android:layout_marginEnd="8dp"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="2dp"
-                    app:cardBackgroundColor="@color/white">
+                    app:cardBackgroundColor="@color/white"
+                    app:strokeWidth="2dp"
+                    app:strokeColor="#E0E0E0">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -782,13 +802,16 @@
 
                 <!-- Budget Friendly -->
                 <androidx.cardview.widget.CardView
+                    android:id="@+id/card_budget"
                     android:layout_width="0dp"
                     android:layout_height="100dp"
                     android:layout_weight="1"
                     android:layout_marginEnd="8dp"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="2dp"
-                    app:cardBackgroundColor="@color/white">
+                    app:cardBackgroundColor="@color/white"
+                    app:strokeWidth="2dp"
+                    app:strokeColor="#E0E0E0">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -817,12 +840,15 @@
 
                 <!-- Rooftops & outdoors -->
                 <androidx.cardview.widget.CardView
+                    android:id="@+id/card_rooftops"
                     android:layout_width="0dp"
                     android:layout_height="100dp"
                     android:layout_weight="1"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="2dp"
-                    app:cardBackgroundColor="@color/white">
+                    app:cardBackgroundColor="@color/white"
+                    app:strokeWidth="2dp"
+                    app:strokeColor="#E0E0E0">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -859,13 +885,16 @@
 
                 <!-- Cafes -->
                 <androidx.cardview.widget.CardView
+                    android:id="@+id/card_cafes"
                     android:layout_width="0dp"
                     android:layout_height="100dp"
                     android:layout_weight="1"
                     android:layout_marginEnd="8dp"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="2dp"
-                    app:cardBackgroundColor="@color/white">
+                    app:cardBackgroundColor="@color/white"
+                    app:strokeWidth="2dp"
+                    app:strokeColor="#E0E0E0">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -894,13 +923,16 @@
 
                 <!-- Pubs & Bars -->
                 <androidx.cardview.widget.CardView
+                    android:id="@+id/card_pubs"
                     android:layout_width="0dp"
                     android:layout_height="100dp"
                     android:layout_weight="1"
                     android:layout_marginEnd="8dp"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="2dp"
-                    app:cardBackgroundColor="@color/white">
+                    app:cardBackgroundColor="@color/white"
+                    app:strokeWidth="2dp"
+                    app:strokeColor="#E0E0E0">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -929,13 +961,16 @@
 
                 <!-- Family & Friends -->
                 <androidx.cardview.widget.CardView
+                    android:id="@+id/card_family"
                     android:layout_width="0dp"
                     android:layout_height="100dp"
                     android:layout_weight="1"
                     android:layout_marginEnd="8dp"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="2dp"
-                    app:cardBackgroundColor="@color/white">
+                    app:cardBackgroundColor="@color/white"
+                    app:strokeWidth="2dp"
+                    app:strokeColor="#E0E0E0">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -964,12 +999,15 @@
 
                 <!-- Rooftops & outdoors (repeat) -->
                 <androidx.cardview.widget.CardView
+                    android:id="@+id/card_rooftops_2"
                     android:layout_width="0dp"
                     android:layout_height="100dp"
                     android:layout_weight="1"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="2dp"
-                    app:cardBackgroundColor="@color/white">
+                    app:cardBackgroundColor="@color/white"
+                    app:strokeWidth="2dp"
+                    app:strokeColor="#E0E0E0">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -1015,334 +1053,12 @@
                 android:textStyle="bold"
                 android:layout_marginBottom="16dp" />
 
-            <!-- Row 1 -->
-            <LinearLayout
+            <!-- Popular Brands RecyclerView (Grid 3 columns) -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_popular_brands"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:weightSum="3"
-                android:layout_marginBottom="16dp">
-
-                <!-- Brand 1 -->
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:layout_marginEnd="8dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="80dp"
-                        android:layout_height="80dp"
-                        app:cardCornerRadius="40dp"
-                        app:cardElevation="4dp"
-                        app:cardBackgroundColor="@color/white">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:src="@drawable/burger_farm_1"
-                            android:scaleType="centerCrop"
-                            android:padding="8dp" />
-                    </androidx.cardview.widget.CardView>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="UPTO 20% OFF"
-                        android:textColor="@color/white"
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:layout_marginTop="8dp" />
-                </LinearLayout>
-
-                <!-- Brand 2 -->
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:layout_marginEnd="8dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="80dp"
-                        android:layout_height="80dp"
-                        app:cardCornerRadius="40dp"
-                        app:cardElevation="4dp"
-                        app:cardBackgroundColor="@color/white">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:src="@drawable/burger_farm_1"
-                            android:scaleType="centerCrop"
-                            android:padding="8dp" />
-                    </androidx.cardview.widget.CardView>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="UPTO 20% OFF"
-                        android:textColor="@color/white"
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:layout_marginTop="8dp" />
-                </LinearLayout>
-
-                <!-- Brand 3 -->
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="80dp"
-                        android:layout_height="80dp"
-                        app:cardCornerRadius="40dp"
-                        app:cardElevation="4dp"
-                        app:cardBackgroundColor="@color/white">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:src="@drawable/burger_farm_1"
-                            android:scaleType="centerCrop"
-                            android:padding="8dp" />
-                    </androidx.cardview.widget.CardView>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="UPTO 20% OFF"
-                        android:textColor="@color/white"
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:layout_marginTop="8dp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Row 2 -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:weightSum="3"
-                android:layout_marginBottom="16dp">
-
-                <!-- Brand 4 -->
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:layout_marginEnd="8dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="80dp"
-                        android:layout_height="80dp"
-                        app:cardCornerRadius="40dp"
-                        app:cardElevation="4dp"
-                        app:cardBackgroundColor="@color/white">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:src="@drawable/burger_farm_1"
-                            android:scaleType="centerCrop"
-                            android:padding="8dp" />
-                    </androidx.cardview.widget.CardView>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="UPTO 20% OFF"
-                        android:textColor="@color/white"
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:layout_marginTop="8dp" />
-                </LinearLayout>
-
-                <!-- Brand 5 -->
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:layout_marginEnd="8dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="80dp"
-                        android:layout_height="80dp"
-                        app:cardCornerRadius="40dp"
-                        app:cardElevation="4dp"
-                        app:cardBackgroundColor="@color/white">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:src="@drawable/burger_farm_1"
-                            android:scaleType="centerCrop"
-                            android:padding="8dp" />
-                    </androidx.cardview.widget.CardView>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="UPTO 20% OFF"
-                        android:textColor="@color/white"
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:layout_marginTop="8dp" />
-                </LinearLayout>
-
-                <!-- Brand 6 -->
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="80dp"
-                        android:layout_height="80dp"
-                        app:cardCornerRadius="40dp"
-                        app:cardElevation="4dp"
-                        app:cardBackgroundColor="@color/white">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:src="@drawable/burger_farm_1"
-                            android:scaleType="centerCrop"
-                            android:padding="8dp" />
-                    </androidx.cardview.widget.CardView>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="UPTO 20% OFF"
-                        android:textColor="@color/white"
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:layout_marginTop="8dp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Row 3 -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:weightSum="3">
-
-                <!-- Brand 7 -->
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:layout_marginEnd="8dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="80dp"
-                        android:layout_height="80dp"
-                        app:cardCornerRadius="40dp"
-                        app:cardElevation="4dp"
-                        app:cardBackgroundColor="@color/white">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:src="@drawable/burger_farm_1"
-                            android:scaleType="centerCrop"
-                            android:padding="8dp" />
-                    </androidx.cardview.widget.CardView>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="UPTO 20% OFF"
-                        android:textColor="@color/white"
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:layout_marginTop="8dp" />
-                </LinearLayout>
-
-                <!-- Brand 8 -->
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center"
-                    android:layout_marginEnd="8dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="80dp"
-                        android:layout_height="80dp"
-                        app:cardCornerRadius="40dp"
-                        app:cardElevation="4dp"
-                        app:cardBackgroundColor="@color/white">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:src="@drawable/burger_farm_1"
-                            android:scaleType="centerCrop"
-                            android:padding="8dp" />
-                    </androidx.cardview.widget.CardView>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="UPTO 20% OFF"
-                        android:textColor="@color/white"
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:layout_marginTop="8dp" />
-                </LinearLayout>
-
-                <!-- Brand 9 -->
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:gravity="center">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="80dp"
-                        android:layout_height="80dp"
-                        app:cardCornerRadius="40dp"
-                        app:cardElevation="4dp"
-                        app:cardBackgroundColor="@color/white">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:src="@drawable/burger_farm_1"
-                            android:scaleType="centerCrop"
-                            android:padding="8dp" />
-                    </androidx.cardview.widget.CardView>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="UPTO 20% OFF"
-                        android:textColor="@color/white"
-                        android:textSize="10sp"
-                        android:textStyle="bold"
-                        android:layout_marginTop="8dp" />
-                </LinearLayout>
-            </LinearLayout>
+                android:nestedScrollingEnabled="false" />
         </LinearLayout>
 
         <!-- Popular Picks Section -->
@@ -2018,105 +1734,50 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="1328 restaurants to explore"
+                android:text="Restaurants to explore"
                 android:textColor="@color/black"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="12dp" />
 
-            <!-- Restaurant Card -->
-            <androidx.cardview.widget.CardView
+            <!-- No Restaurants Message -->
+            <TextView
+                android:id="@+id/txt_no_restaurants"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="3dp"
-                app:cardBackgroundColor="@color/white">
+                android:gravity="center"
+                android:padding="32dp"
+                android:text="No restaurants available nearby"
+                android:textColor="@color/gray"
+                android:textSize="16sp"
+                android:visibility="gone" />
+
+            <!-- Shimmer Loading -->
+            <com.facebook.shimmer.ShimmerFrameLayout
+                android:id="@+id/shimmer_view_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <FrameLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="180dp">
+                    <include layout="@layout/item_shimmer_restaurant" />
+                    <include layout="@layout/item_shimmer_restaurant" />
+                    <include layout="@layout/item_shimmer_restaurant" />
 
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:src="@drawable/delicious_food"
-                            android:scaleType="centerCrop" />
-
-                        <ImageView
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            android:src="@drawable/ic_favorite_border"
-                            android:layout_gravity="top|end"
-                            android:layout_margin="12dp"
-                            android:tint="@color/white" />
-                    </FrameLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="12dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Baskin Robbins - Ice Cream Desserts"
-                            android:textColor="@color/black"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:layout_marginTop="4dp">
-
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:src="@drawable/ic_star_rate"
-                                android:tint="#FFB300" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="4.4"
-                                android:textColor="@color/black"
-                                android:textSize="12sp"
-                                android:layout_marginStart="4dp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="• Sector 4, Jaipur"
-                                android:textColor="@color/gray"
-                                android:textSize="12sp"
-                                android:layout_marginStart="8dp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="2.01 km"
-                                android:textColor="@color/gray"
-                                android:textSize="12sp"
-                                android:layout_marginStart="4dp" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Desserts, Ice Cream ₹200 for two"
-                            android:textColor="@color/gray"
-                            android:textSize="11sp"
-                            android:layout_marginTop="4dp" />
-                    </LinearLayout>
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.facebook.shimmer.ShimmerFrameLayout>
+
+            <!-- Restaurant RecyclerView -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_restaurants"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                android:visibility="visible" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

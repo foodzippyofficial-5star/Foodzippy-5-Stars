@@ -165,7 +165,8 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
         custPrograssbar.prograssCreate(this);
         JSONObject jsonObject = new JSONObject();
         try {
-            jsonObject.put("uid", user.getId());
+            String userId = (user != null && user.getId() != null) ? user.getId() : "0";
+            jsonObject.put("uid", userId);
             jsonObject.put("rid", rid);
 
         } catch (Exception e) {
@@ -183,11 +184,15 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
         custPrograssbar.prograssCreate(this);
         JSONObject jsonObject = new JSONObject();
         try {
-            jsonObject.put("uid", user.getId());
+            String userId = (user != null && user.getId() != null) ? user.getId() : "0";
+            String latitude = (myAddress != null && myAddress.getLatMap() != null) ? myAddress.getLatMap() : "0";
+            String longitude = (myAddress != null && myAddress.getLongMap() != null) ? myAddress.getLongMap() : "0";
+            
+            jsonObject.put("uid", userId);
             jsonObject.put("rid", rid);
             jsonObject.put("fid", swichveg);
-            jsonObject.put("lats", myAddress.getLatMap());
-            jsonObject.put("longs", myAddress.getLongMap());
+            jsonObject.put("lats", latitude);
+            jsonObject.put("longs", longitude);
         } catch (Exception e) {
             e.printStackTrace();
         }

@@ -3,10 +3,10 @@ package com.cscodetech.eatggy.fragment;
 import static com.cscodetech.eatggy.utiles.Utility.changeAddress;
 
 import android.content.Intent;
-import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -34,9 +34,11 @@ import com.cscodetech.eatggy.databinding.FragmentHomeBinding;
 import com.cscodetech.eatggy.model.BannerItem;
 import com.cscodetech.eatggy.model.Home;
 import com.cscodetech.eatggy.model.MyAddress;
+import com.cscodetech.eatggy.model.ServicesBannerDatum;
 import com.cscodetech.eatggy.model.User;
 import com.cscodetech.eatggy.retrofit.APIClient;
 import com.cscodetech.eatggy.retrofit.GetResult;
+import com.cscodetech.eatggy.utiles.BannerHelper;
 import com.cscodetech.eatggy.utiles.CustPrograssbar;
 import com.cscodetech.eatggy.utiles.SessionManager;
 import com.google.gson.Gson;
@@ -58,6 +60,8 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     RestaurantsAdp restaurantsAdp;
     PopularRestaurantsAdp popularRestaurantsAdp;
     private VideoView videoBanner;
+    private BannerHelper bannerHelper;
+    private static final String TAG = "HomeFragment";
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -75,6 +79,10 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
 
         myAddress = sessionManager.getAddress();
         updateAddressUI();
+        
+        // Initialize banner helper (will fetch after home data loads)
+        bannerHelper = new BannerHelper(getActivity());
+        
         getHome();
 
         binding.txtAddress.setOnClickListener(v -> startActivity(new Intent(getActivity(), DeliveryLocationActivity.class)));
@@ -104,24 +112,10 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     }
 
     private void setupRecyclerViews() {
-        // Setup video banner
+        // Setup video banner - initially hidden, will be shown when API data loads
         videoBanner = binding.videoBanner;
-        Uri videoUri = Uri.parse("android.resource://" + getActivity().getPackageName() + "/" + R.raw.banner_video);
-        videoBanner.setVideoURI(videoUri);
-        
-        // Loop the video
-        videoBanner.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
-            @Override
-            public void onPrepared(MediaPlayer mp) {
-                mp.setLooping(true);
-                mp.setVolume(0f, 0f); // Mute the video
-            }
-        });
-        
-        // Start playing the video
-        videoBanner.start();
 
-        binding.recyclerCategory.setLayoutManager(new GridLayoutManager(getActivity(), 2, GridLayoutManager.HORIZONTAL, false));
+        binding.recyclerCategory.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.HORIZONTAL, false));
         binding.recyclerCategory.setItemAnimator(new DefaultItemAnimator());
 
         binding.recyclerRestorent.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.VERTICAL, false));
@@ -135,6 +129,44 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             binding.recyclerCuisines.setLayoutManager(new GridLayoutManager(getActivity(), 4));
             binding.recyclerCuisines.setItemAnimator(new DefaultItemAnimator());
         }
+    }
+    
+    private void fetchFoodDeliveryBanner() {
+        Log.d(TAG, "Fetching Food Delivery banner...");
+        bannerHelper.fetchBanner("Food Delivery", "Main", new BannerHelper.BannerLoadCallback() {
+            @Override
+            public void onBannerLoaded(ServicesBannerDatum banner) {
+                if (getActivity() == null) {
+                    Log.e(TAG, "Activity is null, cannot display banner");
+                    return;
+                }
+                Log.d(TAG, "Food Delivery Banner loaded: " + banner.getImg());
+                Log.d(TAG, "Banner type: " + banner.getType());
+                Log.d(TAG, "Banner status: " + banner.getStatus());
+                
+                // Display the banner - supports mp4, gif, png
+                BannerHelper.displayBanner(getActivity(), banner, 
+                    binding.imgBanner, binding.videoBanner);
+            }
+
+            @Override
+            public void onBannerFailed(String error) {
+                if (getActivity() == null) {
+                    Log.e(TAG, "Activity is null, cannot set fallback banner");
+                    return;
+                }
+                Log.e(TAG, "Food Delivery Banner failed: " + error);
+                // No fallback video available - raw animation files not included
+                // Uri videoUri = Uri.parse("android.resource://" + getActivity().getPackageName() + "/" + R.raw.banner_video);
+                // videoBanner.setVideoURI(videoUri);
+                // videoBanner.setOnPreparedListener(mp -> {
+                //     mp.setLooping(true);
+                //     mp.setVolume(0f, 0f);
+                //     mp.start();
+                // });
+                // videoBanner.start();
+            }
+        });
     }
 
     private void updateAddressUI() {
@@ -153,6 +185,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     }
 
     private void getHome() {
+        Log.d(TAG, "Starting getHome API call");
         custPrograssbar.prograssCreate(getActivity());
         JSONObject jsonObject = new JSONObject();
         try {
@@ -177,8 +210,10 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     @Override
     public void callback(JsonObject result, String callNo) {
         try {
+            Log.d(TAG, "Callback received for callNo: " + callNo);
             custPrograssbar.closePrograssBar();
             if (callNo.equalsIgnoreCase("1")) {
+                Log.d(TAG, "Processing home API response");
                 Home home = new Gson().fromJson(result.toString(), Home.class);
                 if (home.getResult().equalsIgnoreCase("true")) {
                     sessionManager.setIntData(SessionManager.istip, home.getResultData().getMainData().getIsTip());
@@ -221,10 +256,15 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     if (home.getResultData().getMainData().getIsDmode().equalsIgnoreCase("1")) {
                         HomeActivity.getInstance().isDevlopermode();
                     }
+                    
+                    // Fetch banner after home data loads (to avoid static listener conflict)
+                    fetchFoodDeliveryBanner();
                 }
             }
         } catch (Exception e) {
+            Log.e(TAG, "Error in callback: " + e.getMessage());
             e.printStackTrace();
+            custPrograssbar.closePrograssBar();
         }
     }
 

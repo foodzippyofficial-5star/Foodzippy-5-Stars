@@ -1,0 +1,8 @@
+// DineInActivity.java mein restaurant card click karne ke liye ye code add karein:
+
+// Example: Restaurant card click listener
+restaurantCard.setOnClickListener(v -> {
+    Intent intent = new Intent(DineInActivity.this, DineInRestaurantDetailActivity.class);
+    intent.putExtra("restaurant_name", "Kohna");
+    startActivity(intent);
+});

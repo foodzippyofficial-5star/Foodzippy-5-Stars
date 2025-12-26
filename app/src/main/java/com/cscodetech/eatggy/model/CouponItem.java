@@ -70,4 +70,32 @@ public class CouponItem{
 	public void setSubtitle(String subtitle) {
 		this.subtitle = subtitle;
 	}
+
+	public void setCouponTitle(String couponTitle) {
+		this.couponTitle = couponTitle;
+	}
+
+	public void setCouponCode(String couponCode) {
+		this.couponCode = couponCode;
+	}
+
+	public void setCDesc(String cDesc) {
+		this.cDesc = cDesc;
+	}
+
+	public void setCValue(String cValue) {
+		this.cValue = cValue;
+	}
+
+	public void setMinAmt(int minAmt) {
+		this.minAmt = minAmt;
+	}
+
+	public void setId(String id) {
+		this.id = id;
+	}
+
+	public void setCImg(String cImg) {
+		this.cImg = cImg;
+	}
 }

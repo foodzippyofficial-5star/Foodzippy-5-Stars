@@ -6,70 +6,12 @@
     android:orientation="vertical"
     android:background="@color/white">
 
-    <!-- Header with background image -->
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="180dp">
+    <!-- Header with background image (moved into scrollable content) -->
 
-        <ImageView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:src="@drawable/profile_bg"
-            android:scaleType="centerCrop" />
-
-        <ImageView
-            android:id="@+id/img_back"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@drawable/arrowright"
-            android:rotation="180"
-            android:tint="@color/black"
-            android:layout_margin="16dp"
-            android:layout_gravity="top|start" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:gravity="bottom|start"
-            android:paddingStart="16dp"
-            android:paddingBottom="16dp">
-
-            <TextView
-                android:id="@+id/txt_user_name"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Deeksha"
-                android:textColor="@color/black"
-                android:textSize="24sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/txt_user_phone"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="+91 9458264278"
-                android:textColor="#666666"
-                android:textSize="14sp"
-                android:layout_marginTop="4dp" />
-
-            <TextView
-                android:id="@+id/txt_user_email"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="deeksha@gmail.com"
-                android:textColor="#666666"
-                android:textSize="14sp"
-                android:layout_marginTop="2dp" />
-
-        </LinearLayout>
-
-    </FrameLayout>
-
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:fillViewport="false">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -77,7 +19,57 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            
+            <!-- Header with background image (now scrollable) -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:layout_marginBottom="12dp">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:src="@drawable/profile_bg"
+                    android:scaleType="centerCrop" />
+
+                <ImageView
+                    android:id="@+id/img_back"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/arrowright"
+                    android:rotation="180"
+                    android:tint="@color/black"
+                    android:layout_margin="16dp"
+                    android:layout_gravity="top|start" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:gravity="bottom|start"
+                    android:paddingStart="16dp"
+                    android:paddingBottom="16dp">
+
+                    <TextView
+                        android:id="@+id/txt_user_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Deeksha"
+                        android:textColor="@color/black"
+                        android:textSize="24sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/txt_user_phone"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="+91 9458264278"
+                        android:textColor="#666666"
+                        android:textSize="14sp"
+                        android:layout_marginTop="4dp" />
+
+                </LinearLayout>
+
+            </FrameLayout>
 
             <!-- Plus Membership Card -->
             <androidx.cardview.widget.CardView
@@ -311,7 +303,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Empty"
+                                android:text="zippy"
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
                                 android:textStyle="bold"
@@ -337,7 +329,7 @@
                 android:layout_marginBottom="24dp">
 
                 <!-- Food Shop HDFC Bank Credit Card -->
-                <LinearLayout
+                <!-- <LinearLayout
                     android:id="@+id/menu_food_shop_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -368,7 +360,7 @@
                         android:layout_height="20dp"
                         android:src="@drawable/arrowright"
                         android:tint="#666666" />
-                </LinearLayout>
+                </LinearLayout> -->
 
                 <View
                     android:layout_width="match_parent"
@@ -377,7 +369,7 @@
                     android:layout_marginStart="56dp" />
 
                 <!-- My Vouchers -->
-                <LinearLayout
+                <!-- <LinearLayout
                     android:id="@+id/menu_vouchers"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -408,16 +400,16 @@
                         android:layout_height="20dp"
                         android:src="@drawable/arrowright"
                         android:tint="#666666" />
-                </LinearLayout>
+                </LinearLayout> -->
 
-                <View
+                <!-- <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:background="#EEEEEE"
-                    android:layout_marginStart="56dp" />
+                    android:layout_marginStart="56dp" /> -->
 
                 <!-- Account Statement -->
-                <LinearLayout
+                <!-- <LinearLayout
                     android:id="@+id/menu_account_statement"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -448,7 +440,7 @@
                         android:layout_height="20dp"
                         android:src="@drawable/arrowright"
                         android:tint="#666666" />
-                </LinearLayout>
+                </LinearLayout> -->
 
                 <View
                     android:layout_width="match_parent"
@@ -489,371 +481,30 @@
                         android:src="@drawable/arrowright"
                         android:tint="#666666" />
                 </LinearLayout>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="#EEEEEE"
+                    android:layout_marginStart="56dp" />
             </LinearLayout>
 
-            <!-- Past Orders Section -->
+            <!-- My Orders Section -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="PAST ORDERS"
+                android:text="MY ORDERS"
                 android:textColor="#888888"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="16dp" />
 
-            <!-- Order Card 1 -->
-            <androidx.cardview.widget.CardView
+            <!-- Orders RecyclerView -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_order_history"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="2dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
-
-                        <ImageView
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:src="@drawable/cake"
-                            android:scaleType="centerCrop"
-                            android:background="@drawable/rounded_corner_white" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="12dp"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Bakingo"
-                                android:textColor="@color/black"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Indranagar"
-                                android:textColor="#888888"
-                                android:textSize="13sp"
-                                android:layout_marginTop="2dp" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Cancelled"
-                            android:textColor="#E23744"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="1x Chocolate Cake"
-                        android:textColor="@color/black"
-                        android:textSize="14sp"
-                        android:layout_marginTop="12dp" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:layout_marginTop="8dp">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Food Rating"
-                            android:textColor="#666666"
-                            android:textSize="12sp"
-                            android:gravity="center"
-                            android:background="@drawable/box"
-                            android:padding="8dp" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="8dp"
-                            android:text="Delivery Rating"
-                            android:textColor="#666666"
-                            android:textSize="12sp"
-                            android:gravity="center"
-                            android:background="@drawable/box"
-                            android:padding="8dp" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Reorder"
-                        android:textColor="#E23744"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        android:layout_gravity="center"
-                        android:layout_marginTop="12dp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Ordered: January 13 11:59 AM • Bill Total: ₹233"
-                        android:textColor="#888888"
-                        android:textSize="11sp"
-                        android:layout_marginTop="8dp" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <!-- Order Card 2 (Delivered) -->
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="2dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
-
-                        <ImageView
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:src="@drawable/cake"
-                            android:scaleType="centerCrop"
-                            android:background="@drawable/rounded_corner_white" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="12dp"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Bakingo"
-                                android:textColor="@color/black"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Indranagar"
-                                android:textColor="#888888"
-                                android:textSize="13sp"
-                                android:layout_marginTop="2dp" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Delivered"
-                            android:textColor="#4CAF50"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="1x Chocolate Cake"
-                        android:textColor="@color/black"
-                        android:textSize="14sp"
-                        android:layout_marginTop="12dp" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:layout_marginTop="8dp">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Food Rating"
-                            android:textColor="#666666"
-                            android:textSize="12sp"
-                            android:gravity="center"
-                            android:background="@drawable/box"
-                            android:padding="8dp" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="8dp"
-                            android:text="Delivery Rating"
-                            android:textColor="#666666"
-                            android:textSize="12sp"
-                            android:gravity="center"
-                            android:background="@drawable/box"
-                            android:padding="8dp" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Reorder"
-                        android:textColor="#E23744"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        android:layout_gravity="center"
-                        android:layout_marginTop="12dp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Ordered: January 11 11:59 AM • Bill Total: ₹233"
-                        android:textColor="#888888"
-                        android:textSize="11sp"
-                        android:layout_marginTop="8dp" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <!-- Order Card 3 (Delivered) -->
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="2dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical">
-
-                        <ImageView
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:src="@drawable/cake"
-                            android:scaleType="centerCrop"
-                            android:background="@drawable/rounded_corner_white" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="12dp"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Bakingo"
-                                android:textColor="@color/black"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Indranagar"
-                                android:textColor="#888888"
-                                android:textSize="13sp"
-                                android:layout_marginTop="2dp" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Delivered"
-                            android:textColor="#4CAF50"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="1x Chocolate Cake"
-                        android:textColor="@color/black"
-                        android:textSize="14sp"
-                        android:layout_marginTop="12dp" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:layout_marginTop="8dp">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Food Rating"
-                            android:textColor="#666666"
-                            android:textSize="12sp"
-                            android:gravity="center"
-                            android:background="@drawable/box"
-                            android:padding="8dp" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="8dp"
-                            android:text="Delivery Rating"
-                            android:textColor="#666666"
-                            android:textSize="12sp"
-                            android:gravity="center"
-                            android:background="@drawable/box"
-                            android:padding="8dp" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Reorder"
-                        android:textColor="#E23744"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        android:layout_gravity="center"
-                        android:layout_marginTop="12dp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Ordered: January 09 11:59 AM • Bill Total: ₹233"
-                        android:textColor="#888888"
-                        android:textSize="11sp"
-                        android:layout_marginTop="8dp" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
+                android:nestedScrollingEnabled="false"
+                android:layout_marginBottom="24dp" />
 
             <!-- Good food Good mood text -->
             <LinearLayout
@@ -883,5 +534,5 @@
                 </TextView>
             </LinearLayout>
         </LinearLayout>
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>

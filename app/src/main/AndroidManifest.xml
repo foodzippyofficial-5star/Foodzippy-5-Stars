@@ -19,6 +19,9 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="m">
         <activity
+            android:name=".activity.CreateSubscriptionActivity"
+            android:exported="true" />
+        <activity
             android:name=".activity.AddMoneyActivity"
             android:exported="true" />
         <activity
@@ -55,6 +58,9 @@
             android:name=".activity.FavritsActivity"
             android:exported="true" />
         <activity
+            android:name=".activity.FavouritesActivity"
+            android:exported="true" />
+        <activity
             android:name=".activity.OrderActivity"
             android:exported="true" />
         <activity
@@ -78,8 +84,24 @@
         <activity
             android:name=".activity.ProfileActivity"
             android:exported="true" />
+        <activity            android:name=".activity.DriveThruMenuActivity"
+            android:exported="true" />
+        <activity            android:name=".activity.DineInActivity"
+            android:exported="true" />
         <activity
-            android:name=".activity.DineInActivity"
+            android:name=".activity.SearchRestaurantActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.DineInRestaurantDetailActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.BookTableActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.BillDetailsActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.BrandDetailActivity"
             android:exported="true" />
         <activity
             android:name=".activity.HomeActivity"
@@ -107,6 +129,18 @@
             android:exported="true" />
         <activity
             android:name=".activity.SubscriptionDetailActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.SubscriptionPlansActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.SubscriptionPlanDetailActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.MySubscriptionsActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.SubscriptionScheduleActivity"
             android:exported="true" />
         <activity
             android:name=".activity.MapActivity"
@@ -143,6 +177,9 @@
             android:exported="true" />
         <activity
             android:name=".activity.CoupunActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.RefundsActivity"
             android:exported="true" />
         <activity
             android:name=".map.OrderTrackerActivity"

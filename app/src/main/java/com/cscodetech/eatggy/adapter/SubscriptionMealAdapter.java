@@ -4,8 +4,8 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.CheckBox;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -17,18 +17,43 @@ import com.cscodetech.eatggy.R;
 import com.cscodetech.eatggy.model.SubscriptionMeal;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class SubscriptionMealAdapter extends RecyclerView.Adapter<SubscriptionMealAdapter.ViewHolder> {
 
     private Context context;
     private List<SubscriptionMeal> mealList;
     private List<SubscriptionMeal> mealListFull;
+    private Map<String, Integer> itemQuantities = new HashMap<>();
+    private Map<String, Integer> itemAddonPrices = new HashMap<>(); // Track addon price per item
+    private OnItemAddedListener listener;
+    private OnAddonClickListener addonClickListener;
+    
+    public interface OnItemAddedListener {
+        void onItemCountChanged(int totalItems, int totalPrice);
+    }
+    
+    public interface OnAddonClickListener {
+        void onAddonClick(SubscriptionMeal meal);
+    }
 
     public SubscriptionMealAdapter(Context context, List<SubscriptionMeal> mealList) {
         this.context = context;
         this.mealList = mealList;
         this.mealListFull = new ArrayList<>(mealList);
+    }
+    
+    public SubscriptionMealAdapter(Context context, List<SubscriptionMeal> mealList, OnItemAddedListener listener) {
+        this.context = context;
+        this.mealList = mealList;
+        this.mealListFull = new ArrayList<>(mealList);
+        this.listener = listener;
+    }
+    
+    public void setAddonClickListener(OnAddonClickListener addonClickListener) {
+        this.addonClickListener = addonClickListener;
     }
 
     @NonNull
@@ -45,30 +70,154 @@ public class SubscriptionMealAdapter extends RecyclerView.Adapter<SubscriptionMe
         holder.txtDay.setText(meal.getDay());
         holder.txtMealName.setText(meal.getName());
         holder.txtMealDescription.setText(meal.getDescription());
-        holder.txtPrice.setText("₹" + meal.getPrice());
-        holder.checkboxMeal.setChecked(meal.isSelected());
+        
+        // Show price with addon if selected
+        int basePrice = 0;
+        try {
+            basePrice = Integer.parseInt(meal.getPrice());
+        } catch (NumberFormatException e) {
+            basePrice = 0;
+        }
+        int addonPrice = itemAddonPrices.getOrDefault(meal.getId(), 0);
+        if (addonPrice > 0) {
+            holder.txtPrice.setText("₹" + (basePrice + addonPrice));
+        } else {
+            holder.txtPrice.setText("₹" + meal.getPrice());
+        }
 
-        // Load image
-        Glide.with(context)
-                .load(meal.getImage())
-                .placeholder(R.drawable.subs_cake)
-                .error(R.drawable.subs_cake)
-                .into(holder.imgMeal);
+        // Load image with loader - no static placeholder
+        if (meal.getImage() != null && !meal.getImage().isEmpty()) {
+            holder.imgProgress.setVisibility(View.VISIBLE);
+            Glide.with(context)
+                    .load(meal.getImage())
+                    .listener(new com.bumptech.glide.request.RequestListener<android.graphics.drawable.Drawable>() {
+                        @Override
+                        public boolean onLoadFailed(com.bumptech.glide.load.engine.GlideException e, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> target, boolean isFirstResource) {
+                            holder.imgProgress.setVisibility(View.GONE);
+                            return false;
+                        }
 
-        // Checkbox listener
-        holder.checkboxMeal.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            meal.setSelected(isChecked);
-        });
+                        @Override
+                        public boolean onResourceReady(android.graphics.drawable.Drawable resource, Object model, com.bumptech.glide.request.target.Target<android.graphics.drawable.Drawable> target, com.bumptech.glide.load.DataSource dataSource, boolean isFirstResource) {
+                            holder.imgProgress.setVisibility(View.GONE);
+                            return false;
+                        }
+                    })
+                    .into(holder.imgMeal);
+        } else {
+            holder.imgProgress.setVisibility(View.GONE);
+            holder.imgMeal.setImageResource(R.drawable.cake);
+        }
+        
+        // Get current quantity
+        int quantity = itemQuantities.getOrDefault(meal.getId(), 0);
+        
+        // Update UI based on quantity
+        if (quantity > 0) {
+            holder.btnAddCart.setVisibility(View.GONE);
+            holder.layoutQuantity.setVisibility(View.VISIBLE);
+            holder.txtQuantity.setText(String.valueOf(quantity));
+        } else {
+            holder.btnAddCart.setVisibility(View.VISIBLE);
+            holder.layoutQuantity.setVisibility(View.GONE);
+        }
 
-        // Add-on button listener
+        // Add-on button listener - show popup if has addons
         holder.btnAddOn.setOnClickListener(v -> {
-            Toast.makeText(context, "Add-on for " + meal.getName(), Toast.LENGTH_SHORT).show();
+            if (meal.hasAddons() && addonClickListener != null) {
+                addonClickListener.onAddonClick(meal);
+            } else {
+                Toast.makeText(context, "No add-ons available", Toast.LENGTH_SHORT).show();
+            }
         });
 
-        // Plus button listener
+        // Add button listener (when no items)
         holder.btnAddCart.setOnClickListener(v -> {
-            Toast.makeText(context, "Added to cart: " + meal.getName(), Toast.LENGTH_SHORT).show();
+            itemQuantities.put(meal.getId(), 1);
+            notifyItemChanged(position);
+            updateTotalCount();
+            Toast.makeText(context, "Added: " + meal.getName(), Toast.LENGTH_SHORT).show();
         });
+        
+        // Plus button listener
+        holder.btnPlus.setOnClickListener(v -> {
+            int currentQty = itemQuantities.getOrDefault(meal.getId(), 0);
+            itemQuantities.put(meal.getId(), currentQty + 1);
+            notifyItemChanged(position);
+            updateTotalCount();
+        });
+        
+        // Minus button listener
+        holder.btnMinus.setOnClickListener(v -> {
+            int currentQty = itemQuantities.getOrDefault(meal.getId(), 0);
+            if (currentQty > 1) {
+                itemQuantities.put(meal.getId(), currentQty - 1);
+            } else {
+                itemQuantities.remove(meal.getId());
+            }
+            notifyItemChanged(position);
+            updateTotalCount();
+        });
+    }
+    
+    private void updateTotalCount() {
+        if (listener != null) {
+            int totalItems = 0;
+            int totalPrice = 0;
+            
+            for (Map.Entry<String, Integer> entry : itemQuantities.entrySet()) {
+                totalItems += entry.getValue();
+                
+                // Find meal price
+                for (SubscriptionMeal meal : mealListFull) {
+                    if (meal.getId().equals(entry.getKey())) {
+                        try {
+                            int basePrice = Integer.parseInt(meal.getPrice());
+                            int addonPrice = itemAddonPrices.getOrDefault(meal.getId(), 0);
+                            totalPrice += (basePrice + addonPrice) * entry.getValue();
+                        } catch (NumberFormatException e) {
+                            // ignore
+                        }
+                        break;
+                    }
+                }
+            }
+            
+            listener.onItemCountChanged(totalItems, totalPrice);
+        }
+    }
+    
+    public int getTotalItems() {
+        int total = 0;
+        for (int qty : itemQuantities.values()) {
+            total += qty;
+        }
+        return total;
+    }
+    
+    public int getTotalPrice() {
+        int totalPrice = 0;
+        for (Map.Entry<String, Integer> entry : itemQuantities.entrySet()) {
+            for (SubscriptionMeal meal : mealListFull) {
+                if (meal.getId().equals(entry.getKey())) {
+                    try {
+                        int basePrice = Integer.parseInt(meal.getPrice());
+                        int addonPrice = itemAddonPrices.getOrDefault(meal.getId(), 0);
+                        totalPrice += (basePrice + addonPrice) * entry.getValue();
+                    } catch (NumberFormatException e) {
+                        // ignore
+                    }
+                    break;
+                }
+            }
+        }
+        return totalPrice;
+    }
+    
+    public void updateAddonPrice(String mealId, int addonPrice) {
+        itemAddonPrices.put(mealId, addonPrice);
+        notifyDataSetChanged();
+        updateTotalCount();
     }
 
     @Override
@@ -117,10 +266,10 @@ public class SubscriptionMealAdapter extends RecyclerView.Adapter<SubscriptionMe
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        TextView txtDay, txtMealName, txtMealDescription, txtPrice, btnAddOn;
-        CheckBox checkboxMeal;
-        ImageView imgMeal;
-        View btnAddCart;
+        TextView txtDay, txtMealName, txtMealDescription, txtPrice, btnAddOn, txtQuantity;
+        ImageView imgMeal, btnPlus, btnMinus;
+        View btnAddCart, imgProgress;
+        LinearLayout layoutQuantity;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -128,10 +277,14 @@ public class SubscriptionMealAdapter extends RecyclerView.Adapter<SubscriptionMe
             txtMealName = itemView.findViewById(R.id.txt_meal_name);
             txtMealDescription = itemView.findViewById(R.id.txt_meal_description);
             txtPrice = itemView.findViewById(R.id.txt_price);
-            checkboxMeal = itemView.findViewById(R.id.checkbox_meal);
             imgMeal = itemView.findViewById(R.id.img_meal);
+            imgProgress = itemView.findViewById(R.id.img_progress);
             btnAddOn = itemView.findViewById(R.id.btn_add_on);
             btnAddCart = itemView.findViewById(R.id.btn_add_cart);
+            layoutQuantity = itemView.findViewById(R.id.layout_quantity);
+            txtQuantity = itemView.findViewById(R.id.txt_quantity);
+            btnPlus = itemView.findViewById(R.id.btn_plus);
+            btnMinus = itemView.findViewById(R.id.btn_minus);
         }
     }
 }

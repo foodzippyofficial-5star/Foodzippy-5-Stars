@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#FC791A</color>
-    <color name="colorPrimaryclick">#F39957</color>
-    <color name="colorPrimaryDark">#FC791A</color>
+    <color name="colorPrimary">#F72437</color>
+    <color name="colorPrimaryclick">#D41F31</color>
+    <color name="colorPrimaryDark">#F72437</color>
 
     <color name="colorAccent">#FC791A</color>
     <color name="white">#ffffff</color>
