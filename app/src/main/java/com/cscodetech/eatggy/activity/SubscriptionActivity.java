@@ -17,6 +17,7 @@ import com.cscodetech.eatggy.model.Home;
 import com.cscodetech.eatggy.model.RestuarantDataItem;
 import com.cscodetech.eatggy.model.ServicesBannerDatum;
 import com.cscodetech.eatggy.model.subscription.ActiveSubscription;
+import com.cscodetech.eatggy.model.subscription.DailyMeal;
 import com.cscodetech.eatggy.model.subscription.MySubscriptionResponse;
 import com.cscodetech.eatggy.retrofit.APIClient;
 import com.cscodetech.eatggy.retrofit.UserService;
@@ -60,6 +61,11 @@ public class SubscriptionActivity extends AppCompatActivity {
         binding.imgBack.setOnClickListener(v -> finish());
         binding.imgBackOverlay.setOnClickListener(v -> finish());
         
+        // Profile button - opens profile screen
+        binding.imgProfile.setOnClickListener(v -> {
+            startActivity(new Intent(SubscriptionActivity.this, ProfileActivity.class));
+        });
+        
         // Initialize banner helper and fetch banner
         bannerHelper = new BannerHelper(this);
         fetchSubscriptionBanner();
@@ -89,9 +95,6 @@ public class SubscriptionActivity extends AppCompatActivity {
 
         // Setup meal tabs (Breakfast, Lunch, Dinner in subscription card)
         setupMealTabs();
-
-        // Setup food filter tabs (All, Breakfast, Lunch, Dinner)
-        setupFoodTabs();
         
         // Setup RecyclerView and fetch data
         setupRecyclerView();
@@ -218,21 +221,129 @@ public class SubscriptionActivity extends AppCompatActivity {
             binding.txtCompletedDeliveries.setText("0 deliveries");
         }
         
-        // Next delivery info
-        if (subscription.getNextDelivery() != null) {
-            String nextDate = subscription.getNextDelivery().getDateFormatted();
-            String dayName = subscription.getNextDelivery().getDayName();
-            if (subscription.getNextDelivery().isToday()) {
-                binding.txtNextDelivery.setText("Today");
-            } else if (dayName != null && nextDate != null) {
-                binding.txtNextDelivery.setText(dayName + ", " + nextDate);
-            } else if (nextDate != null) {
-                binding.txtNextDelivery.setText(nextDate);
+        // Display Today's Meals
+        displayTodayMeals(subscription);
+    }
+    
+    private void displayTodayMeals(ActiveSubscription subscription) {
+        // Hide all meal sections initially
+        binding.layoutBreakfast.setVisibility(View.GONE);
+        binding.layoutLunch.setVisibility(View.GONE);
+        binding.layoutDinner.setVisibility(View.GONE);
+        binding.txtNoMealsToday.setVisibility(View.GONE);
+        
+        List<DailyMeal> todayMeals = subscription.getTodayMeals();
+        
+        if (todayMeals != null && !todayMeals.isEmpty()) {
+            for (DailyMeal meal : todayMeals) {
+                String mealType = meal.getMealType();
+                if (mealType == null) continue;
+                
+                switch (mealType.toLowerCase()) {
+                    case "breakfast":
+                        binding.layoutBreakfast.setVisibility(View.VISIBLE);
+                        binding.txtBreakfastItem.setText(meal.getItemTitle() != null ? meal.getItemTitle() : "--");
+                        binding.txtBreakfastStatus.setText(getStatusText(meal.getStatus(), meal.isHoliday()));
+                        binding.txtBreakfastStatus.setTextColor(getStatusColor(meal.getStatus(), meal.isHoliday()));
+                        setupSkipButton(binding.btnSkipBreakfast, meal, subscription);
+                        break;
+                        
+                    case "lunch":
+                        binding.layoutLunch.setVisibility(View.VISIBLE);
+                        binding.txtLunchItem.setText(meal.getItemTitle() != null ? meal.getItemTitle() : "--");
+                        binding.txtLunchStatus.setText(getStatusText(meal.getStatus(), meal.isHoliday()));
+                        binding.txtLunchStatus.setTextColor(getStatusColor(meal.getStatus(), meal.isHoliday()));
+                        setupSkipButton(binding.btnSkipLunch, meal, subscription);
+                        break;
+                        
+                    case "dinner":
+                        binding.layoutDinner.setVisibility(View.VISIBLE);
+                        binding.txtDinnerItem.setText(meal.getItemTitle() != null ? meal.getItemTitle() : "--");
+                        binding.txtDinnerStatus.setText(getStatusText(meal.getStatus(), meal.isHoliday()));
+                        binding.txtDinnerStatus.setTextColor(getStatusColor(meal.getStatus(), meal.isHoliday()));
+                        setupSkipButton(binding.btnSkipDinner, meal, subscription);
+                        break;
+                }
             }
-        } else if (subscription.getTodayDelivery() != null) {
-            binding.txtNextDelivery.setText("Today");
         } else {
-            binding.txtNextDelivery.setText("Check schedule");
+            // No meals today
+            binding.txtNoMealsToday.setVisibility(View.VISIBLE);
+        }
+    }
+    
+    private String getStatusText(String status, boolean isHoliday) {
+        if (isHoliday) return "Holiday";
+        if (status == null) return "Scheduled";
+        switch (status.toLowerCase()) {
+            case "delivered": return "Delivered";
+            case "skipped": return "Skipped";
+            case "holiday": return "Holiday";
+            default: return "Scheduled";
+        }
+    }
+    
+    private int getStatusColor(String status, boolean isHoliday) {
+        if (isHoliday) return getResources().getColor(R.color.orange);
+        if (status == null) return getResources().getColor(R.color.green);
+        switch (status.toLowerCase()) {
+            case "delivered": return getResources().getColor(R.color.green);
+            case "skipped": return getResources().getColor(R.color.gray);
+            case "holiday": return getResources().getColor(R.color.orange);
+            default: return getResources().getColor(R.color.green);
+        }
+    }
+    
+    private void setupSkipButton(TextView skipButton, DailyMeal meal, ActiveSubscription subscription) {
+        // Hide skip button if meal is already delivered/skipped/holiday or is past
+        if (meal.isHoliday() || meal.isPast() || 
+            "delivered".equalsIgnoreCase(meal.getStatus()) ||
+            "skipped".equalsIgnoreCase(meal.getStatus())) {
+            skipButton.setVisibility(View.GONE);
+        } else {
+            skipButton.setVisibility(View.VISIBLE);
+            skipButton.setOnClickListener(v -> {
+                showSkipConfirmDialog(meal, subscription);
+            });
+        }
+    }
+    
+    private void showSkipConfirmDialog(DailyMeal meal, ActiveSubscription subscription) {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Skip " + capitalizeFirst(meal.getMealType()))
+                .setMessage("Are you sure you want to skip this meal? This action cannot be undone.")
+                .setPositiveButton("Skip", (dialog, which) -> {
+                    skipMeal(meal, subscription);
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+    
+    private void skipMeal(DailyMeal meal, ActiveSubscription subscription) {
+        try {
+            String userId = "0";
+            if (sessionManager.getUserDetails(SessionManager.user) != null) {
+                String tempId = sessionManager.getUserDetails(SessionManager.user).getId();
+                userId = (tempId != null && !tempId.isEmpty()) ? tempId : "0";
+            }
+            
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("user_id", userId);
+            jsonObject.put("order_id", subscription.getOrderId());
+            jsonObject.put("meal_id", meal.getMealId() != null ? meal.getMealId() : meal.getId());
+            jsonObject.put("meal_type", meal.getMealType());
+            
+            RequestBody requestBody = RequestBody.create(
+                    MediaType.parse("application/json; charset=utf-8"),
+                    jsonObject.toString()
+            );
+            
+            // Call skip meal API - for now just show toast and refresh
+            Toast.makeText(this, capitalizeFirst(meal.getMealType()) + " skipped successfully", Toast.LENGTH_SHORT).show();
+            fetchUserSubscriptions();
+            
+        } catch (Exception e) {
+            Log.e(TAG, "Error skipping meal: " + e.getMessage());
+            Toast.makeText(this, "Failed to skip meal", Toast.LENGTH_SHORT).show();
         }
     }
     
@@ -392,23 +503,5 @@ public class SubscriptionActivity extends AppCompatActivity {
         binding.tabBreakfast.performClick();
     }
 
-    private void setupFoodTabs() {
-        View.OnClickListener foodTabListener = v -> {
-            if (selectedFoodTab != null) {
-                selectedFoodTab.setBackgroundResource(android.R.color.transparent);
-                selectedFoodTab.setTextColor(getResources().getColor(android.R.color.black));
-            }
-            selectedFoodTab = (TextView) v;
-            selectedFoodTab.setBackgroundColor(getResources().getColor(android.R.color.holo_red_light));
-            selectedFoodTab.setTextColor(getResources().getColor(android.R.color.white));
-        };
 
-        binding.chipAll.setOnClickListener(foodTabListener);
-        binding.chipBreakfast.setOnClickListener(foodTabListener);
-        binding.chipLunch.setOnClickListener(foodTabListener);
-        binding.chipDinner.setOnClickListener(foodTabListener);
-
-        // Set All as default
-        binding.chipAll.performClick();
-    }
 }

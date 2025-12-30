@@ -79,6 +79,32 @@ public class DailyMealAdapter extends RecyclerView.Adapter<DailyMealAdapter.View
             holder.txtDayDate.setText(dateFormatted != null ? dateFormatted : "");
         }
 
+        // Show meal type badge (Breakfast/Lunch/Dinner)
+        String mealType = meal.getMealType();
+        if (mealType != null && !mealType.isEmpty()) {
+            holder.layoutMealType.setVisibility(View.VISIBLE);
+            switch (mealType.toLowerCase()) {
+                case "breakfast":
+                    holder.txtMealTypeIcon.setText("☕");
+                    holder.txtMealType.setText("Breakfast");
+                    break;
+                case "lunch":
+                    holder.txtMealTypeIcon.setText("🍽️");
+                    holder.txtMealType.setText("Lunch");
+                    break;
+                case "dinner":
+                    holder.txtMealTypeIcon.setText("🌙");
+                    holder.txtMealType.setText("Dinner");
+                    break;
+                default:
+                    holder.txtMealTypeIcon.setText("🍴");
+                    holder.txtMealType.setText(capitalizeFirst(mealType));
+                    break;
+            }
+        } else {
+            holder.layoutMealType.setVisibility(View.GONE);
+        }
+
         // Meal info
         holder.txtMealTitle.setText(meal.getItemTitle() != null ? meal.getItemTitle() : "Meal");
         
@@ -184,6 +210,8 @@ public class DailyMealAdapter extends RecyclerView.Adapter<DailyMealAdapter.View
     static class ViewHolder extends RecyclerView.ViewHolder {
         TextView txtDayName, txtDayDate, txtMonth;
         TextView txtMealTitle, txtMealPrice;
+        TextView txtMealType, txtMealTypeIcon;
+        LinearLayout layoutMealType;
         ImageView imgVegIndicator, imgMeal;
         TextView txtStatus, txtTodayBadge;
         LinearLayout btnSkipMeal, overlayHoliday;
@@ -195,6 +223,9 @@ public class DailyMealAdapter extends RecyclerView.Adapter<DailyMealAdapter.View
             txtMonth = itemView.findViewById(R.id.txt_month);
             txtMealTitle = itemView.findViewById(R.id.txt_meal_title);
             txtMealPrice = itemView.findViewById(R.id.txt_meal_price);
+            txtMealType = itemView.findViewById(R.id.txt_meal_type);
+            txtMealTypeIcon = itemView.findViewById(R.id.txt_meal_type_icon);
+            layoutMealType = itemView.findViewById(R.id.layout_meal_type);
             imgVegIndicator = itemView.findViewById(R.id.img_veg_indicator);
             imgMeal = itemView.findViewById(R.id.img_meal);
             txtStatus = itemView.findViewById(R.id.txt_status);

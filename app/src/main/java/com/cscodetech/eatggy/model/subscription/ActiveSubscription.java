@@ -60,6 +60,15 @@ public class ActiveSubscription implements Serializable {
     @SerializedName("statistics")
     private Statistics statistics;
     
+    @SerializedName("today_meals")
+    private List<DailyMeal> todayMeals;
+    
+    @SerializedName("has_today_meals")
+    private boolean hasTodayMeals;
+    
+    @SerializedName("total_today_meals")
+    private int totalTodayMeals;
+    
     @SerializedName("today_delivery")
     private DailyMeal todayDelivery;
     
@@ -215,6 +224,30 @@ public class ActiveSubscription implements Serializable {
 
     public void setStatistics(Statistics statistics) {
         this.statistics = statistics;
+    }
+    
+    public List<DailyMeal> getTodayMeals() {
+        return todayMeals;
+    }
+
+    public void setTodayMeals(List<DailyMeal> todayMeals) {
+        this.todayMeals = todayMeals;
+    }
+    
+    public boolean isHasTodayMeals() {
+        return hasTodayMeals;
+    }
+
+    public void setHasTodayMeals(boolean hasTodayMeals) {
+        this.hasTodayMeals = hasTodayMeals;
+    }
+    
+    public int getTotalTodayMeals() {
+        return totalTodayMeals;
+    }
+
+    public void setTotalTodayMeals(int totalTodayMeals) {
+        this.totalTodayMeals = totalTodayMeals;
     }
 
     public DailyMeal getTodayDelivery() {

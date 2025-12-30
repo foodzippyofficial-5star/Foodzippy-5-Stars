@@ -18,5 +18,8 @@
     <color name="tranfarnt">#00D32A1E</color>
     <color name="colorgreen">#1CA672</color>
     <color name="colorsky">#6C98D5</color>
+    
+    <color name="green">#1CA672</color>
+    <color name="orange">#FF9800</color>
 
 </resources>

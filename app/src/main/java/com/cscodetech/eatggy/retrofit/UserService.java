@@ -138,4 +138,7 @@ public interface UserService {
 
     @POST(APIClient.APPEND_URL + "e_request_holiday.php")
     Call<JsonObject> requestHoliday(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_holiday_requests.php")
+    Call<JsonObject> getHolidayRequests(@Body RequestBody requestBody);
 }

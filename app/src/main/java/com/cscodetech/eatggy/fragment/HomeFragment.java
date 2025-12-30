@@ -83,6 +83,9 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         // Initialize banner helper (will fetch after home data loads)
         bannerHelper = new BannerHelper(getActivity());
         
+        // Setup back to top button
+        setupBackToTopButton();
+        
         getHome();
 
         binding.txtAddress.setOnClickListener(v -> startActivity(new Intent(getActivity(), DeliveryLocationActivity.class)));
@@ -304,6 +307,28 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             updateAddressUI();
             getHome();
         }
+    }
+
+    private void setupBackToTopButton() {
+        // Initially hide the button
+        binding.fabBackToTop.setVisibility(View.GONE);
+        
+        // Add scroll listener to NestedScrollView
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            binding.nestedScrollView.setOnScrollChangeListener((View.OnScrollChangeListener) (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
+                // Show button when scrolled more than 500 pixels
+                if (scrollY > 500) {
+                    binding.fabBackToTop.setVisibility(View.VISIBLE);
+                } else {
+                    binding.fabBackToTop.setVisibility(View.GONE);
+                }
+            });
+        }
+        
+        // Handle click to scroll to top
+        binding.fabBackToTop.setOnClickListener(v -> {
+            binding.nestedScrollView.smoothScrollTo(0, 0);
+        });
     }
 
     @Override

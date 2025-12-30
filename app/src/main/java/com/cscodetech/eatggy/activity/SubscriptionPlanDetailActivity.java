@@ -25,6 +25,7 @@ import com.cscodetech.eatggy.utiles.SessionManager;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class SubscriptionPlanDetailActivity extends AppCompatActivity {
@@ -285,13 +286,38 @@ public class SubscriptionPlanDetailActivity extends AppCompatActivity {
     }
 
     private void showPaymentDialog() {
-        PaymentBottomSheetFragment paymentSheet = PaymentBottomSheetFragment.newInstance(
-                plan.getPlanTitle(),
-                plan.getTotalPriceValue(),
-                "subscription",
-                plan.getPlanId(),
-                restaurantId
+        // Show date picker first to select subscription start date
+        showStartDatePicker();
+    }
+    
+    private void showStartDatePicker() {
+        android.app.DatePickerDialog datePickerDialog = new android.app.DatePickerDialog(
+                this,
+                (view, year, month, dayOfMonth) -> {
+                    // Format date as yyyy-MM-dd
+                    String selectedDate = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth);
+                    
+                    // Show payment dialog with selected start date
+                    PaymentBottomSheetFragment paymentSheet = PaymentBottomSheetFragment.newInstance(
+                            plan.getPlanTitle(),
+                            plan.getTotalPriceValue(),
+                            "subscription",
+                            plan.getPlanId(),
+                            restaurantId,
+                            selectedDate
+                    );
+                    paymentSheet.show(getSupportFragmentManager(), "PaymentBottomSheet");
+                },
+                java.util.Calendar.getInstance().get(java.util.Calendar.YEAR),
+                java.util.Calendar.getInstance().get(java.util.Calendar.MONTH),
+                java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_MONTH)
         );
-        paymentSheet.show(getSupportFragmentManager(), "PaymentBottomSheet");
+        
+        // Set minimum date to today
+        datePickerDialog.getDatePicker().setMinDate(System.currentTimeMillis() - 1000);
+        
+        // Set title
+        datePickerDialog.setTitle("Select Subscription Start Date");
+        datePickerDialog.show();
     }
 }

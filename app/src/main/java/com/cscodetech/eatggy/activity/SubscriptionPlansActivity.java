@@ -313,14 +313,38 @@ public class SubscriptionPlansActivity extends AppCompatActivity implements Subs
     }
 
     private void showPaymentDialog(SubscriptionPlan plan) {
-        // Create payment bottom sheet similar to cart checkout
-        PaymentBottomSheetFragment paymentSheet = PaymentBottomSheetFragment.newInstance(
-                plan.getPlanTitle(),
-                plan.getTotalPriceValue(),
-                "subscription",
-                plan.getPlanId(),
-                restaurantId
+        // Show date picker first to select subscription start date
+        showStartDatePicker(plan);
+    }
+    
+    private void showStartDatePicker(SubscriptionPlan plan) {
+        android.app.DatePickerDialog datePickerDialog = new android.app.DatePickerDialog(
+                this,
+                (view, year, month, dayOfMonth) -> {
+                    // Format date as yyyy-MM-dd
+                    String selectedDate = String.format(java.util.Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth);
+                    
+                    // Show payment dialog with selected start date
+                    PaymentBottomSheetFragment paymentSheet = PaymentBottomSheetFragment.newInstance(
+                            plan.getPlanTitle(),
+                            plan.getTotalPriceValue(),
+                            "subscription",
+                            plan.getPlanId(),
+                            restaurantId,
+                            selectedDate
+                    );
+                    paymentSheet.show(getSupportFragmentManager(), "PaymentBottomSheet");
+                },
+                java.util.Calendar.getInstance().get(java.util.Calendar.YEAR),
+                java.util.Calendar.getInstance().get(java.util.Calendar.MONTH),
+                java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_MONTH)
         );
-        paymentSheet.show(getSupportFragmentManager(), "PaymentBottomSheet");
+        
+        // Set minimum date to today
+        datePickerDialog.getDatePicker().setMinDate(System.currentTimeMillis() - 1000);
+        
+        // Set title
+        datePickerDialog.setTitle("Select Subscription Start Date");
+        datePickerDialog.show();
     }
 }

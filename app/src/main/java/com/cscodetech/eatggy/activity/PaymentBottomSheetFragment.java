@@ -53,12 +53,14 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
     private static final String ARG_TYPE = "type";
     private static final String ARG_ITEM_ID = "item_id";
     private static final String ARG_REST_ID = "rest_id";
+    private static final String ARG_START_DATE = "start_date";
 
     private String title;
     private double amount;
     private String type;
     private String itemId; // plan_id for subscriptions
     private String restId;
+    private String startDate; // Subscription start date (yyyy-MM-dd)
     private String currency = "₹";
 
     private TextView txtTitle, txtAmount, txtTotalAmount;
@@ -99,6 +101,19 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
         return fragment;
     }
 
+    public static PaymentBottomSheetFragment newInstance(String title, double amount, String type, String itemId, String restId, String startDate) {
+        PaymentBottomSheetFragment fragment = new PaymentBottomSheetFragment();
+        Bundle args = new Bundle();
+        args.putString(ARG_TITLE, title);
+        args.putDouble(ARG_AMOUNT, amount);
+        args.putString(ARG_TYPE, type);
+        args.putString(ARG_ITEM_ID, itemId);
+        args.putString(ARG_REST_ID, restId);
+        args.putString(ARG_START_DATE, startDate);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -108,6 +123,7 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
             type = getArguments().getString(ARG_TYPE);
             itemId = getArguments().getString(ARG_ITEM_ID);
             restId = getArguments().getString(ARG_REST_ID, "");
+            startDate = getArguments().getString(ARG_START_DATE, "");
         }
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialogTheme);
 
@@ -451,6 +467,13 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
                 restaurantId = "0";
             }
             jsonObject.put("rest_id", Integer.parseInt(restaurantId));
+            
+            // Start date - mandatory for subscriptions (format: yyyy-MM-dd)
+            if (startDate != null && !startDate.isEmpty()) {
+                jsonObject.put("start_date", startDate);
+            } else {
+                Log.e(TAG, "Warning: start_date is missing for subscription order");
+            }
             
             // Transaction ID - null/empty for COD
             if (transactionId != null && !transactionId.equals("0") && !transactionId.isEmpty()) {

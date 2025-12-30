@@ -8,6 +8,15 @@ public class DailyMeal implements Serializable {
     @SerializedName("id")
     private String id;
     
+    @SerializedName("meal_id")
+    private String mealId;
+    
+    @SerializedName("meal_type")
+    private String mealType; // "breakfast", "lunch", "dinner"
+    
+    @SerializedName("meal_icon")
+    private String mealIcon;
+    
     @SerializedName("delivery_date")
     private String deliveryDate;
     
@@ -63,6 +72,30 @@ public class DailyMeal implements Serializable {
 
     public void setId(String id) {
         this.id = id;
+    }
+    
+    public String getMealId() {
+        return mealId;
+    }
+
+    public void setMealId(String mealId) {
+        this.mealId = mealId;
+    }
+    
+    public String getMealType() {
+        return mealType;
+    }
+
+    public void setMealType(String mealType) {
+        this.mealType = mealType;
+    }
+    
+    public String getMealIcon() {
+        return mealIcon;
+    }
+
+    public void setMealIcon(String mealIcon) {
+        this.mealIcon = mealIcon;
     }
 
     public String getDeliveryDate() {
