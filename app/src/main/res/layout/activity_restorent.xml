@@ -724,27 +724,46 @@
     </androidx.core.widget.NestedScrollView>
 
 
-    <LinearLayout
-        android:layout_width="100dp"
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
         android:layout_gravity="bottom|center"
         android:layout_marginBottom="75dp"
-        android:background="@drawable/rounded_menu"
-        android:padding="10dp">
+        app:cardBackgroundColor="@color/colorPrimary"
+        app:cardCornerRadius="30dp"
+        app:cardElevation="10dp"
+        app:strokeWidth="0dp">
 
-        <TextView
-            android:id="@+id/txt_menu"
-            android:layout_width="match_parent"
+        <LinearLayout
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:drawableLeft="@drawable/browsemnu"
-            android:drawablePadding="10dp"
-            android:drawableTint="@color/white"
             android:gravity="center"
-            android:text="@string/browse_menu"
-            android:textColor="@color/white" />
-    </LinearLayout>
+            android:orientation="horizontal"
+            android:paddingLeft="20dp"
+            android:paddingTop="10dp"
+            android:paddingRight="20dp"
+            android:paddingBottom="10dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/browsemnu"
+                app:tint="@color/white" />
+
+            <TextView
+                android:id="@+id/txt_menu"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:fontFamily="@font/gilroybold"
+                android:text="@string/browse_menu"
+                android:textColor="@color/white"
+                android:textSize="14sp"
+                android:letterSpacing="0.05" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
     <LinearLayout
         android:id="@+id/lvl_viewcart"

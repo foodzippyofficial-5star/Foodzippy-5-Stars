@@ -217,7 +217,9 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
         StableArrayAdapter adapter = new StableArrayAdapter(this, R.layout.item_menu);
         popupWindow.setAnchorView(v);
         popupWindow.setAdapter(adapter);
-        popupWindow.setWidth(500);
+        popupWindow.setWidth(650);
+        popupWindow.setHeight(ListPopupWindow.WRAP_CONTENT);
+        popupWindow.setModal(true);
         popupWindow.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {

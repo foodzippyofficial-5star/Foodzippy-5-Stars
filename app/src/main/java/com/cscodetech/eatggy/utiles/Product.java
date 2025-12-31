@@ -139,7 +139,7 @@ public class Product {
         });
         imgPlus.setOnClickListener(v -> {
             if (dataItem.getIsCustomize() == 1 && dataItem.getAddondata() != null) {
-                bottonRepeat(mContext, dataItem);
+                bottonRepeat(mContext, dataItem, lnrView);
             } else {
                 // Normal item - increase quantity
                 count[0] = Integer.parseInt(txtcount.getText().toString());
@@ -184,7 +184,7 @@ public class Product {
 
 
                 } else {
-                    bottonCustamazlist(mContext, dataItem);
+                    bottonCustamazlist(mContext, dataItem, lnrView);
                 }
 
             } else {
@@ -209,7 +209,7 @@ public class Product {
         lnrView.addView(view);
     }
 
-    public static void bottonRepeat(Context context, MenuitemDataItem dataItem) {
+    public static void bottonRepeat(Context context, MenuitemDataItem dataItem, LinearLayout lvlCart) {
         Activity activity = (Activity) context;
         BottomSheetDialog mBottomSheetDialog = new BottomSheetDialog(activity);
         View sheetView = activity.getLayoutInflater().inflate(R.layout.custmizanable_repeat, null);
@@ -220,26 +220,47 @@ public class Product {
 
         txtTitle.setText("" + dataItem.getTitle());
         txtChoose.setOnClickListener(v -> {
-            bottonCustamazlist(context, dataItem);
+            bottonCustamazlist(context, dataItem, lvlCart);
             mBottomSheetDialog.cancel();
 
         });
 
         txtRepeat.setOnClickListener(v -> {
             MyHelper myHelper = new MyHelper(context);
-            int count = myHelper.getCard(dataItem.getId());
-           
-          
-
-            myHelper.updateData(dataItem.getId(), dataItem.getQty());
-            if (RestaurantsActivity.getInstance() != null)
+            
+            // Get the last added quantity for this item and increment it
+            int currentQty = myHelper.getCard(dataItem.getId());
+            if (currentQty > 0) {
+                // Item exists, increment quantity
+                myHelper.updateData(dataItem.getId(), currentQty + 1);
+            } else {
+                // Item doesn't exist, add with quantity 1
+                dataItem.setQty(1);
+                myHelper.insertData(dataItem);
+            }
+            
+            // Show success message
+            android.widget.Toast.makeText(context, "Item added to cart", android.widget.Toast.LENGTH_SHORT).show();
+            
+            // Update UI
+            if (RestaurantsActivity.getInstance() != null) {
+                RestaurantsActivity.getInstance().update();
                 RestaurantsActivity.getInstance().adepterUpdate();
-            if (CartActivity.getInstance() != null)
+            }
+            
+            if (CartActivity.getInstance() != null) {
                 CartActivity.getInstance().updateCount();
+            }
+            
+            // Update home activity cart counter
+            if (HomeActivity.getInstance() != null) {
+                HomeActivity.getInstance().cartCounter();
+            }
+            
+            // Refresh the cart view to show updated count
+            setJoinPlayrList(lvlCart, dataItem, context);
 
             mBottomSheetDialog.cancel();
-
-
         });
 
         mBottomSheetDialog.show();
@@ -247,11 +268,11 @@ public class Product {
     }
 
 
-    public static void bottonCustamazlist(Context context, MenuitemDataItem dataItem) {
+    public static void bottonCustamazlist(Context context, MenuitemDataItem dataItem, LinearLayout lvlCart) {
 
 
         Activity activity = (Activity) context;
-
+        SessionManager sessionManager = new SessionManager(context);
 
         BottomSheetDialog mBottomSheetDialog = new BottomSheetDialog(activity);
         View sheetView = activity.getLayoutInflater().inflate(R.layout.custmizanable_layoutmain, null);
@@ -264,7 +285,53 @@ public class Product {
         TextView txtTotoal = sheetView.findViewById(R.id.txt_totoal);
         TextView btnNextstep = sheetView.findViewById(R.id.btn_nextstep);
         txtTitle.setText("" + dataItem.getTitle());
-        txtTotoal.setText(new SessionManager(context).getStringData(SessionManager.currency) + dataItem.getPrice());
+        
+        // Method to calculate and update total price
+        Runnable updateTotalPrice = () -> {
+            double basePrice = dataItem.getPrice();
+            double addonTotal = 0;
+            
+            // Calculate addon prices
+            if (dataItem.getAddondata() != null) {
+                for (Addondata addondata : dataItem.getAddondata()) {
+                    if (addondata.getAddonItemData() != null) {
+                        for (AddonItem addonItem : addondata.getAddonItemData()) {
+                            if (addonItem.isSelect()) {
+                                try {
+                                    addonTotal += Double.parseDouble(addonItem.getPrice());
+                                } catch (NumberFormatException e) {
+                                    // Skip if price is not a valid number
+                                }
+                                
+                                // Add sub-addon prices
+                                if (addonItem.getAddondata() != null) {
+                                    for (Addonsubdata subAddon : addonItem.getAddondata()) {
+                                        if (subAddon.getAddonItemData() != null) {
+                                            for (AddonsubItem subItem : subAddon.getAddonItemData()) {
+                                                if (subItem.isSelect()) {
+                                                    try {
+                                                        addonTotal += Double.parseDouble(subItem.getPrice());
+                                                    } catch (NumberFormatException e) {
+                                                        // Skip if price is not a valid number
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            
+            double totalPrice = basePrice + addonTotal;
+            txtTotoal.setText(sessionManager.getStringData(SessionManager.currency) + String.format("%.2f", totalPrice));
+        };
+        
+        // Initial total display
+        updateTotalPrice.run();
+        
         mBottomSheetDialog.show();
         MyHelper helper = new MyHelper(context);
 
@@ -274,7 +341,7 @@ public class Product {
 
 
         PackageRecyclerViewAdapter recyclerViewAdapter = new
-                PackageRecyclerViewAdapter(dataItem.getAddondata(), context, lvl1);
+                PackageRecyclerViewAdapter(dataItem.getAddondata(), context, lvl1, updateTotalPrice);
         packageRecyclerView.setAdapter(recyclerViewAdapter);
         if (dataItem.getRequiredStep() == 1) {
             btnNextstep.setVisibility(View.VISIBLE);
@@ -293,7 +360,7 @@ public class Product {
                     if (dataItem.getAddondata().get(0).getAddonItemData().get(j).isSelect()) {
                         Log.e("J", "--> " + dataItem.getAddondata().get(0).getAddonItemData().get(j).getTitle());
                         SubRecyclerViewAdapter recyclerViewAdapter1 = new
-                                SubRecyclerViewAdapter(dataItem.getAddondata().get(0).getAddonItemData().get(j).getAddondata(), context, lvl1);
+                                SubRecyclerViewAdapter(dataItem.getAddondata().get(0).getAddonItemData().get(j).getAddondata(), context, lvl1, updateTotalPrice);
                         packageRecyclerView.setAdapter(recyclerViewAdapter1);
                     }
                 }
@@ -346,17 +413,37 @@ public class Product {
                 }
             }
             
+            // Set addon data
             dataItem.setAddonID(aid.toString());
             dataItem.setAddonTitel(title.toString());
             dataItem.setAddonPrice(price.toString());
+            
+            // Set quantity to 1 for new item
+            dataItem.setQty(1);
+            
+            // Insert item into cart
             if (helper.insertData(dataItem)) {
+                // Show success message
+                android.widget.Toast.makeText(context, "Item added to cart", android.widget.Toast.LENGTH_SHORT).show();
+                
+                // Update UI
                 if (RestaurantsActivity.getInstance() != null) {
                     RestaurantsActivity.getInstance().update();
                     RestaurantsActivity.getInstance().adepterUpdate();
-                } else if (CartActivity.getInstance() != null) {
-                    CartActivity.getInstance().updateCount();
-
                 }
+                
+                if (CartActivity.getInstance() != null) {
+                    CartActivity.getInstance().updateCount();
+                }
+                
+                // Update home activity cart counter
+                if (HomeActivity.getInstance() != null) {
+                    HomeActivity.getInstance().cartCounter();
+                }
+                
+                // Refresh the cart view to show updated count
+                setJoinPlayrList(lvlCart, dataItem, context);
+                
                 mBottomSheetDialog.cancel();
             }
         });
@@ -371,13 +458,15 @@ public class Product {
         private List<Addondata> packageList;
         private Context context;
         Typeface customFont;
+        private Runnable updateTotalPrice;
 
         public PackageRecyclerViewAdapter(List<Addondata> packageListIn
-                , Context ctx, LinearLayout lvl1) {
+                , Context ctx, LinearLayout lvl1, Runnable updateTotalPrice) {
             packageList = packageListIn;
             context = ctx;
             sessionManager = new SessionManager(context);
             this.lvl1 = lvl1;
+            this.updateTotalPrice = updateTotalPrice;
             customFont = ResourcesCompat.getFont(context, R.font.gilroymedium);
         }
 
@@ -407,12 +496,38 @@ public class Product {
             if (packageModel.getAddonIsRadio() == 1) {
                 holder.lvlChackbox.setVisibility(View.GONE);
                 holder.priceGroup.setVisibility(View.VISIBLE);
+                
+                // Track currently selected radio button
+                final int[] lastCheckedId = {-1};
+                
                 for (AddonItem item : packageModel.getAddonItemData()) {
                     RadioButton rb = new RadioButton(PackageRecyclerViewAdapter.this.context);
                     rb.setId(Integer.parseInt(item.getId()));
-                
-
-
+                    rb.setText(item.getTitle() + " " + sessionManager.getStringData(SessionManager.currency) + item.getPrice());
+                    rb.setTypeface(customFont);
+                    if (item.isSelect()) {
+                        rb.setChecked(true);
+                        lastCheckedId[0] = rb.getId();
+                    }
+                    
+                    // Add click listener for deselection
+                    rb.setOnClickListener(v -> {
+                        if (rb.getId() == lastCheckedId[0]) {
+                            // Same button clicked again - deselect it
+                            rb.setChecked(false);
+                            item.setSelect(false);
+                            lastCheckedId[0] = -1;
+                            
+                            // Update total price
+                            if (updateTotalPrice != null) {
+                                updateTotalPrice.run();
+                            }
+                        } else {
+                            // Different button - update selection
+                            lastCheckedId[0] = rb.getId();
+                        }
+                    });
+                    
                     holder.priceGroup.addView(rb);
                 }
             } else {
@@ -426,15 +541,70 @@ public class Product {
 
                     box.setText(item.getTitle() + "  " + sessionManager.getStringData(SessionManager.currency) + item.getPrice());
                     holder.lvlChackbox.addView(box);
+                    
+                    // Set initial state BEFORE setting listener
                     if (item.isSelect()) {
                         box.setChecked(true);
                     }
-                    box.setOnClickListener(v -> {
-                        Log.e("text", "-->" + box.getText());
-                        if (!box.isChecked()) {
-                            packageModel.getAddonItemData().get(packageModel.getAddonItemData().indexOf(item)).setSelect(false);
-                        } 
-
+                    
+                    // Now set the listener
+                    box.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                        Log.e("checkbox", "Item: " + item.getTitle() + ", isChecked: " + isChecked);
+                        if (isChecked) {
+                            if (packageModel.getAddonLimit() == 0) {
+                                // No limit - allow selection
+                                item.setSelect(true);
+                            } else {
+                                // Check if limit reached (excluding current item)
+                                int selectedCount = 0;
+                                for (AddonItem addonItem : packageModel.getAddonItemData()) {
+                                    if (addonItem.isSelect() && addonItem != item) {
+                                        selectedCount++;
+                                    }
+                                }
+                                
+                                if (selectedCount < packageModel.getAddonLimit()) {
+                                    item.setSelect(true);
+                                } else {
+                                    // Limit reached, prevent selection
+                                    buttonView.setOnCheckedChangeListener(null);
+                                    buttonView.setChecked(false);
+                                    buttonView.setOnCheckedChangeListener((bv, checked) -> {
+                                        if (checked) {
+                                            int count = 0;
+                                            for (AddonItem addonItem : packageModel.getAddonItemData()) {
+                                                if (addonItem.isSelect() && addonItem != item) count++;
+                                            }
+                                            if (count < packageModel.getAddonLimit()) {
+                                                item.setSelect(true);
+                                            } else {
+                                                bv.setOnCheckedChangeListener(null);
+                                                bv.setChecked(false);
+                                                bv.setOnCheckedChangeListener((bv2, c2) -> {
+                                                    item.setSelect(c2);
+                                                    if (updateTotalPrice != null) updateTotalPrice.run();
+                                                });
+                                                android.widget.Toast.makeText(context, "Maximum " + packageModel.getAddonLimit() + " selections allowed", android.widget.Toast.LENGTH_SHORT).show();
+                                            }
+                                        } else {
+                                            item.setSelect(false);
+                                        }
+                                        if (updateTotalPrice != null) updateTotalPrice.run();
+                                    });
+                                    android.widget.Toast.makeText(context, "Maximum " + packageModel.getAddonLimit() + " selections allowed", android.widget.Toast.LENGTH_SHORT).show();
+                                    if (updateTotalPrice != null) updateTotalPrice.run();
+                                    return;
+                                }
+                            }
+                        } else {
+                            // Deselect the item
+                            item.setSelect(false);
+                        }
+                        
+                        // Update total price
+                        if (updateTotalPrice != null) {
+                            updateTotalPrice.run();
+                        }
                     });
                 }
             }
@@ -449,6 +619,11 @@ public class Product {
                     packageModel.getAddonItemData().get(a).setSelect(false);
                 }
                 packageModel.getAddonItemData().get(idx).setSelect(true);
+                
+                // Update total price
+                if (updateTotalPrice != null) {
+                    updateTotalPrice.run();
+                }
 
             });
 
@@ -487,15 +662,17 @@ public class Product {
         private List<Addonsubdata> packageList;
         private Context context;
         Typeface customFont;
+        private Runnable updateTotalPrice;
 
 
         public SubRecyclerViewAdapter(List<Addonsubdata> packageListIn
-                , Context ctx, LinearLayout lvl1) {
+                , Context ctx, LinearLayout lvl1, Runnable updateTotalPrice) {
             packageList = packageListIn;
             context = ctx;
             sessionManager = new SessionManager(context);
             this.lvl1 = lvl1;
             customFont = ResourcesCompat.getFont(context, R.font.gilroymedium);
+            this.updateTotalPrice = updateTotalPrice;
 
         }
 
@@ -525,13 +702,38 @@ public class Product {
             if (packageModel.getAddonIsRadio() == 1) {
                 holder.lvlChackbox.setVisibility(View.GONE);
                 holder.priceGroup.setVisibility(View.VISIBLE);
+                
+                // Track currently selected radio button
+                final int[] lastCheckedId = {-1};
 
                 for (AddonsubItem item : packageModel.getAddonItemData()) {
                     RadioButton rb = new RadioButton(SubRecyclerViewAdapter.this.context);
                     rb.setId(Integer.parseInt(item.getId()));
                     rb.setText(item.getTitle() + " " + sessionManager.getStringData(SessionManager.currency) + item.getPrice());
                     rb.setTypeface(customFont);
-
+                    if (item.isSelect()) {
+                        rb.setChecked(true);
+                        lastCheckedId[0] = rb.getId();
+                    }
+                    
+                    // Add click listener for deselection
+                    rb.setOnClickListener(v -> {
+                        if (rb.getId() == lastCheckedId[0]) {
+                            // Same button clicked again - deselect it
+                            rb.setChecked(false);
+                            item.setSelect(false);
+                            lastCheckedId[0] = -1;
+                            
+                            // Update total price
+                            if (updateTotalPrice != null) {
+                                updateTotalPrice.run();
+                            }
+                        } else {
+                            // Different button - update selection
+                            lastCheckedId[0] = rb.getId();
+                        }
+                    });
+                    
                     holder.priceGroup.addView(rb);
                 }
             } else {
@@ -547,21 +749,70 @@ public class Product {
                     box.setTypeface(customFont);
 
                     holder.lvlChackbox.addView(box);
+                    
+                    // Set initial state BEFORE setting listener
                     if (item.isSelect()) {
                         box.setChecked(true);
                     }
-                    box.setOnClickListener(v -> {
-                        Log.e("text", "-->" + box.getText());
-                        if (!box.isChecked()) {
-                            packageModel.getAddonItemData().get(packageModel.getAddonItemData().indexOf(item)).setSelect(false);
-                        } else {
+                    
+                    // Now set the listener
+                    box.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                        Log.e("checkbox", "SubItem: " + item.getTitle() + ", isChecked: " + isChecked);
+                        if (isChecked) {
                             if (packageModel.getAddonLimit() == 0) {
-                                packageModel.getAddonItemData().get(packageModel.getAddonItemData().indexOf(item)).setSelect(box.isChecked());
-
-                            } 
+                                // No limit - allow selection
+                                item.setSelect(true);
+                            } else {
+                                // Check if limit reached (excluding current item)
+                                int selectedCount = 0;
+                                for (AddonsubItem addonItem : packageModel.getAddonItemData()) {
+                                    if (addonItem.isSelect() && addonItem != item) {
+                                        selectedCount++;
+                                    }
+                                }
+                                
+                                if (selectedCount < packageModel.getAddonLimit()) {
+                                    item.setSelect(true);
+                                } else {
+                                    // Limit reached, prevent selection
+                                    buttonView.setOnCheckedChangeListener(null);
+                                    buttonView.setChecked(false);
+                                    buttonView.setOnCheckedChangeListener((bv, checked) -> {
+                                        if (checked) {
+                                            int count = 0;
+                                            for (AddonsubItem addonItem : packageModel.getAddonItemData()) {
+                                                if (addonItem.isSelect() && addonItem != item) count++;
+                                            }
+                                            if (count < packageModel.getAddonLimit()) {
+                                                item.setSelect(true);
+                                            } else {
+                                                bv.setOnCheckedChangeListener(null);
+                                                bv.setChecked(false);
+                                                bv.setOnCheckedChangeListener((bv2, c2) -> {
+                                                    item.setSelect(c2);
+                                                    if (updateTotalPrice != null) updateTotalPrice.run();
+                                                });
+                                                android.widget.Toast.makeText(context, "Maximum " + packageModel.getAddonLimit() + " selections allowed", android.widget.Toast.LENGTH_SHORT).show();
+                                            }
+                                        } else {
+                                            item.setSelect(false);
+                                        }
+                                        if (updateTotalPrice != null) updateTotalPrice.run();
+                                    });
+                                    android.widget.Toast.makeText(context, "Maximum " + packageModel.getAddonLimit() + " selections allowed", android.widget.Toast.LENGTH_SHORT).show();
+                                    if (updateTotalPrice != null) updateTotalPrice.run();
+                                    return;
+                                }
+                            }
+                        } else {
+                            // Deselect the item
+                            item.setSelect(false);
                         }
-
-
+                        
+                        // Update total price
+                        if (updateTotalPrice != null) {
+                            updateTotalPrice.run();
+                        }
                     });
                 }
             }
@@ -576,6 +827,11 @@ public class Product {
                     packageModel.getAddonItemData().get(a).setSelect(false);
                 }
                 packageModel.getAddonItemData().get(idx).setSelect(true);
+                
+                // Update total price
+                if (updateTotalPrice != null) {
+                    updateTotalPrice.run();
+                }
 
             });
 

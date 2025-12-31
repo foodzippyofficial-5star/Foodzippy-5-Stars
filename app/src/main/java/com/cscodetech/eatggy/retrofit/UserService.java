@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import okhttp3.RequestBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.GET;
 import retrofit2.http.POST;
 
 public interface UserService {
@@ -141,4 +142,22 @@ public interface UserService {
 
     @POST(APIClient.APPEND_URL + "e_holiday_requests.php")
     Call<JsonObject> getHolidayRequests(@Body RequestBody requestBody);
+
+    @GET("https://foodzippy.preweddingz.com/eapi/e_membership_plans.php")
+    Call<JsonObject> getMembershipPlans();
+
+    @POST("https://foodzippy.preweddingz.com/eapi/e_purchase_membership.php")
+    Call<JsonObject> purchaseMembership(@Body RequestBody requestBody);
+
+    @POST("https://foodzippy.preweddingz.com/eapi/e_check_user_membership.php")
+    Call<JsonObject> checkUserMembership(@Body RequestBody requestBody);
+
+    @POST("https://foodzippy.preweddingz.com/eapi/e_membership_history.php")
+    Call<JsonObject> getMembershipHistory(@Body RequestBody requestBody);
+
+    @POST("https://foodzippy.preweddingz.com/eapi/e_cancel_membership.php")
+    Call<JsonObject> cancelMembership(@Body RequestBody requestBody);
+
+    @POST("https://foodzippy.preweddingz.com/eapi/e_verify_coupon.php")
+    Call<JsonObject> verifyCoupon(@Body RequestBody requestBody);
 }

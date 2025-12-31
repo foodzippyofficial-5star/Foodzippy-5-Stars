@@ -1,10 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/white"
-    android:fillViewport="true">
+    android:layout_height="match_parent">
+
+    <!-- Shimmer Loading -->
+    <com.facebook.shimmer.ShimmerFrameLayout
+        android:id="@+id/shimmer_layout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        app:shimmer_auto_start="true"
+        app:shimmer_base_alpha="0.7"
+        app:shimmer_direction="left_to_right"
+        app:shimmer_duration="1500">
+        
+        <include layout="@layout/shimmer_plus_benefits" />
+    </com.facebook.shimmer.ShimmerFrameLayout>
+
+    <!-- Main Content -->
+    <ScrollView
+        android:id="@+id/scroll_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/white"
+        android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -27,9 +47,9 @@
                 android:tint="@color/white" />
 
             <TextView
+                android:id="@+id/txt_plan_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Plus"
                 android:textColor="@color/white"
                 android:textSize="36sp"
                 android:textStyle="bold"
@@ -37,9 +57,9 @@
                 android:gravity="center" />
 
             <TextView
+                android:id="@+id/txt_plan_subtitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Unlimited Benefits and Savings"
                 android:textColor="@color/white"
                 android:textSize="14sp"
                 android:layout_marginTop="8dp"
@@ -64,15 +84,14 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Plus BENEFIT"
                     android:textColor="@color/black"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/txt_benefit_desc"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Most customers like you save over ₹400/-\nmonth with One Membership"
                     android:textColor="@color/gray"
                     android:textSize="13sp"
                     android:layout_marginTop="8dp"
@@ -100,60 +119,20 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/txt_food_title"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Food"
                             android:textColor="#E23744"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
+                        <!-- Dynamic Benefits Container for Food -->
+                        <LinearLayout
+                            android:id="@+id/container_food_benefits"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Unlimited free deliveries"
-                            android:textColor="@color/black"
-                            android:textSize="13sp"
-                            android:textStyle="bold"
+                            android:orientation="vertical"
                             android:layout_marginTop="4dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="On orders above ₹149"
-                            android:textColor="@color/gray"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Up to 30% extra discounts"
-                            android:textColor="@color/black"
-                            android:textSize="13sp"
-                            android:textStyle="bold"
-                            android:layout_marginTop="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Plus exclusive offers"
-                            android:textColor="@color/gray"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="No surge fee, ever!"
-                            android:textColor="@color/black"
-                            android:textSize="13sp"
-                            android:textStyle="bold"
-                            android:layout_marginTop="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="During peak hours or holidays"
-                            android:textColor="@color/gray"
-                            android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -186,60 +165,20 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/txt_dinein_title"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Dine-in"
                             android:textColor="#E23744"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
+                        <!-- Dynamic Benefits Container for Dine-in -->
+                        <LinearLayout
+                            android:id="@+id/container_dinein_benefits"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="Unlimited free deliveries"
-                            android:textColor="@color/black"
-                            android:textSize="13sp"
-                            android:textStyle="bold"
+                            android:orientation="vertical"
                             android:layout_marginTop="4dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="On orders above ₹149"
-                            android:textColor="@color/gray"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Up to 30% extra discounts"
-                            android:textColor="@color/black"
-                            android:textSize="13sp"
-                            android:textStyle="bold"
-                            android:layout_marginTop="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Plus exclusive offers"
-                            android:textColor="@color/gray"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="No surge fee, ever!"
-                            android:textColor="@color/black"
-                            android:textSize="13sp"
-                            android:textStyle="bold"
-                            android:layout_marginTop="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="During peak hours or holidays"
-                            android:textColor="@color/gray"
-                            android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -273,9 +212,9 @@
                     android:padding="16dp">
 
                     <TextView
+                        android:id="@+id/txt_prebook_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Pre-book offers on dine-in"
                         android:textColor="@color/white"
                         android:textSize="14sp"
                         android:textStyle="bold"
@@ -285,9 +224,9 @@
                         android:shadowRadius="2" />
 
                     <TextView
+                        android:id="@+id/txt_prebook_discount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Up to 50% OFF"
                         android:textColor="@color/white"
                         android:textSize="20sp"
                         android:textStyle="bold"
@@ -323,20 +262,20 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="HAVE A COUPON CODE ?"
                 android:textColor="@color/gray"
                 android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:visibility="gone" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Redeem Swiggy One\nMembership Coupon"
                 android:textColor="@color/black"
                 android:textSize="15sp"
                 android:textStyle="bold"
                 android:layout_marginTop="8dp"
-                android:lineSpacingExtra="4dp" />
+                android:lineSpacingExtra="4dp"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/btn_redeem_now"
@@ -357,18 +296,22 @@
           <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="LIMITED TIME DISCOUNT"
                 android:textColor="@color/white"
                 android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:visibility="gone" />
 
         <!-- Limited Time Discount -->
         <androidx.cardview.widget.CardView
+            android:id="@+id/card_buy_plus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="16dp"
             app:cardCornerRadius="12dp"
-            app:cardElevation="4dp">
+            app:cardElevation="4dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?android:attr/selectableItemBackground">
 
             <LinearLayout
             android:layout_width="match_parent"
@@ -379,18 +322,18 @@
             android:gravity="center">
 
             <TextView
+                android:id="@+id/txt_buy_price"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Buy Plus at ₹9"
                 android:textColor="@color/white"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:layout_marginTop="8dp" />
 
             <TextView
+                android:id="@+id/txt_buy_duration"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="for 3 months (and save ₹390!)"
                 android:textColor="@color/white"
                 android:textSize="13sp"
                 android:layout_marginTop="4dp" />
@@ -398,3 +341,4 @@
         </androidx.cardview.widget.CardView>
     </LinearLayout>
 </ScrollView>
+</FrameLayout>

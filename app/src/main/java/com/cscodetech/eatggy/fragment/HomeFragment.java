@@ -200,6 +200,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             jsonObject.put("uid", userId);
             jsonObject.put("lats", latitude);
             jsonObject.put("longs", longitude);
+            jsonObject.put("service_type", "Food Delivery");
         } catch (Exception e) {
             e.printStackTrace();
         }

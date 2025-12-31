@@ -82,11 +82,35 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
             }
         });
 
+        // Open Buy Plus screen when user taps on Plus Membership card
+        findViewById(R.id.card_buy_plus).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(ProfileActivity.this, PlusBenefitsActivity.class));
+            }
+        });
+
         // Open refunds screen when user taps on My Refunds card
         findViewById(R.id.card_my_refunds).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(ProfileActivity.this, RefundsActivity.class));
+            }
+        });
+
+        // Open subscription history screen when user taps on Subscription History card
+        findViewById(R.id.card_payment_mode).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(ProfileActivity.this, SubscriptionHistoryActivity.class));
+            }
+        });
+
+        // Open saved address screen when user taps on Saved Address card
+        findViewById(R.id.card_saved_address).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(ProfileActivity.this, DeliveryLocationActivity.class));
             }
         });
 

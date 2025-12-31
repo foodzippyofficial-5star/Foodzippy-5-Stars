@@ -116,6 +116,9 @@
             android:name=".activity.PlusBenefitsActivity"
             android:exported="true" />
         <activity
+            android:name=".activity.SubscriptionHistoryActivity"
+            android:exported="true" />
+        <activity
             android:name=".activity.TakeawayActivity"
             android:exported="true" />
         <activity

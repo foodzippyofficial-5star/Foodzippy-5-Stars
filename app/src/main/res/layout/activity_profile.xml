@@ -73,11 +73,15 @@
 
             <!-- Plus Membership Card -->
             <androidx.cardview.widget.CardView
+                android:id="@+id/card_buy_plus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
                 app:cardCornerRadius="12dp"
-                app:cardElevation="3dp">
+                app:cardElevation="3dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?android:attr/selectableItemBackground">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -179,7 +183,7 @@
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
-                    <!-- Payment Mode -->
+                    <!-- Subscription History -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_payment_mode"
                         android:layout_width="100dp"
@@ -210,7 +214,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Payment"
+                                android:text="Subscription"
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
                                 android:textStyle="bold"
@@ -219,7 +223,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Mode"
+                                android:text="History"
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
                                 android:textStyle="bold" />
