@@ -1,6 +1,7 @@
 package com.cscodetech.eatggy.model;
 
 import com.google.gson.annotations.SerializedName;
+import java.util.ArrayList;
 import java.util.List;
 
 public class RESTData {
@@ -27,28 +28,50 @@ public class RESTData {
     
     @SerializedName("Review_Data")
     private List<Object> reviewData;
+    
+    @SerializedName("filters_applied")
+    private Object filtersApplied;
 
-    public List<Object> getCoupon() { return coupon; }
+    public List<Object> getCoupon() { 
+        return coupon != null ? coupon : new ArrayList<>();
+    }
     public void setCoupon(List<Object> value) { this.coupon = value; }
 
-    public List<ProductDatum> getProductData() { return productData; }
+    public List<ProductDatum> getProductData() { 
+        return productData != null ? productData : new ArrayList<>();
+    }
     public void setProductData(List<ProductDatum> value) { this.productData = value; }
 
-    public List<RestuarantDatum> getRestuarantData() { return restuarantData; }
+    public List<RestuarantDatum> getRestuarantData() { 
+        return restuarantData != null ? restuarantData : new ArrayList<>();
+    }
     public void setRestuarantData(List<RestuarantDatum> value) { this.restuarantData = value; }
 
-    public List<String> getGalleryData() { return galleryData; }
+    public List<String> getGalleryData() { 
+        return galleryData != null ? galleryData : new ArrayList<>();
+    }
     public void setGalleryData(List<String> value) { this.galleryData = value; }
 
-    public List<String> getMenuImages() { return menuImages; }
+    public List<String> getMenuImages() { 
+        return menuImages != null ? menuImages : new ArrayList<>();
+    }
     public void setMenuImages(List<String> value) { this.menuImages = value; }
     
-    public List<MenuitemDatum> getMenuitemData() { return menuitemData; }
+    public List<MenuitemDatum> getMenuitemData() { 
+        return menuitemData != null ? menuitemData : new ArrayList<>();
+    }
     public void setMenuitemData(List<MenuitemDatum> value) { this.menuitemData = value; }
 
-    public List<OffersDatum> getOffersData() { return offersData; }
+    public List<OffersDatum> getOffersData() { 
+        return offersData != null ? offersData : new ArrayList<>();
+    }
     public void setOffersData(List<OffersDatum> value) { this.offersData = value; }
 
-    public List<Object> getReviewData() { return reviewData; }
+    public List<Object> getReviewData() { 
+        return reviewData != null ? reviewData : new ArrayList<>();
+    }
     public void setReviewData(List<Object> value) { this.reviewData = value; }
+    
+    public Object getFiltersApplied() { return filtersApplied; }
+    public void setFiltersApplied(Object value) { this.filtersApplied = value; }
 }

@@ -1,6 +1,7 @@
 package com.cscodetech.eatggy.model;
 
 import com.google.gson.annotations.SerializedName;
+import java.util.List;
 
 public class RestuarantDataItem{
 
@@ -72,6 +73,33 @@ public class RestuarantDataItem{
 
 	@SerializedName("rest_longs")
 	private String restLongs;
+
+	@SerializedName("delivery_types")
+	private List<String> deliveryTypes;
+
+	@SerializedName("delivery_types_labels")
+	private List<DeliveryTypesLabel> deliveryTypesLabels;
+
+	// Inner class for DeliveryTypesLabel
+	public static class DeliveryTypesLabel {
+		@SerializedName("type")
+		private String type;
+		
+		@SerializedName("label")
+		private String label;
+		
+		@SerializedName("icon")
+		private String icon;
+
+		public String getType() { return type; }
+		public void setType(String type) { this.type = type; }
+
+		public String getLabel() { return label; }
+		public void setLabel(String label) { this.label = label; }
+
+		public String getIcon() { return icon; }
+		public void setIcon(String icon) { this.icon = icon; }
+	}
 
 	public String getRestCharge(){
 		return restCharge;
@@ -203,5 +231,33 @@ public class RestuarantDataItem{
 
 	public void setRestIsDeliver(int restIsDeliver) {
 		this.restIsDeliver = restIsDeliver;
+	}
+
+	public List<String> getDeliveryTypes() {
+		return deliveryTypes;
+	}
+
+	public void setDeliveryTypes(List<String> deliveryTypes) {
+		this.deliveryTypes = deliveryTypes;
+	}
+
+	public List<DeliveryTypesLabel> getDeliveryTypesLabels() {
+		return deliveryTypesLabels;
+	}
+
+	public void setDeliveryTypesLabels(List<DeliveryTypesLabel> deliveryTypesLabels) {
+		this.deliveryTypesLabels = deliveryTypesLabels;
+	}
+
+	// Helper method to check if restaurant has a specific delivery type
+	public boolean hasDeliveryType(String type) {
+		if (deliveryTypesLabels != null) {
+			for (DeliveryTypesLabel label : deliveryTypesLabels) {
+				if (label.getType() != null && label.getType().equalsIgnoreCase(type)) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 }

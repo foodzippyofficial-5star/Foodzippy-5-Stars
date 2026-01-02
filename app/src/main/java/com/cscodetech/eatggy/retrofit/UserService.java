@@ -4,6 +4,7 @@ package com.cscodetech.eatggy.retrofit;
 import com.google.gson.JsonObject;
 
 import okhttp3.RequestBody;
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
@@ -34,6 +35,9 @@ public interface UserService {
 
     @POST(APIClient.APPEND_URL + "e_rest_data.php")
     Call<JsonObject> getRestorent(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_rest_data.php")
+    Call<ResponseBody> getRestorentRaw(@Body RequestBody requestBody);
 
     @POST(APIClient.APPEND_URL + "e_fav.php")
     Call<JsonObject> getRestorentFavrit(@Body RequestBody requestBody);

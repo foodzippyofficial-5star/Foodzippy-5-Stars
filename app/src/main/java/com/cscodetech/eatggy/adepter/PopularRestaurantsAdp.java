@@ -64,13 +64,25 @@ public class PopularRestaurantsAdp extends RecyclerView.Adapter<PopularRestauran
         holder.binding.lvlItmeclik.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                listener.onPopularRestaurantsItem(item.getRestId(), position);
+                int currentPosition = holder.getAdapterPosition();
+                if (currentPosition != RecyclerView.NO_POSITION && listener != null) {
+                    RestuarantDataItem clickedItem = categoryList.get(currentPosition);
+                    listener.onPopularRestaurantsItem(clickedItem.getRestId(), currentPosition);
+                }
             }
         });
     }
 
     @Override
     public int getItemCount() {
-        return categoryList.size();
+        return categoryList != null ? categoryList.size() : 0;
+    }
+    
+    // Method to update the list and refresh the adapter
+    public void updateList(List<RestuarantDataItem> newList) {
+        if (newList != null) {
+            this.categoryList = newList;
+            notifyDataSetChanged();
+        }
     }
 }

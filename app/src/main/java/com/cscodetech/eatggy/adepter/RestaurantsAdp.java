@@ -69,7 +69,11 @@ public class RestaurantsAdp extends RecyclerView.Adapter<RestaurantsAdp.MyViewHo
         holder.binding.lvlItmeclik.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                listener.onRestaurantsItem(item.getRestId(), position);
+                int currentPosition = holder.getAdapterPosition();
+                if (currentPosition != RecyclerView.NO_POSITION && listener != null) {
+                    RestuarantDataItem clickedItem = categoryList.get(currentPosition);
+                    listener.onRestaurantsItem(clickedItem.getRestId(), currentPosition);
+                }
             }
         });
         if (item.getCouTitle() != null && !item.getCouTitle().isEmpty()) {
@@ -85,6 +89,6 @@ public class RestaurantsAdp extends RecyclerView.Adapter<RestaurantsAdp.MyViewHo
 
     @Override
     public int getItemCount() {
-        return categoryList.size();
+        return categoryList != null ? categoryList.size() : 0;
     }
 }

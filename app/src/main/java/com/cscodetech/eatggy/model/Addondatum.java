@@ -1,6 +1,7 @@
 package com.cscodetech.eatggy.model;
 
 import com.google.gson.annotations.SerializedName;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Addondatum {
@@ -23,7 +24,7 @@ public class Addondatum {
     private String addonIsRequired;
     
     @SerializedName("addon_item_data")
-    private List<Object> addonItemData;
+    private List<AddonItem> addonItemData;
 
     public String getID() { return id; }
     public void setID(String value) { this.id = value; }
@@ -43,6 +44,8 @@ public class Addondatum {
     public String getAddonIsRequired() { return addonIsRequired; }
     public void setAddonIsRequired(String value) { this.addonIsRequired = value; }
 
-    public List<Object> getAddonItemData() { return addonItemData; }
-    public void setAddonItemData(List<Object> value) { this.addonItemData = value; }
+    public List<AddonItem> getAddonItemData() { 
+        return addonItemData != null ? addonItemData : new ArrayList<>();
+    }
+    public void setAddonItemData(List<AddonItem> value) { this.addonItemData = value; }
 }

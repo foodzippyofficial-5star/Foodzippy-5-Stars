@@ -1,6 +1,8 @@
 package com.cscodetech.eatggy.model;
 
 import com.google.gson.annotations.SerializedName;
+import java.util.ArrayList;
+import java.util.List;
 
 public class RestuarantDatum {
     @SerializedName("rest_id")
@@ -62,6 +64,12 @@ public class RestuarantDatum {
     
     @SerializedName("IS_FAVOURITE")
     private Long isFavourite;
+    
+    @SerializedName("delivery_types")
+    private List<String> deliveryTypes;
+    
+    @SerializedName("delivery_types_labels")
+    private List<DeliveryTypesLabel> deliveryTypesLabels;
 
     public String getRESTID() { return restID; }
     public void setRESTID(String value) { this.restID = value; }
@@ -122,4 +130,34 @@ public class RestuarantDatum {
 
     public Long getIsFavourite() { return isFavourite; }
     public void setIsFavourite(Long value) { this.isFavourite = value; }
+    
+    public List<String> getDeliveryTypes() {
+        return deliveryTypes != null ? deliveryTypes : new ArrayList<>();
+    }
+    public void setDeliveryTypes(List<String> value) { this.deliveryTypes = value; }
+    
+    public List<DeliveryTypesLabel> getDeliveryTypesLabels() {
+        return deliveryTypesLabels != null ? deliveryTypesLabels : new ArrayList<>();
+    }
+    public void setDeliveryTypesLabels(List<DeliveryTypesLabel> value) { this.deliveryTypesLabels = value; }
+    
+    public static class DeliveryTypesLabel {
+        @SerializedName("type")
+        private String type;
+        
+        @SerializedName("label")
+        private String label;
+        
+        @SerializedName("icon")
+        private String icon;
+        
+        public String getType() { return type; }
+        public void setType(String value) { this.type = value; }
+        
+        public String getLabel() { return label; }
+        public void setLabel(String value) { this.label = value; }
+        
+        public String getIcon() { return icon; }
+        public void setIcon(String value) { this.icon = value; }
+    }
 }

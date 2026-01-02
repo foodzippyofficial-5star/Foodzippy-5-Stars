@@ -356,16 +356,49 @@
             android:orientation="vertical"
             android:background="@color/white">
 
-            <TextView
-                android:layout_width="wrap_content"
+            <!-- Tabs for Popular Restaurants -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="8dp"
-                android:layout_marginTop="3dp"
-                android:layout_marginBottom="3dp"
-                android:padding="2dp"
-                android:text="@string/popular_restaurants"
-                android:textColor="@color/black"
-                android:textSize="16dp" />
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="12dp"
+                android:orientation="horizontal"
+                android:background="@drawable/tab_unselected_bg"
+                android:padding="4dp"
+                android:gravity="center">
+
+                <TextView
+                    android:id="@+id/tab_top_rated"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:text="TOP RATED"
+                    android:textColor="#333333"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:gravity="center"
+                    android:background="@drawable/tab_selected_bg"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+                <TextView
+                    android:id="@+id/tab_food_in_10_mins"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:text="FOOD IN 10 MINS"
+                    android:textColor="#666666"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:gravity="center"
+                    android:background="@android:color/transparent"
+                    android:clickable="true"
+                    android:focusable="true" />
+            </LinearLayout>
+
+            <!-- Removed duplicate title; tabs provide category labels now. -->
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recycler_popular"

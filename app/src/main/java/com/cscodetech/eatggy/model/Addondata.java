@@ -3,6 +3,7 @@ package com.cscodetech.eatggy.model;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Addondata {
@@ -77,7 +78,7 @@ public class Addondata {
     }
 
     public List<AddonItem> getAddonItemData() {
-        return addonItemData;
+        return addonItemData != null ? addonItemData : new ArrayList<>();
     }
 
     public void setAddonItemData(List<AddonItem> addonItemData) {

@@ -3,6 +3,7 @@ package com.cscodetech.eatggy.fragment;
 import static com.cscodetech.eatggy.utiles.Utility.changeAddress;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -34,6 +35,7 @@ import com.cscodetech.eatggy.databinding.FragmentHomeBinding;
 import com.cscodetech.eatggy.model.BannerItem;
 import com.cscodetech.eatggy.model.Home;
 import com.cscodetech.eatggy.model.MyAddress;
+import com.cscodetech.eatggy.model.RestuarantDataItem;
 import com.cscodetech.eatggy.model.ServicesBannerDatum;
 import com.cscodetech.eatggy.model.User;
 import com.cscodetech.eatggy.retrofit.APIClient;
@@ -45,6 +47,9 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
 import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
@@ -62,6 +67,11 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     private VideoView videoBanner;
     private BannerHelper bannerHelper;
     private static final String TAG = "HomeFragment";
+    
+    // Store original lists for tab filtering
+    private List<RestuarantDataItem> allPopularRestaurants;
+    private List<RestuarantDataItem> fastDeliveryRestaurants;
+    private boolean isTopRatedSelected = true;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -85,6 +95,9 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         
         // Setup back to top button
         setupBackToTopButton();
+        
+        // Setup tabs
+        setupTabs();
         
         getHome();
 
@@ -229,8 +242,12 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
 
                     // Banner video is already set up in setupRecyclerViews()
 
-                    // Set Popular Restaurants Adapter
-                    popularRestaurantsAdp = new PopularRestaurantsAdp(getActivity(), home.getResultData().getPopularRestuarant(), this);
+                    // Store and filter popular restaurants
+                    allPopularRestaurants = home.getResultData().getPopularRestuarant();
+                    filterFastDeliveryRestaurants();
+
+                    // Set Popular Restaurants Adapter with initial data (Top Rated)
+                    popularRestaurantsAdp = new PopularRestaurantsAdp(getActivity(), allPopularRestaurants, this);
                     binding.recyclerPopular.setAdapter(popularRestaurantsAdp);
 
                     // Set Category Adapter (What's on your mind)
@@ -330,6 +347,69 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         binding.fabBackToTop.setOnClickListener(v -> {
             binding.nestedScrollView.smoothScrollTo(0, 0);
         });
+    }
+    
+    private void setupTabs() {
+        // Top Rated tab click
+        binding.tabTopRated.setOnClickListener(v -> {
+            if (!isTopRatedSelected) {
+                isTopRatedSelected = true;
+                
+                // Update tab UI
+                binding.tabTopRated.setBackgroundResource(R.drawable.tab_selected_bg);
+                binding.tabTopRated.setTextColor(Color.parseColor("#333333"));
+                
+                binding.tabFoodIn10Mins.setBackgroundColor(Color.TRANSPARENT);
+                binding.tabFoodIn10Mins.setTextColor(Color.parseColor("#666666"));
+                
+                // Show all popular restaurants
+                if (allPopularRestaurants != null && popularRestaurantsAdp != null) {
+                    popularRestaurantsAdp.updateList(allPopularRestaurants);
+                }
+            }
+        });
+        
+        // Food in 10 mins tab click
+        binding.tabFoodIn10Mins.setOnClickListener(v -> {
+            if (isTopRatedSelected) {
+                isTopRatedSelected = false;
+                
+                // Update tab UI
+                binding.tabFoodIn10Mins.setBackgroundResource(R.drawable.tab_selected_bg);
+                binding.tabFoodIn10Mins.setTextColor(Color.parseColor("#333333"));
+                
+                binding.tabTopRated.setBackgroundColor(Color.TRANSPARENT);
+                binding.tabTopRated.setTextColor(Color.parseColor("#666666"));
+                
+                // Show only restaurants with delivery time <= 10 mins
+                if (fastDeliveryRestaurants != null && popularRestaurantsAdp != null) {
+                    popularRestaurantsAdp.updateList(fastDeliveryRestaurants);
+                }
+            }
+        });
+    }
+    
+    private void filterFastDeliveryRestaurants() {
+        fastDeliveryRestaurants = new ArrayList<>();
+        if (allPopularRestaurants != null) {
+            for (RestuarantDataItem restaurant : allPopularRestaurants) {
+                try {
+                    String deliveryTime = restaurant.getRestDeliverytime();
+                    if (deliveryTime != null && !deliveryTime.isEmpty()) {
+                        // Parse delivery time (assuming format like "10 mins" or "10")
+                        String timeStr = deliveryTime.replaceAll("[^0-9]", "");
+                        if (!timeStr.isEmpty()) {
+                            int time = Integer.parseInt(timeStr);
+                            if (time <= 10) {
+                                fastDeliveryRestaurants.add(restaurant);
+                            }
+                        }
+                    }
+                } catch (NumberFormatException e) {
+                    Log.e(TAG, "Error parsing delivery time: " + e.getMessage());
+                }
+            }
+        }
     }
 
     @Override

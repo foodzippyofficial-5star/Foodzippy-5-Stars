@@ -1,6 +1,7 @@
 package com.cscodetech.eatggy.model;
 
 import com.google.gson.annotations.SerializedName;
+import java.util.ArrayList;
 import java.util.List;
 
 public class ProductDatum {
@@ -19,6 +20,8 @@ public class ProductDatum {
     public String getTitle() { return title; }
     public void setTitle(String value) { this.title = value; }
 
-    public List<MenuitemDatum> getMenuitemData() { return menuitemData; }
+    public List<MenuitemDatum> getMenuitemData() { 
+        return menuitemData != null ? menuitemData : new ArrayList<>();
+    }
     public void setMenuitemData(List<MenuitemDatum> value) { this.menuitemData = value; }
 }

@@ -1,6 +1,7 @@
 package com.cscodetech.eatggy.model;
 
 import com.google.gson.annotations.SerializedName;
+import java.util.ArrayList;
 import java.util.List;
 
 public class MenuitemDatum {
@@ -30,6 +31,18 @@ public class MenuitemDatum {
     
     @SerializedName("addondata")
     private List<Addondatum> addondata;
+    
+    @SerializedName("delivery_type")
+    private String deliveryType;
+    
+    @SerializedName("delivery_type_label")
+    private String deliveryTypeLabel;
+    
+    @SerializedName("delivery_type_icon")
+    private String deliveryTypeIcon;
+    
+    @SerializedName("is_subscription")
+    private String isSubscription;
 
     public String getID() { return id; }
     public void setID(String value) { this.id = value; }
@@ -55,6 +68,20 @@ public class MenuitemDatum {
     public Long getRequiredStep() { return requiredStep; }
     public void setRequiredStep(Long value) { this.requiredStep = value; }
 
-    public List<Addondatum> getAddondata() { return addondata; }
+    public List<Addondatum> getAddondata() { 
+        return addondata != null ? addondata : new ArrayList<>();
+    }
     public void setAddondata(List<Addondatum> value) { this.addondata = value; }
+    
+    public String getDeliveryType() { return deliveryType; }
+    public void setDeliveryType(String value) { this.deliveryType = value; }
+    
+    public String getDeliveryTypeLabel() { return deliveryTypeLabel; }
+    public void setDeliveryTypeLabel(String value) { this.deliveryTypeLabel = value; }
+    
+    public String getDeliveryTypeIcon() { return deliveryTypeIcon; }
+    public void setDeliveryTypeIcon(String value) { this.deliveryTypeIcon = value; }
+    
+    public String getIsSubscription() { return isSubscription; }
+    public void setIsSubscription(String value) { this.isSubscription = value; }
 }

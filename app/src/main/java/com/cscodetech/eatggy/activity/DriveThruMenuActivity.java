@@ -39,6 +39,7 @@ import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 
 import org.json.JSONObject;
@@ -49,6 +50,7 @@ import java.util.List;
 
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -550,15 +552,41 @@ public class DriveThruMenuActivity extends AppCompatActivity implements OnMapRea
             );
             
             UserService userService = APIClient.getInterface();
-            userService.getRestorent(requestBody).enqueue(new Callback<JsonObject>() {
+            userService.getRestorentRaw(requestBody).enqueue(new Callback<ResponseBody>() {
                 @Override
-                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                    Log.d(TAG, "API Response: " + (response.body() != null ? response.body().toString() : "null"));
-                    
+                public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
                     if (response.isSuccessful() && response.body() != null) {
                         try {
-                            RestaurentDetailModel detailModel = new Gson().fromJson(
-                                    response.body().toString(),
+                            String responseString = response.body().string();
+                            Log.d(TAG, "API Response Length: " + responseString.length());
+                            
+                            // Check if response is valid
+                            if (responseString == null || responseString.isEmpty()) {
+                                Log.e(TAG, "Empty response from server");
+                                Toast.makeText(DriveThruMenuActivity.this, 
+                                        "Empty response from server", Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+                            
+                            // Strip any PHP warnings/errors that appear before JSON
+                            String trimmedResponse = responseString.trim();
+                            int jsonStartIndex = trimmedResponse.indexOf("{");
+                            if (jsonStartIndex > 0) {
+                                Log.w(TAG, "Found non-JSON content before JSON data, stripping it");
+                                trimmedResponse = trimmedResponse.substring(jsonStartIndex);
+                            }
+                            
+                            // Check if we found valid JSON
+                            if (jsonStartIndex < 0 || !trimmedResponse.startsWith("{")) {
+                                Log.e(TAG, "Invalid JSON response - no JSON object found");
+                                Toast.makeText(DriveThruMenuActivity.this, 
+                                        "Invalid response from server", Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+                            
+                            Gson lenientGson = new GsonBuilder().setLenient().create();
+                            RestaurentDetailModel detailModel = lenientGson.fromJson(
+                                    trimmedResponse,
                                     RestaurentDetailModel.class
                             );
                             
@@ -572,12 +600,18 @@ public class DriveThruMenuActivity extends AppCompatActivity implements OnMapRea
                         } catch (Exception e) {
                             Log.e(TAG, "Error parsing response: " + e.getMessage());
                             e.printStackTrace();
+                            Toast.makeText(DriveThruMenuActivity.this, 
+                                    "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                         }
+                    } else {
+                        Log.e(TAG, "Response not successful");
+                        Toast.makeText(DriveThruMenuActivity.this, 
+                                "Failed to load data", Toast.LENGTH_SHORT).show();
                     }
                 }
 
                 @Override
-                public void onFailure(Call<JsonObject> call, Throwable t) {
+                public void onFailure(Call<ResponseBody> call, Throwable t) {
                     Log.e(TAG, "API failed: " + t.getMessage());
                     Toast.makeText(DriveThruMenuActivity.this, 
                             "Network error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
