@@ -20,7 +20,6 @@ import com.cscodetech.eatggy.R;
 import com.cscodetech.eatggy.model.BannerModel;
 import com.cscodetech.eatggy.model.ServicesBannerDatum;
 import com.cscodetech.eatggy.retrofit.APIClient;
-import com.cscodetech.eatggy.retrofit.GetResult;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
@@ -32,7 +31,7 @@ import okhttp3.MediaType;
 import okhttp3.RequestBody;
 import retrofit2.Call;
 
-public class BannerHelper implements GetResult.MyListener {
+public class BannerHelper {
 
     private static final String TAG = "BannerHelper";
     
@@ -71,49 +70,67 @@ public class BannerHelper implements GetResult.MyListener {
             jsonObject.put("service_type", serviceType);
             jsonObject.put("type", type != null ? type : "");
             
+            Log.d(TAG, "Fetching banner with params: " + jsonObject.toString());
+            
             RequestBody bodyRequest = RequestBody.create(
                 MediaType.parse("application/json"), 
                 jsonObject.toString()
             );
             
+            // Use direct retrofit callback instead of GetResult to avoid static listener conflict
             Call<JsonObject> call = APIClient.getInterface().getServicesBanner(bodyRequest);
-            GetResult getResult = new GetResult();
-            getResult.setMyListener(this);
-            getResult.callForLogin(call, "banner");
+            call.enqueue(new retrofit2.Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, retrofit2.Response<JsonObject> response) {
+                    try {
+                        if (response.isSuccessful() && response.body() != null) {
+                            Log.d(TAG, "Banner API response: " + response.body().toString().substring(0, Math.min(200, response.body().toString().length())));
+                            BannerModel bannerModel = new Gson().fromJson(response.body().toString(), BannerModel.class);
+                            
+                            Log.d(TAG, "Banner model result: " + bannerModel.getResult() + ", data size: " + (bannerModel.getServicesBannerData() != null ? bannerModel.getServicesBannerData().size() : "null"));
+                            
+                            if (bannerModel.getResult() != null && 
+                                bannerModel.getResult().equalsIgnoreCase("true") &&
+                                bannerModel.getServicesBannerData() != null && 
+                                !bannerModel.getServicesBannerData().isEmpty()) {
+                                
+                                ServicesBannerDatum firstBanner = bannerModel.getServicesBannerData().get(0);
+                                Log.d(TAG, "First banner URL: " + firstBanner.getImg());
+                                if (BannerHelper.this.callback != null) {
+                                    BannerHelper.this.callback.onBannerLoaded(firstBanner);
+                                }
+                            } else {
+                                Log.w(TAG, "No banners found in response");
+                                if (BannerHelper.this.callback != null) {
+                                    BannerHelper.this.callback.onBannerFailed("No banners found");
+                                }
+                            }
+                        } else {
+                            Log.e(TAG, "Banner API failed: " + response.message());
+                            if (BannerHelper.this.callback != null) {
+                                BannerHelper.this.callback.onBannerFailed(response.message());
+                            }
+                        }
+                    } catch (Exception e) {
+                        Log.e(TAG, "Error parsing banner response: " + e.getMessage());
+                        e.printStackTrace();
+                        if (BannerHelper.this.callback != null) {
+                            BannerHelper.this.callback.onBannerFailed(e.getMessage());
+                        }
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                    Log.e(TAG, "Banner API call failed: " + t.getMessage());
+                    if (BannerHelper.this.callback != null) {
+                        BannerHelper.this.callback.onBannerFailed(t.getMessage());
+                    }
+                }
+            });
             
         } catch (Exception e) {
             Log.e(TAG, "Error fetching banner: " + e.getMessage());
-            if (callback != null) {
-                callback.onBannerFailed(e.getMessage());
-            }
-        }
-    }
-    
-    @Override
-    public void callback(JsonObject result, String callNo) {
-        try {
-            if (callNo.equalsIgnoreCase("banner")) {
-                Gson gson = new Gson();
-                BannerModel bannerModel = gson.fromJson(result.toString(), BannerModel.class);
-                
-                if (bannerModel.getResult() != null && 
-                    bannerModel.getResult().equalsIgnoreCase("true") &&
-                    bannerModel.getServicesBannerData() != null && 
-                    !bannerModel.getServicesBannerData().isEmpty()) {
-                    
-                    // Return the first banner
-                    ServicesBannerDatum firstBanner = bannerModel.getServicesBannerData().get(0);
-                    if (callback != null) {
-                        callback.onBannerLoaded(firstBanner);
-                    }
-                } else {
-                    if (callback != null) {
-                        callback.onBannerFailed("No banners found");
-                    }
-                }
-            }
-        } catch (Exception e) {
-            Log.e(TAG, "Error parsing banner response: " + e.getMessage());
             if (callback != null) {
                 callback.onBannerFailed(e.getMessage());
             }
@@ -128,7 +145,8 @@ public class BannerHelper implements GetResult.MyListener {
      */
     public static void displayBanner(Context context, ServicesBannerDatum banner, 
                                      @Nullable ImageView imageView, @Nullable VideoView videoView) {
-        if (banner == null || banner.getImg() == null) {
+        if (context == null || banner == null || banner.getImg() == null || banner.getImg().isEmpty()) {
+            Log.e(TAG, "Cannot display banner - context or banner is null/empty");
             return;
         }
         

@@ -21,8 +21,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.cscodetech.eatggy.R;
+import com.facebook.shimmer.ShimmerFrameLayout;
 import com.cscodetech.eatggy.activity.RestaurantsActivity;
-import com.cscodetech.eatggy.adepter.RestaurantsAdp;
+import com.cscodetech.eatggy.adepter.RestaurantWithProductsAdapter;
 import com.cscodetech.eatggy.model.Home;
 import com.cscodetech.eatggy.model.MyAddress;
 import com.cscodetech.eatggy.model.RestuarantDataItem;
@@ -45,7 +46,7 @@ import okhttp3.MediaType;
 import okhttp3.RequestBody;
 import retrofit2.Call;
 
-public class HighProteinFragment extends Fragment implements RestaurantsAdp.RecyclerTouchListener, GetResult.MyListener {
+public class HighProteinFragment extends Fragment implements RestaurantWithProductsAdapter.RecyclerTouchListener, GetResult.MyListener {
 
     private static final String TAG = "HighProteinFragment";
     
@@ -54,12 +55,13 @@ public class HighProteinFragment extends Fragment implements RestaurantsAdp.Recy
     private ImageView imgBanner;
     private VideoView videoHighProteinHeader;
     private ProgressBar loader;
+    private ShimmerFrameLayout shimmerHighProteinContainer;
     
     private SessionManager sessionManager;
     private CustPrograssbar custPrograssbar;
     private User user;
     private MyAddress myAddress;
-    private RestaurantsAdp restaurantsAdp;
+    private RestaurantWithProductsAdapter restaurantWithProductsAdapter;
     private List<RestuarantDataItem> highProteinRestaurants;
 
     @Nullable
@@ -79,6 +81,7 @@ public class HighProteinFragment extends Fragment implements RestaurantsAdp.Recy
         loader = view.findViewById(R.id.hp_banner_loader);
         recyclerHighProteinRestaurants = view.findViewById(R.id.recycler_high_protein_restaurants);
         txtNoRestaurants = view.findViewById(R.id.txt_no_high_protein_restaurants);
+        shimmerHighProteinContainer = view.findViewById(R.id.shimmer_high_protein_container);
         
         // Setup RecyclerView
         if (recyclerHighProteinRestaurants != null) {
@@ -112,7 +115,19 @@ public class HighProteinFragment extends Fragment implements RestaurantsAdp.Recy
     
     private void getHomeData() {
         Log.d(TAG, "Starting getHome API call for High Protein restaurants");
-        custPrograssbar.prograssCreate(getActivity());
+        
+        // Show shimmer and hide RecyclerView
+        if (shimmerHighProteinContainer != null) {
+            shimmerHighProteinContainer.startShimmer();
+            shimmerHighProteinContainer.setVisibility(View.VISIBLE);
+        }
+        if (recyclerHighProteinRestaurants != null) {
+            recyclerHighProteinRestaurants.setVisibility(View.GONE);
+        }
+        if (txtNoRestaurants != null) {
+            txtNoRestaurants.setVisibility(View.GONE);
+        }
+        
         JSONObject jsonObject = new JSONObject();
         try {
             String userId = (user != null && user.getId() != null) ? user.getId() : "0";
@@ -123,6 +138,7 @@ public class HighProteinFragment extends Fragment implements RestaurantsAdp.Recy
             jsonObject.put("lats", latitude);
             jsonObject.put("longs", longitude);
             jsonObject.put("service_type", "Food Delivery");
+            jsonObject.put("delivery_type", "high-protein");
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -137,7 +153,13 @@ public class HighProteinFragment extends Fragment implements RestaurantsAdp.Recy
     public void callback(JsonObject result, String callNo) {
         try {
             Log.d(TAG, "Callback received for callNo: " + callNo);
-            custPrograssbar.closePrograssBar();
+            
+            // Stop and hide shimmer
+            if (shimmerHighProteinContainer != null) {
+                shimmerHighProteinContainer.stopShimmer();
+                shimmerHighProteinContainer.setVisibility(View.GONE);
+            }
+            
             if (callNo.equalsIgnoreCase("1")) {
                 Log.d(TAG, "Processing home API response for High Protein restaurants");
                 Home home = new Gson().fromJson(result.toString(), Home.class);
@@ -149,33 +171,37 @@ public class HighProteinFragment extends Fragment implements RestaurantsAdp.Recy
         } catch (Exception e) {
             Log.e(TAG, "Error in callback: " + e.getMessage());
             e.printStackTrace();
-            custPrograssbar.closePrograssBar();
+            
+            // Stop and hide shimmer on error
+            if (shimmerHighProteinContainer != null) {
+                shimmerHighProteinContainer.stopShimmer();
+                shimmerHighProteinContainer.setVisibility(View.GONE);
+            }
         }
     }
     
     private void filterHighProteinRestaurants(Home home) {
         highProteinRestaurants = new ArrayList<>();
         
-        // Check all restaurants for high-protein delivery type
+        // API now returns filtered restaurants based on delivery_type="high-protein"
+        // So we directly use all restaurants from the response
         List<RestuarantDataItem> allRestaurants = home.getResultData().getRestuarantData();
         List<RestuarantDataItem> popularRestaurants = home.getResultData().getPopularRestuarant();
         
-        if (allRestaurants != null) {
-            for (RestuarantDataItem restaurant : allRestaurants) {
-                if (restaurant.hasDeliveryType("high-protein")) {
-                    highProteinRestaurants.add(restaurant);
-                    Log.d(TAG, "Found high-protein restaurant: " + restaurant.getRestTitle());
-                }
-            }
+        // Add all restaurants from the response (API already filtered by delivery_type)
+        if (allRestaurants != null && !allRestaurants.isEmpty()) {
+            highProteinRestaurants.addAll(allRestaurants);
+            Log.d(TAG, "Added " + allRestaurants.size() + " restaurants from RestuarantData");
         }
         
-        if (popularRestaurants != null) {
+        // Also add popular restaurants if not already in list
+        if (popularRestaurants != null && !popularRestaurants.isEmpty()) {
             for (RestuarantDataItem restaurant : popularRestaurants) {
-                if (restaurant.hasDeliveryType("high-protein") && !isRestaurantInList(restaurant, highProteinRestaurants)) {
+                if (!isRestaurantInList(restaurant, highProteinRestaurants)) {
                     highProteinRestaurants.add(restaurant);
-                    Log.d(TAG, "Found high-protein restaurant (popular): " + restaurant.getRestTitle());
                 }
             }
+            Log.d(TAG, "Added popular restaurants, total now: " + highProteinRestaurants.size());
         }
         
         Log.d(TAG, "Total high-protein restaurants found: " + highProteinRestaurants.size());
@@ -189,9 +215,9 @@ public class HighProteinFragment extends Fragment implements RestaurantsAdp.Recy
                 if (txtNoRestaurants != null) {
                     txtNoRestaurants.setVisibility(View.GONE);
                 }
-                restaurantsAdp = new RestaurantsAdp(getActivity(), highProteinRestaurants, this);
+                restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), highProteinRestaurants, this);
                 if (recyclerHighProteinRestaurants != null) {
-                    recyclerHighProteinRestaurants.setAdapter(restaurantsAdp);
+                    recyclerHighProteinRestaurants.setAdapter(restaurantWithProductsAdapter);
                 }
             } else {
                 if (recyclerHighProteinRestaurants != null) {
@@ -213,20 +239,32 @@ public class HighProteinFragment extends Fragment implements RestaurantsAdp.Recy
         return false;
     }
 
+    // RestaurantWithProductsAdapter interface methods
     @Override
-    public void onRestaurantsItem(String rid, int position) {
+    public void onRestaurantClick(String rid, int position) {
         Log.d(TAG, "Restaurant clicked with rid: " + rid);
+        startActivity(new Intent(getActivity(), RestaurantsActivity.class).putExtra("rid", rid));
+    }
+
+    @Override
+    public void onViewItemsClick(String rid, int position) {
+        Log.d(TAG, "View Items clicked with rid: " + rid);
         startActivity(new Intent(getActivity(), RestaurantsActivity.class).putExtra("rid", rid));
     }
     
     private void loadHighProteinBanner(ImageView imgBanner, VideoView videoView, ProgressBar loader) {
+        if (getContext() == null || getActivity() == null || imgBanner == null || videoView == null || loader == null) {
+            Log.e(TAG, "Cannot load banner - views or context is null");
+            return;
+        }
+        
         SharedPreferences prefs = getContext().getSharedPreferences("HighProteinBannerCache", Context.MODE_PRIVATE);
         
         BannerHelper bannerHelper = new BannerHelper(getContext());
         bannerHelper.fetchBanner("Food Delivery", "High Protein", new BannerHelper.BannerLoadCallback() {
             @Override
             public void onBannerLoaded(ServicesBannerDatum banner) {
-                if (getContext() != null && getActivity() != null) {
+                if (getContext() != null && getActivity() != null && imgBanner != null && videoView != null && loader != null && !isDetached()) {
                     Log.d(TAG, "Banner loaded from API: " + banner.getImg());
                     loader.setVisibility(View.GONE);
                     
@@ -245,7 +283,7 @@ public class HighProteinFragment extends Fragment implements RestaurantsAdp.Recy
             @Override
             public void onBannerFailed(String error) {
                 Log.e(TAG, "Banner API failed: " + error);
-                if (getActivity() != null && getContext() != null) {
+                if (getActivity() != null && getContext() != null && !isDetached()) {
                     String cachedBannerUrl = prefs.getString("high_protein_banner_url", null);
                     if (cachedBannerUrl != null && !cachedBannerUrl.isEmpty()) {
                         Log.d(TAG, "Loading from cache after API failure: " + cachedBannerUrl);

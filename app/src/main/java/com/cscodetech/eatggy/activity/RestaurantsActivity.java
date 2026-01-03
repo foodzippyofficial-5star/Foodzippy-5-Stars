@@ -113,6 +113,7 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
         binding.imgSearch.setOnClickListener(v ->  startActivity(new Intent(RestaurantsActivity.this, SearchProductActivity.class).putExtra("rid", rID)));
         binding.imgBack.setOnClickListener(v -> finish());
         binding.txtMenu.setOnClickListener(v -> setPopUpWindow(binding.txtMenu));
+        binding.lvlMenu.setOnClickListener(v -> setPopUpWindow(binding.txtMenu));
         binding.imgFavrit.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

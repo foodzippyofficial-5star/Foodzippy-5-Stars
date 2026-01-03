@@ -500,6 +500,28 @@
                 android:textColor="@color/black"
                 android:textSize="16dp" />
 
+            <!-- Shimmer Loading Layout for Restaurants -->
+            <com.facebook.shimmer.ShimmerFrameLayout
+                android:id="@+id/shimmer_restaurants_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                app:shimmer_auto_start="true"
+                app:shimmer_duration="1500">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include layout="@layout/shimmer_restaurant_item" />
+                    <include layout="@layout/shimmer_restaurant_item" />
+                    <include layout="@layout/shimmer_restaurant_item" />
+
+                </LinearLayout>
+
+            </com.facebook.shimmer.ShimmerFrameLayout>
+
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recycler_restorent"
                 android:layout_width="match_parent"

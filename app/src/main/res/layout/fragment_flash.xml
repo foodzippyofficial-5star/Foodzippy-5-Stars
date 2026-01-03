@@ -56,6 +56,28 @@
                 android:textColor="@color/black"
                 android:layout_marginBottom="12dp" />
 
+            <!-- Shimmer Loading Layout -->
+            <com.facebook.shimmer.ShimmerFrameLayout
+                android:id="@+id/shimmer_flash_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="visible"
+                app:shimmer_auto_start="true"
+                app:shimmer_duration="1500">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <include layout="@layout/shimmer_restaurant_item" />
+                    <include layout="@layout/shimmer_restaurant_item" />
+                    <include layout="@layout/shimmer_restaurant_item" />
+
+                </LinearLayout>
+
+            </com.facebook.shimmer.ShimmerFrameLayout>
+
             <!-- No restaurants message -->
             <TextView
                 android:id="@+id/txt_no_flash_restaurants"
@@ -73,7 +95,8 @@
                 android:id="@+id/recycler_flash_restaurants"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false" />
+                android:nestedScrollingEnabled="false"
+                android:visibility="gone" />
 
         </LinearLayout>
 

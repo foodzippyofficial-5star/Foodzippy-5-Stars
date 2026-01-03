@@ -725,30 +725,32 @@
 
 
     <com.google.android.material.card.MaterialCardView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:id="@+id/lvl_menu"
+        android:layout_width="90dp"
+        android:layout_height="90dp"
         android:layout_alignParentBottom="true"
-        android:layout_centerHorizontal="true"
-        android:layout_gravity="bottom|center"
+        android:layout_alignParentEnd="true"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="20dp"
         android:layout_marginBottom="75dp"
-        app:cardBackgroundColor="@color/colorPrimary"
-        app:cardCornerRadius="30dp"
-        app:cardElevation="10dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?android:attr/selectableItemBackground"
+        app:cardBackgroundColor="#1A1A1A"
+        app:cardCornerRadius="45dp"
+        app:cardElevation="12dp"
         app:strokeWidth="0dp">
 
         <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:gravity="center"
-            android:orientation="horizontal"
-            android:paddingLeft="20dp"
-            android:paddingTop="10dp"
-            android:paddingRight="20dp"
-            android:paddingBottom="10dp">
+            android:orientation="vertical"
+            android:padding="12dp">
 
             <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:src="@drawable/browsemnu"
                 app:tint="@color/white" />
 
@@ -756,11 +758,11 @@
                 android:id="@+id/txt_menu"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginTop="6dp"
                 android:fontFamily="@font/gilroybold"
                 android:text="@string/browse_menu"
                 android:textColor="@color/white"
-                android:textSize="14sp"
+                android:textSize="12sp"
                 android:letterSpacing="0.05" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

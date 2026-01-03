@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.cscodetech.eatggy.R;
+import com.facebook.shimmer.ShimmerFrameLayout;
 import com.cscodetech.eatggy.activity.DeliveryLocationActivity;
 import com.cscodetech.eatggy.activity.HomeActivity;
 import com.cscodetech.eatggy.activity.OffersActivity;
@@ -31,6 +32,7 @@ import com.cscodetech.eatggy.adepter.CategoryAdp;
 import com.cscodetech.eatggy.adepter.CuisineAdp;
 import com.cscodetech.eatggy.adepter.PopularRestaurantsAdp;
 import com.cscodetech.eatggy.adepter.RestaurantsAdp;
+import com.cscodetech.eatggy.adepter.RestaurantWithProductsAdapter;
 import com.cscodetech.eatggy.databinding.FragmentHomeBinding;
 import com.cscodetech.eatggy.model.BannerItem;
 import com.cscodetech.eatggy.model.Home;
@@ -55,7 +57,7 @@ import okhttp3.MediaType;
 import okhttp3.RequestBody;
 import retrofit2.Call;
 
-public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchListener, BannerAdp.RecyclerTouchListener, RestaurantsAdp.RecyclerTouchListener, GetResult.MyListener, PopularRestaurantsAdp.RecyclerTouchListener {
+public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchListener, BannerAdp.RecyclerTouchListener, RestaurantsAdp.RecyclerTouchListener, GetResult.MyListener, PopularRestaurantsAdp.RecyclerTouchListener, RestaurantWithProductsAdapter.RecyclerTouchListener, CuisineAdp.CuisineClickListener {
 
     private FragmentHomeBinding binding;
     SessionManager sessionManager;
@@ -63,7 +65,9 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     CustPrograssbar custPrograssbar;
     User user;
     RestaurantsAdp restaurantsAdp;
+    RestaurantWithProductsAdapter restaurantWithProductsAdapter;
     PopularRestaurantsAdp popularRestaurantsAdp;
+    CuisineAdp cuisineAdp;
     private VideoView videoBanner;
     private BannerHelper bannerHelper;
     private static final String TAG = "HomeFragment";
@@ -72,6 +76,10 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     private List<RestuarantDataItem> allPopularRestaurants;
     private List<RestuarantDataItem> fastDeliveryRestaurants;
     private boolean isTopRatedSelected = true;
+    
+    // Cuisine selection
+    private String selectedCatId = null;
+    private Home currentHomeData = null;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -103,26 +111,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
 
         binding.txtAddress.setOnClickListener(v -> startActivity(new Intent(getActivity(), DeliveryLocationActivity.class)));
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            binding.recyclerRestorent.addOnScrollListener(new RecyclerView.OnScrollListener() {
-                @Override
-                public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                    super.onScrolled(recyclerView, dx, dy);
-                    int starPos = ((LinearLayoutManager) binding.recyclerRestorent.getLayoutManager()).findFirstVisibleItemPosition();
-                    int lastPos = ((LinearLayoutManager) binding.recyclerRestorent.getLayoutManager()).findLastVisibleItemPosition();
-                    if (starPos <= lastPos) {
-                        while (true) {
-                            RestaurantsAdp.MyViewHolder holder = (RestaurantsAdp.MyViewHolder) binding.recyclerRestorent.findViewHolderForLayoutPosition(starPos);
-                            if (holder != null) {
-//                                holder.imageView.setRotation(holder.imageView.getRotation() + (float) dy);
-                            }
-                            if (starPos == lastPos) break;
-                            ++starPos;
-                        }
-                    }
-                }
-            });
-        }
+        // Removed old scroll listener that was causing ClassCastException with new adapter
 
         return binding.getRoot();
     }
@@ -201,8 +190,21 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     }
 
     private void getHome() {
-        Log.d(TAG, "Starting getHome API call");
-        custPrograssbar.prograssCreate(getActivity());
+        getHomeWithCategory(null);
+    }
+    
+    private void getHomeWithCategory(String catId) {
+        Log.d(TAG, "Starting getHome API call with catId: " + catId);
+        
+        // Show shimmer for restaurants and hide recyclerview
+        if (binding.shimmerRestaurantsContainer != null) {
+            binding.shimmerRestaurantsContainer.startShimmer();
+            binding.shimmerRestaurantsContainer.setVisibility(View.VISIBLE);
+        }
+        if (binding.recyclerRestorent != null) {
+            binding.recyclerRestorent.setVisibility(View.GONE);
+        }
+        
         JSONObject jsonObject = new JSONObject();
         try {
             // Handle guest users with null user/address
@@ -214,6 +216,12 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             jsonObject.put("lats", latitude);
             jsonObject.put("longs", longitude);
             jsonObject.put("service_type", "Food Delivery");
+            jsonObject.put("delivery_type", "food");
+            
+            // Add catid if cuisine is selected
+            if (catId != null && !catId.isEmpty()) {
+                jsonObject.put("catid", catId);
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -221,7 +229,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         Call<JsonObject> call = APIClient.getInterface().getHome(bodyRequest);
         GetResult getResult = new GetResult();
         getResult.setMyListener(this);
-        getResult.callForLogin(call, "1");
+        getResult.callForLogin(call, selectedCatId != null ? "2" : "1");
     }
 
     @Override
@@ -229,10 +237,22 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         try {
             Log.d(TAG, "Callback received for callNo: " + callNo);
             custPrograssbar.closePrograssBar();
+            
+            // Stop and hide shimmer
+            if (binding.shimmerRestaurantsContainer != null) {
+                binding.shimmerRestaurantsContainer.stopShimmer();
+                binding.shimmerRestaurantsContainer.setVisibility(View.GONE);
+            }
+            if (binding.recyclerRestorent != null) {
+                binding.recyclerRestorent.setVisibility(View.VISIBLE);
+            }
+            
             if (callNo.equalsIgnoreCase("1")) {
                 Log.d(TAG, "Processing home API response");
                 Home home = new Gson().fromJson(result.toString(), Home.class);
                 if (home.getResult().equalsIgnoreCase("true")) {
+                    currentHomeData = home;
+                    
                     sessionManager.setIntData(SessionManager.istip, home.getResultData().getMainData().getIsTip());
                     sessionManager.setStringData(SessionManager.tips, home.getResultData().getMainData().getTip());
                     sessionManager.setIntData(SessionManager.istax, home.getResultData().getMainData().getIsTax());
@@ -254,18 +274,19 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     CategoryAdp categoryAdp = new CategoryAdp(getActivity(), home.getResultData().getCatlist(), this);
                     binding.recyclerCategory.setAdapter(categoryAdp);
 
-                    // Set Cuisines Adapter (using CuisineAdp with pizza images, no click)
+                    // Set Cuisines Adapter with click listener
                     try {
                         if (binding.recyclerCuisines != null && home.getResultData().getCatlist() != null) {
-                            binding.recyclerCuisines.setAdapter(new CuisineAdp(getActivity(), home.getResultData().getCatlist()));
+                            cuisineAdp = new CuisineAdp(getActivity(), home.getResultData().getCatlist(), this);
+                            binding.recyclerCuisines.setAdapter(cuisineAdp);
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
 
-                    // Set All Restaurants Adapter
-                    restaurantsAdp = new RestaurantsAdp(getActivity(), home.getResultData().getRestuarantData(), this);
-                    binding.recyclerRestorent.setAdapter(restaurantsAdp);
+                    // Set All Restaurants Adapter with new design (horizontal products)
+                    restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), home.getResultData().getRestuarantData(), this);
+                    binding.recyclerRestorent.setAdapter(restaurantWithProductsAdapter);
 
                     if (home.getResultData().getMainData().getSnote().equalsIgnoreCase("1")) {
                         binding.lvlNote.setVisibility(View.VISIBLE);
@@ -281,12 +302,45 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     // Fetch banner after home data loads (to avoid static listener conflict)
                     fetchFoodDeliveryBanner();
                 }
+            } else if (callNo.equalsIgnoreCase("2")) {
+                // Cuisine filtered API response - only update restaurants
+                Log.d(TAG, "Processing cuisine filtered API response");
+                Home home = new Gson().fromJson(result.toString(), Home.class);
+                if (home.getResult().equalsIgnoreCase("true")) {
+                    // Update only All Restaurants section
+                    restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), home.getResultData().getRestuarantData(), this);
+                    binding.recyclerRestorent.setAdapter(restaurantWithProductsAdapter);
+                }
             }
         } catch (Exception e) {
             Log.e(TAG, "Error in callback: " + e.getMessage());
             e.printStackTrace();
             custPrograssbar.closePrograssBar();
+            
+            // Stop shimmer on error
+            if (binding.shimmerRestaurantsContainer != null) {
+                binding.shimmerRestaurantsContainer.stopShimmer();
+                binding.shimmerRestaurantsContainer.setVisibility(View.GONE);
+            }
+            if (binding.recyclerRestorent != null) {
+                binding.recyclerRestorent.setVisibility(View.VISIBLE);
+            }
         }
+    }
+    
+    // CuisineAdp.CuisineClickListener implementation
+    @Override
+    public void onCuisineSelected(String catId, String title, int position) {
+        Log.d(TAG, "Cuisine selected: " + title + " (catId: " + catId + ")");
+        selectedCatId = catId;
+        getHomeWithCategory(catId);
+    }
+    
+    @Override
+    public void onCuisineDeselected() {
+        Log.d(TAG, "Cuisine deselected, loading all restaurants");
+        selectedCatId = null;
+        getHomeWithCategory(null);
     }
 
     @Override
@@ -308,6 +362,17 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
 
     @Override
     public void onPopularRestaurantsItem(String rid, int position) {
+        startActivity(new Intent(getActivity(), RestaurantsActivity.class).putExtra("rid", rid));
+    }
+
+    // RestaurantWithProductsAdapter interface methods
+    @Override
+    public void onRestaurantClick(String rid, int position) {
+        startActivity(new Intent(getActivity(), RestaurantsActivity.class).putExtra("rid", rid));
+    }
+
+    @Override
+    public void onViewItemsClick(String rid, int position) {
         startActivity(new Intent(getActivity(), RestaurantsActivity.class).putExtra("rid", rid));
     }
 

@@ -1,24 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="90dp"
+    android:layout_width="100dp"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:gravity="center"
     android:padding="8dp">
 
-    <androidx.cardview.widget.CardView
-        android:layout_width="70dp"
-        android:layout_height="70dp"
-        app:cardCornerRadius="35dp"
-        app:cardElevation="4dp">
+    <FrameLayout
+        android:layout_width="80dp"
+        android:layout_height="80dp">
 
-        <ImageView
-            android:id="@+id/img_cuisine"
+        <!-- Selection Border (Orange circle) -->
+        <View
+            android:id="@+id/view_selection_border"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:scaleType="centerCrop" />
-    </androidx.cardview.widget.CardView>
+            android:background="@drawable/cuisine_selected_border"
+            android:visibility="gone" />
+
+        <!-- Image Card -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="70dp"
+            android:layout_height="70dp"
+            android:layout_gravity="center"
+            app:cardCornerRadius="35dp"
+            app:cardElevation="4dp">
+
+            <ImageView
+                android:id="@+id/img_cuisine"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop" />
+        </androidx.cardview.widget.CardView>
+
+        <!-- Tick Mark (Top-right corner) -->
+        <FrameLayout
+            android:id="@+id/layout_tick"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="top|end"
+            android:visibility="gone">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/tick_circle_bg" />
+
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_tick_white"
+                app:tint="@color/white" />
+        </FrameLayout>
+    </FrameLayout>
 
     <TextView
         android:id="@+id/txt_cuisine_name"
@@ -26,8 +62,9 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="Biryani"
-        android:textColor="@color/black"
+        android:textColor="#666666"
         android:textSize="13sp"
+        android:textStyle="bold"
         android:gravity="center"
         android:maxLines="1"
         android:ellipsize="end" />
