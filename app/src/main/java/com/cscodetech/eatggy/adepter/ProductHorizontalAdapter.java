@@ -22,6 +22,8 @@ import com.cscodetech.eatggy.R;
 import com.cscodetech.eatggy.model.MenuitemDataItem;
 import com.cscodetech.eatggy.retrofit.APIClient;
 import com.cscodetech.eatggy.utiles.SessionManager;
+import com.cscodetech.eatggy.utiles.Product;
+import com.cscodetech.eatggy.utiles.MyHelper;
 
 import java.util.List;
 
@@ -33,10 +35,12 @@ public class ProductHorizontalAdapter extends RecyclerView.Adapter<ProductHorizo
     private ProductClickListener listener;
     private SessionManager sessionManager;
     private String restaurantId;
+    private MyHelper myHelper;
 
     public interface ProductClickListener {
         void onProductClick(MenuitemDataItem product, int position);
         void onAddClick(MenuitemDataItem product, int position);
+        void onCartUpdated(); // Called when cart is updated
     }
 
     public ProductHorizontalAdapter(Context context, List<MenuitemDataItem> productList, String restaurantId, ProductClickListener listener) {
@@ -45,6 +49,7 @@ public class ProductHorizontalAdapter extends RecyclerView.Adapter<ProductHorizo
         this.restaurantId = restaurantId;
         this.listener = listener;
         this.sessionManager = new SessionManager(context);
+        this.myHelper = new MyHelper(context);
     }
 
     @NonNull
@@ -89,6 +94,10 @@ public class ProductHorizontalAdapter extends RecyclerView.Adapter<ProductHorizo
         // Hide original price for now (can be implemented if discount data available)
         holder.txtOriginalPrice.setVisibility(View.GONE);
 
+        // Check if item is in cart and show appropriate UI
+        int cartQuantity = myHelper.getCard(product.getId());
+        updateCartUI(holder, cartQuantity, product, position);
+
         // Click listeners
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
@@ -97,10 +106,61 @@ public class ProductHorizontalAdapter extends RecyclerView.Adapter<ProductHorizo
         });
 
         holder.btnAdd.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onAddClick(product, position);
+            // Set restaurant ID for the product
+            if (product.getRid() == null || product.getRid().isEmpty()) {
+                product.setRid(restaurantId);
             }
+            
+            // Show bottom sheet with add to cart functionality
+            Product.bottonProductDetails(context, product, () -> {
+                // Callback after item added to cart
+                notifyItemChanged(position);
+                if (listener != null) {
+                    listener.onCartUpdated();
+                }
+            });
         });
+    }
+
+    private void updateCartUI(ViewHolder holder, int quantity, MenuitemDataItem product, int position) {
+        if (quantity > 0) {
+            // Item is in cart - show quantity controller
+            holder.btnAdd.setVisibility(View.GONE);
+            holder.quantityController.setVisibility(View.VISIBLE);
+            holder.txtQuantity.setText(String.valueOf(quantity));
+            
+            // Setup quantity controller buttons
+            holder.btnPlus.setOnClickListener(v -> {
+                int newQty = quantity + 1;
+                myHelper.updateData(product.getId(), newQty);
+                holder.txtQuantity.setText(String.valueOf(newQty));
+                if (listener != null) {
+                    listener.onCartUpdated();
+                }
+                // Refresh this item to update UI
+                notifyItemChanged(position);
+            });
+            
+            holder.btnMinus.setOnClickListener(v -> {
+                int newQty = quantity - 1;
+                if (newQty > 0) {
+                    myHelper.updateData(product.getId(), newQty);
+                    holder.txtQuantity.setText(String.valueOf(newQty));
+                } else {
+                    // Remove item from cart
+                    myHelper.deleteRData(product.getId());
+                }
+                if (listener != null) {
+                    listener.onCartUpdated();
+                }
+                // Refresh this item to update UI
+                notifyItemChanged(position);
+            });
+        } else {
+            // Item not in cart - show ADD button
+            holder.btnAdd.setVisibility(View.VISIBLE);
+            holder.quantityController.setVisibility(View.GONE);
+        }
     }
 
     @Override
@@ -117,6 +177,12 @@ public class ProductHorizontalAdapter extends RecyclerView.Adapter<ProductHorizo
         FrameLayout layoutVegIndicator;
         View vegDot;
         LinearLayout layoutBestseller;
+        
+        // Quantity Controller views
+        LinearLayout quantityController;
+        TextView btnMinus;
+        TextView txtQuantity;
+        TextView btnPlus;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -128,6 +194,14 @@ public class ProductHorizontalAdapter extends RecyclerView.Adapter<ProductHorizo
             layoutVegIndicator = itemView.findViewById(R.id.layout_veg_indicator);
             vegDot = itemView.findViewById(R.id.veg_dot);
             layoutBestseller = itemView.findViewById(R.id.layout_bestseller);
+            
+            // Initialize quantity controller views
+            quantityController = itemView.findViewById(R.id.quantity_controller);
+            if (quantityController != null) {
+                btnMinus = quantityController.findViewById(R.id.btn_minus);
+                txtQuantity = quantityController.findViewById(R.id.txt_quantity);
+                btnPlus = quantityController.findViewById(R.id.btn_plus);
+            }
         }
     }
 }

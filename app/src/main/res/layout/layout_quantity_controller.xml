@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Inline Quantity Controller for Cart Items -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/layout_quantity_controller"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="@drawable/add_button_border"
+    android:paddingStart="4dp"
+    android:paddingEnd="4dp"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
+
+    <!-- Minus Button -->
+    <TextView
+        android:id="@+id/btn_minus"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:text="−"
+        android:textColor="#1E8C42"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="?android:attr/selectableItemBackgroundBorderless" />
+
+    <!-- Quantity Display -->
+    <TextView
+        android:id="@+id/txt_quantity"
+        android:layout_width="32dp"
+        android:layout_height="wrap_content"
+        android:text="1"
+        android:textColor="#1E8C42"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:gravity="center" />
+
+    <!-- Plus Button -->
+    <TextView
+        android:id="@+id/btn_plus"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:text="+"
+        android:textColor="#1E8C42"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="?android:attr/selectableItemBackgroundBorderless" />
+
+</LinearLayout>

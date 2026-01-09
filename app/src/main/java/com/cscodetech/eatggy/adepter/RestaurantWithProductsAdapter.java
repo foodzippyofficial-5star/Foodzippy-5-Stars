@@ -51,6 +51,7 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
     public interface RecyclerTouchListener {
         void onRestaurantClick(String rid, int position);
         void onViewItemsClick(String rid, int position);
+        void onCartUpdated();
     }
 
     public RestaurantWithProductsAdapter(Context context, List<RestuarantDataItem> restaurantList, RecyclerTouchListener listener) {
@@ -94,21 +95,36 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
             holder.lvlOfferdata.setVisibility(View.VISIBLE);
         }
 
-        // Setup horizontal RecyclerView for products
-        holder.recyclerProducts.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false));
-        holder.recyclerProducts.setNestedScrollingEnabled(false);
+        // Restaurant Image
+        Glide.with(context)
+            .load(APIClient.baseUrl + "/" + restaurant.getRestImg())
+            .placeholder(R.drawable.placeholder)
+            .into(holder.imgRestaurant);
 
-        // Load products for this restaurant
-        loadRestaurantProducts(holder, restaurant.getRestId());
+        // Set favorite icon based on state
+        if (restaurant.getIsfavourite() == 1) {
+            holder.imgFavorite.setImageResource(R.drawable.ic_favorite);
+        } else {
+            holder.imgFavorite.setImageResource(R.drawable.ic_favorite_profile);
+        }
 
-        // View Items Click
-        holder.btnViewItems.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onViewItemsClick(restaurant.getRestId(), position);
+        // Hide products RecyclerView - showing simple restaurant list like Swiggy
+        holder.recyclerProducts.setVisibility(View.GONE);
+        holder.btnViewItems.setVisibility(View.GONE);
+
+        // Favorite button click
+        holder.imgFavorite.setOnClickListener(v -> {
+            // Toggle favorite icon immediately for better UX
+            if (restaurant.getIsfavourite() == 1) {
+                holder.imgFavorite.setImageResource(R.drawable.ic_favorite_profile);
+            } else {
+                holder.imgFavorite.setImageResource(R.drawable.ic_favorite);
             }
+            // Call API to update favorite status
+            toggleFavorite(restaurant, position);
         });
 
-        // Whole card click
+        // Whole card click - navigate to restaurant detail
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onRestaurantClick(restaurant.getRestId(), position);
@@ -176,9 +192,15 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
 
                                                     @Override
                                                     public void onAddClick(MenuitemDataItem product, int pos) {
-                                                        // Open restaurant detail for adding
-                                                        context.startActivity(new Intent(context, RestaurantsActivity.class)
-                                                                .putExtra("rid", restaurantId));
+                                                        // Handled by bottonProductDetails now
+                                                    }
+
+                                                    @Override
+                                                    public void onCartUpdated() {
+                                                        // Notify parent fragment to update cart count
+                                                        if (listener != null) {
+                                                            listener.onCartUpdated();
+                                                        }
                                                     }
                                                 });
                                         holder.recyclerProducts.setAdapter(adapter);
@@ -210,6 +232,51 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
         }
     }
 
+    private void toggleFavorite(RestuarantDataItem restaurant, int position) {
+        try {
+            User user = sessionManager.getUserDetails(SessionManager.user);
+            String userId = (user != null && user.getId() != null) ? user.getId() : "0";
+            
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("uid", userId);
+            jsonObject.put("rid", restaurant.getRestId());
+
+            RequestBody bodyRequest = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
+            Call<JsonObject> call = APIClient.getInterface().getRestorentFavrit(bodyRequest);
+            
+            call.enqueue(new retrofit2.Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, retrofit2.Response<JsonObject> response) {
+                    try {
+                        if (response.isSuccessful() && response.body() != null) {
+                            Log.d(TAG, "Favorite API Response: " + response.body().toString());
+                            // Update the favorite status in the local model
+                            if (restaurant.getIsfavourite() == 1) {
+                                restaurant.setIsfavourite(0);
+                            } else {
+                                restaurant.setIsfavourite(1);
+                            }
+                            // Notify adapter to refresh the item
+                            notifyItemChanged(position);
+                        }
+                    } catch (Exception e) {
+                        Log.e(TAG, "Error parsing favorite response: " + e.getMessage());
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                    Log.e(TAG, "Favorite API call failed: " + t.getMessage());
+                    // Revert the icon on failure
+                    notifyItemChanged(position);
+                }
+            });
+            
+        } catch (Exception e) {
+            Log.e(TAG, "Error toggling favorite: " + e.getMessage());
+        }
+    }
+
     @Override
     public int getItemCount() {
         return restaurantList != null ? restaurantList.size() : 0;
@@ -225,6 +292,8 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
         LinearLayout btnViewItems;
         RecyclerView recyclerProducts;
         TextView txtAdTag;
+        ImageView imgFavorite;
+        ImageView imgRestaurant;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -237,6 +306,8 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
             btnViewItems = itemView.findViewById(R.id.btn_view_items);
             recyclerProducts = itemView.findViewById(R.id.recycler_products);
             txtAdTag = itemView.findViewById(R.id.txt_ad_tag);
+            imgFavorite = itemView.findViewById(R.id.img_favorite);
+            imgRestaurant = itemView.findViewById(R.id.img_restorent);
         }
     }
 }

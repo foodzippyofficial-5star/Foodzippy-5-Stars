@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+<androidx.core.widget.NestedScrollView
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/white"
@@ -21,13 +25,17 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="centerCrop"
-                android:visibility="gone" />
+                android:visibility="gone"
+                android:background="@drawable/bg_banner_bottom_rounded"
+                android:clipToOutline="true" />
 
             <VideoView
                 android:id="@+id/video_flash_header"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:visibility="gone" />
+                android:visibility="gone"
+                android:background="@drawable/bg_banner_bottom_rounded"
+                android:clipToOutline="true" />
 
             <ProgressBar
                 android:id="@+id/flash_banner_loader"
@@ -46,15 +54,84 @@
             android:orientation="vertical"
             android:padding="12dp">
 
-            <!-- Section Title -->
+            <!-- Popular Brands Section -->
             <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="8dp"
+                android:layout_marginTop="3dp"
+                android:layout_marginBottom="8dp"
+                android:padding="2dp"
+                android:text="POPULAR BRANDS"
+                android:textColor="@color/black"
+                android:textAllCaps="true"
+                android:fontFamily="@font/gilroybold"
+                android:textSize="16sp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_popular_restaurants"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_marginEnd="5dp"
+                android:layout_marginBottom="16dp"
+                android:clipToPadding="false"
+                android:orientation="horizontal"
+                android:nestedScrollingEnabled="false"
+                android:scrollbars="none" />
+
+            <!-- What's On Your Mind Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="8dp"
+                android:layout_marginTop="3dp"
+                android:layout_marginBottom="3dp"
+                android:padding="2dp"
+                android:text="WHAT'S ON YOUR MIND"
+                android:textColor="@color/black"
+                android:textAllCaps="true"
+                android:textSize="16dp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_cuisines"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_marginEnd="5dp"
+                android:layout_marginTop="5dp"
+                android:layout_marginBottom="5dp"
+                android:clipToPadding="false"
+                android:orientation="horizontal"
+                android:nestedScrollingEnabled="false"
+                android:scrollbars="none" />
+
+            <!-- Banner Slider Section -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_banner_slider"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:clipToPadding="false"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:orientation="horizontal"
+                android:nestedScrollingEnabled="false"
+                android:scrollbars="none"
+                android:visibility="gone" />
+
+            <!-- Section Title -->
+            <!-- <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="⚡ Flash Delivery Restaurants"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="@color/black"
-                android:layout_marginBottom="12dp" />
+                android:layout_marginBottom="12dp" /> -->
 
             <!-- Shimmer Loading Layout -->
             <com.facebook.shimmer.ShimmerFrameLayout
@@ -103,3 +180,71 @@
     </LinearLayout>
 
 </androidx.core.widget.NestedScrollView>
+
+    <!-- View Cart Button -->
+    <LinearLayout
+        android:id="@+id/lvl_viewcart"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_gravity="bottom|center"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/rounded_botome_cart"
+        android:gravity="center"
+        android:visibility="gone">
+
+        <View
+            android:layout_width="15dp"
+            android:layout_height="1dp" />
+
+        <TextView
+            android:id="@+id/txt_item"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="10dp"
+            android:text="@string/item"
+            android:textColor="@color/white"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="|"
+            android:textColor="@color/white"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txt_total"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:text="$ "
+            android:textColor="@color/white"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/txt_viewcart"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:drawableRight="@drawable/ic_cart"
+            android:drawablePadding="5dp"
+            android:drawableTint="@color/white"
+            android:gravity="center"
+            android:text="@string/view_cart"
+            android:textColor="@color/white"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="10dp"
+            android:layout_height="1dp" />
+
+    </LinearLayout>
+
+</FrameLayout>

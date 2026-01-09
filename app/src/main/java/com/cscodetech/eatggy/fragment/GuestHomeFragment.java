@@ -2,6 +2,7 @@ package com.cscodetech.eatggy.fragment;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
@@ -14,10 +15,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 import android.widget.VideoView;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -35,7 +39,9 @@ import com.cscodetech.eatggy.activity.SubscriptionActivity;
 import com.cscodetech.eatggy.activity.TakeawayActivity;
 import com.cscodetech.eatggy.model.HomeBannerItem;
 import com.cscodetech.eatggy.model.HomeBannerResponse;
+import com.cscodetech.eatggy.model.User;
 import com.cscodetech.eatggy.retrofit.APIClient;
+import com.cscodetech.eatggy.utiles.SessionManager;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
@@ -50,12 +56,18 @@ import retrofit2.Response;
 public class GuestHomeFragment extends Fragment {
 
     private static final String TAG = "GuestHomeFragment";
+    private static final String PREF_NAME = "GuestBannerCache";
+    private static final String KEY_BANNER_DATA = "banner_data";
+    private static final String KEY_BANNER_TIMESTAMP = "banner_timestamp";
+    private static final long CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
     
+    private FrameLayout bannerContainer;
     private ImageView imgBannerBg;
     private VideoView videoBannerBg;
-    private ProgressBar bannerLoader;
     private EditText etSearch;
     private ImageView imgMic;
+    private SharedPreferences bannerPrefs;
+    private SessionManager sessionManager;
 
     // Voice recognition launcher
     private final ActivityResultLauncher<Intent> voiceRecognitionLauncher = registerForActivityResult(
@@ -88,10 +100,16 @@ public class GuestHomeFragment extends Fragment {
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_guest_home, container, false);
         
+        // Initialize SessionManager
+        sessionManager = new SessionManager(getActivity());
+        
+        // Initialize SharedPreferences for banner caching
+        bannerPrefs = getActivity().getSharedPreferences(PREF_NAME, android.content.Context.MODE_PRIVATE);
+        
         // Setup banner background (video and image)
+        bannerContainer = view.findViewById(R.id.banner_container);
         imgBannerBg = view.findViewById(R.id.img_banner_bg);
         videoBannerBg = view.findViewById(R.id.video_banner_bg);
-        bannerLoader = view.findViewById(R.id.banner_loader);
         
         // Setup search bar and mic button
         etSearch = view.findViewById(R.id.et_search);
@@ -99,7 +117,8 @@ public class GuestHomeFragment extends Fragment {
         
         setupSearchBar();
         
-        // Fetch banners from API
+        // Load banner from cache first, then fetch from API
+        loadBannerFromCache();
         fetchMainBanners();
         
         // Setup food_delivery banner click listener
@@ -250,10 +269,27 @@ public class GuestHomeFragment extends Fragment {
     }
     
     private void fetchMainBanners() {
-        if (bannerLoader != null) bannerLoader.setVisibility(View.VISIBLE);
-        
         try {
-            Call<JsonObject> call = APIClient.getInterface().getHomeBanners();
+            // Get user ID from session
+            String uid = "419"; // Default guest uid
+            try {
+                User user = sessionManager.getUserDetails(SessionManager.user);
+                if (user != null && user.getId() != null && !user.getId().isEmpty()) {
+                    uid = user.getId();
+                }
+            } catch (Exception e) {
+                Log.d(TAG, "Using default guest uid: " + e.getMessage());
+            }
+            
+            // Create request body with uid
+            JsonObject param = new JsonObject();
+            param.addProperty("uid", uid);
+            okhttp3.RequestBody body = okhttp3.RequestBody.create(
+                okhttp3.MediaType.parse("application/json"),
+                param.toString()
+            );
+            
+            Call<JsonObject> call = APIClient.getInterface().getGuestHomeBanners(body);
             call.enqueue(new Callback<JsonObject>() {
                 @Override
                 public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
@@ -262,30 +298,42 @@ public class GuestHomeFragment extends Fragment {
                     try {
                         if (response.body() != null) {
                             Log.d(TAG, "Banner API Response: " + response.body().toString());
-                            HomeBannerResponse bannerResponse = new Gson().fromJson(response.body().toString(), HomeBannerResponse.class);
+                            JsonObject responseObj = response.body();
                             
-                            if (bannerResponse.getResult() != null && 
-                                bannerResponse.getResult().equalsIgnoreCase("true") &&
-                                bannerResponse.getBannerData() != null && 
-                                !bannerResponse.getBannerData().isEmpty()) {
+                            if (responseObj.has("Result") && responseObj.get("Result").getAsString().equalsIgnoreCase("true") &&
+                                responseObj.has("Banners")) {
                                 
-                                // Get first banner and set as background
-                                loadBannerBackground(bannerResponse.getBannerData());
+                                com.google.gson.JsonArray bannersArray = responseObj.getAsJsonArray("Banners");
+                                if (bannersArray != null && bannersArray.size() > 0) {
+                                    // Convert to HomeBannerItem list
+                                    List<HomeBannerItem> bannerList = new ArrayList<>();
+                                    for (int i = 0; i < bannersArray.size(); i++) {
+                                        JsonObject bannerObj = bannersArray.get(i).getAsJsonObject();
+                                        HomeBannerItem item = new HomeBannerItem();
+                                        if (bannerObj.has("banner_img")) {
+                                            item.setImg(bannerObj.get("banner_img").getAsString());
+                                        }
+                                        bannerList.add(item);
+                                    }
+                                    
+                                    // Save to cache
+                                    saveBannerToCache(bannerList);
+                                    
+                                    // Get first banner and set as background
+                                    loadBannerBackground(bannerList);
+                                }
                             } else {
                                 Log.e(TAG, "No banners found in response");
-                                hideLoader();
                             }
                         }
                     } catch (Exception e) {
                         Log.e(TAG, "Error parsing banner response: " + e.getMessage());
-                        hideLoader();
                     }
                 }
 
                 @Override
                 public void onFailure(Call<JsonObject> call, Throwable t) {
                     Log.e(TAG, "API call failed: " + t.getMessage());
-                    hideLoader();
                 }
             });
             
@@ -294,9 +342,54 @@ public class GuestHomeFragment extends Fragment {
         }
     }
     
+    /**
+     * Save banner list to cache
+     */
+    private void saveBannerToCache(List<HomeBannerItem> bannerList) {
+        try {
+            String bannerJson = new Gson().toJson(bannerList);
+            bannerPrefs.edit()
+                .putString(KEY_BANNER_DATA, bannerJson)
+                .putLong(KEY_BANNER_TIMESTAMP, System.currentTimeMillis())
+                .apply();
+            Log.d(TAG, "Banners saved to cache");
+        } catch (Exception e) {
+            Log.e(TAG, "Error saving banners to cache: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * Load banner from cache
+     */
+    private void loadBannerFromCache() {
+        try {
+            long cachedTime = bannerPrefs.getLong(KEY_BANNER_TIMESTAMP, 0);
+            long currentTime = System.currentTimeMillis();
+            
+            // Check if cache exists and is not expired
+            if (cachedTime > 0 && (currentTime - cachedTime) < CACHE_DURATION) {
+                String bannerJson = bannerPrefs.getString(KEY_BANNER_DATA, null);
+                if (bannerJson != null) {
+                    HomeBannerItem[] bannerArray = new Gson().fromJson(bannerJson, HomeBannerItem[].class);
+                    if (bannerArray != null && bannerArray.length > 0) {
+                        List<HomeBannerItem> cachedBanners = new ArrayList<>();
+                        for (HomeBannerItem item : bannerArray) {
+                            cachedBanners.add(item);
+                        }
+                        Log.d(TAG, "Loading banners from cache");
+                        loadBannerBackground(cachedBanners);
+                    }
+                }
+            } else if (cachedTime > 0) {
+                Log.d(TAG, "Banner cache expired");
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error loading banners from cache: " + e.getMessage());
+        }
+    }
+    
     private void loadBannerBackground(List<HomeBannerItem> bannerList) {
         if (getActivity() == null || bannerList.isEmpty()) {
-            hideLoader();
             return;
         }
         
@@ -355,7 +448,8 @@ public class GuestHomeFragment extends Fragment {
             }
         }
         
-        hideLoader();
+        // Show banner container with slide-down animation
+        showBannerWithAnimation();
     }
     
     @Override
@@ -385,9 +479,15 @@ public class GuestHomeFragment extends Fragment {
         }
     }
     
-    private void hideLoader() {
-        if (bannerLoader != null) {
-            bannerLoader.setVisibility(View.GONE);
+    private void showBannerWithAnimation() {
+        if (bannerContainer != null && getActivity() != null) {
+            bannerContainer.setVisibility(View.VISIBLE);
+            try {
+                Animation slideDown = AnimationUtils.loadAnimation(getActivity(), R.anim.slide_down);
+                bannerContainer.startAnimation(slideDown);
+            } catch (Exception e) {
+                Log.e(TAG, "Animation error: " + e.getMessage());
+            }
         }
     }
 }

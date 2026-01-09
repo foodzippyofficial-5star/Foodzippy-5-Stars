@@ -1,16 +1,22 @@
 package com.cscodetech.eatggy.activity;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.cscodetech.eatggy.R;
+import com.cscodetech.eatggy.adepter.RestaurantsAdp;
 import com.cscodetech.eatggy.databinding.ActivityFavouritesBinding;
+import com.cscodetech.eatggy.model.FavouriteResponse;
+import com.cscodetech.eatggy.model.MyAddress;
+import com.cscodetech.eatggy.model.RestuarantDataItem;
 import com.cscodetech.eatggy.model.User;
 import com.cscodetech.eatggy.retrofit.APIClient;
 import com.cscodetech.eatggy.retrofit.GetResult;
-import com.cscodetech.eatggy.utiles.CustPrograssbar;
+import com.facebook.shimmer.ShimmerFrameLayout;
 import com.cscodetech.eatggy.utiles.SessionManager;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -24,12 +30,17 @@ import okhttp3.MediaType;
 import okhttp3.RequestBody;
 import retrofit2.Call;
 
-public class FavouritesActivity extends BaseActivity implements GetResult.MyListener {
+public class FavouritesActivity extends BaseActivity implements GetResult.MyListener, RestaurantsAdp.RecyclerTouchListener {
 
+    private static final String TAG = "FavouritesActivity";
     private ActivityFavouritesBinding binding;
     private SessionManager sessionManager;
-    private CustPrograssbar custPrograssbar;
+    // shimmer container will replace the old CustPrograssbar
+    private ShimmerFrameLayout shimmerFavouritesContainer;
     private User user;
+    private MyAddress myAddress;
+    private RestaurantsAdp restaurantsAdp;
+    private List<RestuarantDataItem> favouritesList = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,46 +49,125 @@ public class FavouritesActivity extends BaseActivity implements GetResult.MyList
         setContentView(binding.getRoot());
 
         sessionManager = new SessionManager(this);
-        custPrograssbar = new CustPrograssbar();
+        // shimmer will be referenced via binding
+        shimmerFavouritesContainer = binding.shimmerFavouritesContainer;
         user = sessionManager.getUserDetails("");
+        myAddress = sessionManager.getAddress();
 
         binding.imgBack.setOnClickListener(v -> finish());
 
+        // Setup RecyclerView
         binding.recyclerFavourites.setLayoutManager(new LinearLayoutManager(this));
+        restaurantsAdp = new RestaurantsAdp(this, favouritesList, this);
+        binding.recyclerFavourites.setAdapter(restaurantsAdp);
 
         // Load favourites
         getFavourites();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Refresh favourites when coming back to this screen
+        getFavourites();
+    }
+
     private void getFavourites() {
-        custPrograssbar.prograssCreate(FavouritesActivity.this);
+        // start shimmer and hide content while loading
+        if (binding.shimmerFavouritesContainer != null) {
+            binding.shimmerFavouritesContainer.startShimmer();
+            binding.shimmerFavouritesContainer.setVisibility(View.VISIBLE);
+        }
+        binding.recyclerFavourites.setVisibility(View.GONE);
+        binding.lvlNotfound.setVisibility(View.GONE);
         try {
             JSONObject jsonObject = new JSONObject();
             jsonObject.put("uid", user.getId());
+            
+            // Add latitude and longitude from address
+            String latitude = (myAddress != null && myAddress.getLatMap() != null) ? myAddress.getLatMap() : "0";
+            String longitude = (myAddress != null && myAddress.getLongMap() != null) ? myAddress.getLongMap() : "0";
+            jsonObject.put("lats", latitude);
+            jsonObject.put("longs", longitude);
+            
+            Log.d(TAG, "Favourites API Request: " + jsonObject.toString());
+            
             RequestBody bodyRequest = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
-            Call<JsonObject> call = APIClient.getInterface().getRestorentFavrit(bodyRequest);
+            Call<JsonObject> call = APIClient.getInterface().getFavrits(bodyRequest);
             GetResult getResult = new GetResult();
             getResult.setMyListener(this);
             getResult.callForLogin(call, "1");
         } catch (Exception e) {
-            e.printStackTrace();
-            custPrograssbar.closePrograssBar();
+            Log.e(TAG, "Error creating API request: " + e.getMessage(), e);
+            // stop shimmer and show empty state
+            if (binding.shimmerFavouritesContainer != null) {
+                binding.shimmerFavouritesContainer.stopShimmer();
+                binding.shimmerFavouritesContainer.setVisibility(View.GONE);
+            }
+            showEmptyState();
         }
     }
 
     @Override
     public void callback(JsonObject result, String callNo) {
         try {
-            custPrograssbar.closePrograssBar();
+            // stop shimmer when response received
+            if (binding.shimmerFavouritesContainer != null) {
+                binding.shimmerFavouritesContainer.stopShimmer();
+                binding.shimmerFavouritesContainer.setVisibility(View.GONE);
+            }
             if (callNo.equalsIgnoreCase("1")) {
+                Log.d(TAG, "Favourites API Response: " + result.toString());
+                
                 Gson gson = new Gson();
-                // Parse the favourites response here
-                // For now, showing empty state
-                binding.recyclerFavourites.setVisibility(View.GONE);
-                binding.lvlNotfound.setVisibility(View.VISIBLE);
+                FavouriteResponse favouriteResponse = gson.fromJson(result.toString(), FavouriteResponse.class);
+                
+                if (favouriteResponse != null && favouriteResponse.getResult() != null 
+                        && favouriteResponse.getResult().equalsIgnoreCase("true")) {
+                    
+                    List<RestuarantDataItem> restaurants = favouriteResponse.getRestuarantData();
+                    
+                    if (restaurants != null && !restaurants.isEmpty()) {
+                        Log.d(TAG, "Favourites found: " + restaurants.size());
+                        favouritesList.clear();
+                        favouritesList.addAll(restaurants);
+                        restaurantsAdp.notifyDataSetChanged();
+                        
+                        // Show RecyclerView, hide empty state
+                        binding.recyclerFavourites.setVisibility(View.VISIBLE);
+                        binding.lvlNotfound.setVisibility(View.GONE);
+                    } else {
+                        Log.d(TAG, "No favourites found");
+                        showEmptyState();
+                    }
+                } else {
+                    String errorMsg = favouriteResponse != null ? favouriteResponse.getResponseMsg() : "Unknown error";
+                    Log.e(TAG, "API returned error: " + errorMsg);
+                    showEmptyState();
+                }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.e(TAG, "Error parsing favourites response: " + e.getMessage(), e);
+            showEmptyState();
         }
+    }
+    
+    private void showEmptyState() {
+        // ensure shimmer is stopped
+        if (binding.shimmerFavouritesContainer != null) {
+            binding.shimmerFavouritesContainer.stopShimmer();
+            binding.shimmerFavouritesContainer.setVisibility(View.GONE);
+        }
+        binding.recyclerFavourites.setVisibility(View.GONE);
+        binding.lvlNotfound.setVisibility(View.VISIBLE);
+    }
+
+    @Override
+    public void onRestaurantsItem(String rid, int position) {
+        // Handle restaurant click - open restaurant details
+        Log.d(TAG, "Restaurant clicked: " + rid);
+        Intent intent = new Intent(this, RestaurantsActivity.class);
+        intent.putExtra("rid", rid);
+        startActivity(intent);
     }
 }

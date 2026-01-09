@@ -60,6 +60,9 @@ public interface UserService {
     @POST(APIClient.APPEND_URL + "e_order_history.php")
     Call<JsonObject> getOrderHistry(@Body RequestBody requestBody);
 
+    @POST(APIClient.APPEND_URL + "e_reorder.php")
+    Call<JsonObject> getReorder(@Body RequestBody requestBody);
+
     @POST(APIClient.APPEND_URL + "e_order_information.php")
     Call<JsonObject> getOrderDetalis(@Body RequestBody requestBody);
 
@@ -147,21 +150,30 @@ public interface UserService {
     @POST(APIClient.APPEND_URL + "e_holiday_requests.php")
     Call<JsonObject> getHolidayRequests(@Body RequestBody requestBody);
 
-    @GET("https://foodzippy.preweddingz.com/eapi/e_membership_plans.php")
+    @GET(APIClient.APPEND_URL + "e_membership_plans.php")
     Call<JsonObject> getMembershipPlans();
 
-    @POST("https://foodzippy.preweddingz.com/eapi/e_purchase_membership.php")
+    @POST(APIClient.APPEND_URL + "e_purchase_membership.php")
     Call<JsonObject> purchaseMembership(@Body RequestBody requestBody);
 
-    @POST("https://foodzippy.preweddingz.com/eapi/e_check_user_membership.php")
+    @POST(APIClient.APPEND_URL + "e_check_user_membership.php")
     Call<JsonObject> checkUserMembership(@Body RequestBody requestBody);
 
-    @POST("https://foodzippy.preweddingz.com/eapi/e_membership_history.php")
+    @POST(APIClient.APPEND_URL + "e_membership_history.php")
     Call<JsonObject> getMembershipHistory(@Body RequestBody requestBody);
 
-    @POST("https://foodzippy.preweddingz.com/eapi/e_cancel_membership.php")
+    @POST(APIClient.APPEND_URL + "e_cancel_membership.php")
     Call<JsonObject> cancelMembership(@Body RequestBody requestBody);
 
-    @POST("https://foodzippy.preweddingz.com/eapi/e_verify_coupon.php")
+    @POST(APIClient.APPEND_URL + "e_verify_coupon.php")
     Call<JsonObject> verifyCoupon(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_dine_get_settings.php")
+    Call<JsonObject> getDineSettings(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_dine_book_table.php")
+    Call<JsonObject> bookDineTable(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_home_banners.php")
+    Call<JsonObject> getGuestHomeBanners(@Body RequestBody requestBody);
 }

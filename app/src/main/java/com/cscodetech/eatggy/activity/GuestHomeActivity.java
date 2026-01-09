@@ -1,8 +1,12 @@
 package com.cscodetech.eatggy.activity;
 
 import android.content.Intent;
+import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.MenuItem;
+import android.view.Window;
+import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -20,6 +24,14 @@ public class GuestHomeActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        
+        // Set status bar color to #FC6D00
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            Window window = getWindow();
+            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            window.setStatusBarColor(Color.parseColor("#FC6D00"));
+        }
+        
         binding = ActivityGuestHomeBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
@@ -60,5 +72,12 @@ public class GuestHomeActivity extends AppCompatActivity {
             return true;
         }
         return false;
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Reset bottom navigation to Zippy tab when returning to this activity
+        binding.bottomNavigation.setSelectedItemId(R.id.nav_zippy);
     }
 }

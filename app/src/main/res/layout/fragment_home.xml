@@ -4,6 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="false"
     tools:context=".fragment.HomeFragment">
 
 <androidx.core.widget.NestedScrollView
@@ -11,6 +12,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
+    android:fitsSystemWindows="false"
+    android:clipToPadding="false"
     android:background="@color/white">
 
     <LinearLayout
@@ -24,25 +27,31 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <!-- Banner Background (Video/Image from API) -->
+            <!-- Banner Background (Video/Image/GIF from API) -->
             <FrameLayout
+                android:id="@+id/banner_container"
                 android:layout_width="match_parent"
-                android:layout_height="270dp">
+                android:layout_height="350dp"
+                android:background="@drawable/bg_banner_round_bottom"
+                android:clipToOutline="true"
+                android:visibility="gone">
 
                 <!-- Banner Video (for mp4) -->
                 <VideoView
                     android:id="@+id/video_banner"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:visibility="visible" />
+                    android:visibility="gone"
+                    android:clipToOutline="true" />
 
-                <!-- Banner Image (for png/gif) -->
+                <!-- Banner Image (for png/jpg/gif) -->
                 <ImageView
                     android:id="@+id/img_banner"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="centerCrop"
-                    android:visibility="gone" />
+                    android:visibility="gone"
+                    android:clipToOutline="true" />
 
                 <!-- Dark overlay for better text visibility -->
                 <View
@@ -53,10 +62,10 @@
 
             <!-- Location and Search Bar Overlay on Banner -->
             <LinearLayout
+                android:id="@+id/banner_overlay"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingTop="16dp"
                 android:paddingBottom="16dp"
                 android:paddingLeft="16dp"
                 android:paddingRight="16dp">
@@ -71,7 +80,9 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:layout_alignParentStart="true"
-                        android:layout_centerVertical="true">
+                        android:layout_centerVertical="true"
+                        android:layout_toStartOf="@id/img_profile"
+                        android:layout_marginEnd="8dp">
 
                         <LinearLayout
                             android:layout_width="wrap_content"
@@ -109,50 +120,94 @@
                             android:ellipsize="end"
                             android:layout_marginTop="2dp" />
                     </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/img_profile"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:src="@drawable/ic_user"
+                        android:tint="@android:color/white"
+                        android:padding="12dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true" />
                 </RelativeLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:background="@drawable/veg_toggle_bg"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp"
-                    android:paddingTop="10dp"
-                    android:paddingBottom="10dp">
+                    android:gravity="center_vertical">
 
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_search"
-                        android:tint="#999999" />
-
-                    <EditText
-                        android:id="@+id/search_bar"
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@android:color/transparent"
-                        android:hint="Search for 'biryani'"
-                        android:textColorHint="#999999"
-                        android:textColor="#000000"
-                        android:textSize="14sp"
-                        android:paddingStart="10dp"
-                        android:paddingEnd="10dp"
-                        android:inputType="text"
-                        android:maxLines="1" />
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:background="@drawable/veg_toggle_bg"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:paddingTop="10dp"
+                        android:paddingBottom="10dp"
+                        android:layout_marginEnd="12dp">
 
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/ic_mic"
-                        android:tint="#999999" />
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_search"
+                            android:tint="#999999" />
+
+                        <EditText
+                            android:id="@+id/search_bar"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:background="@android:color/transparent"
+                            android:hint="Search for 'biryani'"
+                            android:textColorHint="#999999"
+                            android:textColor="#000000"
+                            android:textSize="14sp"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:inputType="text"
+                            android:maxLines="1" />
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_mic"
+                            android:tint="#999999" />
+                    </LinearLayout>
+
+                    <!-- Veg/Non-Veg Toggle -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:background="@drawable/veg_toggle_white_bg"
+                        android:padding="4dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="VEG"
+                            android:textColor="#4CAF50"
+                            android:textSize="10sp"
+                            android:textStyle="bold"
+                            android:layout_marginBottom="2dp" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/switch_veg"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
             <!-- Glass Morphism Offer Cards - Overlapping Banner Bottom -->
             <LinearLayout
+                android:id="@+id/offer_cards_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom"
@@ -160,6 +215,7 @@
                 android:orientation="horizontal"
                 android:layout_marginStart="10dp"
                 android:layout_marginEnd="10dp"
+                android:visibility="gone"
                 android:weightSum="4">
 
                 <androidx.cardview.widget.CardView
@@ -375,11 +431,11 @@
                     android:layout_height="36dp"
                     android:layout_weight="1"
                     android:text="TOP RATED"
-                    android:textColor="#333333"
+                    android:textColor="#E23744"
                     android:textSize="13sp"
                     android:textStyle="bold"
                     android:gravity="center"
-                    android:background="@drawable/tab_selected_bg"
+                    android:background="@drawable/tab_selected_grey_bg"
                     android:clickable="true"
                     android:focusable="true" />
 
@@ -398,18 +454,35 @@
                     android:focusable="true" />
             </LinearLayout>
 
-            <!-- Removed duplicate title; tabs provide category labels now. -->
+            <!-- Popular Restaurants -->
+            <!-- <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="8dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="3dp"
+                android:padding="2dp"
+                android:text="POPULAR RESTAURANTS"
+                android:textColor="@color/black"
+                android:textAllCaps="true"
+                android:textSize="16dp" /> -->
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recycler_popular"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="5dp"
+                android:layout_marginStart="5dp"
+                android:layout_marginEnd="5dp"
+                android:layout_marginTop="5dp"
+                android:layout_marginBottom="8dp"
                 android:clipToPadding="false"
+                android:orientation="horizontal"
                 android:nestedScrollingEnabled="false"
-                android:scrollbars="vertical" />
+                android:scrollbars="none" />
 
-            <LinearLayout
+            <!-- Removed duplicate title; tabs provide category labels now. -->
+
+            <!-- <LinearLayout
                 android:id="@+id/lvl_note"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -431,29 +504,7 @@
                     android:text=""
                     android:textColor="@color/colorPrimary"
                     android:textSize="18dp" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/txt_title_category"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="8dp"
-                android:layout_marginTop="3dp"
-                android:layout_marginBottom="3dp"
-                android:padding="2dp"
-                android:text="@string/what_s_on_your_mind"
-                android:textColor="@color/black"
-                android:textAllCaps="true"
-                android:textSize="16dp" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recycler_category"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="5dp"
-                android:clipToPadding="false"
-                android:nestedScrollingEnabled="false"
-                android:scrollbars="vertical" />
+            </LinearLayout> -->
 
             <TextView
                 android:layout_width="wrap_content"
@@ -462,7 +513,7 @@
                 android:layout_marginTop="3dp"
                 android:layout_marginBottom="3dp"
                 android:padding="2dp"
-                android:text="POPULAR CUISINES"
+                android:text="WHAT'S ON YOUR MIND"
                 android:textColor="@color/black"
                 android:textAllCaps="true"
                 android:textSize="16dp" />
@@ -483,10 +534,31 @@
                 android:id="@+id/recycler_cuisines"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="5dp"
+                android:layout_marginStart="5dp"
+                android:layout_marginEnd="5dp"
+                android:layout_marginTop="5dp"
+                android:layout_marginBottom="5dp"
                 android:clipToPadding="false"
+                android:orientation="horizontal"
                 android:nestedScrollingEnabled="false"
-                android:scrollbars="vertical" />
+                android:scrollbars="none" />
+
+            <!-- Banner Slider Section -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_banner_slider"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:clipToPadding="false"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:orientation="horizontal"
+                android:nestedScrollingEnabled="false"
+                android:scrollbars="none"
+                android:visibility="gone" />
 
 
             <TextView
@@ -526,7 +598,10 @@
                 android:id="@+id/recycler_restorent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="5dp"
+                android:layout_marginStart="5dp"
+                android:layout_marginEnd="5dp"
+                android:layout_marginTop="5dp"
+                android:paddingBottom="0dp"
                 android:clipToPadding="false"
                 android:nestedScrollingEnabled="false"
                 android:scrollbars="vertical" />
@@ -540,7 +615,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="20dp"
+        android:layout_marginBottom="16dp"
         android:visibility="gone"
         app:cardBackgroundColor="#2D2D2D"
         app:cardCornerRadius="24dp"
@@ -569,5 +644,71 @@
                 android:layout_marginStart="8dp" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
+
+    <!-- View Cart Button -->
+    <LinearLayout
+        android:id="@+id/lvl_viewcart"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_gravity="bottom|center"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/rounded_botome_cart"
+        android:gravity="center"
+        android:visibility="gone">
+
+        <View
+            android:layout_width="15dp"
+            android:layout_height="1dp" />
+
+        <TextView
+            android:id="@+id/txt_item"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="10dp"
+            android:text="@string/item"
+            android:textColor="@color/white"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="|"
+            android:textColor="@color/white"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txt_total"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:text="$ "
+            android:textColor="@color/white"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/txt_viewcart"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:drawableRight="@drawable/ic_cart"
+            android:drawablePadding="5dp"
+            android:drawableTint="@color/white"
+            android:gravity="center"
+            android:text="@string/view_cart"
+            android:textColor="@color/white"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="10dp"
+            android:layout_height="1dp" />
+
+    </LinearLayout>
 
 </FrameLayout>

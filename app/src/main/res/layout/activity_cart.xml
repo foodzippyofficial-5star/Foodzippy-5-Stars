@@ -11,7 +11,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-
         android:visibility="visible"
         app:popupTheme="@style/ThemeOverlay.AppCompat.Light">
 
@@ -94,6 +93,60 @@
                         android:textSize="11sp"
                         android:gravity="center"
                         android:textAlignment="center" />
+                </LinearLayout>
+
+                <!-- Plus Membership Banner -->
+                <LinearLayout
+                    android:id="@+id/lvl_plus_membership"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="8dp"
+                    android:background="@drawable/roun_box"
+                    android:padding="12dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:src="@drawable/ic_wallet_cart"
+                        android:layout_marginEnd="12dp" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Plus Member"
+                            android:textColor="#E23744"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/txt_plus_benefits"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Free delivery • Extra discounts"
+                            android:textColor="@color/gray"
+                            android:textSize="11sp"
+                            android:layout_marginTop="2dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="✓ ACTIVE"
+                        android:textColor="#00875A"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:background="#D0F4E8"
+                        android:padding="6dp"
+                        android:layout_marginStart="8dp" />
                 </LinearLayout>
 
                 <!-- Restaurant Info -->
@@ -869,7 +922,7 @@
         android:visibility="visible">
 
         <!-- Payment Info Section -->
-        <LinearLayout
+        <!-- <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="#E8F5E9"
@@ -910,7 +963,7 @@
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:src="@drawable/ic_coupon_arrow" />
-        </LinearLayout>
+        </LinearLayout> -->
 
         <LinearLayout
             android:layout_width="match_parent"

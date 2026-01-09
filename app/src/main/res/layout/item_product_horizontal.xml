@@ -128,7 +128,8 @@
                     app:cardElevation="0dp"
                     app:cardBackgroundColor="@color/white"
                     android:clickable="true"
-                    android:focusable="true">
+                    android:focusable="true"
+                    android:visibility="visible">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -142,6 +143,16 @@
                         android:paddingTop="8dp"
                         android:paddingBottom="8dp" />
                 </androidx.cardview.widget.CardView>
+
+                <!-- Quantity Controller (Initially Hidden) -->
+                <include
+                    android:id="@+id/quantity_controller"
+                    layout="@layout/layout_quantity_controller"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:visibility="gone" />
             </RelativeLayout>
         </LinearLayout>
     </LinearLayout>

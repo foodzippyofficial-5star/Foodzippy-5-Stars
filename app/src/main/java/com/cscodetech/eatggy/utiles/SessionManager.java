@@ -37,6 +37,8 @@ public class SessionManager {
     public static String restid = "restid";
     public static String orderType = "order_type";
     public static String takeawayTime = "takeaway_time";
+    public static String savedPaymentId = "saved_payment_id";
+    public static String savedPaymentName = "saved_payment_name";
 
 
     public static String terms = "terms";

@@ -14,7 +14,7 @@
         <!-- Video Banner with Overlay Header and Search -->
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="700dp">
+            android:layout_height="450dp">
 
             <!-- Video Background -->
             <VideoView

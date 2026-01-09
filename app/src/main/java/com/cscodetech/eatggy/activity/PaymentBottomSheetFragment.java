@@ -55,6 +55,13 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
     private static final String ARG_REST_ID = "rest_id";
     private static final String ARG_START_DATE = "start_date";
 
+    // Payment success listener interface
+    public interface OnPaymentSuccessListener {
+        void onPaymentSuccess(String transactionId);
+    }
+
+    private OnPaymentSuccessListener paymentSuccessListener;
+
     private String title;
     private double amount;
     private String type;
@@ -114,6 +121,11 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
         return fragment;
     }
 
+    // Set payment success listener
+    public void setOnPaymentSuccessListener(OnPaymentSuccessListener listener) {
+        this.paymentSuccessListener = listener;
+    }
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -138,6 +150,13 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
                         
                         if ("subscription".equals(type)) {
                             createSubscriptionOrder(transactionId);
+                        } else if ("dinein".equals(type)) {
+                            // Notify listener for dine-in bookings
+                            if (paymentSuccessListener != null) {
+                                paymentSuccessListener.onPaymentSuccess(transactionId);
+                            }
+                            Toast.makeText(requireContext(), "Payment successful!", Toast.LENGTH_SHORT).show();
+                            dismiss();
                         } else {
                             Toast.makeText(requireContext(), "Payment successful!", Toast.LENGTH_SHORT).show();
                             dismiss();

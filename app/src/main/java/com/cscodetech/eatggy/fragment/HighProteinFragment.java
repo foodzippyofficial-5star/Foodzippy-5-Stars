@@ -4,27 +4,35 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.VideoView;
+import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.cscodetech.eatggy.R;
 import com.facebook.shimmer.ShimmerFrameLayout;
+import com.cscodetech.eatggy.activity.CartActivity;
 import com.cscodetech.eatggy.activity.RestaurantsActivity;
 import com.cscodetech.eatggy.adepter.RestaurantWithProductsAdapter;
 import com.cscodetech.eatggy.model.Home;
+import com.cscodetech.eatggy.model.MenuitemDataItem;
 import com.cscodetech.eatggy.model.MyAddress;
 import com.cscodetech.eatggy.model.RestuarantDataItem;
 import com.cscodetech.eatggy.model.ServicesBannerDatum;
@@ -33,6 +41,7 @@ import com.cscodetech.eatggy.retrofit.APIClient;
 import com.cscodetech.eatggy.retrofit.GetResult;
 import com.cscodetech.eatggy.utiles.BannerHelper;
 import com.cscodetech.eatggy.utiles.CustPrograssbar;
+import com.cscodetech.eatggy.utiles.MyHelper;
 import com.cscodetech.eatggy.utiles.SessionManager;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -48,6 +57,7 @@ import retrofit2.Call;
 
 public class HighProteinFragment extends Fragment implements RestaurantWithProductsAdapter.RecyclerTouchListener, GetResult.MyListener {
 
+    private static HighProteinFragment instance;
     private static final String TAG = "HighProteinFragment";
     
     private RecyclerView recyclerHighProteinRestaurants;
@@ -63,10 +73,22 @@ public class HighProteinFragment extends Fragment implements RestaurantWithProdu
     private MyAddress myAddress;
     private RestaurantWithProductsAdapter restaurantWithProductsAdapter;
     private List<RestuarantDataItem> highProteinRestaurants;
+    
+    // Cart UI elements
+    private LinearLayout lvl_viewcart;
+    private TextView txt_item;
+    private TextView txt_total;
+    private TextView txt_viewcart;
+    private MyHelper myHelper;
+    
+    public static HighProteinFragment getInstance() {
+        return instance;
+    }
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        instance = this;
         View view = inflater.inflate(R.layout.fragment_high_protein, container, false);
         
         // Initialize session and user
@@ -74,6 +96,7 @@ public class HighProteinFragment extends Fragment implements RestaurantWithProdu
         custPrograssbar = new CustPrograssbar();
         user = sessionManager.getUserDetails("");
         myAddress = sessionManager.getAddress();
+        myHelper = new MyHelper(getActivity());
         
         // Initialize views
         imgBanner = view.findViewById(R.id.img_hp_banner);
@@ -83,10 +106,35 @@ public class HighProteinFragment extends Fragment implements RestaurantWithProdu
         txtNoRestaurants = view.findViewById(R.id.txt_no_high_protein_restaurants);
         shimmerHighProteinContainer = view.findViewById(R.id.shimmer_high_protein_container);
         
+        // Apply window insets to extend banner into status bar area
+        FrameLayout bannerContainer = view.findViewById(R.id.img_hp_banner).getParent() instanceof FrameLayout 
+            ? (FrameLayout) view.findViewById(R.id.img_hp_banner).getParent() 
+            : null;
+        
+        if (bannerContainer != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(bannerContainer, (v, windowInsets) -> {
+                Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+                
+                // Extend banner height to include status bar height
+                ViewGroup.LayoutParams params = v.getLayoutParams();
+                if (params != null) {
+                    int baseHeight = (int) (220 * getResources().getDisplayMetrics().density);
+                    params.height = baseHeight + insets.top;
+                    v.setLayoutParams(params);
+                }
+                
+                // Don't consume insets - let other views handle them
+                return windowInsets;
+            });
+        }
+        
         // Setup RecyclerView
         if (recyclerHighProteinRestaurants != null) {
             recyclerHighProteinRestaurants.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.VERTICAL, false));
         }
+        
+        // Setup cart view
+        setupCartView(view);
         
         // Completely clear all views to prevent cross-contamination
         if (getContext() != null) {
@@ -251,6 +299,12 @@ public class HighProteinFragment extends Fragment implements RestaurantWithProdu
         Log.d(TAG, "View Items clicked with rid: " + rid);
         startActivity(new Intent(getActivity(), RestaurantsActivity.class).putExtra("rid", rid));
     }
+
+    @Override
+    public void onCartUpdated() {
+        // Update cart view when items are added/removed
+        update();
+    }
     
     private void loadHighProteinBanner(ImageView imgBanner, VideoView videoView, ProgressBar loader) {
         if (getContext() == null || getActivity() == null || imgBanner == null || videoView == null || loader == null) {
@@ -336,5 +390,75 @@ public class HighProteinFragment extends Fragment implements RestaurantWithProdu
         }
         return "";
     }
+    
+    private void setupCartView(View view) {
+        lvl_viewcart = view.findViewById(R.id.lvl_viewcart);
+        txt_item = view.findViewById(R.id.txt_item);
+        txt_total = view.findViewById(R.id.txt_total);
+        txt_viewcart = view.findViewById(R.id.txt_viewcart);
+        
+        // Handle View Cart click
+        if (txt_viewcart != null) {
+            txt_viewcart.setOnClickListener(v -> {
+                startActivity(new Intent(getActivity(), CartActivity.class));
+            });
+        }
+        
+        // Don't call update() here - let onResume handle it
+    }
+    
+    public void update() {
+        // Ensure myHelper is initialized
+        if (myHelper == null && getActivity() != null) {
+            myHelper = new MyHelper(getActivity());
+        }
+        
+        // Check if all required views are available
+        if (myHelper == null || lvl_viewcart == null || txt_item == null || txt_total == null) {
+            return;
+        }
+        
+        try {
+            List<MenuitemDataItem> itemList = myHelper.getCData();
+            if (itemList == null || itemList.size() == 0) {
+                lvl_viewcart.setVisibility(View.GONE);
+            } else {
+                lvl_viewcart.setVisibility(View.VISIBLE);
+                double total = 0;
+                double aprice;
+                for (MenuitemDataItem item : itemList) {
+                    aprice = 0;
+                    if (item.getAddonPrice() != null) {
+                        String[] separated = item.getAddonPrice().split(",");
+                        for (String price : separated) {
+                            try {
+                                aprice += Double.parseDouble(price);
+                            } catch (NumberFormatException e) {
+                                e.printStackTrace();
+                            }
+                        }
+                    }
+                    double temptotal = aprice + item.getPrice();
+                    total += (temptotal * item.getQty());
+                }
+                txt_total.setText(sessionManager.getStringData(SessionManager.currency) + total);
+                txt_item.setText(itemList.size() + " " + getString(R.string.item) + " ");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    
+    @Override
+    public void onResume() {
+        super.onResume();
+        // Update cart view when returning to fragment
+        update();
+    }
+    
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        instance = null;
+    }
 }
-

@@ -100,11 +100,6 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
         binding.recyclerCoupon.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         binding.recyclerCoupon.setItemAnimator(new DefaultItemAnimator());
 
-        ScaleAnimation scal = new ScaleAnimation(1, 1.5f, 1, 1.2f, Animation.RELATIVE_TO_SELF, 0.5f, Animation.RELATIVE_TO_SELF, 0.5f);
-        scal.setDuration(10000);
-        scal.setFillAfter(true);
-        binding.image.setAnimation(scal);
-
         getRestorent(rID);
 
         update();
@@ -114,18 +109,7 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
         binding.imgBack.setOnClickListener(v -> finish());
         binding.txtMenu.setOnClickListener(v -> setPopUpWindow(binding.txtMenu));
         binding.lvlMenu.setOnClickListener(v -> setPopUpWindow(binding.txtMenu));
-        binding.imgFavrit.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (restorent.getResultData().getRestuarantData().get(0).getIsfavourite() == 0) {
-                    binding.imgFavrit.setImageResource(R.drawable.ic_favorite);
-                } else {
-                    binding.imgFavrit.setImageResource(R.drawable.ic_favorite_profile);
-                }
-
-                getRestorentFevrit(rID);
-            }
-        });
+        binding.imgFavrit.setOnClickListener(v -> toggleFavorite());
 
         binding.imgCall.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -178,11 +162,55 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
         GetResult getResult = new GetResult();
         getResult.setMyListener(this);
         getResult.callForLogin(call, "2");
+    }
 
+    private void toggleFavorite() {
+        if (restorent != null && restorent.getResultData() != null 
+            && restorent.getResultData().getRestuarantData() != null 
+            && restorent.getResultData().getRestuarantData().size() > 0) {
+            if (restorent.getResultData().getRestuarantData().get(0).getIsfavourite() == 0) {
+                binding.imgFavrit.setImageResource(R.drawable.ic_favorite);
+            } else {
+                binding.imgFavrit.setImageResource(R.drawable.ic_favorite_profile);
+            }
+            getRestorentFevrit(rID);
+        }
+    }
+
+    private String getTruncatedAddress(String fullAddress) {
+        if (fullAddress == null || fullAddress.isEmpty()) {
+            return "";
+        }
+        String[] words = fullAddress.trim().split("\\s+");
+        if (words.length <= 4) {
+            return fullAddress;
+        }
+        // Get last 4 words
+        StringBuilder sb = new StringBuilder();
+        for (int i = words.length - 4; i < words.length; i++) {
+            if (sb.length() > 0) {
+                sb.append(" ");
+            }
+            sb.append(words[i]);
+        }
+        return sb.toString();
     }
 
     private void getRestorent(String rid) {
-        custPrograssbar.prograssCreate(this);
+        // Show GIF loader
+        try {
+            if (binding.shimmerRestorent != null) {
+                binding.shimmerRestorent.setVisibility(View.VISIBLE);
+                binding.lvlMenu.setVisibility(View.GONE); // Hide menu button
+                // Load animated GIF using Glide
+                Glide.with(this)
+                    .asGif()
+                    .load(R.drawable.comp_1)
+                    .into(binding.imgLoaderGif);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         JSONObject jsonObject = new JSONObject();
         try {
             String userId = (user != null && user.getId() != null) ? user.getId() : "0";
@@ -318,8 +346,15 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
     public void callback(JsonObject result, String callNo) {
         try {
             if (callNo.equalsIgnoreCase("1")) {
-                Handler handler = new Handler();
-                handler.postDelayed(() -> custPrograssbar.closePrograssBar(), 1000);
+                // Hide GIF loader
+                try {
+                    if (binding.shimmerRestorent != null) {
+                        binding.shimmerRestorent.setVisibility(View.GONE);
+                        binding.lvlMenu.setVisibility(View.VISIBLE); // Show menu button
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
                 Gson gson = new Gson();
                 restorent = gson.fromJson(result.toString(), Restorent.class);
                 if (restorent.getResult().equalsIgnoreCase("true")) {
@@ -346,19 +381,18 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
 
                     binding.txtName.setText(restuarantDataItem.getRestTitle());
                     binding.txtDistance.setText(restuarantDataItem.getRestDistance());
-                    binding.txtRating.setText(restuarantDataItem.getRestRating() + " (" + restorent.getResultData().getReviewData().size() + "+ review)");
+                    binding.txtRating.setText(restuarantDataItem.getRestRating());
                     binding.txtTime.setText(restuarantDataItem.getRestDeliverytime() + " " + getString(R.string.mins));
                     binding.txtCost.setText(sessionManager.getStringData(SessionManager.currency) + restuarantDataItem.getRestCostfortwo() + " ");
-                    binding.txtFulladdress.setText(restuarantDataItem.getRestFullAddress());
+                    
+                    // Show truncated address (last 4 words)
+                    String truncatedAddress = getTruncatedAddress(restuarantDataItem.getRestFullAddress());
+                    binding.txtFulladdress.setText(truncatedAddress);
+                    
                     binding.txtServes.setText(restuarantDataItem.getRestSdesc());
 
-                    progressCount = restorent.getResultData().getGalleryData().size();
-                    if (progressCount != 0) {
-                        Glide.with(this).load(APIClient.baseUrl + "/" + restorent.getResultData().getGalleryData().get(counter))
-                                .thumbnail(Glide.with(this).load(R.drawable.animationbg)).into(binding.image);
-                    } else {
-                        binding.crdImge.setVisibility(View.GONE);
-                    }
+                    // Hide gallery image section in new design
+                    binding.crdImge.setVisibility(View.GONE);
 
                     if (restuarantDataItem.getRestIsVeg() == 1) {
                         binding.lvlPureveg.setVisibility(View.VISIBLE);

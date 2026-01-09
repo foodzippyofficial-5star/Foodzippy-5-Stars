@@ -1,6 +1,7 @@
 package com.cscodetech.eatggy.utiles;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.util.Log;
@@ -34,6 +35,8 @@ import retrofit2.Call;
 public class BannerHelper {
 
     private static final String TAG = "BannerHelper";
+    private static final String PREF_NAME = "BannerCache";
+    private static final long CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
     
     public interface BannerLoadCallback {
         void onBannerLoaded(ServicesBannerDatum banner);
@@ -42,9 +45,73 @@ public class BannerHelper {
     
     private Context context;
     private BannerLoadCallback callback;
+    private SharedPreferences bannerPrefs;
     
     public BannerHelper(Context context) {
         this.context = context;
+        this.bannerPrefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+    }
+    
+    /**
+     * Get cache key for banner
+     */
+    private String getCacheKey(String serviceType, String type) {
+        return "banner_" + serviceType.replace(" ", "_") + "_" + (type != null ? type : "");
+    }
+    
+    /**
+     * Get timestamp cache key
+     */
+    private String getTimestampKey(String serviceType, String type) {
+        return "timestamp_" + serviceType.replace(" ", "_") + "_" + (type != null ? type : "");
+    }
+    
+    /**
+     * Save banner to cache
+     */
+    private void saveBannerToCache(String serviceType, String type, ServicesBannerDatum banner) {
+        try {
+            String key = getCacheKey(serviceType, type);
+            String timestampKey = getTimestampKey(serviceType, type);
+            String bannerJson = new Gson().toJson(banner);
+            
+            bannerPrefs.edit()
+                .putString(key, bannerJson)
+                .putLong(timestampKey, System.currentTimeMillis())
+                .apply();
+            
+            Log.d(TAG, "Banner saved to cache: " + key);
+        } catch (Exception e) {
+            Log.e(TAG, "Error saving banner to cache: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * Load banner from cache
+     */
+    private ServicesBannerDatum loadBannerFromCache(String serviceType, String type) {
+        try {
+            String key = getCacheKey(serviceType, type);
+            String timestampKey = getTimestampKey(serviceType, type);
+            
+            // Check if cache exists and is not expired
+            long cachedTime = bannerPrefs.getLong(timestampKey, 0);
+            long currentTime = System.currentTimeMillis();
+            
+            if (cachedTime > 0 && (currentTime - cachedTime) < CACHE_DURATION) {
+                String bannerJson = bannerPrefs.getString(key, null);
+                if (bannerJson != null) {
+                    ServicesBannerDatum banner = new Gson().fromJson(bannerJson, ServicesBannerDatum.class);
+                    Log.d(TAG, "Banner loaded from cache: " + key);
+                    return banner;
+                }
+            } else if (cachedTime > 0) {
+                Log.d(TAG, "Cache expired for: " + key);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error loading banner from cache: " + e.getMessage());
+        }
+        return null;
     }
     
     /**
@@ -65,12 +132,20 @@ public class BannerHelper {
     public void fetchBanner(String serviceType, String type, BannerLoadCallback callback) {
         this.callback = callback;
         
+        // First, try to load from cache
+        ServicesBannerDatum cachedBanner = loadBannerFromCache(serviceType, type);
+        if (cachedBanner != null && callback != null) {
+            Log.d(TAG, "Using cached banner for " + serviceType + " - " + type);
+            callback.onBannerLoaded(cachedBanner);
+            // Still fetch from API in background to update cache
+        }
+        
         try {
             JSONObject jsonObject = new JSONObject();
             jsonObject.put("service_type", serviceType);
             jsonObject.put("type", type != null ? type : "");
             
-            Log.d(TAG, "Fetching banner with params: " + jsonObject.toString());
+            Log.d(TAG, "Fetching banner from API with params: " + jsonObject.toString());
             
             RequestBody bodyRequest = RequestBody.create(
                 MediaType.parse("application/json"), 
@@ -95,26 +170,34 @@ public class BannerHelper {
                                 !bannerModel.getServicesBannerData().isEmpty()) {
                                 
                                 ServicesBannerDatum firstBanner = bannerModel.getServicesBannerData().get(0);
+                                
+                                // Save to cache
+                                saveBannerToCache(serviceType, type, firstBanner);
+                                
                                 Log.d(TAG, "First banner URL: " + firstBanner.getImg());
-                                if (BannerHelper.this.callback != null) {
+                                // Only call callback if we didn't already load from cache
+                                if (cachedBanner == null && BannerHelper.this.callback != null) {
                                     BannerHelper.this.callback.onBannerLoaded(firstBanner);
                                 }
                             } else {
                                 Log.w(TAG, "No banners found in response");
-                                if (BannerHelper.this.callback != null) {
+                                // Only call callback if we didn't already load from cache
+                                if (cachedBanner == null && BannerHelper.this.callback != null) {
                                     BannerHelper.this.callback.onBannerFailed("No banners found");
                                 }
                             }
                         } else {
                             Log.e(TAG, "Banner API failed: " + response.message());
-                            if (BannerHelper.this.callback != null) {
+                            // Only call callback if we didn't already load from cache
+                            if (cachedBanner == null && BannerHelper.this.callback != null) {
                                 BannerHelper.this.callback.onBannerFailed(response.message());
                             }
                         }
                     } catch (Exception e) {
                         Log.e(TAG, "Error parsing banner response: " + e.getMessage());
                         e.printStackTrace();
-                        if (BannerHelper.this.callback != null) {
+                        // Only call callback if we didn't already load from cache
+                        if (cachedBanner == null && BannerHelper.this.callback != null) {
                             BannerHelper.this.callback.onBannerFailed(e.getMessage());
                         }
                     }
@@ -123,7 +206,8 @@ public class BannerHelper {
                 @Override
                 public void onFailure(Call<JsonObject> call, Throwable t) {
                     Log.e(TAG, "Banner API call failed: " + t.getMessage());
-                    if (BannerHelper.this.callback != null) {
+                    // Only call callback if we didn't already load from cache
+                    if (cachedBanner == null && BannerHelper.this.callback != null) {
                         BannerHelper.this.callback.onBannerFailed(t.getMessage());
                     }
                 }
@@ -131,7 +215,8 @@ public class BannerHelper {
             
         } catch (Exception e) {
             Log.e(TAG, "Error fetching banner: " + e.getMessage());
-            if (callback != null) {
+            // Only call callback if we didn't already load from cache
+            if (cachedBanner == null && callback != null) {
                 callback.onBannerFailed(e.getMessage());
             }
         }

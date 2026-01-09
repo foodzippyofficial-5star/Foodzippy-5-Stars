@@ -81,7 +81,10 @@ dependencies {
     implementation 'com.google.firebase:firebase-auth'
     implementation 'com.google.firebase:firebase-messaging'
 
-    implementation 'com.razorpay:checkout:1.6.41'
+    implementation('com.razorpay:checkout:1.6.33') {
+        exclude group: 'com.razorpay', module: 'standard-core'
+        exclude group: 'com.razorpay', module: 'core'
+    }
     implementation 'com.paypal.sdk:paypal-android-sdk:2.16.0'
     implementation 'com.stripe:stripe-android:14.5.0'
     implementation "com.stripe:stripe-java:19.23.0"

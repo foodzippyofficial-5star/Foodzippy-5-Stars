@@ -1,346 +1,630 @@
 package com.cscodetech.eatggy.activity;
 
-import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import com.facebook.shimmer.ShimmerFrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.cardview.widget.CardView;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.cscodetech.eatggy.R;
+import com.cscodetech.eatggy.adapter.TimeSlotAdapter;
+import com.cscodetech.eatggy.retrofit.APIClient;
+import com.cscodetech.eatggy.retrofit.UserService;
+import com.google.gson.JsonObject;
 
+import org.json.JSONObject;
+
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-public class BookTableActivity extends AppCompatActivity {
+import okhttp3.MediaType;
+import okhttp3.RequestBody;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+public class BookTableActivity extends AppCompatActivity implements TimeSlotAdapter.OnTimeSlotClickListener {
+
+    private static final String TAG = "BookTableActivity";
 
     private TextView txtRestaurantName;
-    private LinearLayout layoutDates;
-    private TextView txtStartTime, txtEndTime, txtDuration;
-    private CardView cardStartTime, cardEndTime;
+    private LinearLayout layoutGuests, layoutDates;
+    private TextView tabLunch, tabDinner;
+    private RecyclerView recyclerTimeSlots;
+    private ShimmerFrameLayout shimmerLoading;
+    private TextView txtNoSlots;
     private TextView btnProceed;
-    
+
     private int selectedGuests = 2;
+    private int maxGuests = 12;
     private String selectedDate = "";
-    private int startHour = 17, startMinute = 30; // Default 5:30 PM
-    private int endHour = 19, endMinute = 30;     // Default 7:30 PM
-    
+    private String selectedDateDisplay = "";
+    private boolean isLunchSelected = true;
+
+    private String restaurantId = "";
+    private String restaurantName = "";
+
+    // Settings from API
+    private String lunchStartTime = "12:00:00";
+    private String lunchEndTime = "15:30:00";
+    private double lunchPerGuestAmount = 0;
+
+    private String dinnerStartTime = "19:00:00";
+    private String dinnerEndTime = "23:00:00";
+    private double dinnerPerGuestAmount = 0;
+
+    private int advanceBookingDays = 30;
+    private String offerText = "20% off"; // Default offer text
+
     private List<TextView> guestButtons = new ArrayList<>();
-    private List<CardView> dateCards = new ArrayList<>();
+    private List<View> dateCards = new ArrayList<>();
+    private TimeSlotAdapter timeSlotAdapter;
+    private List<TimeSlotAdapter.TimeSlot> timeSlotList = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_book_table);
 
+        getIntentData();
         initViews();
-        setupGuestSelection();
-        setupDateSelection();
-        setupTimeSelection();
-        setupListeners();
+        setupClickListeners();
         
-        // Get restaurant name from intent
-        String restaurantName = getIntent().getStringExtra("restaurant_name");
-        if (restaurantName != null) {
-            txtRestaurantName.setText(restaurantName);
+        // Fetch dine-in settings from API
+        fetchDineSettings();
+    }
+
+    private void getIntentData() {
+        Intent intent = getIntent();
+        if (intent != null) {
+            restaurantName = intent.getStringExtra("restaurant_name");
+            if (restaurantName == null) restaurantName = "Restaurant";
+
+            restaurantId = intent.getStringExtra("rest_id");
+            if (restaurantId == null) restaurantId = "";
         }
-        
-        // Initialize time display
-        updateTimeDisplay();
     }
 
     private void initViews() {
         ImageView imgBack = findViewById(R.id.img_back);
         imgBack.setOnClickListener(v -> finish());
-        
+
         txtRestaurantName = findViewById(R.id.txt_restaurant_name);
+        txtRestaurantName.setText(restaurantName);
+
+        layoutGuests = findViewById(R.id.layout_guests);
         layoutDates = findViewById(R.id.layout_dates);
+
+        tabLunch = findViewById(R.id.tab_lunch);
+        tabDinner = findViewById(R.id.tab_dinner);
+
+        recyclerTimeSlots = findViewById(R.id.recycler_time_slots);
+        shimmerLoading = findViewById(R.id.shimmer_loading);
+        txtNoSlots = findViewById(R.id.txt_no_slots);
         btnProceed = findViewById(R.id.btn_proceed);
-        
-        // Time selection views
-        cardStartTime = findViewById(R.id.card_start_time);
-        cardEndTime = findViewById(R.id.card_end_time);
-        txtStartTime = findViewById(R.id.txt_start_time);
-        txtEndTime = findViewById(R.id.txt_end_time);
-        txtDuration = findViewById(R.id.txt_duration);
-        
-        // Guest buttons
-        guestButtons.add(findViewById(R.id.txt_guest_1));
-        guestButtons.add(findViewById(R.id.txt_guest_2));
-        guestButtons.add(findViewById(R.id.txt_guest_3));
-        guestButtons.add(findViewById(R.id.txt_guest_4));
-        guestButtons.add(findViewById(R.id.txt_guest_5));
+
+        // Setup RecyclerView with GridLayoutManager (4 columns)
+        GridLayoutManager layoutManager = new GridLayoutManager(this, 4);
+        recyclerTimeSlots.setLayoutManager(layoutManager);
+        timeSlotAdapter = new TimeSlotAdapter(this, timeSlotList, this);
+        recyclerTimeSlots.setAdapter(timeSlotAdapter);
+
+        // Initially disable proceed button
+        updateProceedButtonState(false);
+    }
+
+    private void setupClickListeners() {
+        // Tab click listeners
+        tabLunch.setOnClickListener(v -> {
+            if (!isLunchSelected) {
+                isLunchSelected = true;
+                updateTabSelection();
+                generateTimeSlots();
+            }
+        });
+
+        tabDinner.setOnClickListener(v -> {
+            if (isLunchSelected) {
+                isLunchSelected = false;
+                updateTabSelection();
+                generateTimeSlots();
+            }
+        });
+
+        // Proceed button click
+        btnProceed.setOnClickListener(v -> {
+            if (validateSelection()) {
+                proceedToNextScreen();
+            }
+        });
+    }
+
+    private void fetchDineSettings() {
+        // show shimmer
+        if (shimmerLoading != null) {
+            shimmerLoading.setVisibility(View.VISIBLE);
+            shimmerLoading.startShimmer();
+        }
+        recyclerTimeSlots.setVisibility(View.GONE);
+        txtNoSlots.setVisibility(View.GONE);
+
+        try {
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("rest_id", restaurantId);
+
+            RequestBody requestBody = RequestBody.create(
+                    MediaType.parse("application/json"),
+                    jsonObject.toString()
+            );
+
+            UserService userService = APIClient.getInterface();
+            Call<JsonObject> call = userService.getDineSettings(requestBody);
+
+            call.enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    if (shimmerLoading != null) {
+                        shimmerLoading.stopShimmer();
+                        shimmerLoading.setVisibility(View.GONE);
+                    }
+
+                    if (response.isSuccessful() && response.body() != null) {
+                        try {
+                            JsonObject responseBody = response.body();
+                            Log.d(TAG, "API Response: " + responseBody.toString());
+
+                            if (responseBody.has("ResponseCode") && 
+                                responseBody.get("ResponseCode").getAsString().equals("200")) {
+
+                                JsonObject settingsData = responseBody.getAsJsonObject("SettingsData");
+                                parseSettingsData(settingsData);
+
+                                // Setup UI after getting settings
+                                setupGuestSelection();
+                                setupDateSelection();
+                                updateTabSelection();
+                                generateTimeSlots();
+
+                            } else {
+                                showError("Failed to load settings");
+                                setupDefaultUI();
+                            }
+                        } catch (Exception e) {
+                            Log.e(TAG, "Error parsing response: " + e.getMessage());
+                            showError("Error parsing settings");
+                            setupDefaultUI();
+                        }
+                    } else {
+                        showError("Failed to load settings");
+                        setupDefaultUI();
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                    if (shimmerLoading != null) {
+                        shimmerLoading.stopShimmer();
+                        shimmerLoading.setVisibility(View.GONE);
+                    }
+                    Log.e(TAG, "API call failed: " + t.getMessage());
+                    showError("Network error. Using default settings.");
+                    setupDefaultUI();
+                }
+            });
+
+        } catch (Exception e) {
+            if (shimmerLoading != null) {
+                shimmerLoading.stopShimmer();
+                shimmerLoading.setVisibility(View.GONE);
+            }
+            Log.e(TAG, "Error creating request: " + e.getMessage());
+            setupDefaultUI();
+        }
+    }
+
+    private void parseSettingsData(JsonObject settingsData) {
+        try {
+            // Parse booking settings
+            if (settingsData.has("booking_settings")) {
+                JsonObject bookingSettings = settingsData.getAsJsonObject("booking_settings");
+                if (bookingSettings.has("max_guests_per_booking")) {
+                    maxGuests = bookingSettings.get("max_guests_per_booking").getAsInt();
+                }
+                if (bookingSettings.has("advance_booking_days")) {
+                    advanceBookingDays = bookingSettings.get("advance_booking_days").getAsInt();
+                }
+            }
+
+            // Parse time_slots
+            if (settingsData.has("time_slots")) {
+                JsonObject timeSlots = settingsData.getAsJsonObject("time_slots");
+
+                // Lunch settings
+                if (timeSlots.has("lunch")) {
+                    JsonObject lunch = timeSlots.getAsJsonObject("lunch");
+                    if (lunch.has("start_time")) {
+                        lunchStartTime = lunch.get("start_time").getAsString();
+                    }
+                    if (lunch.has("end_time")) {
+                        lunchEndTime = lunch.get("end_time").getAsString();
+                    }
+                    if (lunch.has("per_guest_amount")) {
+                        lunchPerGuestAmount = lunch.get("per_guest_amount").getAsDouble();
+                    }
+                }
+
+                // Dinner settings
+                if (timeSlots.has("dinner")) {
+                    JsonObject dinner = timeSlots.getAsJsonObject("dinner");
+                    if (dinner.has("start_time")) {
+                        dinnerStartTime = dinner.get("start_time").getAsString();
+                    }
+                    if (dinner.has("end_time")) {
+                        dinnerEndTime = dinner.get("end_time").getAsString();
+                    }
+                    if (dinner.has("per_guest_amount")) {
+                        dinnerPerGuestAmount = dinner.get("per_guest_amount").getAsDouble();
+                    }
+                }
+            }
+
+            // Also check lunch_settings and dinner_settings for backward compatibility
+            if (settingsData.has("lunch_settings")) {
+                JsonObject lunchSettings = settingsData.getAsJsonObject("lunch_settings");
+                if (lunchSettings.has("per_guest_amount")) {
+                    lunchPerGuestAmount = lunchSettings.get("per_guest_amount").getAsDouble();
+                }
+            }
+
+            if (settingsData.has("dinner_settings")) {
+                JsonObject dinnerSettings = settingsData.getAsJsonObject("dinner_settings");
+                if (dinnerSettings.has("per_guest_amount")) {
+                    dinnerPerGuestAmount = dinnerSettings.get("per_guest_amount").getAsDouble();
+                }
+            }
+
+            Log.d(TAG, "Parsed settings - Max guests: " + maxGuests + 
+                    ", Lunch: " + lunchStartTime + "-" + lunchEndTime + " (₹" + lunchPerGuestAmount + ")" +
+                    ", Dinner: " + dinnerStartTime + "-" + dinnerEndTime + " (₹" + dinnerPerGuestAmount + ")");
+
+        } catch (Exception e) {
+            Log.e(TAG, "Error parsing settings data: " + e.getMessage());
+        }
+    }
+
+    private void setupDefaultUI() {
+        // Setup UI with default values
+        setupGuestSelection();
+        setupDateSelection();
+        updateTabSelection();
+        generateTimeSlots();
     }
 
     private void setupGuestSelection() {
-        for (int i = 0; i < guestButtons.size(); i++) {
-            final int guestCount = i + 1;
-            TextView guestBtn = guestButtons.get(i);
-            
-            guestBtn.setOnClickListener(v -> {
-                selectedGuests = guestCount;
-                updateGuestSelection();
-            });
+        layoutGuests.removeAllViews();
+        guestButtons.clear();
+
+        int guestCount = Math.min(maxGuests, 6); // Show max 6 buttons, rest can be scrolled
+
+        for (int i = 1; i <= maxGuests; i++) {
+            TextView guestBtn = createGuestButton(i);
+            layoutGuests.addView(guestBtn);
+            guestButtons.add(guestBtn);
         }
+
+        updateGuestSelection();
+    }
+
+    private TextView createGuestButton(int guestNumber) {
+        TextView textView = new TextView(this);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                (int) (60 * getResources().getDisplayMetrics().density),
+                (int) (50 * getResources().getDisplayMetrics().density)
+        );
+        params.setMargins(0, 0, (int) (8 * getResources().getDisplayMetrics().density), 0);
+        textView.setLayoutParams(params);
+        textView.setText(String.valueOf(guestNumber));
+        textView.setTextSize(16);
+        textView.setGravity(Gravity.CENTER);
+
+        final int guest = guestNumber;
+        textView.setOnClickListener(v -> {
+            selectedGuests = guest;
+            updateGuestSelection();
+        });
+
+        return textView;
     }
 
     private void updateGuestSelection() {
         for (int i = 0; i < guestButtons.size(); i++) {
             TextView btn = guestButtons.get(i);
             if (i + 1 == selectedGuests) {
-                btn.setBackgroundColor(Color.parseColor("#FFE5E9"));
+                btn.setBackgroundResource(R.drawable.guest_selected_bg);
                 btn.setTextColor(Color.parseColor("#E23744"));
             } else {
-                btn.setBackgroundResource(R.drawable.rounded_courner);
+                btn.setBackgroundResource(R.drawable.guest_unselected_bg);
                 btn.setTextColor(Color.parseColor("#666666"));
             }
-            // Add border to all guest buttons
-            btn.setBackground(createBorderBackground(
-                i + 1 == selectedGuests ? Color.parseColor("#FFE5E9") : Color.WHITE,
-                i + 1 == selectedGuests ? Color.parseColor("#E23744") : Color.parseColor("#DDDDDD"),
-                2
-            ));
         }
     }
 
     private void setupDateSelection() {
+        layoutDates.removeAllViews();
+        dateCards.clear();
+
         Calendar calendar = Calendar.getInstance();
-        SimpleDateFormat dayFormat = new SimpleDateFormat("EEE", Locale.ENGLISH);
-        SimpleDateFormat dateFormat = new SimpleDateFormat("dd MMM", Locale.ENGLISH);
-        
-        // Add next 7 days
-        for (int i = 0; i < 7; i++) {
-            String dayText = i == 0 ? "Today" : dayFormat.format(calendar.getTime());
-            String dateText = dateFormat.format(calendar.getTime());
-            
-            CardView dateCard = createDateCard(dayText, dateText, i == 0);
+        SimpleDateFormat dayOfWeekFormat = new SimpleDateFormat("EEE", Locale.ENGLISH);
+        SimpleDateFormat dayFormat = new SimpleDateFormat("dd", Locale.ENGLISH);
+        SimpleDateFormat fullDateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
+
+        // Add dates based on advance_booking_days
+        int daysToShow = Math.min(advanceBookingDays, 14); // Show max 14 days in scroll
+
+        for (int i = 0; i < daysToShow; i++) {
+            String dayText = dayFormat.format(calendar.getTime());
+            String dayOfWeek = i == 0 ? "Today" : dayOfWeekFormat.format(calendar.getTime());
+            String fullDate = fullDateFormat.format(calendar.getTime());
+
+            View dateCard = createDateCard(dayText, dayOfWeek, fullDate, i == 0);
             layoutDates.addView(dateCard);
             dateCards.add(dateCard);
-            
+
             calendar.add(Calendar.DAY_OF_MONTH, 1);
         }
-        
+
         // Set first date as selected
-        if (!dateCards.isEmpty()) {
-            SimpleDateFormat fullDateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
-            selectedDate = fullDateFormat.format(Calendar.getInstance().getTime());
-        }
+        Calendar today = Calendar.getInstance();
+        selectedDate = fullDateFormat.format(today.getTime());
+        selectedDateDisplay = dayFormat.format(today.getTime()) + " " + 
+                new SimpleDateFormat("MMM", Locale.ENGLISH).format(today.getTime());
     }
 
-    private CardView createDateCard(String day, String date, boolean isSelected) {
-        CardView card = new CardView(this);
+    private View createDateCard(String day, String dayOfWeek, String fullDate, boolean isSelected) {
+        LinearLayout card = new LinearLayout(this);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                (int) (120 * getResources().getDisplayMetrics().density),
+                (int) (80 * getResources().getDisplayMetrics().density),
                 LinearLayout.LayoutParams.WRAP_CONTENT
         );
         params.setMargins(0, 0, (int) (12 * getResources().getDisplayMetrics().density), 0);
         card.setLayoutParams(params);
-        card.setRadius(12 * getResources().getDisplayMetrics().density);
-        card.setCardElevation(2 * getResources().getDisplayMetrics().density);
-        card.setCardBackgroundColor(isSelected ? Color.parseColor("#FFE5E9") : Color.WHITE);
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
-            card.setCardBackgroundColor(Color.TRANSPARENT);
-            card.setBackground(createBorderBackground(
-                isSelected ? Color.parseColor("#FFE5E9") : Color.WHITE,
-                isSelected ? Color.parseColor("#E23744") : Color.parseColor("#DDDDDD"),
-                2
-            ));
-        }
-        
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(
-                (int) (16 * getResources().getDisplayMetrics().density),
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER);
+        card.setPadding(
+                (int) (8 * getResources().getDisplayMetrics().density),
                 (int) (12 * getResources().getDisplayMetrics().density),
-                (int) (16 * getResources().getDisplayMetrics().density),
-                (int) (12 * getResources().getDisplayMetrics().density)
+                (int) (8 * getResources().getDisplayMetrics().density),
+                (int) (8 * getResources().getDisplayMetrics().density)
         );
-        layout.setGravity(Gravity.CENTER);
-        
+        card.setTag(fullDate);
+
+        // Day number
         TextView txtDay = new TextView(this);
         txtDay.setText(day);
-        txtDay.setTextSize(14);
-        txtDay.setTextColor(isSelected ? Color.parseColor("#E23744") : Color.parseColor("#666666"));
+        txtDay.setTextSize(18);
         txtDay.setGravity(Gravity.CENTER);
+        txtDay.setTag("day");
+
+        // Day of week
+        TextView txtDayOfWeek = new TextView(this);
+        txtDayOfWeek.setText(dayOfWeek);
+        txtDayOfWeek.setTextSize(12);
+        txtDayOfWeek.setGravity(Gravity.CENTER);
+        txtDayOfWeek.setTag("dayOfWeek");
+
+        // Offer badge
+        TextView txtOffer = new TextView(this);
+        txtOffer.setText(offerText);
+        txtOffer.setTextSize(10);
+        txtOffer.setTextColor(Color.WHITE);
+        txtOffer.setGravity(Gravity.CENTER);
+        txtOffer.setPadding(
+                (int) (8 * getResources().getDisplayMetrics().density),
+                (int) (2 * getResources().getDisplayMetrics().density),
+                (int) (8 * getResources().getDisplayMetrics().density),
+                (int) (2 * getResources().getDisplayMetrics().density)
+        );
         
-        TextView txtDate = new TextView(this);
-        txtDate.setText(date);
-        txtDate.setTextSize(12);
-        txtDate.setTextColor(isSelected ? Color.parseColor("#E23744") : Color.parseColor("#888888"));
-        txtDate.setGravity(Gravity.CENTER);
-        txtDate.setPadding(0, (int) (4 * getResources().getDisplayMetrics().density), 0, 0);
-        
-        layout.addView(txtDay);
-        layout.addView(txtDate);
-        card.addView(layout);
-        
+        GradientDrawable offerBg = new GradientDrawable();
+        offerBg.setColor(Color.parseColor("#1B5E20"));
+        offerBg.setCornerRadius(10 * getResources().getDisplayMetrics().density);
+        txtOffer.setBackground(offerBg);
+        txtOffer.setTag("offer");
+
+        LinearLayout.LayoutParams offerParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        offerParams.topMargin = (int) (6 * getResources().getDisplayMetrics().density);
+        txtOffer.setLayoutParams(offerParams);
+
+        card.addView(txtDay);
+        card.addView(txtDayOfWeek);
+        card.addView(txtOffer);
+
+        updateDateCardStyle(card, txtDay, txtDayOfWeek, isSelected);
+
         card.setOnClickListener(v -> {
-            // Update selection
-            for (CardView c : dateCards) {
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
-                    c.setBackground(createBorderBackground(
-                        Color.WHITE,
-                        Color.parseColor("#DDDDDD"),
-                        2
-                    ));
-                } else {
-                    c.setCardBackgroundColor(Color.WHITE);
-                }
-                LinearLayout l = (LinearLayout) c.getChildAt(0);
-                ((TextView) l.getChildAt(0)).setTextColor(Color.parseColor("#666666"));
-                ((TextView) l.getChildAt(1)).setTextColor(Color.parseColor("#888888"));
+            // Deselect all
+            for (View c : dateCards) {
+                LinearLayout cardLayout = (LinearLayout) c;
+                TextView dayView = cardLayout.findViewWithTag("day");
+                TextView dayOfWeekView = cardLayout.findViewWithTag("dayOfWeek");
+                updateDateCardStyle(cardLayout, dayView, dayOfWeekView, false);
             }
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
-                card.setBackground(createBorderBackground(
-                    Color.parseColor("#FFE5E9"),
-                    Color.parseColor("#E23744"),
-                    2
-                ));
-            } else {
-                card.setCardBackgroundColor(Color.parseColor("#FFE5E9"));
+
+            // Select current
+            updateDateCardStyle(card, txtDay, txtDayOfWeek, true);
+            selectedDate = fullDate;
+
+            try {
+                SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH);
+                SimpleDateFormat outputFormat = new SimpleDateFormat("dd MMM", Locale.ENGLISH);
+                Date date = inputFormat.parse(fullDate);
+                selectedDateDisplay = outputFormat.format(date);
+            } catch (ParseException e) {
+                selectedDateDisplay = day;
             }
-            LinearLayout l = (LinearLayout) card.getChildAt(0);
-            ((TextView) l.getChildAt(0)).setTextColor(Color.parseColor("#E23744"));
-            ((TextView) l.getChildAt(1)).setTextColor(Color.parseColor("#E23744"));
-            
-            selectedDate = date;
         });
-        
+
         return card;
     }
 
-    private void setupTimeSelection() {
-        cardStartTime.setOnClickListener(v -> showStartTimePicker());
-        cardEndTime.setOnClickListener(v -> showEndTimePicker());
-    }
-
-    private void showStartTimePicker() {
-        TimePickerDialog timePickerDialog = new TimePickerDialog(
-                this,
-                (view, hourOfDay, minute) -> {
-                    startHour = hourOfDay;
-                    startMinute = minute;
-                    
-                    // Auto-adjust end time to be 2 hours after start time
-                    Calendar endCal = Calendar.getInstance();
-                    endCal.set(Calendar.HOUR_OF_DAY, hourOfDay);
-                    endCal.set(Calendar.MINUTE, minute);
-                    endCal.add(Calendar.HOUR_OF_DAY, 2); // Add 2 hours
-                    
-                    endHour = endCal.get(Calendar.HOUR_OF_DAY);
-                    endMinute = endCal.get(Calendar.MINUTE);
-                    
-                    updateTimeDisplay();
-                },
-                startHour,
-                startMinute,
-                false // 12-hour format
-        );
-        timePickerDialog.setTitle("Select Start Time");
-        timePickerDialog.show();
-    }
-
-    private void showEndTimePicker() {
-        TimePickerDialog timePickerDialog = new TimePickerDialog(
-                this,
-                (view, hourOfDay, minute) -> {
-                    // Validate that end time is after start time
-                    int startTotalMinutes = startHour * 60 + startMinute;
-                    int endTotalMinutes = hourOfDay * 60 + minute;
-                    
-                    if (endTotalMinutes <= startTotalMinutes) {
-                        Toast.makeText(this, "End time must be after start time", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    
-                    endHour = hourOfDay;
-                    endMinute = minute;
-                    updateTimeDisplay();
-                },
-                endHour,
-                endMinute,
-                false // 12-hour format
-        );
-        timePickerDialog.setTitle("Select End Time");
-        timePickerDialog.show();
-    }
-
-    private void updateTimeDisplay() {
-        // Format start time
-        String startTimeStr = formatTime(startHour, startMinute);
-        txtStartTime.setText(startTimeStr);
-        
-        // Format end time
-        String endTimeStr = formatTime(endHour, endMinute);
-        txtEndTime.setText(endTimeStr);
-        
-        // Calculate and display duration
-        int durationMinutes = (endHour * 60 + endMinute) - (startHour * 60 + startMinute);
-        int hours = durationMinutes / 60;
-        int minutes = durationMinutes % 60;
-        
-        String durationStr;
-        if (minutes == 0) {
-            durationStr = hours == 1 ? "Duration: 1 hour" : "Duration: " + hours + " hours";
+    private void updateDateCardStyle(LinearLayout card, TextView txtDay, TextView txtDayOfWeek, boolean isSelected) {
+        if (isSelected) {
+            card.setBackgroundResource(R.drawable.date_selected_bg);
+            txtDay.setTextColor(Color.parseColor("#E23744"));
+            txtDayOfWeek.setTextColor(Color.parseColor("#E23744"));
         } else {
-            durationStr = "Duration: " + hours + "h " + minutes + "m";
+            card.setBackgroundResource(R.drawable.date_unselected_bg);
+            txtDay.setTextColor(Color.parseColor("#333333"));
+            txtDayOfWeek.setTextColor(Color.parseColor("#666666"));
         }
-        txtDuration.setText(durationStr);
     }
 
-    private String formatTime(int hour, int minute) {
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(Calendar.HOUR_OF_DAY, hour);
-        calendar.set(Calendar.MINUTE, minute);
-        
-        SimpleDateFormat timeFormat = new SimpleDateFormat("hh:mm a", Locale.ENGLISH);
-        return timeFormat.format(calendar.getTime());
+    private void updateTabSelection() {
+        if (isLunchSelected) {
+            tabLunch.setBackgroundResource(R.drawable.tab_selected_bg);
+            tabLunch.setTextColor(Color.WHITE);
+            tabDinner.setBackgroundColor(Color.TRANSPARENT);
+            tabDinner.setTextColor(Color.parseColor("#666666"));
+        } else {
+            tabDinner.setBackgroundResource(R.drawable.tab_selected_bg);
+            tabDinner.setTextColor(Color.WHITE);
+            tabLunch.setBackgroundColor(Color.TRANSPARENT);
+            tabLunch.setTextColor(Color.parseColor("#666666"));
+        }
+
+        // Clear time slot selection when switching tabs
+        if (timeSlotAdapter != null) {
+            timeSlotAdapter.clearSelection();
+        }
+        updateProceedButtonState(false);
     }
 
-    private void setupTimeSlots() {
-        // Removed - time slots are now handled by time pickers
-    }
+    private void generateTimeSlots() {
+        timeSlotList.clear();
 
-    private CardView createTimeSlotCard(String time, String offer) {
-        // Removed - time slots are now handled by time pickers
-        return null;
-    }
+        String startTime = isLunchSelected ? lunchStartTime : dinnerStartTime;
+        String endTime = isLunchSelected ? lunchEndTime : dinnerEndTime;
+        double perGuestAmount = isLunchSelected ? lunchPerGuestAmount : dinnerPerGuestAmount;
 
-    private android.graphics.drawable.GradientDrawable createBorderBackground(int fillColor, int strokeColor, int strokeWidth) {
-        android.graphics.drawable.GradientDrawable drawable = new android.graphics.drawable.GradientDrawable();
-        drawable.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
-        drawable.setColor(fillColor);
-        drawable.setStroke((int) (strokeWidth * getResources().getDisplayMetrics().density), strokeColor);
-        drawable.setCornerRadius(8 * getResources().getDisplayMetrics().density);
-        return drawable;
-    }
+        try {
+            SimpleDateFormat timeFormat24 = new SimpleDateFormat("HH:mm:ss", Locale.ENGLISH);
+            SimpleDateFormat timeFormat12 = new SimpleDateFormat("hh:mm a", Locale.ENGLISH);
 
-    private void setupListeners() {
-        btnProceed.setOnClickListener(v -> {
-            if (selectedDate.isEmpty()) {
-                Toast.makeText(this, "Please select a date", Toast.LENGTH_SHORT).show();
-                return;
+            Date startDate = timeFormat24.parse(startTime);
+            Date endDate = timeFormat24.parse(endTime);
+
+            Calendar slotCalendar = Calendar.getInstance();
+            slotCalendar.setTime(startDate);
+
+            Calendar endCalendar = Calendar.getInstance();
+            endCalendar.setTime(endDate);
+
+            // Generate slots every 30 minutes
+            while (slotCalendar.before(endCalendar) || slotCalendar.equals(endCalendar)) {
+                String time24 = timeFormat24.format(slotCalendar.getTime());
+                String time12 = timeFormat12.format(slotCalendar.getTime());
+
+                TimeSlotAdapter.TimeSlot slot = new TimeSlotAdapter.TimeSlot(
+                        time24,
+                        time12,
+                        offerText,
+                        perGuestAmount
+                );
+                timeSlotList.add(slot);
+
+                // Add 30 minutes
+                slotCalendar.add(Calendar.MINUTE, 30);
             }
-            
-            // Navigate to Bill Details screen
-            Intent intent = new Intent(BookTableActivity.this, BillDetailsActivity.class);
-            intent.putExtra("restaurant_name", txtRestaurantName.getText().toString());
-            intent.putExtra("number_of_guests", selectedGuests);
-            intent.putExtra("selected_date", selectedDate);
-            intent.putExtra("start_time", formatTime(startHour, startMinute));
-            intent.putExtra("end_time", formatTime(endHour, endMinute));
-            startActivity(intent);
-        });
+
+            if (timeSlotList.isEmpty()) {
+                recyclerTimeSlots.setVisibility(View.GONE);
+                txtNoSlots.setVisibility(View.VISIBLE);
+            } else {
+                recyclerTimeSlots.setVisibility(View.VISIBLE);
+                txtNoSlots.setVisibility(View.GONE);
+                timeSlotAdapter.updateTimeSlots(timeSlotList);
+            }
+
+        } catch (ParseException e) {
+            Log.e(TAG, "Error parsing time: " + e.getMessage());
+            recyclerTimeSlots.setVisibility(View.GONE);
+            txtNoSlots.setVisibility(View.VISIBLE);
+        }
+    }
+
+    @Override
+    public void onTimeSlotClick(TimeSlotAdapter.TimeSlot timeSlot, int position) {
+        updateProceedButtonState(true);
+        Log.d(TAG, "Selected time slot: " + timeSlot.getDisplayTime() + 
+                " (₹" + timeSlot.getPerGuestAmount() + " per guest)");
+    }
+
+    private void updateProceedButtonState(boolean enabled) {
+        if (enabled) {
+            btnProceed.setBackgroundResource(R.drawable.rounded_button_primary);
+            btnProceed.setEnabled(true);
+        } else {
+            btnProceed.setBackgroundResource(R.drawable.rounded_button_gray);
+            btnProceed.setEnabled(false);
+        }
+    }
+
+    private boolean validateSelection() {
+        if (selectedDate.isEmpty()) {
+            Toast.makeText(this, "Please select a date", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+
+        TimeSlotAdapter.TimeSlot selectedSlot = timeSlotAdapter.getSelectedTimeSlot();
+        if (selectedSlot == null) {
+            Toast.makeText(this, "Please select a time slot", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+
+        return true;
+    }
+
+    private void proceedToNextScreen() {
+        TimeSlotAdapter.TimeSlot selectedSlot = timeSlotAdapter.getSelectedTimeSlot();
+        if (selectedSlot == null) return;
+
+        double perGuestAmount = selectedSlot.getPerGuestAmount();
+        double totalAmount = perGuestAmount * selectedGuests;
+
+        // Navigate to Bill Details screen
+        Intent intent = new Intent(BookTableActivity.this, BillDetailsActivity.class);
+        intent.putExtra("restaurant_name", restaurantName);
+        intent.putExtra("rest_id", restaurantId);
+        intent.putExtra("number_of_guests", selectedGuests);
+        intent.putExtra("selected_date", selectedDate);
+        intent.putExtra("selected_date_display", selectedDateDisplay);
+        intent.putExtra("selected_time", selectedSlot.getDisplayTime());
+        intent.putExtra("meal_type", isLunchSelected ? "Lunch" : "Dinner");
+        intent.putExtra("per_guest_amount", perGuestAmount);
+        intent.putExtra("total_amount", totalAmount);
+        startActivity(intent);
+    }
+
+    private void showError(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 }

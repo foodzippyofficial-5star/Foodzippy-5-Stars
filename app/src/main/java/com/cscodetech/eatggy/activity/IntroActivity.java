@@ -39,8 +39,8 @@ public class IntroActivity extends AppCompatActivity {
             startActivity(new Intent(IntroActivity.this, GuestHomeActivity.class));
             finish();
         } else if (sessionManager.getBooleanData(SessionManager.intro)) {
-            // Intro already seen, go to home
-            startActivity(new Intent(IntroActivity.this, HomeActivity.class));
+            // Intro already seen, go to guest home
+            startActivity(new Intent(IntroActivity.this, GuestHomeActivity.class));
             finish();
         } else {
             requestPermissions(new String[]{Manifest.permission.CALL_PHONE, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, 101);

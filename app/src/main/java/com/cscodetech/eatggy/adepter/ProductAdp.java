@@ -13,13 +13,16 @@ import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
+import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.cscodetech.eatggy.R;
+import com.cscodetech.eatggy.activity.RestaurantsActivity;
 import com.cscodetech.eatggy.databinding.ItemProductBinding; // Generated ViewBinding class
 import com.cscodetech.eatggy.model.MenuitemDataItem;
 import com.cscodetech.eatggy.retrofit.APIClient;
+import com.cscodetech.eatggy.utiles.MyHelper;
 import com.cscodetech.eatggy.utiles.Product;
 import com.cscodetech.eatggy.utiles.SessionManager;
 
@@ -32,6 +35,7 @@ public class ProductAdp extends RecyclerView.Adapter<ProductAdp.MyViewHolder> im
     private List<MenuitemDataItem> categoryListFiltered;
 
     SessionManager sessionManager;
+    MyHelper myHelper;
     int isStore;
 
     public interface RecyclerTouchListener {
@@ -40,10 +44,24 @@ public class ProductAdp extends RecyclerView.Adapter<ProductAdp.MyViewHolder> im
 
     public class MyViewHolder extends RecyclerView.ViewHolder {
         private final ItemProductBinding binding; // ViewBinding instance
+        CardView btnAdd;
+        View layoutQuantityController;
+        TextView btnMinus;
+        TextView txtQuantity;
+        TextView btnPlus;
 
         public MyViewHolder(ItemProductBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
+            
+            // Initialize quantity controller views
+            btnAdd = binding.btnAdd;
+            layoutQuantityController = binding.layoutQuantityController.getRoot();
+            if (layoutQuantityController != null) {
+                btnMinus = binding.layoutQuantityController.btnMinus;
+                txtQuantity = binding.layoutQuantityController.txtQuantity;
+                btnPlus = binding.layoutQuantityController.btnPlus;
+            }
         }
     }
 
@@ -51,6 +69,7 @@ public class ProductAdp extends RecyclerView.Adapter<ProductAdp.MyViewHolder> im
         this.mContext = mContext;
         this.categoryList = categoryList;
         sessionManager = new SessionManager(mContext);
+        myHelper = new MyHelper(mContext);
         this.isStore = isStore;
     }
 
@@ -90,17 +109,102 @@ public class ProductAdp extends RecyclerView.Adapter<ProductAdp.MyViewHolder> im
         } else {
             holder.binding.txtCustamize.setVisibility(View.GONE);
         }
-        holder.binding.lvlItmeclik.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (dataItem.getItemImg() != null && !dataItem.getItemImg().isEmpty() && isStore == 1) {
-                    Product.bottonProductDetails(mContext, dataItem);
-                }
+
+        // Set restaurant ID if not set
+        if (dataItem.getRid() == null) {
+            dataItem.setRid(sessionManager.getStringData(SessionManager.restid));
+        }
+
+        // Check cart state and show/hide quantity controller
+        if (isStore == 1) {
+            int quantity = myHelper.getCard(dataItem.getId());
+            if (quantity > 0) {
+                // Item is in cart - show quantity controller
+                holder.btnAdd.setVisibility(View.GONE);
+                holder.layoutQuantityController.setVisibility(View.VISIBLE);
+                holder.txtQuantity.setText(String.valueOf(quantity));
+            } else {
+                // Item not in cart - show ADD button
+                holder.btnAdd.setVisibility(View.VISIBLE);
+                holder.layoutQuantityController.setVisibility(View.GONE);
+            }
+        } else {
+            // Store is closed - hide both
+            holder.btnAdd.setVisibility(View.GONE);
+            holder.layoutQuantityController.setVisibility(View.GONE);
+        }
+
+        // ADD button click - open bottom sheet
+        holder.btnAdd.setOnClickListener(v -> {
+            if (dataItem.getItemImg() != null && !dataItem.getItemImg().isEmpty() && isStore == 1) {
+                Product.bottonProductDetails(mContext, dataItem, () -> {
+                    // After bottom sheet is dismissed, refresh this item to show quantity controller
+                    updateItemAtPosition(position);
+                    // Notify RestaurantsActivity to update cart count
+                    if (RestaurantsActivity.getInstance() != null) {
+                        RestaurantsActivity.getInstance().update();
+                    }
+                });
             }
         });
-        if (isStore == 1) {
-            Product.setJoinPlayrList(holder.binding.lvlCart, dataItem, mContext);
+
+        // Plus button click - increment quantity
+        if (holder.btnPlus != null) {
+            holder.btnPlus.setOnClickListener(v -> {
+                int currentQty = Integer.parseInt(holder.txtQuantity.getText().toString());
+                int newQty = currentQty + 1;
+                holder.txtQuantity.setText(String.valueOf(newQty));
+                
+                dataItem.setQty(newQty);
+                myHelper.insertData(dataItem);
+                
+                // Notify RestaurantsActivity to update cart count
+                if (RestaurantsActivity.getInstance() != null) {
+                    RestaurantsActivity.getInstance().update();
+                }
+            });
         }
+
+        // Minus button click - decrement quantity
+        if (holder.btnMinus != null) {
+            holder.btnMinus.setOnClickListener(v -> {
+                int currentQty = Integer.parseInt(holder.txtQuantity.getText().toString());
+                int newQty = currentQty - 1;
+                
+                if (newQty <= 0) {
+                    // Remove from cart and show ADD button
+                    myHelper.deleteRData(dataItem.getId());
+                    holder.btnAdd.setVisibility(View.VISIBLE);
+                    holder.layoutQuantityController.setVisibility(View.GONE);
+                } else {
+                    // Update quantity
+                    holder.txtQuantity.setText(String.valueOf(newQty));
+                    dataItem.setQty(newQty);
+                    myHelper.insertData(dataItem);
+                }
+                
+                // Notify RestaurantsActivity to update cart count
+                if (RestaurantsActivity.getInstance() != null) {
+                    RestaurantsActivity.getInstance().update();
+                }
+            });
+        }
+
+        // Item click - open details if has image
+        holder.binding.lvlItmeclik.setOnClickListener(v -> {
+            if (dataItem.getItemImg() != null && !dataItem.getItemImg().isEmpty() && isStore == 1) {
+                Product.bottonProductDetails(mContext, dataItem, () -> {
+                    updateItemAtPosition(position);
+                    if (RestaurantsActivity.getInstance() != null) {
+                        RestaurantsActivity.getInstance().update();
+                    }
+                });
+            }
+        });
+    }
+
+    private void updateItemAtPosition(int position) {
+        notifyItemChanged(position);
     }
 
     @Override

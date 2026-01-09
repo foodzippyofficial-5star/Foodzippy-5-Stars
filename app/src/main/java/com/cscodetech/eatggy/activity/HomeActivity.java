@@ -13,6 +13,10 @@ import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.graphics.Color;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import android.widget.Button;
 import android.widget.TextView;
 
@@ -73,6 +77,10 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        
+        // Configure edge-to-edge display (Swiggy-style)
+        setupEdgeToEdgeDisplay();
+        
         binding = ActivityHomeBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
@@ -98,6 +106,43 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
         }
 
         cartCounter();
+    }
+
+    /**
+     * Configure edge-to-edge display with transparent status bar
+     * Allows content to draw behind system UI (status bar + notch)
+     */
+    private void setupEdgeToEdgeDisplay() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            // Android 11+ (API 30+): Modern edge-to-edge approach
+            getWindow().setDecorFitsSystemWindows(false);
+        } else {
+            // Android 10 and below: Legacy approach
+            WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        }
+        
+        // Make status bar fully transparent
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        
+        // Set status bar icons to dark (visible on light background)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            WindowInsetsControllerCompat windowInsetsController = 
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+            if (windowInsetsController != null) {
+                windowInsetsController.setAppearanceLightStatusBars(true);
+            }
+        }
+        
+        // Handle camera cutout/notch areas (allow content in cutout area)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams layoutParams = getWindow().getAttributes();
+            layoutParams.layoutInDisplayCutoutMode = 
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(layoutParams);
+        }
+        
+        // Additional flags for full immersive experience
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
     }
 
     public void isDevlopermode() {
@@ -270,10 +315,40 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
 
     @Override
     public void onBackPressed() {
-        super.onBackPressed();
         Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.fragment_frame);
         if (!(fragment instanceof HomeFragment)) {
+            // If not on HomeFragment, go back to HomeFragment
+            binding.bottomNavigation.setSelectedItemId(R.id.menu_food);
+        } else {
+            // If on HomeFragment, navigate to GuestHomeActivity instead of closing app
+            Intent intent = new Intent(this, GuestHomeActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
             finish();
+        }
+    }
+    
+    /**
+     * Hide bottom navigation with slide down animation
+     */
+    public void hideBottomNavigation() {
+        if (binding.bottomNavigation.getVisibility() == View.VISIBLE) {
+            binding.bottomNavigation.animate()
+                .translationY(binding.bottomNavigation.getHeight())
+                .setDuration(300)
+                .start();
+        }
+    }
+    
+    /**
+     * Show bottom navigation with slide up animation
+     */
+    public void showBottomNavigation() {
+        if (binding.bottomNavigation.getTranslationY() != 0) {
+            binding.bottomNavigation.animate()
+                .translationY(0)
+                .setDuration(300)
+                .start();
         }
     }
 }

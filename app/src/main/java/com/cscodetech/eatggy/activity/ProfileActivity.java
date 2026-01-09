@@ -1,12 +1,16 @@
 package com.cscodetech.eatggy.activity;
 
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.core.view.WindowCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -20,8 +24,8 @@ import com.cscodetech.eatggy.model.User;
 import com.cscodetech.eatggy.model.UserDetails;
 import com.cscodetech.eatggy.retrofit.APIClient;
 import com.cscodetech.eatggy.retrofit.UserService;
-import com.cscodetech.eatggy.utiles.CustPrograssbar;
 import com.cscodetech.eatggy.utiles.SessionManager;
+import com.facebook.shimmer.ShimmerFrameLayout;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
@@ -46,20 +50,25 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
     private RecyclerView recyclerOrderHistory;
     private OrderHistoryAdapter orderHistoryAdapter;
     private List<OrderHistoryItem> orderHistoryList = new ArrayList<>();
-    private CustPrograssbar custPrograssbar;
+    // removed CustPrograssbar - using shimmer for loading in this screen
+    private ShimmerFrameLayout shimmerOrdersContainer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        
+        // Enable edge-to-edge for header to extend into status bar
+        enableEdgeToEdge();
+        
         setContentView(R.layout.activity_profile);
 
         sessionManager = new SessionManager(this);
-        custPrograssbar = new CustPrograssbar();
         
         // Initialize views
         txtUserName = findViewById(R.id.txt_user_name);
         txtUserPhone = findViewById(R.id.txt_user_phone);
         recyclerOrderHistory = findViewById(R.id.recycler_order_history);
+        shimmerOrdersContainer = findViewById(R.id.shimmer_orders_container);
         
         // Setup RecyclerView
         recyclerOrderHistory.setLayoutManager(new LinearLayoutManager(this));
@@ -124,6 +133,17 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
         
         // Load user profile data
         loadUserProfile();
+    }
+    
+    private void enableEdgeToEdge() {
+        Window window = getWindow();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowCompat.setDecorFitsSystemWindows(window, false);
+            window.setStatusBarColor(android.graphics.Color.TRANSPARENT);
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            window.setStatusBarColor(android.graphics.Color.TRANSPARENT);
+        }
     }
 
     @Override
@@ -260,7 +280,14 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
             return;
         }
         
-        custPrograssbar.prograssCreate(this);
+        // Show shimmer and hide recyclerview
+        if (shimmerOrdersContainer != null) {
+            shimmerOrdersContainer.startShimmer();
+            shimmerOrdersContainer.setVisibility(View.VISIBLE);
+        }
+        if (recyclerOrderHistory != null) {
+            recyclerOrderHistory.setVisibility(View.GONE);
+        }
         
         try {
             JSONObject jsonObject = new JSONObject();
@@ -280,7 +307,15 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
             call.enqueue(new Callback<JsonObject>() {
                 @Override
                 public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                    custPrograssbar.closePrograssBar();
+                    // Stop and hide shimmer
+                    if (shimmerOrdersContainer != null) {
+                        shimmerOrdersContainer.stopShimmer();
+                        shimmerOrdersContainer.setVisibility(View.GONE);
+                    }
+                    if (recyclerOrderHistory != null) {
+                        recyclerOrderHistory.setVisibility(View.VISIBLE);
+                    }
+                    
                     if (response.isSuccessful() && response.body() != null) {
                         Log.d(TAG, "Order History API Response: " + response.body().toString());
                         
@@ -315,13 +350,20 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
                 
                 @Override
                 public void onFailure(Call<JsonObject> call, Throwable t) {
-                    custPrograssbar.closePrograssBar();
+                    // Stop shimmer on error
+                    if (shimmerOrdersContainer != null) {
+                        shimmerOrdersContainer.stopShimmer();
+                        shimmerOrdersContainer.setVisibility(View.GONE);
+                    }
+                    if (recyclerOrderHistory != null) {
+                        recyclerOrderHistory.setVisibility(View.VISIBLE);
+                    }
+                    
                     Log.e(TAG, "Order History API call failed: " + t.getMessage(), t);
                 }
             });
             
         } catch (JSONException e) {
-            custPrograssbar.closePrograssBar();
             Log.e(TAG, "Error creating JSON request: " + e.getMessage(), e);
         }
     }
@@ -354,7 +396,6 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
             return;
         }
         
-        custPrograssbar.prograssCreate(this);
         
         try {
             JSONObject jsonObject = new JSONObject();
@@ -374,7 +415,6 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
             call.enqueue(new Callback<JsonObject>() {
                 @Override
                 public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                    custPrograssbar.closePrograssBar();
                     if (response.isSuccessful() && response.body() != null) {
                         Log.d(TAG, "Cancel Order API Response: " + response.body().toString());
                         
@@ -403,14 +443,12 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
                 
                 @Override
                 public void onFailure(Call<JsonObject> call, Throwable t) {
-                    custPrograssbar.closePrograssBar();
                     Toast.makeText(ProfileActivity.this, "Network error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                     Log.e(TAG, "Cancel Order API call failed: " + t.getMessage(), t);
                 }
             });
             
         } catch (JSONException e) {
-            custPrograssbar.closePrograssBar();
             Toast.makeText(this, "Error creating request", Toast.LENGTH_SHORT).show();
             Log.e(TAG, "Error creating JSON request: " + e.getMessage(), e);
         }

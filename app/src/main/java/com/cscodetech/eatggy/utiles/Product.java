@@ -38,7 +38,15 @@ import java.util.List;
 
 public class Product {
 
+    public interface OnItemAddedCallback {
+        void onItemAdded();
+    }
+
     public static void bottonProductDetails(Context context, MenuitemDataItem dataItem) {
+        bottonProductDetails(context, dataItem, null);
+    }
+
+    public static void bottonProductDetails(Context context, MenuitemDataItem dataItem, OnItemAddedCallback callback) {
         SessionManager sessionManager = new SessionManager(context);
 
         Activity activity = (Activity) context;
@@ -73,6 +81,14 @@ public class Product {
         } else if (dataItem.getIsVeg() == 2) {
             imgTypevag.setImageDrawable(context.getResources().getDrawable(R.drawable.ic_egg));
         }
+        
+        // Handle bottom sheet dismiss to trigger callback
+        mBottomSheetDialog.setOnDismissListener(dialog -> {
+            if (callback != null) {
+                callback.onItemAdded();
+            }
+        });
+        
         lvlCart.setOnClickListener(v -> mBottomSheetDialog.cancel());
         mBottomSheetDialog.show();
         setJoinPlayrList(lvlCart, dataItem, activity);
@@ -135,6 +151,39 @@ public class Product {
             }
             if (CartActivity.getInstance() != null)
                 CartActivity.getInstance().updateCount();
+            
+            // Update HomeFragment cart button
+            try {
+                Class<?> homeFragmentClass = Class.forName("com.cscodetech.eatggy.fragment.HomeFragment");
+                Object homeFragment = homeFragmentClass.getMethod("getInstance").invoke(null);
+                if (homeFragment != null) {
+                    homeFragmentClass.getMethod("update").invoke(homeFragment);
+                }
+            } catch (Exception e) {
+                // HomeFragment not available
+            }
+            
+            // Update FlashFragment cart button
+            try {
+                Class<?> flashFragmentClass = Class.forName("com.cscodetech.eatggy.fragment.FlashFragment");
+                Object flashFragment = flashFragmentClass.getMethod("getInstance").invoke(null);
+                if (flashFragment != null) {
+                    flashFragmentClass.getMethod("update").invoke(flashFragment);
+                }
+            } catch (Exception e) {
+                // FlashFragment not available
+            }
+            
+            // Update HighProteinFragment cart button
+            try {
+                Class<?> highProteinFragmentClass = Class.forName("com.cscodetech.eatggy.fragment.HighProteinFragment");
+                Object highProteinFragment = highProteinFragmentClass.getMethod("getInstance").invoke(null);
+                if (highProteinFragment != null) {
+                    highProteinFragmentClass.getMethod("update").invoke(highProteinFragment);
+                }
+            } catch (Exception e) {
+                // HighProteinFragment not available
+            }
 
         });
         imgPlus.setOnClickListener(v -> {
@@ -154,6 +203,39 @@ public class Product {
                 }
                 if (CartActivity.getInstance() != null)
                     CartActivity.getInstance().updateCount();
+                
+                // Update HomeFragment cart button
+                try {
+                    Class<?> homeFragmentClass = Class.forName("com.cscodetech.eatggy.fragment.HomeFragment");
+                    Object homeFragment = homeFragmentClass.getMethod("getInstance").invoke(null);
+                    if (homeFragment != null) {
+                        homeFragmentClass.getMethod("update").invoke(homeFragment);
+                    }
+                } catch (Exception e) {
+                    // HomeFragment not available
+                }
+                
+                // Update FlashFragment cart button
+                try {
+                    Class<?> flashFragmentClass = Class.forName("com.cscodetech.eatggy.fragment.FlashFragment");
+                    Object flashFragment = flashFragmentClass.getMethod("getInstance").invoke(null);
+                    if (flashFragment != null) {
+                        flashFragmentClass.getMethod("update").invoke(flashFragment);
+                    }
+                } catch (Exception e) {
+                    // FlashFragment not available
+                }
+                
+                // Update HighProteinFragment cart button
+                try {
+                    Class<?> highProteinFragmentClass = Class.forName("com.cscodetech.eatggy.fragment.HighProteinFragment");
+                    Object highProteinFragment = highProteinFragmentClass.getMethod("getInstance").invoke(null);
+                    if (highProteinFragment != null) {
+                        highProteinFragmentClass.getMethod("update").invoke(highProteinFragment);
+                    }
+                } catch (Exception e) {
+                    // HighProteinFragment not available
+                }
             }
         });
         lvlAddcart.setOnClickListener(v -> {
@@ -192,7 +274,7 @@ public class Product {
                 count[0] = count[0] + 1;
                 txtcount.setText("" + count[0]);
 
-              
+                dataItem.setQty(count[0]);
                 dataItem.setAddonID("0");
                 if (helper.insertData(dataItem)) {
                     txtcount.setText("" + count[0]);
@@ -203,6 +285,39 @@ public class Product {
             if (RestaurantsActivity.getInstance() != null) {
                 RestaurantsActivity.getInstance().update();
                 RestaurantsActivity.getInstance().adepterUpdate();
+            }
+            
+            // Update HomeFragment cart button
+            try {
+                Class<?> homeFragmentClass = Class.forName("com.cscodetech.eatggy.fragment.HomeFragment");
+                Object homeFragment = homeFragmentClass.getMethod("getInstance").invoke(null);
+                if (homeFragment != null) {
+                    homeFragmentClass.getMethod("update").invoke(homeFragment);
+                }
+            } catch (Exception e) {
+                // HomeFragment not available
+            }
+            
+            // Update FlashFragment cart button
+            try {
+                Class<?> flashFragmentClass = Class.forName("com.cscodetech.eatggy.fragment.FlashFragment");
+                Object flashFragment = flashFragmentClass.getMethod("getInstance").invoke(null);
+                if (flashFragment != null) {
+                    flashFragmentClass.getMethod("update").invoke(flashFragment);
+                }
+            } catch (Exception e) {
+                // FlashFragment not available
+            }
+            
+            // Update HighProteinFragment cart button
+            try {
+                Class<?> highProteinFragmentClass = Class.forName("com.cscodetech.eatggy.fragment.HighProteinFragment");
+                Object highProteinFragment = highProteinFragmentClass.getMethod("getInstance").invoke(null);
+                if (highProteinFragment != null) {
+                    highProteinFragmentClass.getMethod("update").invoke(highProteinFragment);
+                }
+            } catch (Exception e) {
+                // HighProteinFragment not available
             }
 
         });
@@ -255,6 +370,17 @@ public class Product {
             // Update home activity cart counter
             if (HomeActivity.getInstance() != null) {
                 HomeActivity.getInstance().cartCounter();
+            }
+            
+            // Update HomeFragment cart button
+            try {
+                Class<?> homeFragmentClass = Class.forName("com.cscodetech.eatggy.fragment.HomeFragment");
+                Object homeFragment = homeFragmentClass.getMethod("getInstance").invoke(null);
+                if (homeFragment != null) {
+                    homeFragmentClass.getMethod("update").invoke(homeFragment);
+                }
+            } catch (Exception e) {
+                // HomeFragment not available
             }
             
             // Refresh the cart view to show updated count
@@ -439,6 +565,17 @@ public class Product {
                 // Update home activity cart counter
                 if (HomeActivity.getInstance() != null) {
                     HomeActivity.getInstance().cartCounter();
+                }
+                
+                // Update HomeFragment cart button
+                try {
+                    Class<?> homeFragmentClass = Class.forName("com.cscodetech.eatggy.fragment.HomeFragment");
+                    Object homeFragment = homeFragmentClass.getMethod("getInstance").invoke(null);
+                    if (homeFragment != null) {
+                        homeFragmentClass.getMethod("update").invoke(homeFragment);
+                    }
+                } catch (Exception e) {
+                    // HomeFragment not available
                 }
                 
                 // Refresh the cart view to show updated count

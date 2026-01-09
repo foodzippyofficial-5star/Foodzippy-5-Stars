@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.cscodetech.eatggy.R;
 import com.cscodetech.eatggy.model.CatlistItem;
+import com.cscodetech.eatggy.retrofit.APIClient;
 
 import java.util.List;
 
@@ -21,6 +22,8 @@ public class CuisineAdp extends RecyclerView.Adapter<CuisineAdp.MyViewHolder> {
     private List<CatlistItem> cuisineList;
     private int selectedPosition = -1;
     private CuisineClickListener listener;
+    // Keep original ordering so we can restore on deselect
+    private List<CatlistItem> originalList;
 
     public interface CuisineClickListener {
         void onCuisineSelected(String catId, String title, int position);
@@ -45,6 +48,12 @@ public class CuisineAdp extends RecyclerView.Adapter<CuisineAdp.MyViewHolder> {
     public CuisineAdp(Context mContext, List<CatlistItem> cuisineList, CuisineClickListener listener) {
         this.mContext = mContext;
         this.cuisineList = cuisineList;
+        // create a copy to preserve original order
+        if (cuisineList != null) {
+            this.originalList = new java.util.ArrayList<>(cuisineList);
+        } else {
+            this.originalList = new java.util.ArrayList<>();
+        }
         this.listener = listener;
     }
 
@@ -60,10 +69,11 @@ public class CuisineAdp extends RecyclerView.Adapter<CuisineAdp.MyViewHolder> {
         CatlistItem cuisine = cuisineList.get(position);
         holder.cuisineName.setText(cuisine.getTitle());
         
-        // Load image from API
+        // Load image from API with base URL
         if (cuisine.getCatImg() != null && !cuisine.getCatImg().isEmpty()) {
             Glide.with(mContext)
-                    .load(cuisine.getCatImg())
+                    .load(APIClient.baseUrl + "/" + cuisine.getCatImg())
+                    .thumbnail(Glide.with(mContext).load(R.drawable.animationbg))
                     .placeholder(R.drawable.pizza)
                     .error(R.drawable.pizza)
                     .into(holder.cuisineImage);
@@ -88,24 +98,21 @@ public class CuisineAdp extends RecyclerView.Adapter<CuisineAdp.MyViewHolder> {
             if (clickedPosition == RecyclerView.NO_POSITION) return;
 
             if (selectedPosition == clickedPosition) {
-                // Deselect if clicking on already selected item
-                int oldPosition = selectedPosition;
+                // Deselect: restore original ordering
                 selectedPosition = -1;
-                notifyItemChanged(oldPosition);
-                if (listener != null) {
-                    listener.onCuisineDeselected();
-                }
+                // restore list to original order
+                cuisineList.clear();
+                cuisineList.addAll(originalList);
+                notifyDataSetChanged();
+                if (listener != null) listener.onCuisineDeselected();
             } else {
-                // Select new item
-                int oldPosition = selectedPosition;
-                selectedPosition = clickedPosition;
-                if (oldPosition != -1) {
-                    notifyItemChanged(oldPosition);
-                }
-                notifyItemChanged(selectedPosition);
-                if (listener != null) {
-                    listener.onCuisineSelected(cuisine.getId(), cuisine.getTitle(), clickedPosition);
-                }
+                // Select new item: move it to first position
+                CatlistItem item = cuisineList.remove(clickedPosition);
+                cuisineList.add(0, item);
+                // update originalList to remain unchanged so we can restore later
+                selectedPosition = 0;
+                notifyDataSetChanged();
+                if (listener != null) listener.onCuisineSelected(item.getId(), item.getTitle(), 0);
             }
         });
     }
@@ -121,5 +128,53 @@ public class CuisineAdp extends RecyclerView.Adapter<CuisineAdp.MyViewHolder> {
         if (oldPosition != -1) {
             notifyItemChanged(oldPosition);
         }
+    }
+
+    // Public API to set selection by adapter position
+    public void setSelectedPosition(int position) {
+        if (position < -1) return;
+        // restore to original first
+        cuisineList.clear();
+        cuisineList.addAll(originalList);
+        if (position == -1) {
+            selectedPosition = -1;
+            notifyDataSetChanged();
+            return;
+        }
+        if (position >= cuisineList.size()) position = cuisineList.size() - 1;
+        // move chosen to first
+        CatlistItem item = cuisineList.remove(position);
+        cuisineList.add(0, item);
+        selectedPosition = 0;
+        notifyDataSetChanged();
+    }
+
+    // Public API to set selection by category id
+    public void setSelectedById(String catId) {
+        if (catId == null) {
+            clearSelection();
+            return;
+        }
+        // Try to find index in original list to keep behavior consistent
+        int idx = -1;
+        for (int i = 0; i < originalList.size(); i++) {
+            CatlistItem item = originalList.get(i);
+            if (item != null && catId.equals(item.getId())) {
+                idx = i;
+                break;
+            }
+        }
+        if (idx == -1) {
+            clearSelection();
+            return;
+        }
+        // restore original then move the found item to front
+        cuisineList.clear();
+        cuisineList.addAll(originalList);
+        CatlistItem item = cuisineList.remove(idx);
+        cuisineList.add(0, item);
+        selectedPosition = 0;
+        notifyDataSetChanged();
+        return;
     }
 }

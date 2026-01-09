@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+
+    <!-- Use a solid color so clipToOutline provides a proper outline on API21+ -->
+    <solid android:color="#FFFFFFFF" />
+
+    <!-- Rounded bottom corners only -->
+    <corners
+        android:topLeftRadius="0dp"
+        android:topRightRadius="0dp"
+        android:bottomLeftRadius="18dp"
+        android:bottomRightRadius="18dp" />
+
+</shape>

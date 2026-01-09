@@ -102,6 +102,91 @@
             android:focusable="true" />
     </LinearLayout>
 
+    <!-- Shimmer placeholder shown while loading favourites -->
+    <com.facebook.shimmer.ShimmerFrameLayout
+        android:id="@+id/shimmer_favourites_container"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- Placeholder item 1 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="80dp"
+                android:orientation="horizontal"
+                android:padding="8dp"
+                android:layout_marginBottom="12dp"
+                android:background="#f6f6f6">
+
+                <View
+                    android:layout_width="80dp"
+                    android:layout_height="64dp"
+                    android:background="#E0E0E0" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:layout_marginStart="12dp">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="18dp"
+                        android:background="#E0E0E0" />
+
+                    <View
+                        android:layout_width="150dp"
+                        android:layout_height="14dp"
+                        android:layout_marginTop="8dp"
+                        android:background="#E0E0E0" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Placeholder item 2 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="80dp"
+                android:orientation="horizontal"
+                android:padding="8dp"
+                android:layout_marginBottom="12dp"
+                android:background="#f6f6f6">
+
+                <View
+                    android:layout_width="80dp"
+                    android:layout_height="64dp"
+                    android:background="#E0E0E0" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:layout_marginStart="12dp">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="18dp"
+                        android:background="#E0E0E0" />
+
+                    <View
+                        android:layout_width="120dp"
+                        android:layout_height="14dp"
+                        android:layout_marginTop="8dp"
+                        android:background="#E0E0E0" />
+                </LinearLayout>
+            </LinearLayout>
+
+        </LinearLayout>
+    </com.facebook.shimmer.ShimmerFrameLayout>
+
     <!-- Favourites List -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_favourites"

@@ -42,10 +42,12 @@ public class TakeawayActivity extends AppCompatActivity {
     private boolean isNearbySelected = true;
     private boolean isOpenNowSelected = false;
     private boolean isFastPickupSelected = false;
+    private boolean isVegOnly = false;
     private BannerHelper bannerHelper;
     private SessionManager sessionManager;
     private ServiceRestaurantAdapter restaurantAdapter;
     private List<RestuarantDataItem> restaurantList = new ArrayList<>();
+    private List<RestuarantDataItem> allRestaurantList = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,10 +65,18 @@ public class TakeawayActivity extends AppCompatActivity {
         fetchTakeawayBanner();
         
         setupFilterChips();
+        setupVegToggle();
         setupRecyclerView();
         
         // Fetch restaurant data from API
         fetchRestaurantData();
+    }
+    
+    private void setupVegToggle() {
+        binding.switchVeg.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            isVegOnly = isChecked;
+            filterRestaurants();
+        });
     }
     
     private void setupRecyclerView() {
@@ -144,9 +154,10 @@ public class TakeawayActivity extends AppCompatActivity {
                                 if (home.getResultData() != null && 
                                     home.getResultData().getRestuarantData() != null) {
                                     
-                                    restaurantList.clear();
-                                    restaurantList.addAll(home.getResultData().getRestuarantData());
-                                    restaurantAdapter.notifyDataSetChanged();
+                                    allRestaurantList.clear();
+                                    allRestaurantList.addAll(home.getResultData().getRestuarantData());
+                                    
+                                    filterRestaurants();
                                     
                                     if (restaurantList.isEmpty()) {
                                         binding.txtNoRestaurants.setVisibility(View.VISIBLE);
@@ -225,6 +236,34 @@ public class TakeawayActivity extends AppCompatActivity {
         } else {
             chip.setBackgroundResource(R.drawable.search_bg);
             chip.setTextColor(Color.BLACK);
+        }
+    }
+    
+    private void filterRestaurants() {
+        restaurantList.clear();
+        
+        if (isVegOnly) {
+            // Filter only veg restaurants (restIsVeg == 1)
+            for (RestuarantDataItem restaurant : allRestaurantList) {
+                if (restaurant.getRestIsVeg() == 1) {
+                    restaurantList.add(restaurant);
+                }
+            }
+        } else {
+            // Show all restaurants
+            restaurantList.addAll(allRestaurantList);
+        }
+        
+        restaurantAdapter.notifyDataSetChanged();
+        
+        // Update visibility of no restaurants message
+        if (restaurantList.isEmpty()) {
+            binding.txtNoRestaurants.setVisibility(View.VISIBLE);
+            binding.txtNoRestaurants.setText(isVegOnly ? 
+                "No vegetarian restaurants available" : 
+                "No restaurants available nearby");
+        } else {
+            binding.txtNoRestaurants.setVisibility(View.GONE);
         }
     }
 }

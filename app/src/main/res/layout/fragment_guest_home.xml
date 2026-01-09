@@ -17,16 +17,21 @@
             android:layout_height="wrap_content">
 
             <!-- Background Banner from API (Video or Image) -->
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="380dp">
+                <FrameLayout
+                    android:id="@+id/banner_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="270dp"
+                    android:background="@drawable/bg_banner_round_bottom"
+                    android:clipToOutline="true"
+                    android:visibility="gone">
 
                 <!-- Banner Video (for mp4) -->
                 <VideoView
                     android:id="@+id/video_banner_bg"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:visibility="gone" />
+                    android:visibility="gone"
+                    android:clipToOutline="true" />
 
                 <!-- Banner Image (for png/jpg/gif) -->
                 <ImageView
@@ -34,16 +39,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/background" />
-
-                <!-- Loader for banner -->
-                <ProgressBar
-                    android:id="@+id/banner_loader"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_gravity="center"
-                    android:indeterminateTint="#F72437"
-                    android:visibility="gone" />
+                    android:src="@drawable/background"
+                    android:clipToOutline="true" />
 
             </FrameLayout>
 
@@ -226,50 +223,56 @@
                     android:focusable="true"
                     android:foreground="?android:attr/selectableItemBackground">
 
-                    <LinearLayout
+                    <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:background="@color/white"
-                        android:orientation="vertical"
-                        android:padding="12dp">
+                        android:background="@color/white">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="FOOD DELIVERY"
-                            android:textColor="@color/black"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="vertical"
+                            android:padding="12dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="ORDERING APP"
-                            android:textColor="#E23744"
-                            android:textSize="10sp"
-                            android:layout_marginTop="2dp" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="FOOD DELIVERY"
+                                android:textColor="@color/black"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Order Now"
-                            android:textColor="@color/white"
-                            android:textSize="10sp"
-                            android:background="@drawable/gradient_red_white"
-                            android:paddingLeft="12dp"
-                            android:paddingRight="12dp"
-                            android:paddingTop="4dp"
-                            android:paddingBottom="4dp"
-                            android:layout_marginTop="8dp" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="FROM RESTAURANTS"
+                                android:textColor="#888888"
+                                android:textSize="9sp"
+                                android:layout_marginTop="2dp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="UP TO 60% OFF"
+                                android:textColor="#FF5252"
+                                android:textSize="9sp"
+                                android:textStyle="bold"
+                                android:background="#FFEBEE"
+                                android:paddingLeft="8dp"
+                                android:paddingRight="8dp"
+                                android:paddingTop="3dp"
+                                android:paddingBottom="3dp"
+                                android:layout_marginTop="6dp" />
+                        </LinearLayout>
 
                         <ImageView
                             android:id="@+id/img_food_delivery"
-                            android:layout_width="60dp"
-                            android:layout_height="60dp"
+                            android:layout_width="80dp"
+                            android:layout_height="80dp"
                             android:layout_gravity="end|bottom"
                             android:src="@drawable/food_delivery"
                             android:scaleType="centerCrop" />
-                    </LinearLayout>
+                    </FrameLayout>
                 </androidx.cardview.widget.CardView>
 
                 <!-- Take Away Card -->
@@ -282,49 +285,55 @@
                     app:cardCornerRadius="12dp"
                     app:cardElevation="2dp">
 
-                    <LinearLayout
+                    <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:background="@color/white"
-                        android:orientation="vertical"
-                        android:padding="12dp">
+                        android:background="@color/white">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="TAKE AWAY"
-                            android:textColor="@color/black"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="vertical"
+                            android:padding="12dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="ORDERING APP"
-                            android:textColor="#E23744"
-                            android:textSize="10sp"
-                            android:layout_marginTop="2dp" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="TAKE AWAY"
+                                android:textColor="@color/black"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Order Now"
-                            android:textColor="@color/white"
-                            android:textSize="10sp"
-                            android:background="@drawable/gradient_red_white"
-                            android:paddingLeft="12dp"
-                            android:paddingRight="12dp"
-                            android:paddingTop="4dp"
-                            android:paddingBottom="4dp"
-                            android:layout_marginTop="8dp" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="MEGA SAVING FESTIVAL"
+                                android:textColor="#888888"
+                                android:textSize="9sp"
+                                android:layout_marginTop="2dp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="UP TO 60% OFF"
+                                android:textColor="#FF5252"
+                                android:textSize="9sp"
+                                android:textStyle="bold"
+                                android:background="#FFEBEE"
+                                android:paddingLeft="8dp"
+                                android:paddingRight="8dp"
+                                android:paddingTop="3dp"
+                                android:paddingBottom="3dp"
+                                android:layout_marginTop="6dp" />
+                        </LinearLayout>
 
                         <ImageView
-                            android:layout_width="60dp"
-                            android:layout_height="60dp"
+                            android:layout_width="70dp"
+                            android:layout_height="70dp"
                             android:layout_gravity="end|bottom"
                             android:src="@drawable/take_away"
                             android:scaleType="centerCrop" />
-                    </LinearLayout>
+                    </FrameLayout>
                 </androidx.cardview.widget.CardView>
             </LinearLayout>
 
@@ -345,184 +354,156 @@
                     app:cardCornerRadius="12dp"
                     app:cardElevation="2dp">
 
-                    <LinearLayout
+                    <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:background="@color/white"
-                        android:orientation="vertical"
-                        android:padding="12dp">
+                        android:background="@color/white">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="DINE IN"
-                            android:textColor="@color/black"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="vertical"
+                            android:padding="12dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="ORDERING APP"
-                            android:textColor="#E23744"
-                            android:textSize="10sp"
-                            android:layout_marginTop="2dp" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="DINE IN"
+                                android:textColor="@color/black"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Order Now"
-                            android:textColor="@color/white"
-                            android:textSize="10sp"
-                            android:background="@drawable/gradient_red_white"
-                            android:paddingLeft="12dp"
-                            android:paddingRight="12dp"
-                            android:paddingTop="4dp"
-                            android:paddingBottom="4dp"
-                            android:layout_marginTop="8dp" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="CASHBACK CARNIVAL"
+                                android:textColor="#888888"
+                                android:textSize="9sp"
+                                android:layout_marginTop="2dp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="UP TO 60% OFF"
+                                android:textColor="#FF5252"
+                                android:textSize="9sp"
+                                android:textStyle="bold"
+                                android:background="#FFEBEE"
+                                android:paddingLeft="8dp"
+                                android:paddingRight="8dp"
+                                android:paddingTop="3dp"
+                                android:paddingBottom="3dp"
+                                android:layout_marginTop="6dp" />
+                        </LinearLayout>
 
                         <ImageView
-                            android:layout_width="60dp"
-                            android:layout_height="60dp"
+                            android:layout_width="100dp"
+                            android:layout_height="100dp"
                             android:layout_gravity="end|bottom"
                             android:src="@drawable/dine_in"
                             android:scaleType="centerCrop" />
-                    </LinearLayout>
+                    </FrameLayout>
                 </androidx.cardview.widget.CardView>
 
-                <!-- Subscription Card -->
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/card_subscription"
-                    android:layout_width="0dp"
-                    android:layout_height="140dp"
-                    android:layout_weight="1"
-                    android:layout_margin="6dp"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="2dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="@color/white"
-                        android:orientation="vertical"
-                        android:padding="12dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="SUBSCRIPTION"
-                            android:textColor="@color/black"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="ORDERING APP"
-                            android:textColor="#E23744"
-                            android:textSize="10sp"
-                            android:layout_marginTop="2dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Order Now"
-                            android:textColor="@color/white"
-                            android:textSize="10sp"
-                            android:background="@drawable/gradient_red_white"
-                            android:paddingLeft="12dp"
-                            android:paddingRight="12dp"
-                            android:paddingTop="4dp"
-                            android:paddingBottom="4dp"
-                            android:layout_marginTop="8dp" />
-
-                        <ImageView
-                            android:layout_width="60dp"
-                            android:layout_height="60dp"
-                            android:layout_gravity="end|bottom"
-                            android:src="@drawable/subscriptions"
-                            android:scaleType="centerCrop" />
-                    </LinearLayout>
-                </androidx.cardview.widget.CardView>
-            </LinearLayout>
-
-            <!-- Row 3: Drive-Thru (centered) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:weightSum="2"
-                android:gravity="center_horizontal">
-
-                <!-- Left spacer to center card and keep same width as other cards -->
-                <View
+                <!-- Right Column: Subscription + Drive-Thru -->
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="0.5"
-                    android:visibility="invisible" />
-
-                <!-- Drive-Thru Card -->
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/card_drive_thru"
-                    android:layout_width="0dp"
-                    android:layout_height="140dp"
                     android:layout_weight="1"
-                    android:layout_margin="6dp"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="2dp">
+                    android:orientation="vertical">
 
-                    <LinearLayout
+                    <!-- Subscription Card -->
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/card_subscription"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="@color/white"
-                        android:orientation="vertical"
-                        android:padding="12dp">
+                        android:layout_height="64dp"
+                        android:layout_margin="6dp"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="2dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="DRIVE-THRU"
-                            android:textColor="@color/black"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@color/white">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="ORDERING APP"
-                            android:textColor="#E23744"
-                            android:textSize="10sp"
-                            android:layout_marginTop="2dp" />
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:orientation="vertical"
+                                android:padding="12dp">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Order Now"
-                            android:textColor="@color/white"
-                            android:textSize="10sp"
-                            android:background="@drawable/gradient_red_white"
-                            android:paddingLeft="12dp"
-                            android:paddingRight="12dp"
-                            android:paddingTop="4dp"
-                            android:paddingBottom="4dp"
-                            android:layout_marginTop="8dp" />
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="SUBSCRIPTION"
+                                    android:textColor="@color/black"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
 
-                        <ImageView
-                            android:layout_width="60dp"
-                            android:layout_height="60dp"
-                            android:layout_gravity="end|bottom"
-                            android:src="@drawable/drive_thru"
-                            android:scaleType="centerCrop" />
-                    </LinearLayout>
-                </androidx.cardview.widget.CardView>
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="UNLIMITED MEAL"
+                                    android:textColor="#888888"
+                                    android:textSize="9sp"
+                                    android:layout_marginTop="2dp" />
+                            </LinearLayout>
 
-                <!-- Right spacer to center card and keep same width as other cards -->
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="0.5"
-                    android:visibility="invisible" />
+                            <ImageView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:layout_gravity="end|bottom"
+                                android:src="@drawable/subscriptions"
+                                android:scaleType="centerCrop" />
+                        </FrameLayout>
+                    </androidx.cardview.widget.CardView>
 
+                    <!-- Drive-Thru Card -->
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/card_drive_thru"
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:layout_margin="6dp"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="2dp">
+
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@color/white">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:orientation="vertical"
+                                android:padding="12dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="DRIVE-THRU"
+                                    android:textColor="@color/black"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="FOODZIPPY LIVE"
+                                    android:textColor="#888888"
+                                    android:textSize="9sp"
+                                    android:layout_marginTop="2dp" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:layout_gravity="end|bottom"
+                                android:src="@drawable/drive_thru"
+                                android:scaleType="centerCrop" />
+                        </FrameLayout>
+                    </androidx.cardview.widget.CardView>
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 

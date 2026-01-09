@@ -65,7 +65,7 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
 
     private static final String TAG = "DineInRestaurantDetail";
 
-    private ImageView imgBack, imgShare, imgFavorite, imgBookmark;
+    private ImageView imgBack, imgShare, imgFavorite, imgBookmark, imgProfile;
     private TextView txtRestaurantName, txtRating, txtRatingCount;
     private TextView txtCuisineType, txtAddress, txtOpenStatus;
     private View btnDirection, btnCall, btnScanQr;
@@ -173,6 +173,7 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
         imgShare = findViewById(R.id.img_share);
         imgFavorite = findViewById(R.id.img_favorite);
         imgBookmark = findViewById(R.id.img_bookmark);
+        imgProfile = findViewById(R.id.img_profile);
         
         txtRestaurantName = findViewById(R.id.txt_restaurant_name);
         txtRating = findViewById(R.id.txt_rating);
@@ -545,6 +546,10 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
         
         imgBookmark.setOnClickListener(v -> {
             Toast.makeText(this, "Bookmarked", Toast.LENGTH_SHORT).show();
+        });
+
+        imgProfile.setOnClickListener(v -> {
+            startActivity(new Intent(this, ProfileActivity.class));
         });
         
         btnDirection.setOnClickListener(v -> {

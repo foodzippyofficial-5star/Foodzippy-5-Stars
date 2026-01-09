@@ -68,6 +68,16 @@
                         android:src="@drawable/ic_favorite_border"
                         android:tint="@android:color/white"
                         android:background="@drawable/circle"
+                        android:padding="8dp"
+                        android:layout_marginEnd="8dp" />
+
+                    <ImageView
+                        android:id="@+id/img_profile"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:src="@drawable/ic_user"
+                        android:tint="@android:color/white"
+                        android:background="@drawable/circle"
                         android:padding="8dp" />
                 </LinearLayout>
 

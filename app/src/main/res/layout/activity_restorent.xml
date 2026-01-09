@@ -3,10 +3,10 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/lvl1"
-    android:fitsSystemWindows="true"
-
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/white"
+    android:fitsSystemWindows="true"
     tools:context=".activity.RestaurantsActivity">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -14,730 +14,426 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="#00000000"
-        android:orientation="vertical">
-
+        android:fitsSystemWindows="true">
 
         <com.google.android.material.appbar.CollapsingToolbarLayout
-
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:contentScrim="@color/white"
+            android:layout_height="wrap_content"
+            app:contentScrim="#1E1E1E"
             app:layout_scrollFlags="scroll|exitUntilCollapsed"
-            app:titleEnabled="true">
+            app:titleEnabled="false">
 
-
+            <!-- Dark Header Section -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:background="#1E1E1E"
+                android:orientation="vertical"
+                android:paddingBottom="20dp"
+                app:layout_collapseMode="parallax">
 
-                <RelativeLayout
+                <!-- Top Bar with Back Button -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:padding="0dp">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingTop="16dp"
+                    android:paddingEnd="16dp">
+
+                    <ImageView
+                        android:id="@+id/img_back"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/arrowright"
+                        android:rotation="180"
+                        android:tint="@color/white" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1" />
+
+                    <ImageView
+                        android:id="@+id/img_favrit"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_marginEnd="16dp"
+                        android:src="@drawable/ic_favorite_profile"
+                        android:tint="@color/white" />
+
+                    <ImageView
+                        android:id="@+id/img_search"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_search_resturant"
+                        android:tint="@color/white" />
+                </LinearLayout>
+
+                <!-- Restaurant Info Card -->
+                <androidx.cardview.widget.CardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginEnd="16dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="4dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="-15dp">
+                        android:orientation="vertical"
+                        android:padding="16dp">
 
-
-                        <androidx.cardview.widget.CardView
-                            android:id="@+id/crd_imge"
-                            android:layout_width="match_parent"
+                        <!-- Pure Veg Badge -->
+                        <LinearLayout
+                            android:id="@+id/lvl_pureveg"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:orientation="vertical"
-
-                            app:cardCornerRadius="20dp">
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:visibility="gone">
 
                             <ImageView
-                                android:id="@+id/image"
-                                android:layout_width="match_parent"
-                                android:layout_height="350dp"
-                                android:contentDescription="@null"
-                                android:scaleType="centerCrop"
-                                app:layout_collapseMode="parallax" />
-
-
-                        </androidx.cardview.widget.CardView>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="18dp"
-                        android:layout_marginTop="60dp"
-                        android:layout_marginEnd="18dp"
-                        android:layout_marginBottom="18dp"
-                        android:background="@drawable/rounded_details1"
-                        android:elevation="2dp"
-                        android:orientation="vertical"
-                        android:padding="5dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-
-                            android:gravity="center|top">
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:gravity="center"
-                                android:orientation="vertical"
-                                android:padding="5dp">
-
-                                <TextView
-                                    android:id="@+id/txt_name"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:gravity="center|left"
-                                    android:paddingBottom="2dp"
-                                    android:text=""
-                                    android:textColor="@color/black"
-                                    android:textSize="18dp"
-                                    android:textStyle="bold" />
-
-
-                            </LinearLayout>
-
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="3"
-                                android:gravity="right|center"
-                                android:padding="5dp">
-
-                                <ImageView
-
-                                    android:id="@+id/img_favrit"
-                                    android:layout_width="22dp"
-                                    android:layout_height="22dp"
-                                    android:src="@drawable/ic_favorite_profile" />
-
-                                <View
-                                    android:layout_width="15dp"
-                                    android:layout_height="10dp" />
-
-                                <ImageView
-                                    android:id="@+id/img_search"
-                                    android:layout_width="22dp"
-                                    android:layout_height="22dp"
-                                    android:src="@drawable/ic_search_resturant" />
-
-
-                            </LinearLayout>
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/txt_fulladdress"
-                            style="@style/Font"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginRight="10dp"
-                            android:drawableLeft="@drawable/ic_map_main"
-                            android:drawableRight="@drawable/ic_direction_p_profile"
-                            android:drawablePadding="5dp"
-                            android:gravity="center|left"
-                            android:padding="5dp"
-                            android:text=""
-                            android:maxLines="2"
-                            android:textColor="@color/black"
-                            android:textSize="12dp"
-                            android:textStyle="bold" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:src="@drawable/ic_veg" />
 
                             <TextView
-
-                                android:id="@+id/txt_rating"
                                 android:layout_width="wrap_content"
-                                android:drawableEnd="@drawable/ic_info_details"
                                 android:layout_height="wrap_content"
-                                android:drawableStart="@drawable/ic_star_review"
-                                android:drawablePadding="5dp"
-                                android:gravity="center|left"
-                                android:padding="5dp"
-                                android:text=""
-                                android:textColor="@color/black"
-                                android:textSize="12dp"
+                                android:layout_marginStart="6dp"
+                                android:text="Pure Veg"
+                                android:textColor="#4CAF50"
+                                android:textSize="12sp"
                                 android:textStyle="bold" />
-
-                            <LinearLayout
-                                android:layout_weight="1"
-                                android:gravity="end"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content">
-
-                                <ImageView
-                                    android:id="@+id/img_call"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginRight="10dp"
-
-                                    android:gravity="center|left"
-                                    android:padding="5dp"
-                                    android:src="@drawable/ic_call_p_profile"
-                                    android:textColor="@color/colorsky"
-                                    android:textSize="12dp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
                         </LinearLayout>
 
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_margin="10dp"
-                            android:background="@color/gray" />
-
-                        <HorizontalScrollView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:scrollbars="none">
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="center"
-
-                                android:gravity="center">
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_weight="1"
-                                    android:gravity="center"
-                                    android:orientation="vertical">
-
-
-                                    <LinearLayout
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-
-                                        android:gravity="center"
-                                        android:orientation="horizontal">
-
-                                        <ImageView
-                                            android:layout_width="22dp"
-                                            android:layout_height="22dp"
-                                            android:src="@drawable/ic_mins" />
-
-                                        <TextView
-                                            android:id="@+id/txt_time"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:layout_marginStart="2dp"
-                                            android:gravity="center"
-                                            android:text=""
-                                            android:textColor="@color/black"
-                                            android:textSize="12dp"
-                                            android:textStyle="bold" />
-
-
-                                    </LinearLayout>
-
-                                    <TextView
-                                        android:id="@+id/txt_dtimesss"
-                                        style="@style/Font"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:gravity="center"
-                                        android:text="@string/delivery_time"
-                                        android:textSize="10dp" />
-                                </LinearLayout>
-
-                                <View
-                                    android:layout_width="10dp"
-                                    android:layout_height="2dp" />
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_weight="1"
-                                    android:gravity="center"
-                                    android:orientation="vertical">
-
-
-                                    <LinearLayout
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-
-                                        android:gravity="center"
-                                        android:orientation="horizontal">
-
-                                        <ImageView
-                                            android:layout_width="22dp"
-                                            android:layout_height="22dp"
-                                            android:src="@drawable/ic_distance" />
-
-                                        <TextView
-                                            android:id="@+id/txt_distance"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:layout_marginStart="2dp"
-                                            android:gravity="center"
-                                            android:text=""
-                                            android:textColor="@color/black"
-                                            android:textSize="12dp"
-                                            android:textStyle="bold" />
-
-
-                                    </LinearLayout>
-
-                                    <TextView
-
-                                        style="@style/Font"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:gravity="center"
-                                        android:text="@string/distance"
-                                        android:textSize="10dp" />
-                                </LinearLayout>
-
-                                <View
-                                    android:layout_width="10dp"
-                                    android:layout_height="1dp" />
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_weight="1"
-                                    android:gravity="center"
-                                    android:orientation="vertical">
-
-
-                                    <LinearLayout
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-
-                                        android:gravity="center"
-                                        android:orientation="horizontal">
-
-                                        <ImageView
-                                            android:layout_width="22dp"
-                                            android:layout_height="22dp"
-                                            android:src="@drawable/ic_moneyfortwo" />
-
-                                        <TextView
-                                            android:id="@+id/txt_cost"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:layout_marginStart="2dp"
-                                            android:gravity="center"
-
-                                            android:textColor="@color/black"
-                                            android:textSize="12dp"
-                                            android:textStyle="bold" />
-
-
-                                    </LinearLayout>
-
-                                    <TextView
-                                        style="@style/Font"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:gravity="center"
-                                        android:text="@string/fortwo"
-                                        android:textSize="10dp" />
-                                </LinearLayout>
-
-                                <View
-                                    android:layout_width="10dp"
-                                    android:layout_height="1dp" />
-
-                                <LinearLayout
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_weight="1"
-                                    android:gravity="center"
-                                    android:orientation="vertical">
-
-
-                                    <LinearLayout
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:gravity="center"
-                                        android:orientation="horizontal">
-
-                                        <ImageView
-                                            android:layout_width="22dp"
-                                            android:layout_height="22dp"
-                                            android:src="@drawable/ic_offer_all" />
-
-                                        <TextView
-                                            android:id="@+id/txt_offer"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:layout_marginStart="2dp"
-                                            android:gravity="center"
-
-                                            android:textColor="@color/black"
-                                            android:textSize="12dp"
-                                            android:textStyle="bold" />
-
-
-                                    </LinearLayout>
-
-                                    <TextView
-                                        style="@style/Font"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:gravity="center"
-                                        android:text="@string/view_all"
-                                        android:textSize="10dp" />
-                                </LinearLayout>
-
-                                <View
-                                    android:layout_width="10dp"
-                                    android:layout_height="2dp" />
-                            </LinearLayout>
-                        </HorizontalScrollView>
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_margin="10dp"
-                            android:background="@color/gray" />
-
+                        <!-- Restaurant Name and Rating Row -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:gravity="center">
+                            android:layout_marginTop="2dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
-                            <ImageView
-                                android:layout_width="44dp"
-                                android:layout_height="44dp"
-                                android:src="@drawable/ic_serveing" />
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
+                            <TextView
+                                android:id="@+id/txt_name"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="2dp"
-                                android:orientation="vertical"
-                                android:padding="5dp">
+                                android:layout_weight="1"
+                                android:text="Restaurant Name"
+                                android:textColor="@color/black"
+                                android:textSize="22sp"
+                                android:textStyle="bold" />
+
+                            <!-- Rating Badge -->
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/rating_badge_green"
+                                android:gravity="center"
+                                android:orientation="horizontal"
+                                android:paddingStart="8dp"
+                                android:paddingTop="4dp"
+                                android:paddingEnd="8dp"
+                                android:paddingBottom="4dp">
 
                                 <TextView
-
-                                    style="@style/Font"
-                                    android:layout_width="match_parent"
+                                    android:id="@+id/txt_rating"
+                                    android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:drawablePadding="5dp"
-                                    android:gravity="center|left"
-                                    android:text="We are offering high-quality dishes"
-
-                                    android:textSize="10dp" />
-
-                                <TextView
-                                    android:id="@+id/txt_serves"
-                                    style="@style/Font"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:gravity="center|left"
-                                    android:text=""
-                                    android:textSize="12dp"
+                                    android:text="4.5"
+                                    android:textColor="@color/white"
+                                    android:textSize="14sp"
                                     android:textStyle="bold" />
+
+                                <ImageView
+                                    android:layout_width="12dp"
+                                    android:layout_height="12dp"
+                                    android:layout_marginStart="2dp"
+                                    android:src="@drawable/ic_star_rate"
+                                    android:tint="@color/white" />
                             </LinearLayout>
                         </LinearLayout>
 
+                        <!-- Delivery Time and Location -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
+                            <TextView
+                                android:id="@+id/txt_time"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="15-20 mins"
+                                android:textColor="#666666"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:layout_marginEnd="8dp"
+                                android:text="|"
+                                android:textColor="#CCCCCC" />
+
+                            <TextView
+                                android:id="@+id/txt_fulladdress"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="Location"
+                                android:textColor="#666666"
+                                android:textSize="13sp" />
+
+                            <ImageView
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:rotation="270"
+                                android:src="@drawable/arrowright"
+                                android:tint="#666666" />
+                        </LinearLayout>
+
+                        <!-- Divider -->
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="16dp"
+                            android:layout_marginBottom="12dp"
+                            android:background="#EEEEEE" />
+
+                        <!-- Offer Section -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:src="@drawable/ic_offer_tag"
+                                android:tint="#E23744" />
+
+                            <TextView
+                                android:id="@+id/txt_offer"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:layout_weight="1"
+                                android:text="Offers"
+                                android:textColor="#E23744"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <!-- Coupon Carousel -->
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/recycler_coupon"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:clipToPadding="false"
+                            android:orientation="horizontal"
+                            android:scrollbars="none"
+                            android:visibility="gone" />
                     </LinearLayout>
-
-                </RelativeLayout>
-
-
+                </androidx.cardview.widget.CardView>
             </LinearLayout>
 
-
+            <!-- Toolbar for collapsed state -->
             <androidx.appcompat.widget.Toolbar
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
-                app:layout_collapseMode="pin"
-                app:popupTheme="@style/ThemeOverlay.AppCompat.Light">
-
-                <ImageView
-                    android:id="@+id/img_back"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="?android:attr/selectableItemBackgroundBorderless"
-                    android:src="@drawable/ic_back" />
+                android:background="#1E1E1E"
+                app:layout_collapseMode="pin">
 
                 <TextView
                     android:id="@+id/toolbar_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="20dp"
                     android:text=""
-                    android:textColor="@android:color/black"
-                    android:textSize="14dp"
-                    app:layout_collapseMode="pin" />
-
-
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:ellipsize="end"
+                    android:maxLines="1" />
             </androidx.appcompat.widget.Toolbar>
-
-
         </com.google.android.material.appbar.CollapsingToolbarLayout>
-
     </com.google.android.material.appbar.AppBarLayout>
 
-
     <androidx.core.widget.NestedScrollView
-        android:id="@+id/nestedScrollView"
+        android:id="@+id/nested_scroll_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_weight="1"
+        android:background="@color/white"
+        android:fillViewport="true"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:animateLayoutChanges="true"
+            android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="0dp">
+            android:paddingBottom="100dp">
 
-
+            <!-- Veg Toggle Filter -->
             <LinearLayout
-                android:id="@+id/lvl_delivery"
-                android:layout_width="match_parent"
+                android:id="@+id/lvl_vegnoveg"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="visible">
-
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp">
-
-                    <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/recycler_coupon"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="10dp"
-                    android:layout_marginTop="10dp"
-                    android:layout_marginBottom="10dp"
-                    android:background="@color/colorgrey1" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:id="@+id/lvl_pureveg"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:visibility="gone">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:drawableLeft="@drawable/pureveg"
-                            android:drawablePadding="5dp"
-                            android:gravity="center"
-                            android:padding="10dp"
-                            android:text="PURE VEG"
-                            android:textColor="@color/black"
-                            android:textSize="14dp" />
-
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/lvl_vegnoveg"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:visibility="gone">
-
-                        <TextView
-                            android:id="@+id/txt_vegnon"
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:drawableLeft="@drawable/ic_toggle_inactive_veg"
-                            android:drawablePadding="10dp"
-                            android:gravity="center"
-                            android:padding="10dp"
-                            android:text="VEG ONLY"
-                            android:textColor="@color/black"
-                            android:textSize="14dp" />
-                    </LinearLayout>
-
-
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="10dp"
-                    android:layout_marginBottom="10dp"
-                    android:background="@color/colorgrey1" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/recycler_product_main"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:nestedScrollingEnabled="false" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@color/colorgrey1"
-                    android:orientation="vertical"
-                    android:padding="10dp">
-
-                    <LinearLayout
-                        android:id="@+id/img_fas"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:orientation="horizontal">
-
-                            <ImageView
-                                android:layout_width="38dp"
-                                android:layout_height="wrap_content"
-                                android:backgroundTint="#989898"
-                                android:src="@drawable/fsseti" />
-
-                            <TextView
-                                android:id="@+id/txt_fssai"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginLeft="5dp"
-                                android:textColor="#989898" />
-
-                        </LinearLayout>
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginTop="10dp"
-                            android:layout_marginBottom="10dp"
-                            android:background="#989898" />
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="10dp"
-                            android:layout_marginTop="10dp"
-                            android:layout_marginBottom="10dp" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/txt_nameresto"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/account"
-                        android:textColor="#989898"
-                        android:textSize="14dp" />
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content">
-
-                        <ImageView
-                            android:layout_width="25dp"
-                            android:layout_height="25dp"
-                            android:backgroundTint="#989898"
-                            android:src="@drawable/ic_pin" />
-
-                        <TextView
-                            android:id="@+id/txt_fulladdres"
-                            style="@style/Font"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textColor="#989898"
-                            android:textSize="12dp" />
-                    </LinearLayout>
-                </LinearLayout>
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/lvl_dining"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:padding="5dp"
-                android:visibility="gone">
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/chip_border_bg"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="8dp">
 
                 <TextView
-
-                    android:layout_width="match_parent"
+                    android:id="@+id/txt_vegnon"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginLeft="10dp"
-                    android:layout_marginTop="5dp"
-                    android:layout_marginBottom="5dp"
-                    android:gravity="center|left"
-                    android:padding="2dp"
-                    android:text="About the restaurant"
-                    android:textColor="@color/black"
-                    android:textSize="14dp"
-                    android:textStyle="bold" />
-
-
+                    android:drawableStart="@drawable/ic_toggle_inactive_veg"
+                    android:drawablePadding="6dp"
+                    android:text="Veg"
+                    android:textColor="#666666"
+                    android:textSize="12sp" />
             </LinearLayout>
 
+            <!-- Products List -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_product_main"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:nestedScrollingEnabled="false" />
+
+            <!-- Review Section -->
             <LinearLayout
                 android:id="@+id/lvl_review"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
+                android:padding="16dp"
                 android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Reviews"
+                    android:textColor="@color/black"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/recycler_review"
                     android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" />
+            </LinearLayout>
+
+            <!-- Not Found Image -->
+            <ImageView
+                android:id="@+id/img_notfound"
+                android:layout_width="200dp"
+                android:layout_height="200dp"
+                android:layout_gravity="center"
+                android:layout_marginTop="50dp"
+                android:src="@drawable/notfound"
+                android:visibility="gone" />
+
+            <!-- Hidden fields for data binding compatibility -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/crd_imge"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <ImageView
+                        android:id="@+id/image"
+                        android:layout_width="match_parent"
+                        android:layout_height="200dp"
+                        android:scaleType="centerCrop" />
+                </androidx.cardview.widget.CardView>
+
+                <TextView
+                    android:id="@+id/txt_distance"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/txt_cost"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/txt_serves"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/txt_dtimesss"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/txt_fssai"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
 
                 <ImageView
-                    android:id="@+id/img_notfound"
+                    android:id="@+id/img_fas"
                     android:layout_width="wrap_content"
-                    android:layout_height="150dp"
-                    android:layout_marginTop="30dp"
-                    android:src="@drawable/notfound" />
+                    android:layout_height="wrap_content" />
+
+                <ImageView
+                    android:id="@+id/img_call"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/txt_nameresto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/txt_fulladdres"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
             </LinearLayout>
         </LinearLayout>
-
     </androidx.core.widget.NestedScrollView>
 
-
+    <!-- Menu FAB Button -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/lvl_menu"
-        android:layout_width="90dp"
-        android:layout_height="90dp"
-        android:layout_alignParentBottom="true"
-        android:layout_alignParentEnd="true"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
         android:layout_gravity="bottom|end"
         android:layout_marginEnd="20dp"
-        android:layout_marginBottom="75dp"
+        android:layout_marginBottom="90dp"
         android:clickable="true"
         android:focusable="true"
         android:foreground="?android:attr/selectableItemBackground"
         app:cardBackgroundColor="#1A1A1A"
-        app:cardCornerRadius="45dp"
+        app:cardCornerRadius="40dp"
         app:cardElevation="12dp"
         app:strokeWidth="0dp">
 
@@ -746,11 +442,11 @@
             android:layout_height="match_parent"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:padding="10dp">
 
             <ImageView
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
                 android:src="@drawable/browsemnu"
                 app:tint="@color/white" />
 
@@ -758,15 +454,15 @@
                 android:id="@+id/txt_menu"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:fontFamily="@font/gilroybold"
-                android:text="@string/browse_menu"
+                android:layout_marginTop="4dp"
+                android:text="MENU"
                 android:textColor="@color/white"
-                android:textSize="12sp"
-                android:letterSpacing="0.05" />
+                android:textSize="11sp"
+                android:textStyle="bold" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
+    <!-- View Cart Button -->
     <LinearLayout
         android:id="@+id/lvl_viewcart"
         android:layout_width="match_parent"
@@ -774,7 +470,8 @@
         android:layout_gravity="bottom|center"
         android:layout_margin="10dp"
         android:background="@drawable/rounded_botome_cart"
-        android:gravity="center">
+        android:gravity="center"
+        android:visibility="gone">
 
         <View
             android:layout_width="15dp"
@@ -784,7 +481,7 @@
             android:id="@+id/txt_item"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginRight="10dp"
+            android:layout_marginEnd="10dp"
             android:text="@string/item"
             android:textColor="@color/white"
             android:textStyle="bold" />
@@ -800,7 +497,7 @@
             android:id="@+id/txt_total"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginLeft="10dp"
+            android:layout_marginStart="10dp"
             android:text="$ "
             android:textColor="@color/white"
             android:textStyle="bold" />
@@ -814,7 +511,7 @@
             android:id="@+id/txt_viewcart"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:drawableRight="@drawable/ic_cart"
+            android:drawableEnd="@drawable/ic_cart"
             android:drawablePadding="5dp"
             android:drawableTint="@color/white"
             android:gravity="center"
@@ -825,6 +522,21 @@
         <View
             android:layout_width="10dp"
             android:layout_height="1dp" />
-
     </LinearLayout>
+
+    <!-- GIF Loader -->
+    <FrameLayout
+        android:id="@+id/shimmer_restorent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/white"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/img_loader_gif"
+            android:layout_width="200dp"
+            android:layout_height="200dp"
+            android:layout_gravity="center" />
+    </FrameLayout>
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

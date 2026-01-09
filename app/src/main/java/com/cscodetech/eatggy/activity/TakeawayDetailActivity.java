@@ -24,6 +24,7 @@ import com.cscodetech.eatggy.model.MenuitemDataItem;
 import com.cscodetech.eatggy.model.MenuitemDatum;
 import com.cscodetech.eatggy.model.ProductDatum;
 import com.cscodetech.eatggy.model.RESTData;
+import com.cscodetech.eatggy.model.RestResponse;
 import com.cscodetech.eatggy.model.RestaurentDetailModel;
 import com.cscodetech.eatggy.model.RestuarantDatum;
 import com.cscodetech.eatggy.retrofit.APIClient;
@@ -82,6 +83,7 @@ public class TakeawayDetailActivity extends AppCompatActivity implements OnMapRe
     private double restaurantLatitude = 26.9124;
     private double restaurantLongitude = 75.7873;
     private GoogleMap mMap;
+    private int isFavorite = 0; // 0 = not favorite, 1 = favorite
     
     // Filter state - fid: "0" = non-veg, "1" = veg
     private String currentFid = "0";
@@ -157,6 +159,11 @@ public class TakeawayDetailActivity extends AppCompatActivity implements OnMapRe
     private void setupUI() {
         // Setup back button
         binding.imgBack.setOnClickListener(v -> finish());
+
+        // Setup favorite button
+        binding.imgFavorite.setOnClickListener(v -> {
+            toggleFavorite();
+        });
 
         // Setup menu items grid with ADD button click handler
         menuItemAdapter = new MenuItemAdapter(this, menuItemList, 
@@ -676,6 +683,11 @@ public class TakeawayDetailActivity extends AppCompatActivity implements OnMapRe
             restaurantAddress = restaurant.getRESTFullAddress() != null ? restaurant.getRESTFullAddress() : "";
             restaurantCuisineType = restaurant.getRESTSdesc() != null ? restaurant.getRESTSdesc() : "";
             
+            // Get favorite status from API
+            Long favoriteStatus = restaurant.getIsFavourite();
+            isFavorite = (favoriteStatus != null && favoriteStatus == 1L) ? 1 : 0;
+            updateFavoriteIcon();
+            
             // Update UI with restaurant details
             binding.txtRestaurantName.setText(restaurantName);
             binding.txtRating.setText(restaurantRating);
@@ -738,6 +750,108 @@ public class TakeawayDetailActivity extends AppCompatActivity implements OnMapRe
         } else {
             chip.setBackgroundResource(R.drawable.rounded_white_bg);
             chip.setTextColor(Color.BLACK);
+        }
+    }
+    
+    /**
+     * Toggle favorite status for restaurant
+     */
+    private void toggleFavorite() {
+        // Update icon immediately for better UX
+        if (isFavorite == 0) {
+            binding.imgFavorite.setImageResource(R.drawable.ic_favorite);
+        } else {
+            binding.imgFavorite.setImageResource(R.drawable.ic_favorite_profile);
+        }
+        
+        // Call API to toggle favorite
+        callFavoriteAPI();
+    }
+    
+    /**
+     * Call API to add/remove restaurant from favorites
+     */
+    private void callFavoriteAPI() {
+        try {
+            JSONObject jsonObject = new JSONObject();
+            
+            String uid = "0";
+            try {
+                if (sessionManager.getUserDetails(SessionManager.user) != null) {
+                    uid = sessionManager.getUserDetails(SessionManager.user).getId();
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "Error getting user ID: " + e.getMessage());
+            }
+            
+            jsonObject.put("uid", uid);
+            jsonObject.put("rid", restaurantId);
+            
+            Log.d(TAG, "Favorite API Request: " + jsonObject.toString());
+            
+            RequestBody bodyRequest = RequestBody.create(
+                    MediaType.parse("application/json"),
+                    jsonObject.toString()
+            );
+            
+            Call<JsonObject> call = APIClient.getInterface().getRestorentFavrit(bodyRequest);
+            call.enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        try {
+                            Gson gson = new Gson();
+                            RestResponse restResponse = gson.fromJson(response.body(), RestResponse.class);
+                            
+                            if (restResponse != null && "true".equalsIgnoreCase(restResponse.getResult())) {
+                                // Toggle the favorite status
+                                if (isFavorite == 1) {
+                                    isFavorite = 0;
+                                    Toast.makeText(TakeawayDetailActivity.this, "Removed from favorites", Toast.LENGTH_SHORT).show();
+                                } else {
+                                    isFavorite = 1;
+                                    Toast.makeText(TakeawayDetailActivity.this, "Added to favorites", Toast.LENGTH_SHORT).show();
+                                }
+                                updateFavoriteIcon();
+                            } else {
+                                Log.e(TAG, "Favorite API failed: " + restResponse.getResponseMsg());
+                                // Revert icon change
+                                updateFavoriteIcon();
+                            }
+                        } catch (Exception e) {
+                            Log.e(TAG, "Error parsing favorite response: " + e.getMessage());
+                            // Revert icon change
+                            updateFavoriteIcon();
+                        }
+                    } else {
+                        Log.e(TAG, "Favorite API response not successful");
+                        // Revert icon change
+                        updateFavoriteIcon();
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                    Log.e(TAG, "Favorite API failed: " + t.getMessage());
+                    Toast.makeText(TakeawayDetailActivity.this, "Network error", Toast.LENGTH_SHORT).show();
+                    // Revert icon change
+                    updateFavoriteIcon();
+                }
+            });
+            
+        } catch (Exception e) {
+            Log.e(TAG, "Error creating favorite request: " + e.getMessage());
+        }
+    }
+    
+    /**
+     * Update favorite icon based on current status
+     */
+    private void updateFavoriteIcon() {
+        if (isFavorite == 0) {
+            binding.imgFavorite.setImageResource(R.drawable.ic_favorite_profile);
+        } else {
+            binding.imgFavorite.setImageResource(R.drawable.ic_favorite);
         }
     }
     

@@ -10,6 +10,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.VideoView;
@@ -17,14 +18,23 @@ import android.widget.VideoView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.cscodetech.eatggy.R;
 import com.facebook.shimmer.ShimmerFrameLayout;
+import com.cscodetech.eatggy.activity.CartActivity;
 import com.cscodetech.eatggy.activity.RestaurantsActivity;
+import com.cscodetech.eatggy.adepter.BannerAdp;
+import com.cscodetech.eatggy.adepter.CuisineAdp;
 import com.cscodetech.eatggy.adepter.RestaurantWithProductsAdapter;
+import com.cscodetech.eatggy.adepter.FlashRestaurantAdapter;
+import com.cscodetech.eatggy.adepter.RestaurantsAdp;
+import com.cscodetech.eatggy.adepter.PopularBrandsAdapter;
+import com.cscodetech.eatggy.model.BannerItem;
 import com.cscodetech.eatggy.model.Home;
+import com.cscodetech.eatggy.model.MenuitemDataItem;
 import com.cscodetech.eatggy.model.MyAddress;
 import com.cscodetech.eatggy.model.RestuarantDataItem;
 import com.cscodetech.eatggy.model.ServicesBannerDatum;
@@ -33,6 +43,7 @@ import com.cscodetech.eatggy.retrofit.APIClient;
 import com.cscodetech.eatggy.retrofit.GetResult;
 import com.cscodetech.eatggy.utiles.BannerHelper;
 import com.cscodetech.eatggy.utiles.CustPrograssbar;
+import com.cscodetech.eatggy.utiles.MyHelper;
 import com.cscodetech.eatggy.utiles.SessionManager;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -41,17 +52,25 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
+import android.os.Handler;
+import android.os.Looper;
 
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
 import retrofit2.Call;
 
-public class FlashFragment extends Fragment implements RestaurantWithProductsAdapter.RecyclerTouchListener, GetResult.MyListener {
+public class FlashFragment extends Fragment implements GetResult.MyListener, CuisineAdp.CuisineClickListener {
 
+    private static FlashFragment instance;
     private static final String TAG = "FlashFragment";
     
     private RecyclerView recyclerFlashRestaurants;
+    private RecyclerView recyclerCuisines;
+    private RecyclerView recyclerPopularRestaurants;
+    private RecyclerView recyclerBannerSlider;
     private TextView txtNoRestaurants;
+    private CuisineAdp cuisineAdp;
+    private String selectedCatId = null;
     private ImageView imgBanner;
     private VideoView videoFlashHeader;
     private ProgressBar loader;
@@ -61,12 +80,32 @@ public class FlashFragment extends Fragment implements RestaurantWithProductsAda
     private CustPrograssbar custPrograssbar;
     private User user;
     private MyAddress myAddress;
-    private RestaurantWithProductsAdapter restaurantWithProductsAdapter;
+    private FlashRestaurantAdapter flashRestaurantAdapter;
     private List<RestuarantDataItem> flashRestaurants;
+    
+    // Cart UI elements
+    private LinearLayout lvl_viewcart;
+    private TextView txt_item;
+    private TextView txt_total;
+    private TextView txt_viewcart;
+    private MyHelper myHelper;
+    
+    // Banner slider variables
+    private BannerAdp bannerAdp;
+    private List<BannerItem> bannerList = new ArrayList<>();
+    private Handler bannerHandler;
+    private Runnable bannerRunnable;
+    private int currentBannerPosition = 0;
+    private static final int BANNER_SCROLL_DELAY = 3000; // 3 seconds
+    
+    public static FlashFragment getInstance() {
+        return instance;
+    }
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        instance = this;
         View view = inflater.inflate(R.layout.fragment_flash, container, false);
         
         // Initialize session and user
@@ -74,19 +113,44 @@ public class FlashFragment extends Fragment implements RestaurantWithProductsAda
         custPrograssbar = new CustPrograssbar();
         user = sessionManager.getUserDetails("");
         myAddress = sessionManager.getAddress();
+        myHelper = new MyHelper(getActivity());
         
         // Initialize views
         imgBanner = view.findViewById(R.id.img_flash_banner);
         videoFlashHeader = view.findViewById(R.id.video_flash_header);
         loader = view.findViewById(R.id.flash_banner_loader);
         recyclerFlashRestaurants = view.findViewById(R.id.recycler_flash_restaurants);
+        recyclerCuisines = view.findViewById(R.id.recycler_cuisines);
+        recyclerPopularRestaurants = view.findViewById(R.id.recycler_popular_restaurants);
+        recyclerBannerSlider = view.findViewById(R.id.recycler_banner_slider);
         txtNoRestaurants = view.findViewById(R.id.txt_no_flash_restaurants);
         shimmerFlashContainer = view.findViewById(R.id.shimmer_flash_container);
         
-        // Setup RecyclerView
+        // Setup RecyclerViews
         if (recyclerFlashRestaurants != null) {
             recyclerFlashRestaurants.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.VERTICAL, false));
         }
+        
+        // Setup popular restaurants recycler with horizontal layout
+        if (recyclerPopularRestaurants != null) {
+            recyclerPopularRestaurants.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.HORIZONTAL, false));
+            recyclerPopularRestaurants.setItemAnimator(new DefaultItemAnimator());
+        }
+        
+        // Setup cuisines recycler with horizontal layout
+        if (recyclerCuisines != null) {
+            recyclerCuisines.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.HORIZONTAL, false));
+            recyclerCuisines.setItemAnimator(new DefaultItemAnimator());
+        }
+        
+        // Setup banner slider recycler with horizontal layout
+        if (recyclerBannerSlider != null) {
+            recyclerBannerSlider.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.HORIZONTAL, false));
+            recyclerBannerSlider.setItemAnimator(new DefaultItemAnimator());
+        }
+        
+        // Setup cart view
+        setupCartView(view);
         
         // Completely clear all views to prevent cross-contamination
         if (getContext() != null) {
@@ -106,6 +170,9 @@ public class FlashFragment extends Fragment implements RestaurantWithProductsAda
         
         // Load banner from API
         loadFlashBanner(imgBanner, videoFlashHeader, loader);
+        
+        // Fetch banner slider
+        fetchBannerSlider();
         
         // Fetch restaurants
         getHomeData();
@@ -164,6 +231,36 @@ public class FlashFragment extends Fragment implements RestaurantWithProductsAda
                 Log.d(TAG, "Processing home API response for Flash restaurants");
                 Home home = new Gson().fromJson(result.toString(), Home.class);
                 if (home.getResult().equalsIgnoreCase("true")) {
+                    // Set Popular Restaurants Adapter
+                    try {
+                        if (recyclerPopularRestaurants != null && home.getResultData().getPopularRestuarant() != null) {
+                            List<RestuarantDataItem> popularRestaurants = home.getResultData().getPopularRestuarant();
+                            PopularBrandsAdapter popularAdapter = new PopularBrandsAdapter(getActivity(), popularRestaurants, new PopularBrandsAdapter.OnBrandClickListener() {
+                                @Override
+                                public void onBrandClick(String restaurantId, int position) {
+                                    startActivity(new Intent(getActivity(), RestaurantsActivity.class).putExtra("rid", restaurantId));
+                                }
+                            });
+                            recyclerPopularRestaurants.setAdapter(popularAdapter);
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                    
+                    // Set Cuisines Adapter with click listener
+                    try {
+                        if (recyclerCuisines != null && home.getResultData().getCatlist() != null) {
+                            cuisineAdp = new CuisineAdp(getActivity(), home.getResultData().getCatlist(), this);
+                            recyclerCuisines.setAdapter(cuisineAdp);
+                            // Restore previous selection if any
+                            if (selectedCatId != null && !selectedCatId.isEmpty()) {
+                                cuisineAdp.setSelectedById(selectedCatId);
+                            }
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                    
                     // Filter restaurants with delivery type "flash"
                     filterFlashRestaurants(home);
                 }
@@ -215,9 +312,26 @@ public class FlashFragment extends Fragment implements RestaurantWithProductsAda
                 if (txtNoRestaurants != null) {
                     txtNoRestaurants.setVisibility(View.GONE);
                 }
-                restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), flashRestaurants, this);
+                flashRestaurantAdapter = new FlashRestaurantAdapter(getActivity(), flashRestaurants, new FlashRestaurantAdapter.RecyclerTouchListener() {
+                    @Override
+                    public void onRestaurantClick(String rid, int position) {
+                        Log.d(TAG, "Restaurant clicked with rid: " + rid);
+                        startActivity(new Intent(getActivity(), RestaurantsActivity.class).putExtra("rid", rid));
+                    }
+
+                    @Override
+                    public void onViewItemsClick(String rid, int position) {
+                        Log.d(TAG, "View items clicked with rid: " + rid);
+                        startActivity(new Intent(getActivity(), RestaurantsActivity.class).putExtra("rid", rid));
+                    }
+
+                    @Override
+                    public void onCartUpdated() {
+                        update();
+                    }
+                });
                 if (recyclerFlashRestaurants != null) {
-                    recyclerFlashRestaurants.setAdapter(restaurantWithProductsAdapter);
+                    recyclerFlashRestaurants.setAdapter(flashRestaurantAdapter);
                 }
             } else {
                 if (recyclerFlashRestaurants != null) {
@@ -237,19 +351,6 @@ public class FlashFragment extends Fragment implements RestaurantWithProductsAda
             }
         }
         return false;
-    }
-
-    // RestaurantWithProductsAdapter interface methods
-    @Override
-    public void onRestaurantClick(String rid, int position) {
-        Log.d(TAG, "Restaurant clicked with rid: " + rid);
-        startActivity(new Intent(getActivity(), RestaurantsActivity.class).putExtra("rid", rid));
-    }
-
-    @Override
-    public void onViewItemsClick(String rid, int position) {
-        Log.d(TAG, "View Items clicked with rid: " + rid);
-        startActivity(new Intent(getActivity(), RestaurantsActivity.class).putExtra("rid", rid));
     }
     
     private void loadFlashBanner(ImageView imgBanner, VideoView videoView, ProgressBar loader) {
@@ -336,5 +437,226 @@ public class FlashFragment extends Fragment implements RestaurantWithProductsAda
         }
         return "";
     }
+    
+    private void setupCartView(View view) {
+        lvl_viewcart = view.findViewById(R.id.lvl_viewcart);
+        txt_item = view.findViewById(R.id.txt_item);
+        txt_total = view.findViewById(R.id.txt_total);
+        txt_viewcart = view.findViewById(R.id.txt_viewcart);
+        
+        // Handle View Cart click
+        if (txt_viewcart != null) {
+            txt_viewcart.setOnClickListener(v -> {
+                startActivity(new Intent(getActivity(), CartActivity.class));
+            });
+        }
+        
+        // Don't call update() here - let onResume handle it
+    }
+    
+    public void update() {
+        // Ensure myHelper is initialized
+        if (myHelper == null && getActivity() != null) {
+            myHelper = new MyHelper(getActivity());
+        }
+        
+        // Check if all required views are available
+        if (myHelper == null || lvl_viewcart == null || txt_item == null || txt_total == null) {
+            return;
+        }
+        
+        try {
+            List<MenuitemDataItem> itemList = myHelper.getCData();
+            if (itemList == null || itemList.size() == 0) {
+                lvl_viewcart.setVisibility(View.GONE);
+            } else {
+                lvl_viewcart.setVisibility(View.VISIBLE);
+                double total = 0;
+                double aprice;
+                for (MenuitemDataItem item : itemList) {
+                    aprice = 0;
+                    if (item.getAddonPrice() != null) {
+                        String[] separated = item.getAddonPrice().split(",");
+                        for (String price : separated) {
+                            try {
+                                aprice += Double.parseDouble(price);
+                            } catch (NumberFormatException e) {
+                                e.printStackTrace();
+                            }
+                        }
+                    }
+                    double temptotal = aprice + item.getPrice();
+                    total += (temptotal * item.getQty());
+                }
+                txt_total.setText(sessionManager.getStringData(SessionManager.currency) + total);
+                txt_item.setText(itemList.size() + " " + getString(R.string.item) + " ");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    
+    @Override
+    public void onResume() {
+        super.onResume();
+        // Update cart view when returning to fragment
+        update();
+    }
+    
+    // CuisineAdp.CuisineClickListener implementation
+    @Override
+    public void onCuisineSelected(String catId, String title, int position) {
+        Log.d(TAG, "Cuisine selected: " + title + " (catId: " + catId + ")");
+        // Persist selected category and reload data
+        selectedCatId = catId;
+        getHomeDataWithCategory(catId);
+    }
+    
+    @Override
+    public void onCuisineDeselected() {
+        Log.d(TAG, "Cuisine deselected, loading all restaurants");
+        // Clear selection and reload all
+        selectedCatId = null;
+        getHomeDataWithCategory(null);
+    }
+    
+    private void getHomeDataWithCategory(String catId) {
+        Log.d(TAG, "Starting getHome API call for Flash restaurants with catId: " + catId);
+        
+        // Show shimmer and hide RecyclerView
+        if (shimmerFlashContainer != null) {
+            shimmerFlashContainer.startShimmer();
+            shimmerFlashContainer.setVisibility(View.VISIBLE);
+        }
+        if (recyclerFlashRestaurants != null) {
+            recyclerFlashRestaurants.setVisibility(View.GONE);
+        }
+        if (txtNoRestaurants != null) {
+            txtNoRestaurants.setVisibility(View.GONE);
+        }
+        
+        JSONObject jsonObject = new JSONObject();
+        try {
+            // Handle guest users with null user/address
+            String userId = (user != null && user.getId() != null) ? user.getId() : "0";
+            String latitude = (myAddress != null && myAddress.getLatMap() != null) ? myAddress.getLatMap() : "0";
+            String longitude = (myAddress != null && myAddress.getLongMap() != null) ? myAddress.getLongMap() : "0";
+            
+            jsonObject.put("uid", userId);
+            jsonObject.put("lats", latitude);
+            jsonObject.put("longs", longitude);
+            jsonObject.put("service_type", "Food Delivery");
+            jsonObject.put("delivery_type", "flash");
+            
+            // Add catid if cuisine is selected
+            if (catId != null && !catId.isEmpty()) {
+                jsonObject.put("catid", catId);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        RequestBody bodyRequest = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
+        Call<JsonObject> call = APIClient.getInterface().getHome(bodyRequest);
+        GetResult getResult = new GetResult();
+        getResult.setMyListener(this);
+        getResult.callForLogin(call, "1");
+    }
+    
+    /**
+     * Fetch banner slider from API
+     */
+    private void fetchBannerSlider() {
+        Log.d(TAG, "Fetching banner slider...");
+        
+        Call<JsonObject> call = APIClient.getInterface().getHomeBanners();
+        call.enqueue(new retrofit2.Callback<JsonObject>() {
+            @Override
+            public void onResponse(Call<JsonObject> call, retrofit2.Response<JsonObject> response) {
+                if (getActivity() == null || recyclerBannerSlider == null) return;
+                
+                try {
+                    if (response.body() != null) {
+                        Log.d(TAG, "Banner Slider API Response: " + response.body().toString());
+                        JsonObject responseObj = response.body();
+                        
+                        if (responseObj.has("Result") && 
+                            responseObj.get("Result").getAsString().equalsIgnoreCase("true") &&
+                            responseObj.has("BannerData")) {
+                            
+                            com.google.gson.JsonArray bannersArray = responseObj.getAsJsonArray("BannerData");
+                            if (bannersArray != null && bannersArray.size() > 0) {
+                                bannerList.clear();
+                                
+                                for (int i = 0; i < bannersArray.size(); i++) {
+                                    JsonObject bannerObj = bannersArray.get(i).getAsJsonObject();
+                                    BannerItem item = new Gson().fromJson(bannerObj, BannerItem.class);
+                                    bannerList.add(item);
+                                }
+                                
+                                // Setup adapter with click listener
+                                bannerAdp = new BannerAdp(getActivity(), bannerList, new BannerAdp.RecyclerTouchListener() {
+                                    @Override
+                                    public void onBannerItem(BannerItem item, int position) {
+                                        // Handle banner click if needed
+                                        Log.d(TAG, "Banner clicked: " + position);
+                                    }
+                                });
+                                recyclerBannerSlider.setAdapter(bannerAdp);
+                                recyclerBannerSlider.setVisibility(View.VISIBLE);
+                                
+                                // Start auto-scroll
+                                startBannerAutoScroll();
+                                
+                                Log.d(TAG, "Banner slider loaded: " + bannerList.size() + " banners");
+                            }
+                        }
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "Error parsing banner slider: " + e.getMessage());
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<JsonObject> call, Throwable t) {
+                Log.e(TAG, "Banner slider API failed: " + t.getMessage());
+            }
+        });
+    }
+    
+    /**
+     * Start auto-scroll for banner slider
+     */
+    private void startBannerAutoScroll() {
+        bannerHandler = new Handler(Looper.getMainLooper());
+        bannerRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (recyclerBannerSlider != null && bannerList != null && bannerList.size() > 0) {
+                    currentBannerPosition++;
+                    if (currentBannerPosition >= bannerList.size()) {
+                        currentBannerPosition = 0;
+                    }
+                    recyclerBannerSlider.smoothScrollToPosition(currentBannerPosition);
+                    bannerHandler.postDelayed(this, BANNER_SCROLL_DELAY);
+                }
+            }
+        };
+        bannerHandler.postDelayed(bannerRunnable, BANNER_SCROLL_DELAY);
+    }
+    
+    /**
+     * Stop auto-scroll for banner slider
+     */
+    private void stopBannerAutoScroll() {
+        if (bannerHandler != null && bannerRunnable != null) {
+            bannerHandler.removeCallbacks(bannerRunnable);
+        }
+    }
+    
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        stopBannerAutoScroll();
+        instance = null;
+    }
 }
-
