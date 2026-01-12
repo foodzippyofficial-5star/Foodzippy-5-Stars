@@ -123,6 +123,10 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     private TextView txt_total;
     private TextView txt_viewcart;
     private MyHelper myHelper;
+    
+    // Veg/Non-Veg filter
+    private boolean isVegFilterEnabled = false;
+    private List<RestuarantDataItem> allRestaurants = new ArrayList<>();
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -149,6 +153,9 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         
         // Setup cart view
         setupCartView();
+        
+        // Setup veg/non-veg toggle
+        setupVegToggle();
         
         // Show offer popup on first launch
         showOfferPopupIfFirstTime();
@@ -500,8 +507,15 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     }
 
                     // Set All Restaurants Adapter with new design (horizontal products)
-                    restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), home.getResultData().getRestuarantData(), this);
+                    // Store original list for veg filter
+                    allRestaurants = home.getResultData().getRestuarantData();
+                    restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), allRestaurants, this);
                     binding.recyclerRestorent.setAdapter(restaurantWithProductsAdapter);
+                    
+                    // Apply veg filter if enabled
+                    if (isVegFilterEnabled) {
+                        filterRestaurantsByVegType();
+                    }
 
                     // Note section removed from UI
                     // if (home.getResultData().getMainData().getSnote().equalsIgnoreCase("1")) {
@@ -529,19 +543,29 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     // Update only All Restaurants section
                     // Check if restaurant data is null or empty
                     if (home.getResultData() != null && home.getResultData().getRestuarantData() != null) {
-                        restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), home.getResultData().getRestuarantData(), this);
+                        // Store original list for veg filter
+                        allRestaurants = home.getResultData().getRestuarantData();
+                        restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), allRestaurants, this);
                         binding.recyclerRestorent.setAdapter(restaurantWithProductsAdapter);
-                        Log.d(TAG, "Restaurants updated: " + home.getResultData().getRestuarantData().size() + " items");
+                        
+                        // Apply veg filter if enabled
+                        if (isVegFilterEnabled) {
+                            filterRestaurantsByVegType();
+                        }
+                        
+                        Log.d(TAG, "Restaurants updated: " + allRestaurants.size() + " items");
                     } else {
                         // No restaurants found for this category - show empty list
-                        restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), new ArrayList<>(), this);
+                        allRestaurants = new ArrayList<>();
+                        restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), allRestaurants, this);
                         binding.recyclerRestorent.setAdapter(restaurantWithProductsAdapter);
                         Log.d(TAG, "No restaurants found for selected category");
                     }
                 } else {
                     // API returned false - no restaurants available for this category
                     Log.d(TAG, "API returned false - no restaurants for selected category");
-                    restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), new ArrayList<>(), this);
+                    allRestaurants = new ArrayList<>();
+                    restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), allRestaurants, this);
                     binding.recyclerRestorent.setAdapter(restaurantWithProductsAdapter);
                 }
             }
@@ -879,6 +903,41 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         }
         
         // Don't call update() here - let onResume handle it
+    }
+    
+    private void setupVegToggle() {
+        if (binding.switchVeg != null) {
+            binding.switchVeg.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                isVegFilterEnabled = isChecked;
+                filterRestaurantsByVegType();
+            });
+        }
+    }
+    
+    private void filterRestaurantsByVegType() {
+        if (allRestaurants == null || allRestaurants.isEmpty()) {
+            return;
+        }
+        
+        List<RestuarantDataItem> filteredList;
+        
+        if (isVegFilterEnabled) {
+            // Show only veg restaurants (rest_is_veg == 1)
+            filteredList = new ArrayList<>();
+            for (RestuarantDataItem restaurant : allRestaurants) {
+                if (restaurant.getRestIsVeg() == 1) {
+                    filteredList.add(restaurant);
+                }
+            }
+        } else {
+            // Show all restaurants
+            filteredList = new ArrayList<>(allRestaurants);
+        }
+        
+        // Update the adapter with filtered list
+        if (restaurantWithProductsAdapter != null) {
+            restaurantWithProductsAdapter.updateList(filteredList);
+        }
     }
     
     public void update() {

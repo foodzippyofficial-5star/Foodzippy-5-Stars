@@ -30,6 +30,7 @@
 
             <!-- Favorite Heart Icon -->
             <ImageView
+                android:id="@+id/img_favorite"
                 android:layout_width="30dp"
                 android:layout_height="30dp"
                 android:layout_gravity="top|end"

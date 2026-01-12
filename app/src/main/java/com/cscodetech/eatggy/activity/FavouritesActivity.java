@@ -59,6 +59,21 @@ public class FavouritesActivity extends BaseActivity implements GetResult.MyList
         // Setup RecyclerView
         binding.recyclerFavourites.setLayoutManager(new LinearLayoutManager(this));
         restaurantsAdp = new RestaurantsAdp(this, favouritesList, this);
+        
+        // Set favorite change listener to refresh the list when favorite is toggled
+        restaurantsAdp.setFavoriteChangeListener(new RestaurantsAdp.FavoriteChangeListener() {
+            @Override
+            public void onFavoriteChanged() {
+                // Refresh favorites list after a small delay
+                new android.os.Handler().postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        getFavourites();
+                    }
+                }, 500);
+            }
+        });
+        
         binding.recyclerFavourites.setAdapter(restaurantsAdp);
 
         // Load favourites

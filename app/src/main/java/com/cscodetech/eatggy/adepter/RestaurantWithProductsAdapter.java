@@ -277,6 +277,11 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
         }
     }
 
+    public void updateList(List<RestuarantDataItem> newList) {
+        this.restaurantList = newList;
+        notifyDataSetChanged();
+    }
+
     @Override
     public int getItemCount() {
         return restaurantList != null ? restaurantList.size() : 0;

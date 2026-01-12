@@ -11,12 +11,18 @@ import android.widget.VideoView;
 import android.widget.Toast;
 
 import androidx.cardview.widget.CardView;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.cscodetech.eatggy.R;
+import com.cscodetech.eatggy.adepter.BannerAdp;
+import com.cscodetech.eatggy.adepter.FacilityAdapter;
 import com.cscodetech.eatggy.adepter.PopularBrandAdapter;
 import com.cscodetech.eatggy.adepter.ServiceRestaurantAdapter;
+import com.cscodetech.eatggy.model.BannerItem;
+import com.cscodetech.eatggy.model.Facility;
+import com.cscodetech.eatggy.model.FacilityResponse;
 import com.cscodetech.eatggy.model.Home;
 import com.cscodetech.eatggy.model.RestuarantDataItem;
 import com.cscodetech.eatggy.model.ServicesBannerDatum;
@@ -39,28 +45,33 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class DineInActivity extends BaseActivity {
+public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTouchListener {
 
     private static final String TAG = "DineInActivity";
     
     VideoView videoBanner;
     ImageView imgBack, imgBanner;
     CardView cardRestaurant1, cardRestaurant2, cardRestaurant3;
-    CardView cardSpotlight1, cardSpotlight2, cardSpotlight3;
-    CardView cardEvents, cardBuffets, cardBudget, cardRooftops;
-    CardView cardCafes, cardPubs, cardFamily, cardRooftops2;
     
     private BannerHelper bannerHelper;
     private SessionManager sessionManager;
     private ServiceRestaurantAdapter restaurantAdapter;
     private List<RestuarantDataItem> restaurantList = new ArrayList<>();
-    private List<RestuarantDataItem> popularBrandsList = new ArrayList<>();
+    
+    // Banner/Spotlight fields
+    private RecyclerView recyclerSpotlightBanners;
+    private BannerAdp spotlightBannerAdapter;
+    private List<BannerItem> spotlightBannerList = new ArrayList<>();
     
     // RecyclerView and Shimmer
     private RecyclerView recyclerRestaurants;
-    private RecyclerView recyclerPopularBrands;
+    private RecyclerView recyclerFacilities;
     private ShimmerFrameLayout shimmerViewContainer;
+    private ShimmerFrameLayout shimmerFacilities;
     private TextView txtNoRestaurants;
+    private TextView txtNoFacilities;
+    private FacilityAdapter facilityAdapter;
+    private List<Facility> facilityList = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -75,20 +86,15 @@ public class DineInActivity extends BaseActivity {
         cardRestaurant1 = findViewById(R.id.card_restaurant_1);
         cardRestaurant2 = findViewById(R.id.card_restaurant_2);
         cardRestaurant3 = findViewById(R.id.card_restaurant_3);
-        cardSpotlight1 = findViewById(R.id.card_spotlight_1);
-        cardSpotlight2 = findViewById(R.id.card_spotlight_2);
-        cardSpotlight3 = findViewById(R.id.card_spotlight_3);
         
         // RecyclerView and Shimmer
         recyclerRestaurants = findViewById(R.id.recycler_restaurants);
         shimmerViewContainer = findViewById(R.id.shimmer_view_container);
         txtNoRestaurants = findViewById(R.id.txt_no_restaurants);
-        recyclerPopularBrands = findViewById(R.id.recycler_popular_brands);
-        
-        cardCafes = findViewById(R.id.card_cafes);
-        cardPubs = findViewById(R.id.card_pubs);
-        cardFamily = findViewById(R.id.card_family);
-        cardRooftops2 = findViewById(R.id.card_rooftops_2);
+        recyclerFacilities = findViewById(R.id.recycler_facilities);
+        shimmerFacilities = findViewById(R.id.shimmer_facilities);
+        txtNoFacilities = findViewById(R.id.txt_no_facilities);
+        recyclerSpotlightBanners = findViewById(R.id.recycler_spotlight_banners);
 
         // Initialize banner helper and fetch banner from API
         bannerHelper = new BannerHelper(this);
@@ -100,15 +106,120 @@ public class DineInActivity extends BaseActivity {
         // Restaurant card click listeners
         setupRestaurantCards();
         
-        // Spotlight card click listeners
-        setupSpotlightCards();
-        
-        // Category card click listeners
-        setupCategoryCards();
-        
         // Setup RecyclerView and fetch restaurant data
         setupRecyclerView();
+        setupFacilitiesRecyclerView();
+        setupSpotlightBannersRecyclerView();
         fetchRestaurantData();
+        fetchFacilities();
+        fetchSpotlightBanners();
+    }
+    
+    private void setupFacilitiesRecyclerView() {
+        if (recyclerFacilities == null) return;
+        
+        facilityAdapter = new FacilityAdapter(this, facilityList, (facility, position) -> {
+            // Handle facility click
+            Toast.makeText(this, "Clicked: " + facility.getTitle() + " (ID: " + facility.getId() + ")", Toast.LENGTH_SHORT).show();
+            Log.d(TAG, "Facility clicked: " + facility.getTitle() + " - ID: " + facility.getId());
+            
+            // You can navigate to a filter screen or show restaurants with this facility
+            // Intent intent = new Intent(this, FacilityRestaurantsActivity.class);
+            // intent.putExtra("facility_id", facility.getId());
+            // intent.putExtra("facility_name", facility.getTitle());
+            // startActivity(intent);
+        });
+        
+        // Use LinearLayoutManager with HORIZONTAL orientation for horizontal scroll
+        LinearLayoutManager layoutManager = new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false);
+        recyclerFacilities.setLayoutManager(layoutManager);
+        recyclerFacilities.setAdapter(facilityAdapter);
+        recyclerFacilities.setNestedScrollingEnabled(false);
+    }
+    
+    private void fetchFacilities() {
+        if (shimmerFacilities == null || recyclerFacilities == null) {
+            Log.e(TAG, "Facility views are null");
+            return;
+        }
+        
+        // Show shimmer
+        shimmerFacilities.setVisibility(View.VISIBLE);
+        shimmerFacilities.startShimmer();
+        recyclerFacilities.setVisibility(View.GONE);
+        if (txtNoFacilities != null) {
+            txtNoFacilities.setVisibility(View.GONE);
+        }
+        
+        UserService userService = APIClient.getInterface();
+        userService.getFacilityList().enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                // Hide shimmer
+                shimmerFacilities.stopShimmer();
+                shimmerFacilities.setVisibility(View.GONE);
+                recyclerFacilities.setVisibility(View.VISIBLE);
+                
+                if (response.isSuccessful() && response.body() != null) {
+                    try {
+                        FacilityResponse facilityResponse = new Gson().fromJson(
+                                response.body().toString(),
+                                FacilityResponse.class
+                        );
+                        
+                        if (facilityResponse != null && "true".equalsIgnoreCase(facilityResponse.getResult())) {
+                            if (facilityResponse.getFacilities() != null && !facilityResponse.getFacilities().isEmpty()) {
+                                facilityList.clear();
+                                facilityList.addAll(facilityResponse.getFacilities());
+                                facilityAdapter.notifyDataSetChanged();
+                                
+                                Log.d(TAG, "Facilities loaded: " + facilityList.size());
+                                
+                                if (txtNoFacilities != null) {
+                                    txtNoFacilities.setVisibility(View.GONE);
+                                }
+                            } else {
+                                Log.e(TAG, "No facilities found");
+                                if (txtNoFacilities != null) {
+                                    txtNoFacilities.setVisibility(View.VISIBLE);
+                                }
+                            }
+                        } else {
+                            Log.e(TAG, "Facility API result is not true");
+                            if (txtNoFacilities != null) {
+                                txtNoFacilities.setVisibility(View.VISIBLE);
+                            }
+                        }
+                    } catch (Exception e) {
+                        Log.e(TAG, "Error parsing facilities: " + e.getMessage());
+                        e.printStackTrace();
+                        if (txtNoFacilities != null) {
+                            txtNoFacilities.setVisibility(View.VISIBLE);
+                        }
+                    }
+                } else {
+                    Log.e(TAG, "Facility API response not successful");
+                    if (txtNoFacilities != null) {
+                        txtNoFacilities.setVisibility(View.VISIBLE);
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(Call<JsonObject> call, Throwable t) {
+                // Hide shimmer
+                shimmerFacilities.stopShimmer();
+                shimmerFacilities.setVisibility(View.GONE);
+                recyclerFacilities.setVisibility(View.VISIBLE);
+                
+                Log.e(TAG, "Facility API failed: " + t.getMessage());
+                Toast.makeText(DineInActivity.this, "Failed to load facilities", Toast.LENGTH_SHORT).show();
+                
+                if (txtNoFacilities != null) {
+                    txtNoFacilities.setVisibility(View.VISIBLE);
+                }
+            }
+        });
     }
     
     private void setupRecyclerView() {
@@ -216,12 +327,6 @@ public class DineInActivity extends BaseActivity {
                                     } else if (txtNoRestaurants != null) {
                                         txtNoRestaurants.setVisibility(View.GONE);
                                     }
-                                    
-                                    // Load popular brands/restaurants
-                                    if (home.getResultData().getPopularRestuarant() != null && 
-                                        !home.getResultData().getPopularRestuarant().isEmpty()) {
-                                        loadPopularBrands(home.getResultData().getPopularRestuarant());
-                                    }
                                 } else {
                                     Log.e(TAG, "Restaurant data is null");
                                     if (txtNoRestaurants != null) {
@@ -257,41 +362,6 @@ public class DineInActivity extends BaseActivity {
             Log.e(TAG, "Error creating request: " + e.getMessage());
         }
     }
-    
-    private void loadPopularBrands(List<RestuarantDataItem> brands) {
-        if (recyclerPopularBrands == null || brands == null || brands.isEmpty()) {
-            Log.e(TAG, "Cannot load popular brands - recycler null or no data");
-            return;
-        }
-        
-        Log.d(TAG, "Loading popular brands: " + brands.size());
-        popularBrandsList.clear();
-        popularBrandsList.addAll(brands);
-        
-        // Create adapter for popular brands (grid layout - 3 columns)
-        PopularBrandAdapter brandsAdapter = new PopularBrandAdapter(
-            this, 
-            popularBrandsList, 
-            restaurant -> {
-                Intent intent = new Intent(DineInActivity.this, DineInRestaurantDetailActivity.class);
-                intent.putExtra("restaurant_name", restaurant.getRestTitle());
-                intent.putExtra("rest_id", restaurant.getRestId());
-                intent.putExtra("rest_img", restaurant.getRestImg());
-                intent.putExtra("rest_rating", restaurant.getRestRating());
-                intent.putExtra("rest_lats", restaurant.getRestLats());
-                intent.putExtra("rest_longs", restaurant.getRestLongs());
-                startActivity(intent);
-            }
-        );
-        
-        androidx.recyclerview.widget.GridLayoutManager gridLayoutManager = 
-            new androidx.recyclerview.widget.GridLayoutManager(this, 3);
-        recyclerPopularBrands.setLayoutManager(gridLayoutManager);
-        recyclerPopularBrands.setAdapter(brandsAdapter);
-        recyclerPopularBrands.setNestedScrollingEnabled(false);
-        
-        Log.d(TAG, "Popular brands loaded successfully");
-    }
 
     private void setupRestaurantCards() {
         if (cardRestaurant1 != null)
@@ -300,34 +370,6 @@ public class DineInActivity extends BaseActivity {
             cardRestaurant2.setOnClickListener(v -> openRestaurantDetail("Kohna"));
         if (cardRestaurant3 != null)
             cardRestaurant3.setOnClickListener(v -> openRestaurantDetail("Restaurant 3"));
-    }
-
-    private void setupSpotlightCards() {
-        if (cardSpotlight1 != null)
-            cardSpotlight1.setOnClickListener(v -> openRestaurantDetail("Cafe Havana"));
-        if (cardSpotlight2 != null)
-            cardSpotlight2.setOnClickListener(v -> openRestaurantDetail("Spotlight Restaurant 2"));
-        if (cardSpotlight3 != null)
-            cardSpotlight3.setOnClickListener(v -> openRestaurantDetail("Spotlight Restaurant 3"));
-    }
-    
-    private void setupCategoryCards() {
-        if (cardEvents != null)
-            cardEvents.setOnClickListener(v -> openRestaurantDetail("Events & Experiences"));
-        if (cardBuffets != null)
-            cardBuffets.setOnClickListener(v -> openRestaurantDetail("Buffets Restaurant"));
-        if (cardBudget != null)
-            cardBudget.setOnClickListener(v -> openRestaurantDetail("Budget Friendly Restaurant"));
-        if (cardRooftops != null)
-            cardRooftops.setOnClickListener(v -> openRestaurantDetail("Rooftops & Outdoors"));
-        if (cardCafes != null)
-            cardCafes.setOnClickListener(v -> openRestaurantDetail("Cafes"));
-        if (cardPubs != null)
-            cardPubs.setOnClickListener(v -> openRestaurantDetail("Pubs & Bars"));
-        if (cardFamily != null)
-            cardFamily.setOnClickListener(v -> openRestaurantDetail("Family & Friends Restaurant"));
-        if (cardRooftops2 != null)
-            cardRooftops2.setOnClickListener(v -> openRestaurantDetail("Rooftops & Outdoors"));
     }
 
     private void openRestaurantDetail(String restaurantName) {
@@ -357,6 +399,105 @@ public class DineInActivity extends BaseActivity {
                 // });
             }
         });
+    }
+    
+    private void setupSpotlightBannersRecyclerView() {
+        if (recyclerSpotlightBanners == null) return;
+        
+        spotlightBannerAdapter = new BannerAdp(this, spotlightBannerList, this);
+        
+        LinearLayoutManager layoutManager = new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false);
+        recyclerSpotlightBanners.setLayoutManager(layoutManager);
+        recyclerSpotlightBanners.setAdapter(spotlightBannerAdapter);
+        recyclerSpotlightBanners.setNestedScrollingEnabled(false);
+    }
+    
+    private void fetchSpotlightBanners() {
+        if (recyclerSpotlightBanners == null) {
+            Log.e(TAG, "Spotlight banner RecyclerView is null");
+            return;
+        }
+        
+        Log.d(TAG, "Fetching spotlight banners from API...");
+        
+        UserService userService = APIClient.getInterface();
+        userService.getHomeBanners().enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    try {
+                        Log.d(TAG, "Spotlight Banner API Response: " + response.body().toString());
+                        JsonObject responseObj = response.body();
+                        
+                        if (responseObj.has("Result") && 
+                            responseObj.get("Result").getAsString().equalsIgnoreCase("true") &&
+                            responseObj.has("BannerData")) {
+                            
+                            com.google.gson.JsonArray bannersArray = responseObj.getAsJsonArray("BannerData");
+                            if (bannersArray != null && bannersArray.size() > 0) {
+                                spotlightBannerList.clear();
+                                
+                                for (int i = 0; i < bannersArray.size(); i++) {
+                                    JsonObject bannerObj = bannersArray.get(i).getAsJsonObject();
+                                    BannerItem item = new Gson().fromJson(bannerObj, BannerItem.class);
+                                    spotlightBannerList.add(item);
+                                }
+                                
+                                spotlightBannerAdapter.notifyDataSetChanged();
+                                recyclerSpotlightBanners.setVisibility(View.VISIBLE);
+                                
+                                Log.d(TAG, "Spotlight banners loaded: " + spotlightBannerList.size() + " banners");
+                            } else {
+                                Log.e(TAG, "No spotlight banners found in response");
+                                recyclerSpotlightBanners.setVisibility(View.GONE);
+                            }
+                        } else {
+                            Log.e(TAG, "Spotlight banner API result is not true or BannerData missing");
+                            recyclerSpotlightBanners.setVisibility(View.GONE);
+                        }
+                    } catch (Exception e) {
+                        Log.e(TAG, "Error parsing spotlight banners: " + e.getMessage());
+                        e.printStackTrace();
+                        recyclerSpotlightBanners.setVisibility(View.GONE);
+                    }
+                } else {
+                    Log.e(TAG, "Spotlight banner API response not successful");
+                    recyclerSpotlightBanners.setVisibility(View.GONE);
+                }
+            }
+
+            @Override
+            public void onFailure(Call<JsonObject> call, Throwable t) {
+                Log.e(TAG, "Spotlight banner API failed: " + t.getMessage());
+                recyclerSpotlightBanners.setVisibility(View.GONE);
+            }
+        });
+    }
+    
+    @Override
+    public void onBannerItem(BannerItem item, int position) {
+        Log.d(TAG, "Banner clicked: " + item.getId() + ", is_clickable: " + item.getIsClickable());
+        
+        // Check if banner is clickable
+        if (item.getIsClickable() != null && item.getIsClickable().equalsIgnoreCase("true")) {
+            // Navigate to restaurant detail if restaurant_id is available
+            if (item.getRestaurantId() != null && !item.getRestaurantId().isEmpty()) {
+                Intent intent = new Intent(DineInActivity.this, DineInRestaurantDetailActivity.class);
+                intent.putExtra("rest_id", item.getRestaurantId());
+                
+                if (item.getRestaurantName() != null && !item.getRestaurantName().isEmpty()) {
+                    intent.putExtra("restaurant_name", item.getRestaurantName());
+                }
+                
+                startActivity(intent);
+                Log.d(TAG, "Navigating to restaurant: " + item.getRestaurantName() + " (ID: " + item.getRestaurantId() + ")");
+            } else {
+                Log.d(TAG, "Banner is clickable but no restaurant_id found");
+                Toast.makeText(this, "Restaurant details not available", Toast.LENGTH_SHORT).show();
+            }
+        } else {
+            Log.d(TAG, "Banner is not clickable");
+        }
     }
 
     @Override

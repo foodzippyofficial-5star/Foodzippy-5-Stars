@@ -13,6 +13,7 @@ import android.util.Log;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.cscodetech.eatggy.R;
+import com.cscodetech.eatggy.utiles.GlobalLoader;
 import com.cscodetech.eatggy.utiles.SessionManager;
 
 import java.util.Locale;
@@ -46,9 +47,42 @@ public abstract class BaseActivity extends AppCompatActivity {
         } catch (Exception e) {
             Log.e("Error for RTL ", "-->" + e.getMessage());
         }
-
-
     }
 
+    /**
+     * Show global GIF loader
+     */
+    protected void showLoader() {
+        GlobalLoader.showLoader(this);
+    }
 
+    /**
+     * Show global GIF loader with custom message
+     * @param message Loading message to display
+     */
+    protected void showLoader(String message) {
+        GlobalLoader.showLoader(this, message);
+    }
+
+    /**
+     * Hide global GIF loader
+     */
+    protected void hideLoader() {
+        GlobalLoader.hideLoader();
+    }
+
+    /**
+     * Check if loader is currently showing
+     * @return true if loader is visible
+     */
+    protected boolean isLoaderShowing() {
+        return GlobalLoader.isLoading();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // Clean up loader when activity is destroyed
+        GlobalLoader.cleanup();
+    }
 }

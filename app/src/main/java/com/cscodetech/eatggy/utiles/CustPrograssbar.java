@@ -1,36 +1,37 @@
 package com.cscodetech.eatggy.utiles;
 
-import android.app.ProgressDialog;
 import android.content.Context;
 import android.util.Log;
 
+/**
+ * Legacy progress bar class - now uses GlobalLoader with GIF animation
+ * This class is kept for backward compatibility
+ * 
+ * @deprecated Use GlobalLoader directly for new implementations
+ */
 public class CustPrograssbar {
-    ProgressDialog progressDialog;
 
     public void prograssCreate(Context context) {
         try {
-
-            if (progressDialog != null && progressDialog.isShowing()) {
-                Log.e("Error","Show!");
-            } else {
-                progressDialog = new ProgressDialog(context);
-                progressDialog.setMessage("Progress...");
-                progressDialog.show();
-            }
-
+            GlobalLoader.showLoader(context, "Please wait...");
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
 
+    public void prograssCreate(Context context, String message) {
+        try {
+            GlobalLoader.showLoader(context, message);
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
     public void closePrograssBar() {
-        if (progressDialog != null) {
-            try {
-                progressDialog.cancel();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+        try {
+            GlobalLoader.hideLoader();
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 }

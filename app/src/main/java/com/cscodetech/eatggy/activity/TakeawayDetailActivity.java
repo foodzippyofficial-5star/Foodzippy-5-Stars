@@ -757,14 +757,7 @@ public class TakeawayDetailActivity extends AppCompatActivity implements OnMapRe
      * Toggle favorite status for restaurant
      */
     private void toggleFavorite() {
-        // Update icon immediately for better UX
-        if (isFavorite == 0) {
-            binding.imgFavorite.setImageResource(R.drawable.ic_favorite);
-        } else {
-            binding.imgFavorite.setImageResource(R.drawable.ic_favorite_profile);
-        }
-        
-        // Call API to toggle favorite
+        // Call API to toggle favorite (icon will be updated after successful API call)
         callFavoriteAPI();
     }
     
@@ -814,19 +807,17 @@ public class TakeawayDetailActivity extends AppCompatActivity implements OnMapRe
                                 }
                                 updateFavoriteIcon();
                             } else {
-                                Log.e(TAG, "Favorite API failed: " + restResponse.getResponseMsg());
-                                // Revert icon change
-                                updateFavoriteIcon();
+                                String errorMsg = restResponse != null ? restResponse.getResponseMsg() : "Unknown error";
+                                Log.e(TAG, "Favorite API failed: " + errorMsg);
+                                Toast.makeText(TakeawayDetailActivity.this, "Failed to update favorite", Toast.LENGTH_SHORT).show();
                             }
                         } catch (Exception e) {
                             Log.e(TAG, "Error parsing favorite response: " + e.getMessage());
-                            // Revert icon change
-                            updateFavoriteIcon();
+                            Toast.makeText(TakeawayDetailActivity.this, "Error updating favorite", Toast.LENGTH_SHORT).show();
                         }
                     } else {
                         Log.e(TAG, "Favorite API response not successful");
-                        // Revert icon change
-                        updateFavoriteIcon();
+                        Toast.makeText(TakeawayDetailActivity.this, "Failed to update favorite", Toast.LENGTH_SHORT).show();
                     }
                 }
 
@@ -834,8 +825,6 @@ public class TakeawayDetailActivity extends AppCompatActivity implements OnMapRe
                 public void onFailure(Call<JsonObject> call, Throwable t) {
                     Log.e(TAG, "Favorite API failed: " + t.getMessage());
                     Toast.makeText(TakeawayDetailActivity.this, "Network error", Toast.LENGTH_SHORT).show();
-                    // Revert icon change
-                    updateFavoriteIcon();
                 }
             });
             

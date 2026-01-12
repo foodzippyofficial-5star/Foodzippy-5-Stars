@@ -30,7 +30,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Restaurant"
-        android:textColor="#666666"
+        android:textColor="#FFFFFF"
         android:textSize="13sp"
         android:textStyle="normal"
         android:maxLines="2"
