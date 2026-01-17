@@ -16,9 +16,11 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.cscodetech.eatggy.R;
 import com.cscodetech.eatggy.adepter.OrderHistoryAdapter;
+import com.cscodetech.eatggy.adepter.ProfileMenuAdapter;
 import com.cscodetech.eatggy.map.OrderTrackerActivity;
 import com.cscodetech.eatggy.model.Order;
 import com.cscodetech.eatggy.model.OrderHistoryItem;
+import com.cscodetech.eatggy.model.ProfileMenuItem;
 import com.cscodetech.eatggy.model.ProfileModel;
 import com.cscodetech.eatggy.model.User;
 import com.cscodetech.eatggy.model.UserDetails;
@@ -48,8 +50,11 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
     private TextView txtUserName, txtUserPhone;
     private SessionManager sessionManager;
     private RecyclerView recyclerOrderHistory;
+    private RecyclerView recyclerProfileMenu;
     private OrderHistoryAdapter orderHistoryAdapter;
+    private ProfileMenuAdapter profileMenuAdapter;
     private List<OrderHistoryItem> orderHistoryList = new ArrayList<>();
+    private List<ProfileMenuItem> menuItems = new ArrayList<>();
     // removed CustPrograssbar - using shimmer for loading in this screen
     private ShimmerFrameLayout shimmerOrdersContainer;
 
@@ -68,12 +73,16 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
         txtUserName = findViewById(R.id.txt_user_name);
         txtUserPhone = findViewById(R.id.txt_user_phone);
         recyclerOrderHistory = findViewById(R.id.recycler_order_history);
+        recyclerProfileMenu = findViewById(R.id.recycler_profile_menu);
         shimmerOrdersContainer = findViewById(R.id.shimmer_orders_container);
         
         // Setup RecyclerView
         recyclerOrderHistory.setLayoutManager(new LinearLayoutManager(this));
         orderHistoryAdapter = new OrderHistoryAdapter(this, orderHistoryList, this);
         recyclerOrderHistory.setAdapter(orderHistoryAdapter);
+
+        // Setup Profile Menu RecyclerView
+        setupProfileMenu();
 
         // Back button click listener
         findViewById(R.id.img_back).setOnClickListener(new View.OnClickListener() {
@@ -122,17 +131,50 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
                 startActivity(new Intent(ProfileActivity.this, DeliveryLocationActivity.class));
             }
         });
-
-        // Open favourites screen when user taps on favourites menu
-        findViewById(R.id.menu_favourites).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(ProfileActivity.this, FavouritesActivity.class));
-            }
-        });
         
         // Load user profile data
         loadUserProfile();
+    }
+    
+    private void setupProfileMenu() {
+        // Create menu items
+        menuItems.clear();
+        menuItems.add(new ProfileMenuItem(R.drawable.ic_credit_card, "Foodzippy HDFC Bank Credit Card"));
+        menuItems.add(new ProfileMenuItem(R.drawable.ic_wallet_card, "My Vouchers"));
+        menuItems.add(new ProfileMenuItem(R.drawable.ic_date_range, "Account Statements"));
+        menuItems.add(new ProfileMenuItem(R.drawable.ic_restaurant, "Order Food on Train"));
+        menuItems.add(new ProfileMenuItem(R.drawable.ic_offer_tag, "Corporate Rewards"));
+        menuItems.add(new ProfileMenuItem(R.drawable.ic_user, "Student Rewards"));
+        menuItems.add(new ProfileMenuItem(R.drawable.ic_favorite_border, "Favourites"));
+        menuItems.add(new ProfileMenuItem(R.drawable.ic_star_rate, "Partner Rewards"));
+        menuItems.add(new ProfileMenuItem(R.drawable.ic_info, "Allow restaurants to contact you"));
+        
+        // Setup adapter with click listener
+        profileMenuAdapter = new ProfileMenuAdapter(menuItems, item -> {
+            // Handle menu item click
+            String title = item.getTitle().trim();
+            Log.d(TAG, "Menu item clicked: " + title);
+            Toast.makeText(this, "Clicked: " + title, Toast.LENGTH_SHORT).show();
+            
+            if (title.equalsIgnoreCase("Favourites")) {
+                // Open Favourites screen
+                Log.d(TAG, "Opening FavouritesActivity");
+                Intent intent = new Intent(ProfileActivity.this, FavouritesActivity.class);
+                startActivity(intent);
+            } else {
+                // Open Coming Soon screen for other features
+                Log.d(TAG, "Opening ComingSoonActivity for: " + title);
+                Intent intent = new Intent(ProfileActivity.this, ComingSoonActivity.class);
+                intent.putExtra("feature_name", item.getTitle());
+                startActivity(intent);
+            }
+        });
+        
+        recyclerProfileMenu.setLayoutManager(new LinearLayoutManager(this));
+        recyclerProfileMenu.setAdapter(profileMenuAdapter);
+        recyclerProfileMenu.setNestedScrollingEnabled(false);
+        recyclerProfileMenu.setHasFixedSize(true);
+        recyclerProfileMenu.setItemViewCacheSize(20);
     }
     
     private void enableEdgeToEdge() {
@@ -152,6 +194,12 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
         // Refresh profile data when coming back to this screen
         loadUserProfile();
         loadOrderHistory();
+        
+        // Re-setup menu to ensure click listeners are active
+        if (recyclerProfileMenu != null && profileMenuAdapter != null) {
+            profileMenuAdapter.notifyDataSetChanged();
+            recyclerProfileMenu.scrollToPosition(0);
+        }
     }
 
     private void loadUserProfile() {

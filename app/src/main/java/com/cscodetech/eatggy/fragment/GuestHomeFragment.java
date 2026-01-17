@@ -27,6 +27,9 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.cardview.widget.CardView;
 import androidx.fragment.app.Fragment;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
 
 import com.bumptech.glide.Glide;
 import com.cscodetech.eatggy.R;
@@ -100,8 +103,33 @@ public class GuestHomeFragment extends Fragment {
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_guest_home, container, false);
         
+        // ✅ Edge-to-edge: Extend banner HEIGHT to fill behind status bar (no white gap)
+        View bannerView = view.findViewById(R.id.banner_container);
+        View topContent = view.findViewById(R.id.top_overlay_content);
+
+        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
+            int statusBarHeight = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+
+            // ✅ INCREASE banner height by statusBarHeight (fills behind notch)
+            ViewGroup.LayoutParams bannerParams = bannerView.getLayoutParams();
+            int originalHeight = dpToPx(320); // 320dp from XML
+            bannerParams.height = originalHeight + statusBarHeight;
+            bannerView.setLayoutParams(bannerParams);
+
+            // ✅ Push overlay content down by statusBarHeight (prevents overlap with status bar)
+            topContent.setPadding(
+                    topContent.getPaddingLeft(),
+                    statusBarHeight + dpToPx(12), // Status bar height + 12dp base padding
+                    topContent.getPaddingRight(),
+                    topContent.getPaddingBottom()
+            );
+
+            return WindowInsetsCompat.CONSUMED;
+        });
+     
         // Initialize SessionManager
         sessionManager = new SessionManager(getActivity());
+        
         
         // Initialize SharedPreferences for banner caching
         bannerPrefs = getActivity().getSharedPreferences(PREF_NAME, android.content.Context.MODE_PRIVATE);
@@ -120,25 +148,13 @@ public class GuestHomeFragment extends Fragment {
         // Load banner from cache first, then fetch from API
         loadBannerFromCache();
         fetchMainBanners();
-        
-        // Setup food_delivery banner click listener
-        ImageView imgFoodDelivery = view.findViewById(R.id.img_food_delivery);
-        if (imgFoodDelivery != null) {
-            imgFoodDelivery.setOnClickListener(v -> {
-                // Navigate to location screen (MapActivity)
-                Intent intent = new Intent(getActivity(), MapActivity.class);
-                intent.putExtra("fromGuest", true); // Flag to indicate coming from guest
-                startActivity(intent);
-            });
-        }
 
-        // Make the whole Food Delivery card clickable (not just the icon)
+        // Make the whole Food Delivery card clickable - navigate directly to Home
         CardView cardFoodDelivery = view.findViewById(R.id.card_food_delivery);
         if (cardFoodDelivery != null) {
             cardFoodDelivery.setOnClickListener(v -> {
-                Intent intent = new Intent(getActivity(), MapActivity.class);
-                intent.putExtra("fromGuest", true);
-                startActivity(intent);
+                // Auto-detect current location and navigate to HomeActivity
+                autoDetectLocationAndNavigateHome();
             });
         }
         
@@ -197,6 +213,10 @@ public class GuestHomeFragment extends Fragment {
         }
         
         return view;
+    }
+       private int dpToPx(int dp) {
+            float density = getResources().getDisplayMetrics().density;
+            return Math.round(dp * density);
     }
     
     /**
@@ -488,6 +508,22 @@ public class GuestHomeFragment extends Fragment {
             } catch (Exception e) {
                 Log.e(TAG, "Animation error: " + e.getMessage());
             }
+        }
+    }
+    
+    /**
+     * Auto-detect current location and navigate to HomeActivity
+     */
+    private void autoDetectLocationAndNavigateHome() {
+        // Simply navigate to HomeActivity which will handle location detection
+        // HomeActivity already has location detection logic in onCreate
+        Intent intent = new Intent(getActivity(), com.cscodetech.eatggy.activity.HomeActivity.class);
+        intent.putExtra("autoDetectLocation", true); // Flag to auto-detect location
+        startActivity(intent);
+        
+        // Finish current activity if needed
+        if (getActivity() != null) {
+            getActivity().finish();
         }
     }
 }

@@ -6,9 +6,12 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.location.Geocoder;
+import android.location.Location;
 import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -43,6 +46,9 @@ import com.cscodetech.eatggy.utiles.CustPrograssbar;
 import com.cscodetech.eatggy.utiles.MyHelper;
 import com.cscodetech.eatggy.utiles.SessionManager;
 import com.cscodetech.eatggy.utiles.Utility;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.tasks.Task;
 import com.google.android.material.bottomnavigation.BottomNavigationItemView;
 import com.google.android.material.bottomnavigation.BottomNavigationMenuView;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -52,8 +58,10 @@ import com.google.gson.JsonObject;
 
 import org.json.JSONObject;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
@@ -93,16 +101,26 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
         user = sessionManager.getUserDetails("");
         binding.bottomNavigation.setOnNavigationItemSelectedListener(this);
 
-        LocationManager manager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-        if (!manager.isProviderEnabled(LocationManager.GPS_PROVIDER) && Utility.hasGPSDevice(this)) {
-            if (sessionManager.getBooleanData(login)) {
-                getAddress();
-            } else {
-                selectLocation(this, new ArrayList<>());
-            }
-        } else {
-            requestPermissions(new String[]{Manifest.permission.CALL_PHONE, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, 101);
+        // Check if auto-detect location flag is set (from guest home)
+        boolean autoDetectLocation = getIntent().getBooleanExtra("autoDetectLocation", false);
+        
+        if (autoDetectLocation) {
+            // Auto-detect and set current location without showing map
+            autoDetectCurrentLocation();
             binding.bottomNavigation.setSelectedItemId(R.id.menu_food);
+        } else {
+            // Normal flow - check GPS and show location selector if needed
+            LocationManager manager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+            if (!manager.isProviderEnabled(LocationManager.GPS_PROVIDER) && Utility.hasGPSDevice(this)) {
+                if (sessionManager.getBooleanData(login)) {
+                    getAddress();
+                } else {
+                    selectLocation(this, new ArrayList<>());
+                }
+            } else {
+                requestPermissions(new String[]{Manifest.permission.CALL_PHONE, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, 101);
+                binding.bottomNavigation.setSelectedItemId(R.id.menu_food);
+            }
         }
 
         cartCounter();
@@ -124,12 +142,17 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
         // Make status bar fully transparent
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         
-        // Set status bar icons to dark (visible on light background)
+        // ✅ Disable status bar contrast enforcement (removes brown/grey overlay on Android 10+)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            getWindow().setStatusBarContrastEnforced(false);
+        }
+        
+        // Set status bar icons to WHITE (visible on dark/orange background)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             WindowInsetsControllerCompat windowInsetsController = 
                 WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
             if (windowInsetsController != null) {
-                windowInsetsController.setAppearanceLightStatusBars(true);
+                windowInsetsController.setAppearanceLightStatusBars(false); // false = white icons
             }
         }
         
@@ -349,6 +372,172 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
                 .translationY(0)
                 .setDuration(300)
                 .start();
+        }
+    }
+    
+    /**
+     * Auto-detect current location and set it without showing map
+     */
+    private void autoDetectCurrentLocation() {
+        // Create a default "Current Location" address with loading state
+        MyAddress currentLocationAddress = new MyAddress();
+        currentLocationAddress.setType("Current Location");
+        currentLocationAddress.setAddress("Detecting your location...");
+        currentLocationAddress.setHno("");
+        currentLocationAddress.setLandmark("");
+        currentLocationAddress.setLatMap("26.9124"); // Default coordinates (Jaipur)
+        currentLocationAddress.setLongMap("75.7873");
+        
+        // Save temporary loading state to session
+        sessionManager.setAddress(currentLocationAddress);
+        
+        // Check if we have location permissions
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            // Permissions granted, get actual location
+            fetchCurrentLocation();
+        } else {
+            // Request location permissions
+            requestPermissions(new String[]{
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            }, 101);
+        }
+    }
+    
+    /**
+     * Fetch current GPS location
+     */
+    private void fetchCurrentLocation() {
+        try {
+            FusedLocationProviderClient fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+            
+            if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                Task<Location> locationTask = fusedLocationClient.getLastLocation();
+                locationTask.addOnSuccessListener(this, location -> {
+                    if (location != null) {
+                        // Got location, now get address
+                        double latitude = location.getLatitude();
+                        double longitude = location.getLongitude();
+                        
+                        Log.d("HomeActivity", "Location detected: " + latitude + ", " + longitude);
+                        
+                        // Get address from coordinates
+                        getAddressFromLocation(latitude, longitude);
+                    } else {
+                        // Location is null, use default
+                        Log.d("HomeActivity", "Location is null, using default");
+                        setDefaultLocation();
+                    }
+                });
+                
+                locationTask.addOnFailureListener(e -> {
+                    Log.e("HomeActivity", "Failed to get location: " + e.getMessage());
+                    setDefaultLocation();
+                });
+            } else {
+                setDefaultLocation();
+            }
+        } catch (Exception e) {
+            Log.e("HomeActivity", "Error fetching location: " + e.getMessage());
+            setDefaultLocation();
+        }
+    }
+    
+    /**
+     * Get address from latitude and longitude
+     */
+    private void getAddressFromLocation(double latitude, double longitude) {
+        try {
+            Geocoder geocoder = new Geocoder(this, Locale.getDefault());
+            List<android.location.Address> addresses = geocoder.getFromLocation(latitude, longitude, 1);
+            
+            if (addresses != null && !addresses.isEmpty()) {
+                android.location.Address address = addresses.get(0);
+                
+                // Create MyAddress object with real location data
+                MyAddress currentLocationAddress = new MyAddress();
+                currentLocationAddress.setType("Current Location");
+                
+                // Build address string
+                StringBuilder addressString = new StringBuilder();
+                if (address.getSubLocality() != null) {
+                    addressString.append(address.getSubLocality());
+                }
+                if (address.getLocality() != null) {
+                    if (addressString.length() > 0) addressString.append(", ");
+                    addressString.append(address.getLocality());
+                }
+                if (address.getAdminArea() != null) {
+                    if (addressString.length() > 0) addressString.append(", ");
+                    addressString.append(address.getAdminArea());
+                }
+                if (address.getPostalCode() != null) {
+                    if (addressString.length() > 0) addressString.append(" - ");
+                    addressString.append(address.getPostalCode());
+                }
+                
+                currentLocationAddress.setAddress(addressString.length() > 0 ? addressString.toString() : "Current Location");
+                currentLocationAddress.setHno("");
+                currentLocationAddress.setLandmark("");
+                currentLocationAddress.setLatMap(String.valueOf(latitude));
+                currentLocationAddress.setLongMap(String.valueOf(longitude));
+                
+                // Save to session
+                sessionManager.setAddress(currentLocationAddress);
+                
+                Log.d("HomeActivity", "Address set: " + addressString.toString());
+            } else {
+                // No address found, use coordinates
+                setLocationWithCoordinates(latitude, longitude);
+            }
+        } catch (IOException e) {
+            Log.e("HomeActivity", "Geocoder error: " + e.getMessage());
+            setLocationWithCoordinates(latitude, longitude);
+        }
+    }
+    
+    /**
+     * Set location with coordinates when address lookup fails
+     */
+    private void setLocationWithCoordinates(double latitude, double longitude) {
+        MyAddress currentLocationAddress = new MyAddress();
+        currentLocationAddress.setType("Current Location");
+        currentLocationAddress.setAddress("Lat: " + String.format("%.4f", latitude) + ", Lng: " + String.format("%.4f", longitude));
+        currentLocationAddress.setHno("");
+        currentLocationAddress.setLandmark("");
+        currentLocationAddress.setLatMap(String.valueOf(latitude));
+        currentLocationAddress.setLongMap(String.valueOf(longitude));
+        sessionManager.setAddress(currentLocationAddress);
+    }
+    
+    /**
+     * Set default location when GPS fails
+     */
+    private void setDefaultLocation() {
+        MyAddress defaultAddress = new MyAddress();
+        defaultAddress.setType("Current Location");
+        defaultAddress.setAddress("Jaipur, Rajasthan");
+        defaultAddress.setHno("");
+        defaultAddress.setLandmark("");
+        defaultAddress.setLatMap("26.9124");
+        defaultAddress.setLongMap("75.7873");
+        sessionManager.setAddress(defaultAddress);
+        Log.d("HomeActivity", "Using default location: Jaipur");
+    }
+    
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        
+        if (requestCode == 101) {
+            // Location permission result
+            if (grantResults.length > 0 && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                // Permission granted, fetch location
+                fetchCurrentLocation();
+            } else {
+                // Permission denied, use default location
+                setDefaultLocation();
+            }
         }
     }
 }

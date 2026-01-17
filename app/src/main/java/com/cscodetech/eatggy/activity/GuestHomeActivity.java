@@ -5,11 +5,11 @@ import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.MenuItem;
-import android.view.Window;
-import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
 
 import com.cscodetech.eatggy.R;
@@ -24,21 +24,29 @@ public class GuestHomeActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // ✅ Edge-to-edge (banner notch ke peeche jayega)
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+
+        // ✅ Transparent status bar
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
         
-        // Set status bar color to #FC6D00
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            Window window = getWindow();
-            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            window.setStatusBarColor(Color.parseColor("#FC6D00"));
+        // ✅ Disable status bar contrast enforcement (removes brown/grey overlay on Android 10+)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            getWindow().setStatusBarContrastEnforced(false);
         }
-        
+
+        // ✅ Status bar icons WHITE
+        new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(false);
+
         binding = ActivityGuestHomeBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // Load default fragment
+        // ✅ Load default fragment
         loadFragment(new GuestHomeFragment());
 
-        // Setup bottom navigation
+        // ✅ Setup bottom navigation
         binding.bottomNavigation.setOnItemSelectedListener(new BottomNavigationView.OnItemSelectedListener() {
             @Override
             public boolean onNavigationItemSelected(@NonNull MenuItem item) {
@@ -46,17 +54,14 @@ public class GuestHomeActivity extends AppCompatActivity {
                 int itemId = item.getItemId();
 
                 if (itemId == R.id.nav_home) {
-                    // Open the main HomeActivity when Food tab is tapped
                     startActivity(new Intent(GuestHomeActivity.this, HomeActivity.class));
                     return true;
                 } else if (itemId == R.id.nav_dine_in) {
-                    // Open the DineInActivity when the Dine-in tab is tapped
                     startActivity(new Intent(GuestHomeActivity.this, DineInActivity.class));
                     return true;
                 } else if (itemId == R.id.nav_zippy) {
-                    fragment = new GuestHomeFragment(); // Can be replaced withZippyFragment
+                    fragment = new GuestHomeFragment();
                 } else if (itemId == R.id.nav_takeaway) {
-                    // Open the TakeawayActivity when the Takeaway tab is tapped
                     startActivity(new Intent(GuestHomeActivity.this, TakeawayActivity.class));
                     return true;
                 }
@@ -68,7 +73,8 @@ public class GuestHomeActivity extends AppCompatActivity {
 
     private boolean loadFragment(Fragment fragment) {
         if (fragment != null) {
-            getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, fragment).commit();
+            getSupportFragmentManager()
+                    .beginTransaction().replace(R.id.fragment_container, fragment).commit();
             return true;
         }
         return false;
@@ -77,7 +83,6 @@ public class GuestHomeActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // Reset bottom navigation to Zippy tab when returning to this activity
         binding.bottomNavigation.setSelectedItemId(R.id.nav_zippy);
     }
 }

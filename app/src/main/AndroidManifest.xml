@@ -19,6 +19,10 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="m">
         <activity
+            android:name=".activity.RestaurantDetailsActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Csfoodapp.NoActionBar" />
+        <activity
             android:name=".activity.CreateSubscriptionActivity"
             android:exported="true" />
         <activity
@@ -84,6 +88,9 @@
         <activity
             android:name=".activity.ProfileActivity"
             android:exported="true" />
+        <activity
+            android:name=".activity.ComingSoonActivity"
+            android:exported="false" />
         <activity            android:name=".activity.DriveThruMenuActivity"
             android:exported="true" />
         <activity            android:name=".activity.DineInActivity"
@@ -105,7 +112,8 @@
             android:exported="true" />
         <activity
             android:name=".activity.HomeActivity"
-            android:exported="true" />
+            android:exported="true"
+            android:theme="@style/Theme.Csfoodapp.NoActionBar" />
         <activity
             android:name=".activity.FlashActivity"
             android:exported="true" />

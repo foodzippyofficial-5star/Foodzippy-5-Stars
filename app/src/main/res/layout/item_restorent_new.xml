@@ -36,10 +36,11 @@
                 android:layout_gravity="top|end"
                 android:layout_margin="8dp"
                 android:src="@drawable/ic_favorite_border"
-                android:background="@drawable/circle"
-                android:backgroundTint="#66000000"
-                android:tint="@color/white"
-                android:padding="6dp" />
+                android:background="@drawable/bg_fav_selector"
+                android:tint="@color/fav_icon_tint"
+                android:padding="6dp"
+                android:clickable="true"
+                android:focusable="true" />
 
             <!-- Offer Overlay at Bottom -->
             <LinearLayout

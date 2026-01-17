@@ -101,11 +101,13 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
             .placeholder(R.drawable.placeholder)
             .into(holder.imgRestaurant);
 
-        // Set favorite icon based on state
+        // Set favorite icon and selected state based on model
         if (restaurant.getIsfavourite() == 1) {
             holder.imgFavorite.setImageResource(R.drawable.ic_favorite);
+            holder.imgFavorite.setSelected(true);
         } else {
             holder.imgFavorite.setImageResource(R.drawable.ic_favorite_profile);
+            holder.imgFavorite.setSelected(false);
         }
 
         // Hide products RecyclerView - showing simple restaurant list like Swiggy
@@ -114,13 +116,15 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
 
         // Favorite button click
         holder.imgFavorite.setOnClickListener(v -> {
-            // Toggle favorite icon immediately for better UX
-            if (restaurant.getIsfavourite() == 1) {
-                holder.imgFavorite.setImageResource(R.drawable.ic_favorite_profile);
-            } else {
+            // Compute new state and apply immediately for instant feedback
+            int newFav = (restaurant.getIsfavourite() == 1) ? 0 : 1;
+            if (newFav == 1) {
                 holder.imgFavorite.setImageResource(R.drawable.ic_favorite);
+            } else {
+                holder.imgFavorite.setImageResource(R.drawable.ic_favorite_profile);
             }
-            // Call API to update favorite status
+            holder.imgFavorite.setSelected(newFav == 1);
+            // Call API to update favorite status (will update model on response)
             toggleFavorite(restaurant, position);
         });
 

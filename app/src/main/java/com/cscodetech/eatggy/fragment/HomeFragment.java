@@ -42,6 +42,7 @@ import com.cscodetech.eatggy.adepter.CuisineAdp;
 import com.cscodetech.eatggy.adepter.PopularRestaurantsAdp;
 import com.cscodetech.eatggy.adepter.RestaurantsAdp;
 import com.cscodetech.eatggy.adepter.RestaurantWithProductsAdapter;
+import com.cscodetech.eatggy.adepter.ZippyCafeAdapter;
 import com.cscodetech.eatggy.databinding.FragmentHomeBinding;
 import com.cscodetech.eatggy.model.BannerItem;
 import com.cscodetech.eatggy.model.Home;
@@ -50,6 +51,7 @@ import com.cscodetech.eatggy.model.MyAddress;
 import com.cscodetech.eatggy.model.RestuarantDataItem;
 import com.cscodetech.eatggy.model.ServicesBannerDatum;
 import com.cscodetech.eatggy.model.User;
+import com.cscodetech.eatggy.model.ZippyCafeItem;
 import com.cscodetech.eatggy.retrofit.APIClient;
 import com.cscodetech.eatggy.retrofit.GetResult;
 import com.cscodetech.eatggy.utiles.BannerHelper;
@@ -174,6 +176,12 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         // Start rotating search hints
         startSearchHintRotation();
 
+        // Setup ZippyCafe section
+        setupZippyCafeSection();
+
+        // Setup More on Foodzippy section click handlers
+        setupMoreOnFoodzippySection();
+
         return binding.getRoot();
     }
 
@@ -202,6 +210,12 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         if (binding.recyclerBannerSlider != null) {
             binding.recyclerBannerSlider.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.HORIZONTAL, false));
             binding.recyclerBannerSlider.setItemAnimator(new DefaultItemAnimator());
+        }
+        
+        // Setup ZippyCafe recycler with horizontal layout
+        if (binding.recyclerZippyCafe != null) {
+            binding.recyclerZippyCafe.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.HORIZONTAL, false));
+            binding.recyclerZippyCafe.setItemAnimator(new DefaultItemAnimator());
         }
     }
     
@@ -360,39 +374,45 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
 
     /**
      * Setup window insets to make banner extend behind status bar/notch
+     * This prevents white gap at top by extending banner height instead of using padding
      */
     private void setupWindowInsets() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {
-            ViewCompat.setOnApplyWindowInsetsListener(binding.bannerContainer, (view, windowInsets) -> {
-                // Get status bar height
-                int statusBarHeight = windowInsets.getSystemWindowInsetTop();
-                
-                // Get current banner height (base height from XML is 350dp)
-                int baseHeight = (int) (350 * getResources().getDisplayMetrics().density);
-                
-                // Extend banner height to include status bar area
-                ViewGroup.LayoutParams params = binding.bannerContainer.getLayoutParams();
-                if (params != null) {
-                    params.height = baseHeight + statusBarHeight;
-                    binding.bannerContainer.setLayoutParams(params);
-                }
-                
-                // Set top padding to banner overlay to push content below status bar (16dp base padding)
-                if (binding.bannerOverlay != null) {
-                    int basePadding = (int) (16 * getResources().getDisplayMetrics().density);
-                    binding.bannerOverlay.setPadding(
-                        binding.bannerOverlay.getPaddingLeft(),
-                        statusBarHeight + basePadding,
-                        binding.bannerOverlay.getPaddingRight(),
-                        binding.bannerOverlay.getPaddingBottom()
-                    );
-                }
-                
-                Log.d(TAG, "Window insets applied - Status bar height: " + statusBarHeight + "px, Banner height: " + (baseHeight + statusBarHeight) + "px");
-                
-                return windowInsets;
-            });
-        }
+        View bannerView = binding.bannerContainer;
+        View overlayContent = binding.bannerOverlay;
+
+        ViewCompat.setOnApplyWindowInsetsListener(bannerView, (v, insets) -> {
+            int statusBarHeight = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
+
+            if (statusBarHeight > 0) {
+                // ✅ INCREASE banner height by statusBarHeight (fills behind notch - NO white gap)
+                ViewGroup.LayoutParams bannerParams = bannerView.getLayoutParams();
+                int originalHeight = dpToPx(350); // 350dp from XML
+                bannerParams.height = originalHeight + statusBarHeight;
+                bannerView.setLayoutParams(bannerParams);
+
+                // ✅ Push overlay content down by statusBarHeight (prevents overlap with status bar)
+                overlayContent.setPadding(
+                        overlayContent.getPaddingLeft(),
+                        statusBarHeight + dpToPx(16), // Status bar height + 16dp base padding
+                        overlayContent.getPaddingRight(),
+                        overlayContent.getPaddingBottom()
+                );
+
+                Log.d(TAG, "Window insets applied - Status bar height: " + statusBarHeight + "px, Banner height: " + (originalHeight + statusBarHeight) + "px");
+            }
+
+            return WindowInsetsCompat.CONSUMED;
+        });
+
+        // ✅ Request insets to be dispatched immediately
+        ViewCompat.requestApplyInsets(bannerView);
+    }
+
+    /**
+     * Convert dp to pixels
+     */
+    private int dpToPx(int dp) {
+        return (int) (dp * getResources().getDisplayMetrics().density);
     }
 
     
@@ -1026,6 +1046,116 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             }
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+    
+    /**
+     * Setup ZippyCafe 99 Store section with sample data
+     * Similar to Swiggy's 99 Store UI
+     */
+    private void setupZippyCafeSection() {
+        if (binding == null || binding.recyclerZippyCafe == null) return;
+        
+        // Create sample data for ZippyCafe items
+        List<ZippyCafeItem> zippyCafeItems = new ArrayList<>();
+        
+        // Sample items (similar to Swiggy 99 Store)
+        zippyCafeItems.add(new ZippyCafeItem(
+            "1", "Masala dosa", "food_mixed_vegetables.jpg", "199", "89", "3.9", "162", "The Madras Kitchen", "1", "1"
+        ));
+        zippyCafeItems.add(new ZippyCafeItem(
+            "2", "Muradabadi Chicken Biryani", "food_mixed_vegetables.jpg", "120", "39", "4.4", "298", "Pratap Chicken", "2", "0"
+        ));
+        zippyCafeItems.add(new ZippyCafeItem(
+            "3", "Cheesy Vegetable Grilled Sandwich", "food_mixed_vegetables.jpg", "120", "89", "4.2", "7", "Bean There Cafe", "3", "1"
+        ));
+        zippyCafeItems.add(new ZippyCafeItem(
+            "4", "Paneer Butter Masala", "food_mixed_vegetables.jpg", "180", "99", "4.5", "120", "Punjab Kitchen", "4", "1"
+        ));
+        zippyCafeItems.add(new ZippyCafeItem(
+            "5", "Chicken Momos", "food_mixed_vegetables.jpg", "150", "79", "4.1", "85", "Momo Express", "5", "0"
+        ));
+        
+        // Setup adapter
+        ZippyCafeAdapter adapter = new ZippyCafeAdapter(getActivity(), zippyCafeItems, new ZippyCafeAdapter.ZippyCafeClickListener() {
+            @Override
+            public void onZippyCafeItemClick(ZippyCafeItem item, int position) {
+                // Navigate to restaurant when card is clicked
+                if (item.getRestaurantId() != null && !item.getRestaurantId().isEmpty()) {
+                    Intent intent = new Intent(getActivity(), RestaurantsActivity.class);
+                    intent.putExtra("rid", item.getRestaurantId());
+                    intent.putExtra("title", item.getRestaurantName());
+                    startActivity(intent);
+                }
+            }
+
+            @Override
+            public void onZippyCafeAddClick(ZippyCafeItem item, int position) {
+                // Add to cart functionality
+                // TODO: Implement add to cart logic
+                android.widget.Toast.makeText(getActivity(), item.getFoodName() + " added to cart", android.widget.Toast.LENGTH_SHORT).show();
+            }
+        });
+        
+        binding.recyclerZippyCafe.setAdapter(adapter);
+        
+        // Setup See All click
+        if (binding.txtZippySeeAll != null) {
+            binding.txtZippySeeAll.setOnClickListener(v -> {
+                // Navigate to full ZippyCafe list
+                android.widget.Toast.makeText(getActivity(), "See All ZippyCafe items", android.widget.Toast.LENGTH_SHORT).show();
+            });
+        }
+    }
+    
+    /**
+     * Setup More on Foodzippy section click handlers
+     * Navigates to respective bottom navigation tabs
+     */
+    private void setupMoreOnFoodzippySection() {
+        if (binding == null) return;
+        
+        // Flash card - Navigate to Flash tab
+        if (binding.cardFlash != null) {
+            binding.cardFlash.setOnClickListener(v -> {
+                if (getActivity() instanceof HomeActivity) {
+                    HomeActivity homeActivity = (HomeActivity) getActivity();
+                    homeActivity.findViewById(R.id.bottom_navigation);
+                    com.google.android.material.bottomnavigation.BottomNavigationView bottomNav = 
+                        homeActivity.findViewById(R.id.bottom_navigation);
+                    if (bottomNav != null) {
+                        bottomNav.setSelectedItemId(R.id.menu_flash);
+                    }
+                }
+            });
+        }
+        
+        // High Protein card - Navigate to High Protein tab
+        if (binding.cardHighProtein != null) {
+            binding.cardHighProtein.setOnClickListener(v -> {
+                if (getActivity() instanceof HomeActivity) {
+                    HomeActivity homeActivity = (HomeActivity) getActivity();
+                    com.google.android.material.bottomnavigation.BottomNavigationView bottomNav = 
+                        homeActivity.findViewById(R.id.bottom_navigation);
+                    if (bottomNav != null) {
+                        bottomNav.setSelectedItemId(R.id.menu_high_protein);
+                    }
+                }
+            });
+        }
+        
+        // Reorder card - Navigate to Reorder tab
+        if (binding.cardReorder != null) {
+            binding.cardReorder.setOnClickListener(v -> {
+                if (getActivity() instanceof HomeActivity) {
+                    HomeActivity homeActivity = (HomeActivity) getActivity();
+                    com.google.android.material.bottomnavigation.BottomNavigationView bottomNav = 
+                        homeActivity.findViewById(R.id.bottom_navigation);
+                    if (bottomNav != null) {
+                        bottomNav.setSelectedItemId(R.id.menu_reorder);
+                    }
+                }
+            });
         }
     }
 }

@@ -123,7 +123,7 @@
                             android:text="Unlimited free deliveries, extra discounts &amp; more"
                             android:textColor="@color/black"
                             android:textSize="13sp"
-                            android:textStyle="bold" />
+                            android:textStyle="normal" />
                     </LinearLayout>
 
                     <TextView
@@ -184,7 +184,7 @@
                                 android:text="Saved"
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
-                                android:textStyle="bold"
+                                android:textStyle="normal"
                                 android:layout_marginTop="4dp" />
 
                             <TextView
@@ -193,7 +193,7 @@
                                 android:text="Address"
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
-                                android:textStyle="bold" />
+                                android:textStyle="normal" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -231,7 +231,7 @@
                                 android:text="Subscription"
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
-                                android:textStyle="bold"
+                                android:textStyle="normal"
                                 android:layout_marginTop="4dp" />
 
                             <TextView
@@ -240,7 +240,7 @@
                                 android:text="History"
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
-                                android:textStyle="bold" />
+                                android:textStyle="normal" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -278,7 +278,7 @@
                                 android:text="My"
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
-                                android:textStyle="bold"
+                                android:textStyle="normal"
                                 android:layout_marginTop="4dp" />
 
                             <TextView
@@ -287,7 +287,7 @@
                                 android:text="Refunds"
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
-                                android:textStyle="bold" />
+                                android:textStyle="normal" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -324,7 +324,7 @@
                                 android:text="zippy"
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
-                                android:textStyle="bold"
+                                android:textStyle="normal"
                                 android:layout_marginTop="4dp" />
 
                             <TextView
@@ -333,180 +333,29 @@
                                 android:text="Money"
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
-                                android:textStyle="bold" />
+                                android:textStyle="normal" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
             </HorizontalScrollView>
 
-            <!-- Menu Options Grid -->
-            <LinearLayout
+            <!-- Menu Options in Card with RecyclerView -->
+            <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layout_marginBottom="24dp">
+                android:layout_marginBottom="24dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="3dp"
+                app:cardBackgroundColor="@color/white">
 
-                <!-- Food Shop HDFC Bank Credit Card -->
-                <!-- <LinearLayout
-                    android:id="@+id/menu_food_shop_card"
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recycler_profile_menu"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:padding="16dp"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true">
+                    android:nestedScrollingEnabled="false" />
+            </androidx.cardview.widget.CardView>
 
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_credit_card"
-                        android:tint="#E23744" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="16dp"
-                        android:text="Food Shop HDFC Bank Credit Card"
-                        android:textColor="@color/black"
-                        android:textSize="15sp" />
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/arrowright"
-                        android:tint="#666666" />
-                </LinearLayout> -->
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="#EEEEEE"
-                    android:layout_marginStart="56dp" />
-
-                <!-- My Vouchers -->
-                <!-- <LinearLayout
-                    android:id="@+id/menu_vouchers"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:padding="16dp"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_wallet_card"
-                        android:tint="#E23744" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="16dp"
-                        android:text="My Vouchers"
-                        android:textColor="@color/black"
-                        android:textSize="15sp" />
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/arrowright"
-                        android:tint="#666666" />
-                </LinearLayout> -->
-
-                <!-- <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="#EEEEEE"
-                    android:layout_marginStart="56dp" /> -->
-
-                <!-- Account Statement -->
-                <!-- <LinearLayout
-                    android:id="@+id/menu_account_statement"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:padding="16dp"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_date_range"
-                        android:tint="#E23744" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="16dp"
-                        android:text="Account Statement"
-                        android:textColor="@color/black"
-                        android:textSize="15sp" />
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/arrowright"
-                        android:tint="#666666" />
-                </LinearLayout> -->
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="#EEEEEE"
-                    android:layout_marginStart="56dp" />
-
-                <!-- Favourites -->
-                <LinearLayout
-                    android:id="@+id/menu_favourites"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:padding="16dp"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_favorite_border"
-                        android:tint="#E23744" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:layout_marginStart="16dp"
-                        android:text="Favourites"
-                        android:textColor="@color/black"
-                        android:textSize="15sp" />
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:src="@drawable/arrowright"
-                        android:tint="#666666" />
-                </LinearLayout>
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="#EEEEEE"
-                    android:layout_marginStart="56dp" />
-            </LinearLayout>
-
-            <!-- My Orders Section -->
+            <!-- MY ORDERS Section -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

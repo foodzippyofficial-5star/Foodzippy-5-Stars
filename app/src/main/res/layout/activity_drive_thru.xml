@@ -19,7 +19,9 @@
             <FrameLayout
                 android:id="@+id/header_container"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:background="@drawable/rounded_bottom_outline"
+                android:clipToOutline="true">
 
                 <!-- Banner Video (for mp4) -->
                 <VideoView
