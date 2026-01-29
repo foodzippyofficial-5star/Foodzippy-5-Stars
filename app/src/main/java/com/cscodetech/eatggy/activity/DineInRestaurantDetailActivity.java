@@ -25,7 +25,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.cscodetech.eatggy.R;
-import com.cscodetech.eatggy.adapter.DineInOfferAdapter;
 import com.cscodetech.eatggy.adapter.GalleryPhotoAdapter;
 import com.cscodetech.eatggy.adapter.MenuItemAdapter;
 import com.cscodetech.eatggy.adapter.SpecialOfferAdapter;
@@ -33,11 +32,11 @@ import com.cscodetech.eatggy.model.MenuitemDatum;
 import com.cscodetech.eatggy.model.OffersDatum;
 import com.cscodetech.eatggy.model.ProductDatum;
 import com.cscodetech.eatggy.model.RESTData;
-import com.cscodetech.eatggy.model.RestaurantOffer;
 import com.cscodetech.eatggy.model.RestaurentDetailModel;
 import com.cscodetech.eatggy.model.RestuarantDatum;
 import com.cscodetech.eatggy.retrofit.APIClient;
 import com.cscodetech.eatggy.retrofit.UserService;
+import com.cscodetech.eatggy.utiles.GlobalLoader;
 import com.cscodetech.eatggy.utiles.SessionManager;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
@@ -70,7 +69,7 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
     private TextView txtCuisineType, txtAddress, txtOpenStatus;
     private View btnDirection, btnCall, btnScanQr;
     private TextView btnBookTable, btnPayBill;
-    private RecyclerView recyclerOffers;
+    
     
     // New views for API data
     private RecyclerView recyclerMenuImages;
@@ -82,8 +81,7 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
     private TextView txtMenuItemsTitle;
     private TextView txtSpecialOffersTitle;
     
-    private DineInOfferAdapter offerAdapter;
-    private List<RestaurantOffer> offerList;
+    
     
     // New adapters
     private GalleryPhotoAdapter menuImagesAdapter;
@@ -103,6 +101,7 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
     private String restaurantName = "Restaurant";
     private String restaurantId = "";
     private String restaurantMobile = "";
+    private int isFavorite = 0;
     
     private SessionManager sessionManager;
 
@@ -188,8 +187,6 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
         btnBookTable = findViewById(R.id.btn_book_table);
         btnPayBill = findViewById(R.id.btn_pay_bill);
         
-        recyclerOffers = findViewById(R.id.recycler_offers);
-        
         // New views
         recyclerMenuImages = findViewById(R.id.recycler_menu_images);
         recyclerGalleryPhotos = findViewById(R.id.recycler_gallery_photos);
@@ -254,6 +251,9 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
             return;
         }
         
+        // Show loader
+        GlobalLoader.showLoader(this);
+        
         try {
             JSONObject jsonObject = new JSONObject();
             
@@ -293,6 +293,9 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
             userService.getRestorent(requestBody).enqueue(new Callback<JsonObject>() {
                 @Override
                 public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    // Hide loader
+                    GlobalLoader.hideLoader();
+                    
                     Log.d(TAG, "API Response: " + (response.body() != null ? response.body().toString() : "null"));
                     
                     if (response.isSuccessful() && response.body() != null) {
@@ -320,6 +323,9 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
 
                 @Override
                 public void onFailure(Call<JsonObject> call, Throwable t) {
+                    // Hide loader
+                    GlobalLoader.hideLoader();
+                    
                     Log.e(TAG, "API failed: " + t.getMessage());
                     loadDefaultData();
                 }
@@ -374,6 +380,11 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
             
             // Store mobile number
             restaurantMobile = restaurant.getRESTMobile();
+            
+            // Update favorite status
+            Long favStatus = restaurant.getIsFavourite();
+            isFavorite = (favStatus != null) ? favStatus.intValue() : 0;
+            updateFavoriteIcon();
         }
         
         // Populate Menu Images
@@ -481,7 +492,7 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
         txtAddress.setText("North Indian, Bakery | ₹700 for two");
         txtOpenStatus.setText("Open till 10:30 PM");
         
-        setupOffers();
+        // offers removed from layout
     }
     
     private void updateMapLocation() {
@@ -540,9 +551,7 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
             startActivity(Intent.createChooser(shareIntent, "Share via"));
         });
         
-        imgFavorite.setOnClickListener(v -> {
-            Toast.makeText(this, "Added to favorites", Toast.LENGTH_SHORT).show();
-        });
+        imgFavorite.setOnClickListener(v -> toggleFavorite());
         
         imgBookmark.setOnClickListener(v -> {
             Toast.makeText(this, "Bookmarked", Toast.LENGTH_SHORT).show();
@@ -586,33 +595,7 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
         });
     }
 
-    private void setupOffers() {
-        offerList = new ArrayList<>();
-        
-        RestaurantOffer offer1 = new RestaurantOffer(
-            "1",
-            "Flat 15% Off - Free Lime Soda",
-            "valid for 3 months all just ₹1",
-            "",
-            "",
-            false
-        );
-        offerList.add(offer1);
-        
-        RestaurantOffer offer2 = new RestaurantOffer(
-            "2",
-            "10% off upto ₹250",
-            "with WELCOME | Above ₹500",
-            "10% off upto ₹250",
-            "with WELCOME | Above ₹500",
-            true
-        );
-        offerList.add(offer2);
-        
-        offerAdapter = new DineInOfferAdapter(this, offerList);
-        recyclerOffers.setLayoutManager(new LinearLayoutManager(this));
-        recyclerOffers.setAdapter(offerAdapter);
-    }
+    
 
     private void openQRScanner() {
         ScanOptions options = new ScanOptions();
@@ -730,5 +713,97 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
                 .into(imageView);
         
         counter.setText((position + 1) + " / " + images.size());
+    }
+    
+    /**
+     * Toggle favorite status for this restaurant
+     */
+    private void toggleFavorite() {
+        if (restaurantId == null || restaurantId.isEmpty()) {
+            Toast.makeText(this, "Restaurant ID not available", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        try {
+            String uid = "0";
+            if (sessionManager.getUserDetails(SessionManager.user) != null) {
+                uid = sessionManager.getUserDetails(SessionManager.user).getId();
+            }
+            
+            if (uid.equals("0")) {
+                Toast.makeText(this, "Please login to add favorites", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("uid", uid);
+            jsonObject.put("rid", restaurantId);
+            
+            RequestBody bodyRequest = RequestBody.create(
+                    MediaType.parse("application/json"),
+                    jsonObject.toString()
+            );
+            
+            Call<JsonObject> call = APIClient.getInterface().getRestorentFavrit(bodyRequest);
+            call.enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        try {
+                            Gson gson = new Gson();
+                            JsonObject result = response.body();
+                            
+                            String resultStatus = result.has("Result") ? result.get("Result").getAsString() : "false";
+                            String message = result.has("ResponseMsg") ? result.get("ResponseMsg").getAsString() : "";
+                            
+                            if ("true".equalsIgnoreCase(resultStatus)) {
+                                // Toggle the favorite status
+                                isFavorite = (isFavorite == 1) ? 0 : 1;
+                                updateFavoriteIcon();
+                                
+                                String toastMsg = (isFavorite == 1) ? 
+                                        "Added to favorites" : "Removed from favorites";
+                                Toast.makeText(DineInRestaurantDetailActivity.this, 
+                                        toastMsg, Toast.LENGTH_SHORT).show();
+                            } else {
+                                Toast.makeText(DineInRestaurantDetailActivity.this, 
+                                        message.isEmpty() ? "Failed to update favorite" : message, 
+                                        Toast.LENGTH_SHORT).show();
+                            }
+                        } catch (Exception e) {
+                            Log.e(TAG, "Error parsing favorite response: " + e.getMessage());
+                            Toast.makeText(DineInRestaurantDetailActivity.this, 
+                                    "Error updating favorite", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                }
+                
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                    Log.e(TAG, "Favorite API failed: " + t.getMessage());
+                    Toast.makeText(DineInRestaurantDetailActivity.this, 
+                            "Network error", Toast.LENGTH_SHORT).show();
+                }
+            });
+            
+        } catch (Exception e) {
+            Log.e(TAG, "Error toggling favorite: " + e.getMessage());
+            Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+    
+    /**
+     * Update favorite icon based on current status
+     */
+    private void updateFavoriteIcon() {
+        if (imgFavorite != null) {
+            if (isFavorite == 1) {
+                imgFavorite.setImageResource(R.drawable.ic_favorite);
+                imgFavorite.setColorFilter(android.graphics.Color.parseColor("#E23744"));
+            } else {
+                imgFavorite.setImageResource(R.drawable.ic_favorite_border);
+                imgFavorite.setColorFilter(android.graphics.Color.parseColor("#888888"));
+            }
+        }
     }
 }

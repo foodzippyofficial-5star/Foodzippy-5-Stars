@@ -89,6 +89,15 @@
             android:name=".activity.ProfileActivity"
             android:exported="true" />
         <activity
+            android:name=".activity.CorporateRewardsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.StudentRewardsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.SbiCreditCardActivity"
+            android:exported="false" />
+        <activity
             android:name=".activity.ComingSoonActivity"
             android:exported="false" />
         <activity            android:name=".activity.DriveThruMenuActivity"

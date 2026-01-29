@@ -372,16 +372,8 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
         if (titleLower.contains("cash") || titleLower.contains("cod") || 
             titleLower.contains("upi on delivery") || titleLower.contains("delivery")) {
             
-            // For COD/UPI on Delivery, create order with null transaction ID
-            if ("subscription".equals(type)) {
-                createSubscriptionOrder(null);
-            } else {
-                Toast.makeText(requireContext(), "Order placed successfully!", Toast.LENGTH_SHORT).show();
-                dismiss();
-                if (getActivity() != null) {
-                    getActivity().finish();
-                }
-            }
+            // Show confirmation dialog before placing COD order
+            showCODConfirmationDialog();
             
         } else if (titleLower.contains("razorpay")) {
             // Open Razorpay payment
@@ -562,5 +554,31 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
             Log.e(TAG, "Error creating order: " + e.getMessage());
             Toast.makeText(requireContext(), "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void showCODConfirmationDialog() {
+        androidx.appcompat.app.AlertDialog.Builder builder = new androidx.appcompat.app.AlertDialog.Builder(requireContext());
+        builder.setTitle("Confirm Order");
+        builder.setMessage("Are you sure you want to place this order with " + selectedPaymentTitle + "?");
+        
+        builder.setPositiveButton("Place Order", (dialog, which) -> {
+            // Proceed with order placement
+            if ("subscription".equals(type)) {
+                createSubscriptionOrder(null);
+            } else {
+                Toast.makeText(requireContext(), "Order placed successfully!", Toast.LENGTH_SHORT).show();
+                dismiss();
+                if (getActivity() != null) {
+                    getActivity().finish();
+                }
+            }
+        });
+        
+        builder.setNegativeButton("Cancel", (dialog, which) -> {
+            dialog.dismiss();
+        });
+        
+        builder.setCancelable(true);
+        builder.show();
     }
 }

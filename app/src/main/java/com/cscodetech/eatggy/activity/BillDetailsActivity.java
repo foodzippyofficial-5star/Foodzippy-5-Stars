@@ -2,10 +2,12 @@ package com.cscodetech.eatggy.activity;
 
 import android.app.Dialog;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
+import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -13,6 +15,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
+import androidx.core.content.ContextCompat;
 
 import com.cscodetech.eatggy.R;
 import com.cscodetech.eatggy.model.User;
@@ -36,7 +39,6 @@ public class BillDetailsActivity extends AppCompatActivity {
     private TextView txtRestaurantName, txtLocation;
     private TextView txtRestaurantDetailName, txtRestaurantTiming;
     private TextView txtCoverCharge, txtPlanAmount, txtTotalAmount;
-    private TextView txtToday, txtLunch, txtForOne;
     private TextView btnProceedToPay;
     private ImageView imgBack;
 
@@ -57,6 +59,26 @@ public class BillDetailsActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        
+        // Make status bar transparent and extend layout to status bar
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            Window window = getWindow();
+            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+            window.setStatusBarColor(ContextCompat.getColor(this, android.R.color.transparent));
+            
+            // Make content appear behind status bar
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                window.getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                );
+            } else {
+                window.getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                );
+            }
+        }
+        
         setContentView(R.layout.activity_bill_details);
 
         sessionManager = new SessionManager(this);
@@ -76,10 +98,6 @@ public class BillDetailsActivity extends AppCompatActivity {
         txtCoverCharge = findViewById(R.id.txt_cover_charge);
         txtPlanAmount = findViewById(R.id.txt_plan_amount);
         txtTotalAmount = findViewById(R.id.txt_total_amount);
-        
-        txtToday = findViewById(R.id.txt_today);
-        txtLunch = findViewById(R.id.txt_lunch);
-        txtForOne = findViewById(R.id.txt_for_one);
         
         btnProceedToPay = findViewById(R.id.btn_proceed_to_pay);
     }
@@ -123,42 +141,15 @@ public class BillDetailsActivity extends AppCompatActivity {
         } else {
             txtRestaurantTiming.setText("Select date and time");
         }
-
-        // Update guest count in tab
-        txtForOne.setText("for " + numberOfGuests);
-        
-        // Update meal type tab
-        if (mealType != null && !mealType.isEmpty()) {
-            txtLunch.setText(mealType);
-        }
     }
 
     private void setupClickListeners() {
         imgBack.setOnClickListener(v -> finish());
 
-        // Tab selection listeners
-        txtToday.setOnClickListener(v -> selectTab(txtToday));
-        txtLunch.setOnClickListener(v -> selectTab(txtLunch));
-        txtForOne.setOnClickListener(v -> selectTab(txtForOne));
-
         btnProceedToPay.setOnClickListener(v -> {
             // Show dialog to get special request, then book table
             showSpecialRequestDialog();
         });
-    }
-
-    private void selectTab(TextView selectedTab) {
-        // Reset all tabs
-        txtToday.setBackgroundColor(0x00000000); // Transparent
-        txtToday.setTextColor(0xFF666666);
-        txtLunch.setBackgroundColor(0x00000000);
-        txtLunch.setTextColor(0xFF666666);
-        txtForOne.setBackgroundColor(0x00000000);
-        txtForOne.setTextColor(0xFF666666);
-
-        // Highlight selected tab
-        selectedTab.setBackgroundColor(0xFFE23744); // Red color
-        selectedTab.setTextColor(0xFFFFFFFF); // White color
     }
 
     private void calculateBill() {

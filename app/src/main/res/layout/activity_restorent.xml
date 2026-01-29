@@ -194,13 +194,6 @@
                                 android:text="Location"
                                 android:textColor="#666666"
                                 android:textSize="13sp" />
-
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:rotation="270"
-                                android:src="@drawable/arrowright"
-                                android:tint="#666666" />
                         </LinearLayout>
 
                         <!-- Divider -->

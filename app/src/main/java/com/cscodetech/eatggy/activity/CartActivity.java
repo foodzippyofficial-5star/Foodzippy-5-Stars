@@ -226,7 +226,6 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         // Tab click listeners
         binding.tabDeliveryType.setOnClickListener(v -> selectTab("delivery"));
         binding.tabTip.setOnClickListener(v -> selectTab("tip"));
-        binding.tabInstructions.setOnClickListener(v -> selectTab("instructions"));
         
         // Add Tip button in Tip tab
         binding.btnAddTipTab.setOnClickListener(v -> showTipSelectionDialog());
@@ -270,13 +269,10 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         binding.tabDeliveryType.setTypeface(null, android.graphics.Typeface.NORMAL);
         binding.tabTip.setTextColor(getResources().getColor(R.color.gray));
         binding.tabTip.setTypeface(null, android.graphics.Typeface.NORMAL);
-        binding.tabInstructions.setTextColor(getResources().getColor(R.color.gray));
-        binding.tabInstructions.setTypeface(null, android.graphics.Typeface.NORMAL);
         
         // Hide all content areas
         binding.contentDeliveryType.setVisibility(View.GONE);
         binding.contentTip.setVisibility(View.GONE);
-        binding.contentInstructions.setVisibility(View.GONE);
         
         // Show selected tab and content
         switch (tabName) {
@@ -291,11 +287,6 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 binding.contentTip.setVisibility(View.VISIBLE);
                 // Open tip dialog automatically when tip tab is selected
                 showTipSelectionDialog();
-                break;
-            case "instructions":
-                binding.tabInstructions.setTextColor(getResources().getColor(R.color.black));
-                binding.tabInstructions.setTypeface(null, android.graphics.Typeface.BOLD);
-                binding.contentInstructions.setVisibility(View.VISIBLE);
                 break;
         }
     }
@@ -486,6 +477,9 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
             newAddress = 1;
             mBottomSheetDialog.cancel();
             startActivity(new Intent(this, MapActivity.class));
+        });
+        sheetBinding.imgClose.setOnClickListener(v -> {
+            mBottomSheetDialog.dismiss();
         });
         mBottomSheetDialog.setContentView(sheetBinding.getRoot());
         mBottomSheetDialog.setCancelable(false);

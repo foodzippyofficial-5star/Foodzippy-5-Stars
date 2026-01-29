@@ -76,14 +76,6 @@ public class OrderHistoryAdapter extends RecyclerView.Adapter<OrderHistoryAdapte
         // Order date with bill total
         holder.txtOrderDate.setText("Ordered: " + order.getOrderCompleteDate() + "  •  Bill Total: ₹" + order.getOrderTotal());
         
-        // Reorder button click
-        holder.txtReorder.setText("Cancel");
-        holder.btnReorder.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onReorderClick(order);
-            }
-        });
-        
         // Card click
         holder.cardOrder.setOnClickListener(v -> {
             if (listener != null) {
@@ -102,8 +94,7 @@ public class OrderHistoryAdapter extends RecyclerView.Adapter<OrderHistoryAdapte
     public static class OrderViewHolder extends RecyclerView.ViewHolder {
         CardView cardOrder;
         ImageView imgRest;
-        TextView txtRestName, txtRestLocation, txtStatus, txtOrderItems, txtReorder, txtOrderDate;
-        View btnReorder;
+        TextView txtRestName, txtRestLocation, txtStatus, txtOrderItems, txtOrderDate;
 
         public OrderViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -113,8 +104,6 @@ public class OrderHistoryAdapter extends RecyclerView.Adapter<OrderHistoryAdapte
             txtRestLocation = itemView.findViewById(R.id.txt_rest_location);
             txtStatus = itemView.findViewById(R.id.txt_status);
             txtOrderItems = itemView.findViewById(R.id.txt_order_items);
-            txtReorder = itemView.findViewById(R.id.txt_reorder);
-            btnReorder = itemView.findViewById(R.id.btn_reorder);
             txtOrderDate = itemView.findViewById(R.id.txt_order_date);
         }
     }

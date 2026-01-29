@@ -99,11 +99,9 @@ public class FavouritesActivity extends BaseActivity implements GetResult.MyList
             JSONObject jsonObject = new JSONObject();
             jsonObject.put("uid", user.getId());
             
-            // Add latitude and longitude from address
-            String latitude = (myAddress != null && myAddress.getLatMap() != null) ? myAddress.getLatMap() : "0";
-            String longitude = (myAddress != null && myAddress.getLongMap() != null) ? myAddress.getLongMap() : "0";
-            jsonObject.put("lats", latitude);
-            jsonObject.put("longs", longitude);
+            // Static latitude and longitude
+            jsonObject.put("lats", "26.9124");
+            jsonObject.put("longs", "75.7873");
             
             Log.d(TAG, "Favourites API Request: " + jsonObject.toString());
             
@@ -132,37 +130,73 @@ public class FavouritesActivity extends BaseActivity implements GetResult.MyList
                 binding.shimmerFavouritesContainer.setVisibility(View.GONE);
             }
             if (callNo.equalsIgnoreCase("1")) {
-                Log.d(TAG, "Favourites API Response: " + result.toString());
+                Log.d(TAG, "========== FAVOURITES API RESPONSE START ==========");
+                Log.d(TAG, "Raw Response: " + result.toString());
                 
                 Gson gson = new Gson();
                 FavouriteResponse favouriteResponse = gson.fromJson(result.toString(), FavouriteResponse.class);
+                
+                Log.d(TAG, "Parsed Response - Result: " + (favouriteResponse != null ? favouriteResponse.getResult() : "null"));
+                Log.d(TAG, "Parsed Response - Message: " + (favouriteResponse != null ? favouriteResponse.getResponseMsg() : "null"));
                 
                 if (favouriteResponse != null && favouriteResponse.getResult() != null 
                         && favouriteResponse.getResult().equalsIgnoreCase("true")) {
                     
                     List<RestuarantDataItem> restaurants = favouriteResponse.getRestuarantData();
                     
+                    Log.d(TAG, "Restaurants list is null? " + (restaurants == null));
+                    Log.d(TAG, "Restaurants count: " + (restaurants != null ? restaurants.size() : 0));
+                    
                     if (restaurants != null && !restaurants.isEmpty()) {
-                        Log.d(TAG, "Favourites found: " + restaurants.size());
+                        Log.d(TAG, "Processing " + restaurants.size() + " favourite restaurants");
+                        
+                        // Log each restaurant details with ALL fields
+                        for (int i = 0; i < restaurants.size(); i++) {
+                            RestuarantDataItem rest = restaurants.get(i);
+                            Log.d(TAG, "========================================");
+                            Log.d(TAG, "Restaurant [" + i + "]:");
+                            Log.d(TAG, "  rest_id: " + rest.getRestId());
+                            Log.d(TAG, "  rest_title: " + rest.getRestTitle());
+                            Log.d(TAG, "  rest_img: " + rest.getRestImg());
+                            Log.d(TAG, "  rest_rating: " + rest.getRestRating());
+                            Log.d(TAG, "  rest_deliverytime: " + rest.getRestDeliverytime());
+                            Log.d(TAG, "  rest_costfortwo: " + rest.getRestCostfortwo());
+                            Log.d(TAG, "  rest_full_address: " + rest.getRestFullAddress());
+                            Log.d(TAG, "  IS_FAVOURITE: " + rest.getIsfavourite());
+                            Log.d(TAG, "========================================");
+                        }
+                        
+                        Log.d(TAG, "Current favouritesList size before clear: " + favouritesList.size());
                         favouritesList.clear();
+                        Log.d(TAG, "favouritesList cleared, size: " + favouritesList.size());
                         favouritesList.addAll(restaurants);
+                        Log.d(TAG, "Added restaurants to list, new size: " + favouritesList.size());
+                        
+                        Log.d(TAG, "Calling notifyDataSetChanged on adapter");
                         restaurantsAdp.notifyDataSetChanged();
                         
                         // Show RecyclerView, hide empty state
                         binding.recyclerFavourites.setVisibility(View.VISIBLE);
                         binding.lvlNotfound.setVisibility(View.GONE);
+                        
+                        Log.d(TAG, "RecyclerView visibility set to VISIBLE");
+                        Log.d(TAG, "========== FAVOURITES DISPLAY SUCCESS ==========");
                     } else {
-                        Log.d(TAG, "No favourites found");
+                        Log.d(TAG, "No favourites found - restaurants list is null or empty");
                         showEmptyState();
+                        Log.d(TAG, "========== FAVOURITES EMPTY ==========");
                     }
                 } else {
                     String errorMsg = favouriteResponse != null ? favouriteResponse.getResponseMsg() : "Unknown error";
-                    Log.e(TAG, "API returned error: " + errorMsg);
+                    Log.e(TAG, "API returned error or false result: " + errorMsg);
                     showEmptyState();
+                    Log.d(TAG, "========== FAVOURITES API ERROR ==========");
                 }
             }
         } catch (Exception e) {
+            Log.e(TAG, "========== FAVOURITES PARSING ERROR ==========");
             Log.e(TAG, "Error parsing favourites response: " + e.getMessage(), e);
+            e.printStackTrace();
             showEmptyState();
         }
     }

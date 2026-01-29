@@ -76,6 +76,13 @@ public class RestaurantsAdp extends RecyclerView.Adapter<RestaurantsAdp.MyViewHo
     @Override
     public void onBindViewHolder(final MyViewHolder holder, int position) {
         RestuarantDataItem item = categoryList.get(position);
+        
+        // Add logging for debugging
+        android.util.Log.d("RestaurantsAdp", "Binding item at position " + position + 
+                " - ID: " + item.getRestId() + 
+                ", Name: " + item.getRestTitle() + 
+                ", IsFavorite: " + item.getIsfavourite());
+        
         holder.binding.txtTitle.setText(item.getRestTitle());
         holder.binding.txtStar.setText(item.getRestRating());
         holder.binding.txtSdesc.setText(item.getRestSdesc());
@@ -122,8 +129,18 @@ public class RestaurantsAdp extends RecyclerView.Adapter<RestaurantsAdp.MyViewHo
     private void updateFavoriteIcon(ImageView imgFavorite, int isFavourite) {
         if (isFavourite == 1) {
             imgFavorite.setImageResource(R.drawable.ic_favorite);
+            try {
+                imgFavorite.setColorFilter(android.graphics.Color.parseColor("#E23744"));
+            } catch (Exception e) {
+                imgFavorite.setColorFilter(android.graphics.Color.RED);
+            }
         } else {
             imgFavorite.setImageResource(R.drawable.ic_favorite_border);
+            try {
+                imgFavorite.setColorFilter(android.graphics.Color.parseColor("#888888"));
+            } catch (Exception e) {
+                imgFavorite.setColorFilter(android.graphics.Color.DKGRAY);
+            }
         }
     }
 
@@ -189,6 +206,8 @@ public class RestaurantsAdp extends RecyclerView.Adapter<RestaurantsAdp.MyViewHo
 
     @Override
     public int getItemCount() {
-        return categoryList != null ? categoryList.size() : 0;
+        int count = categoryList != null ? categoryList.size() : 0;
+        android.util.Log.d("RestaurantsAdp", "getItemCount() returning: " + count);
+        return count;
     }
 }

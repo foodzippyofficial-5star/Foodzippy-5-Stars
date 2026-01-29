@@ -212,6 +212,15 @@ public class GuestHomeFragment extends Fragment {
             });
         }
         
+        // Setup location click listener
+        View layoutLocation = view.findViewById(R.id.layout_location);
+        if (layoutLocation != null) {
+            layoutLocation.setOnClickListener(v -> {
+                // Navigate to location selection screen
+                startActivity(new Intent(getActivity(), MapActivity.class));
+            });
+        }
+        
         return view;
     }
        private int dpToPx(int dp) {

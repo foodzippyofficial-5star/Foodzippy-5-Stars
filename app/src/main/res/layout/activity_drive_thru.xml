@@ -108,6 +108,7 @@
 
             <!-- Search Bar -->
             <LinearLayout
+                android:id="@+id/search_bar_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_margin="16dp"
@@ -122,20 +123,29 @@
                     android:src="@drawable/ic_search"
                     android:tint="@color/gray" />
 
-                <TextView
+                <EditText
+                    android:id="@+id/edit_search"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:text="Search for restaurants or cuisines"
-                    android:textColor="@color/gray"
-                    android:textSize="14sp" />
+                    android:background="@android:color/transparent"
+                    android:hint="Search for restaurants or cuisines"
+                    android:textColor="@color/black"
+                    android:textColorHint="@color/gray"
+                    android:textSize="14sp"
+                    android:inputType="text"
+                    android:maxLines="1" />
 
                 <ImageView
+                    android:id="@+id/img_clear_search"
                     android:layout_width="20dp"
                     android:layout_height="20dp"
-                    android:src="@drawable/ic_mic"
-                    android:tint="#E23744" />
+                    android:src="@android:drawable/ic_menu_close_clear_cancel"
+                    android:tint="@color/gray"
+                    android:visibility="gone"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:padding="2dp" />
             </LinearLayout>
 
             <!-- Filter Chips -->

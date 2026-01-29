@@ -68,191 +68,208 @@
             android:contentDescription="Favourite Foods" />
     </RelativeLayout>
 
-    <!-- Filter and Sort Section -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="16dp"
-        android:gravity="start">
-
-        <TextView
-            android:id="@+id/btn_filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Filter"
-            android:textColor="@color/black"
-            android:textSize="14sp"
-            android:padding="8dp"
-            android:background="?android:attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true" />
-
-        <TextView
-            android:id="@+id/btn_sort"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:text="Sort By ▼"
-            android:textColor="@color/black"
-            android:textSize="14sp"
-            android:padding="8dp"
-            android:background="?android:attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true" />
-    </LinearLayout>
-
-    <!-- Shimmer placeholder shown while loading favourites -->
-    <com.facebook.shimmer.ShimmerFrameLayout
-        android:id="@+id/shimmer_favourites_container"
+    <!-- Scrollable Content Area -->
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:visibility="gone">
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-            <!-- Placeholder item 1 -->
+            <!-- Filter and Sort Section -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="80dp"
+                android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:padding="8dp"
-                android:layout_marginBottom="12dp"
-                android:background="#f6f6f6">
+                android:padding="16dp"
+                android:gravity="start">
 
-                <View
-                    android:layout_width="80dp"
-                    android:layout_height="64dp"
-                    android:background="#E0E0E0" />
+                <TextView
+                    android:id="@+id/btn_filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Filter"
+                    android:textColor="@color/black"
+                    android:textSize="14sp"
+                    android:padding="8dp"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true" />
 
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:layout_marginStart="12dp">
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="18dp"
-                        android:background="#E0E0E0" />
-
-                    <View
-                        android:layout_width="150dp"
-                        android:layout_height="14dp"
-                        android:layout_marginTop="8dp"
-                        android:background="#E0E0E0" />
-                </LinearLayout>
+                <TextView
+                    android:id="@+id/btn_sort"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:text="Sort By ▼"
+                    android:textColor="@color/black"
+                    android:textSize="14sp"
+                    android:padding="8dp"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true" />
             </LinearLayout>
 
-            <!-- Placeholder item 2 -->
-            <LinearLayout
+            <!-- Shimmer placeholder shown while loading favourites -->
+            <com.facebook.shimmer.ShimmerFrameLayout
+                android:id="@+id/shimmer_favourites_container"
                 android:layout_width="match_parent"
-                android:layout_height="80dp"
-                android:orientation="horizontal"
-                android:padding="8dp"
-                android:layout_marginBottom="12dp"
-                android:background="#f6f6f6">
-
-                <View
-                    android:layout_width="80dp"
-                    android:layout_height="64dp"
-                    android:background="#E0E0E0" />
+                android:layout_height="wrap_content"
+                android:visibility="gone">
 
                 <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:layout_marginStart="12dp">
+                    android:padding="16dp">
 
-                    <View
+                    <!-- Placeholder item 1 -->
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="18dp"
-                        android:background="#E0E0E0" />
+                        android:layout_height="80dp"
+                        android:orientation="horizontal"
+                        android:padding="8dp"
+                        android:layout_marginBottom="12dp"
+                        android:background="#f6f6f6">
 
-                    <View
-                        android:layout_width="120dp"
-                        android:layout_height="14dp"
-                        android:layout_marginTop="8dp"
-                        android:background="#E0E0E0" />
+                        <View
+                            android:layout_width="80dp"
+                            android:layout_height="64dp"
+                            android:background="#E0E0E0" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:layout_marginStart="12dp">
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="18dp"
+                                android:background="#E0E0E0" />
+
+                            <View
+                                android:layout_width="150dp"
+                                android:layout_height="14dp"
+                                android:layout_marginTop="8dp"
+                                android:background="#E0E0E0" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Placeholder item 2 -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="80dp"
+                        android:orientation="horizontal"
+                        android:padding="8dp"
+                        android:layout_marginBottom="12dp"
+                        android:background="#f6f6f6">
+
+                        <View
+                            android:layout_width="80dp"
+                            android:layout_height="64dp"
+                            android:background="#E0E0E0" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:layout_marginStart="12dp">
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="18dp"
+                                android:background="#E0E0E0" />
+
+                            <View
+                                android:layout_width="120dp"
+                                android:layout_height="14dp"
+                                android:layout_marginTop="8dp"
+                                android:background="#E0E0E0" />
+                        </LinearLayout>
+                    </LinearLayout>
+
                 </LinearLayout>
+            </com.facebook.shimmer.ShimmerFrameLayout>
+
+            <!-- Favourites List -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_favourites"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="16dp"
+                android:paddingBottom="16dp"
+                android:clipToPadding="false"
+                android:nestedScrollingEnabled="false" />
+
+            <!-- Empty State -->
+            <LinearLayout
+                android:id="@+id/lvl_notfound"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="32dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="120dp"
+                    android:layout_height="120dp"
+                    android:src="@drawable/ic_favorite_border"
+                    android:tint="#CCCCCC"
+                    android:alpha="0.5" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="No favourites yet!"
+                    android:textColor="#888888"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:layout_marginTop="16dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Start adding your favorite restaurants"
+                    android:textColor="#AAAAAA"
+                    android:textSize="14sp"
+                    android:layout_marginTop="8dp" />
+            </LinearLayout>
+
+            <!-- Good food Good mood text -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:gravity="center">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Good food."
+                    android:textColor="#E91E63"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Good mood."
+                    android:textColor="#FFC107"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
         </LinearLayout>
-    </com.facebook.shimmer.ShimmerFrameLayout>
-
-    <!-- Favourites List -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recycler_favourites"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:padding="16dp"
-        android:clipToPadding="false" />
-
-    <!-- Empty State -->
-    <LinearLayout
-        android:id="@+id/lvl_notfound"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:visibility="gone">
-
-        <ImageView
-            android:layout_width="120dp"
-            android:layout_height="120dp"
-            android:src="@drawable/ic_favorite_border"
-            android:tint="#CCCCCC"
-            android:alpha="0.5" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="No favourites yet!"
-            android:textColor="#888888"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:layout_marginTop="16dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Start adding your favorite restaurants"
-            android:textColor="#AAAAAA"
-            android:textSize="14sp"
-            android:layout_marginTop="8dp" />
-    </LinearLayout>
-
-    <!-- Good food Good mood text -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp"
-        android:gravity="center">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Good food."
-            android:textColor="#E91E63"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Good mood."
-            android:textColor="#FFC107"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>

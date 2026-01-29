@@ -123,7 +123,8 @@
                             android:text="Unlimited free deliveries, extra discounts &amp; more"
                             android:textColor="@color/black"
                             android:textSize="13sp"
-                            android:textStyle="normal" />
+                            android:textStyle="normal"
+                            android:fontFamily="@font/gilroyregular" />
                     </LinearLayout>
 
                     <TextView
@@ -185,6 +186,7 @@
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
                                 android:textStyle="normal"
+                                android:fontFamily="@font/gilroyregular"
                                 android:layout_marginTop="4dp" />
 
                             <TextView
@@ -193,7 +195,8 @@
                                 android:text="Address"
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
-                                android:textStyle="normal" />
+                                android:textStyle="normal"
+                                android:fontFamily="@font/gilroyregular" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -232,6 +235,7 @@
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
                                 android:textStyle="normal"
+                                android:fontFamily="@font/gilroyregular"
                                 android:layout_marginTop="4dp" />
 
                             <TextView
@@ -240,7 +244,8 @@
                                 android:text="History"
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
-                                android:textStyle="normal" />
+                                android:textStyle="normal"
+                                android:fontFamily="@font/gilroyregular" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -279,6 +284,7 @@
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
                                 android:textStyle="normal"
+                                android:fontFamily="@font/gilroyregular"
                                 android:layout_marginTop="4dp" />
 
                             <TextView
@@ -287,7 +293,8 @@
                                 android:text="Refunds"
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
-                                android:textStyle="normal" />
+                                android:textStyle="normal"
+                                android:fontFamily="@font/gilroyregular" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -325,6 +332,7 @@
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
                                 android:textStyle="normal"
+                                android:fontFamily="@font/gilroyregular"
                                 android:layout_marginTop="4dp" />
 
                             <TextView
@@ -333,7 +341,8 @@
                                 android:text="Money"
                                 android:textColor="@color/black"
                                 android:textSize="11sp"
-                                android:textStyle="normal" />
+                                android:textStyle="normal"
+                                android:fontFamily="@font/gilroyregular" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>

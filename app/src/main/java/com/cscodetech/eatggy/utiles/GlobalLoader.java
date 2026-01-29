@@ -68,12 +68,12 @@ public class GlobalLoader {
             loaderDialog.setCancelable(false);
             loaderDialog.setCanceledOnTouchOutside(false);
 
-            // Set transparent background
+            // Set full white background covering entire screen
             if (loaderDialog.getWindow() != null) {
-                loaderDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                loaderDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.WHITE));
                 loaderDialog.getWindow().setLayout(
-                        WindowManager.LayoutParams.WRAP_CONTENT,
-                        WindowManager.LayoutParams.WRAP_CONTENT
+                        WindowManager.LayoutParams.MATCH_PARENT,
+                        WindowManager.LayoutParams.MATCH_PARENT
                 );
             }
 

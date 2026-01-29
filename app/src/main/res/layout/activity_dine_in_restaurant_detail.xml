@@ -271,27 +271,7 @@
             </LinearLayout>
         </FrameLayout>
 
-        <!-- Offers for you Section -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Offers for you"
-            android:textColor="@android:color/black"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="12dp" />
-
-        <!-- Offers RecyclerView -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recycler_offers"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:clipToPadding="false"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="16dp" />
+        <!-- Offers section removed -->
 
         <!-- Menu Section -->
         <LinearLayout
@@ -521,23 +501,7 @@
             android:nestedScrollingEnabled="false"
             android:visibility="gone" />
 
-        <!-- DineCash Banner -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="#D4F4E8"
-            android:padding="16dp"
-            android:gravity="center"
-            android:layout_marginBottom="16dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Earn 10% DineCash on bill payment"
-                android:textColor="#1B5E20"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+        <!-- DineCash Banner removed -->
 
         <!-- Bottom Buttons -->
         <LinearLayout

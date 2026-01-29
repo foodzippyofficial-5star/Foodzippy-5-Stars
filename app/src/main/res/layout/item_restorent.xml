@@ -37,7 +37,6 @@
                 android:layout_margin="8dp"
                 android:src="@drawable/ic_favorite_border"
                 android:background="@drawable/bg_fav_selector"
-                android:tint="@color/fav_icon_tint"
                 android:padding="6dp"
                 android:clickable="true"
                 android:focusable="true" />

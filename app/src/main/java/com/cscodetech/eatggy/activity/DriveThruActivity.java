@@ -3,6 +3,8 @@ package com.cscodetech.eatggy.activity;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
@@ -47,6 +49,8 @@ public class DriveThruActivity extends AppCompatActivity {
     private SessionManager sessionManager;
     private ServiceRestaurantAdapter restaurantAdapter;
     private List<RestuarantDataItem> restaurantList = new ArrayList<>();
+    private List<RestuarantDataItem> fullRestaurantList = new ArrayList<>();
+    private String searchQuery = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,6 +77,34 @@ public class DriveThruActivity extends AppCompatActivity {
         // Setup back button
         binding.imgBack.setOnClickListener(v -> finish());
         binding.imgBackOverlay.setOnClickListener(v -> finish());
+        
+        // Setup search functionality
+        binding.editSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                searchQuery = s.toString().toLowerCase().trim();
+                filterRestaurants();
+                
+                // Show/hide clear button
+                if (searchQuery.isEmpty()) {
+                    binding.imgClearSearch.setVisibility(View.GONE);
+                } else {
+                    binding.imgClearSearch.setVisibility(View.VISIBLE);
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+        
+        // Setup clear search button
+        binding.imgClearSearch.setOnClickListener(v -> {
+            binding.editSearch.setText("");
+            binding.imgClearSearch.setVisibility(View.GONE);
+        });
     }
     
     private void setupRecyclerView() {
@@ -150,8 +182,11 @@ public class DriveThruActivity extends AppCompatActivity {
                                 if (home.getResultData() != null && 
                                     home.getResultData().getRestuarantData() != null) {
                                     
+                                    fullRestaurantList.clear();
+                                    fullRestaurantList.addAll(home.getResultData().getRestuarantData());
                                     restaurantList.clear();
-                                    restaurantList.addAll(home.getResultData().getRestuarantData());
+                                    restaurantList.addAll(fullRestaurantList);
+                                    filterRestaurants();
                                     restaurantAdapter.notifyDataSetChanged();
                                     
                                     if (restaurantList.isEmpty()) {
@@ -211,21 +246,25 @@ public class DriveThruActivity extends AppCompatActivity {
         binding.chipNearby.setOnClickListener(v -> {
             isNearbySelected = !isNearbySelected;
             updateChipStyle(binding.chipNearby, isNearbySelected);
+            filterRestaurants();
         });
 
         binding.chipOpenNow.setOnClickListener(v -> {
             isOpenNowSelected = !isOpenNowSelected;
             updateChipStyle(binding.chipOpenNow, isOpenNowSelected);
+            filterRestaurants();
         });
 
         binding.chipFastPickup.setOnClickListener(v -> {
             isFastPickupSelected = !isFastPickupSelected;
             updateChipStyle(binding.chipFastPickup, isFastPickupSelected);
+            filterRestaurants();
         });
 
         binding.chipRating40.setOnClickListener(v -> {
             isRating40Selected = !isRating40Selected;
             updateChipStyle(binding.chipRating40, isRating40Selected);
+            filterRestaurants();
         });
     }
 
@@ -236,6 +275,85 @@ public class DriveThruActivity extends AppCompatActivity {
         } else {
             chip.setBackgroundResource(R.drawable.rounded_white_bg);
             chip.setTextColor(Color.BLACK);
+        }
+    }
+    
+    private void filterRestaurants() {
+        restaurantList.clear();
+        
+        for (RestuarantDataItem restaurant : fullRestaurantList) {
+            boolean shouldShow = true;
+            
+            // Search filter - check restaurant name and description
+            if (!searchQuery.isEmpty() && shouldShow) {
+                String restaurantName = restaurant.getRestTitle() != null ? restaurant.getRestTitle().toLowerCase() : "";
+                String description = restaurant.getRestSdesc() != null ? restaurant.getRestSdesc().toLowerCase() : "";
+                
+                if (!restaurantName.contains(searchQuery) && !description.contains(searchQuery)) {
+                    shouldShow = false;
+                }
+            }
+            
+            // Fast Pickup filter - delivery time <= 10 minutes
+            if (isFastPickupSelected && shouldShow) {
+                try {
+                    String deliveryTime = restaurant.getRestDeliverytime();
+                    if (deliveryTime != null && !deliveryTime.isEmpty()) {
+                        // Extract numbers from string like "15-20 min" or "10 min"
+                        String[] parts = deliveryTime.replaceAll("[^0-9-]", "").split("-");
+                        int minTime = Integer.parseInt(parts[0]);
+                        if (minTime > 10) {
+                            shouldShow = false;
+                        }
+                    } else {
+                        shouldShow = false;
+                    }
+                } catch (Exception e) {
+                    shouldShow = false;
+                }
+            }
+            
+            // Rating 4.0+ filter
+            if (isRating40Selected && shouldShow) {
+                try {
+                    String rating = restaurant.getRestRating();
+                    if (rating != null && !rating.isEmpty()) {
+                        double ratingValue = Double.parseDouble(rating);
+                        if (ratingValue < 4.0) {
+                            shouldShow = false;
+                        }
+                    } else {
+                        shouldShow = false;
+                    }
+                } catch (Exception e) {
+                    shouldShow = false;
+                }
+            }
+            
+            // Open Now filter - check if restaurant is currently open
+            if (isOpenNowSelected && shouldShow) {
+                // Check restaurant open status (1 = open, 0 = closed)
+                if (restaurant.getRestIsopen() != 1) {
+                    shouldShow = false;
+                }
+            }
+            
+            // Nearby filter - not implemented as distance data might not be available
+            // If you have distance data, add similar logic here
+            
+            if (shouldShow) {
+                restaurantList.add(restaurant);
+            }
+        }
+        
+        restaurantAdapter.notifyDataSetChanged();
+        
+        // Show/hide no restaurants message
+        if (restaurantList.isEmpty()) {
+            binding.txtNoRestaurants.setVisibility(View.VISIBLE);
+            binding.txtNoRestaurants.setText("No restaurants match your filters");
+        } else {
+            binding.txtNoRestaurants.setVisibility(View.GONE);
         }
     }
 }

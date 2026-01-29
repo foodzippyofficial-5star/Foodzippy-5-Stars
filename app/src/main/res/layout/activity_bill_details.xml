@@ -1,18 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#F5F5F5">
+    android:background="#F5F5F5"
+    android:fitsSystemWindows="false">
 
-    <!-- Header -->
+    <!-- Extended Red Header Background with bottom rounded corners -->
+    <View
+        android:id="@+id/header_background"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:background="@drawable/bg_red_header_rounded"
+        android:layout_alignParentTop="true" />
+
+    <!-- Header Content -->
     <LinearLayout
+        android:id="@+id/header_content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#E23744"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="40dp"
+        android:paddingBottom="16dp"
+        android:layout_alignParentTop="true">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -50,87 +62,32 @@
             android:layout_marginStart="40dp" />
     </LinearLayout>
 
+    <!-- ScrollView with Cards -->
     <ScrollView
+        android:id="@+id/scroll_content"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="match_parent"
+        android:layout_below="@id/header_content"
+        android:layout_marginTop="-60dp"
+        android:layout_marginBottom="80dp"
+        android:clipToPadding="false"
         android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="0dp"
+            android:paddingBottom="16dp">
 
-            <!-- Cover Charge Info -->
+            <!-- World Trade Park Card (Overlapping on red) -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="8dp"
-                app:cardElevation="0dp"
-                app:cardBackgroundColor="#FFE5E9">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Your cover charge of ₹25 will be redeemed when you pay your bill on Food apply"
-                    android:textColor="#E23744"
-                    android:textSize="12sp"
-                    android:padding="12dp" />
-            </androidx.cardview.widget.CardView>
-
-            <!-- Date and Time Selection -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginTop="16dp"
-                android:background="@android:color/white"
-                android:padding="4dp">
-
-                <TextView
-                    android:id="@+id/txt_today"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Today"
-                    android:textColor="@android:color/white"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:gravity="center"
-                    android:background="#E23744"
-                    android:padding="8dp" />
-
-                <TextView
-                    android:id="@+id/txt_lunch"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Lunch"
-                    android:textColor="#666666"
-                    android:textSize="13sp"
-                    android:gravity="center"
-                    android:padding="8dp" />
-
-                <TextView
-                    android:id="@+id/txt_for_one"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="for 1"
-                    android:textColor="#666666"
-                    android:textSize="13sp"
-                    android:gravity="center"
-                    android:padding="8dp" />
-            </LinearLayout>
-
-            <!-- Restaurant Details Card -->
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:cardCornerRadius="8dp"
-                app:cardElevation="2dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="8dp"
                 app:cardBackgroundColor="@android:color/white">
 
                 <LinearLayout
@@ -164,37 +121,7 @@
                         android:layout_marginTop="12dp"
                         android:layout_marginBottom="12dp" />
 
-                    <!-- Offer Section -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:padding="8dp"
-                        android:background="#FFF3E0">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="DINE-IN"
-                            android:textColor="@android:color/white"
-                            android:textSize="10sp"
-                            android:textStyle="bold"
-                            android:background="#FF9800"
-                            android:paddingStart="6dp"
-                            android:paddingEnd="6dp"
-                            android:paddingTop="3dp"
-                            android:paddingBottom="3dp" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="Flat 15% off + Free Lime Soda"
-                            android:textColor="@android:color/black"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            android:layout_marginStart="8dp" />
-                    </LinearLayout>
+                    <!-- Offer section removed -->
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
@@ -203,8 +130,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                app:cardCornerRadius="8dp"
-                app:cardElevation="2dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="8dp"
                 app:cardBackgroundColor="@android:color/white">
 
                 <LinearLayout
@@ -341,16 +268,18 @@
             <!-- Space at bottom -->
             <View
                 android:layout_width="match_parent"
-                android:layout_height="80dp" />
+                android:layout_height="20dp" />
         </LinearLayout>
     </ScrollView>
 
-    <!-- Proceed to Pay Button -->
+    <!-- Proceed to Pay Button (Fixed at bottom) -->
     <androidx.cardview.widget.CardView
+        android:id="@+id/btn_card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
         app:cardCornerRadius="12dp"
-        app:cardElevation="0dp"
+        app:cardElevation="8dp"
         android:layout_margin="16dp"
         app:cardBackgroundColor="#E23744">
 
@@ -365,4 +294,4 @@
             android:gravity="center"
             android:padding="16dp" />
     </androidx.cardview.widget.CardView>
-</LinearLayout>
+</RelativeLayout>

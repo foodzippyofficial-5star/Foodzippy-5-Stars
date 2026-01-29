@@ -28,6 +28,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.cscodetech.eatggy.R;
+import com.bumptech.glide.Glide;
 import com.facebook.shimmer.ShimmerFrameLayout;
 import com.cscodetech.eatggy.activity.CartActivity;
 import com.cscodetech.eatggy.activity.DeliveryLocationActivity;
@@ -161,6 +162,9 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         
         // Show offer popup on first launch
         showOfferPopupIfFirstTime();
+        
+        // Show cashback popup every time
+        showCashbackPopup();
         
         // Setup window insets for banner to extend into status bar
         setupWindowInsets();
@@ -1046,6 +1050,36 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             }
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+    
+    /**
+     * Show ZippyCafe cashback popup every time home screen opens
+     */
+    private void showCashbackPopup() {
+        try {
+            // Create bottom sheet dialog
+            com.google.android.material.bottomsheet.BottomSheetDialog bottomSheetDialog = 
+                new com.google.android.material.bottomsheet.BottomSheetDialog(getActivity());
+            
+            View view = LayoutInflater.from(getActivity()).inflate(R.layout.bottom_sheet_cashback, null);
+            bottomSheetDialog.setContentView(view);
+            
+            // Load animated GIF using Glide
+            android.widget.ImageView imgCashbackBanner = view.findViewById(R.id.img_cashback_banner);
+            Glide.with(getActivity())
+                .asGif()
+                .load(R.drawable.cashback_banner_2)
+                .into(imgCashbackBanner);
+            
+            // Setup close button
+            android.widget.ImageView imgClose = view.findViewById(R.id.img_close);
+            imgClose.setOnClickListener(v -> bottomSheetDialog.dismiss());
+            
+            bottomSheetDialog.show();
+        } catch (Exception e) {
+            e.printStackTrace();
+            Log.e(TAG, "Error showing cashback popup: " + e.getMessage());
         }
     }
     

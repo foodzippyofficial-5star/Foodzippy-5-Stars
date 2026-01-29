@@ -139,12 +139,12 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
     private void setupProfileMenu() {
         // Create menu items
         menuItems.clear();
-        menuItems.add(new ProfileMenuItem(R.drawable.ic_credit_card, "Foodzippy HDFC Bank Credit Card"));
+        menuItems.add(new ProfileMenuItem(R.drawable.ic_credit_card, "Foodzippy SBI Bank Credit Card"));
         menuItems.add(new ProfileMenuItem(R.drawable.ic_wallet_card, "My Vouchers"));
         menuItems.add(new ProfileMenuItem(R.drawable.ic_date_range, "Account Statements"));
         menuItems.add(new ProfileMenuItem(R.drawable.ic_restaurant, "Order Food on Train"));
-        menuItems.add(new ProfileMenuItem(R.drawable.ic_offer_tag, "Corporate Rewards"));
-        menuItems.add(new ProfileMenuItem(R.drawable.ic_user, "Student Rewards"));
+        menuItems.add(new ProfileMenuItem(R.drawable.ic_offer_tag, "Corporate Cashback"));
+        menuItems.add(new ProfileMenuItem(R.drawable.ic_user, "Student Cashback"));
         menuItems.add(new ProfileMenuItem(R.drawable.ic_favorite_border, "Favourites"));
         menuItems.add(new ProfileMenuItem(R.drawable.ic_star_rate, "Partner Rewards"));
         menuItems.add(new ProfileMenuItem(R.drawable.ic_info, "Allow restaurants to contact you"));
@@ -160,6 +160,21 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
                 // Open Favourites screen
                 Log.d(TAG, "Opening FavouritesActivity");
                 Intent intent = new Intent(ProfileActivity.this, FavouritesActivity.class);
+                startActivity(intent);
+            } else if (title.equalsIgnoreCase("Foodzippy SBI Bank Credit Card")) {
+                // Open SBI Credit Card screen
+                Log.d(TAG, "Opening SbiCreditCardActivity");
+                Intent intent = new Intent(ProfileActivity.this, SbiCreditCardActivity.class);
+                startActivity(intent);
+            } else if (title.equalsIgnoreCase("Corporate Rewards") || title.equalsIgnoreCase("Corporate Cashback")) {
+                // Open Corporate Rewards screen
+                Log.d(TAG, "Opening CorporateRewardsActivity");
+                Intent intent = new Intent(ProfileActivity.this, CorporateRewardsActivity.class);
+                startActivity(intent);
+            } else if (title.equalsIgnoreCase("Student Rewards") || title.equalsIgnoreCase("Student Cashback")) {
+                // Open Student Rewards screen
+                Log.d(TAG, "Opening StudentRewardsActivity");
+                Intent intent = new Intent(ProfileActivity.this, StudentRewardsActivity.class);
                 startActivity(intent);
             } else {
                 // Open Coming Soon screen for other features
