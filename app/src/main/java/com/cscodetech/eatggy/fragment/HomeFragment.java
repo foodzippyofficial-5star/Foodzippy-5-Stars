@@ -88,9 +88,13 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     CuisineAdp cuisineAdp;
     private VideoView videoBanner;
     private FrameLayout bannerContainer;
-    private LinearLayout offerCardsContainer;
     private BannerHelper bannerHelper;
     private static final String TAG = "HomeFragment";
+    
+    // Home offers variables
+    private RecyclerView recyclerHomeOffers;
+    private com.cscodetech.eatggy.adepter.HomeOfferAdapter homeOfferAdapter;
+    private List<com.cscodetech.eatggy.model.HomeOffer> homeOfferList = new ArrayList<>();
     
     // Banner slider variables
     private BannerAdp bannerAdp;
@@ -193,7 +197,6 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         // Setup banner container and video banner - initially hidden, will be shown when API data loads
         bannerContainer = binding.bannerContainer;
         videoBanner = binding.videoBanner;
-        offerCardsContainer = binding.offerCardsContainer;
 
         binding.recyclerRestorent.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.VERTICAL, false));
         binding.recyclerRestorent.setItemAnimator(new DefaultItemAnimator());
@@ -220,6 +223,12 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         if (binding.recyclerZippyCafe != null) {
             binding.recyclerZippyCafe.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.HORIZONTAL, false));
             binding.recyclerZippyCafe.setItemAnimator(new DefaultItemAnimator());
+        }
+        
+        // Setup home offers recycler with horizontal layout
+        if (binding.recyclerHomeOffers != null) {
+            binding.recyclerHomeOffers.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.HORIZONTAL, false));
+            binding.recyclerHomeOffers.setItemAnimator(new DefaultItemAnimator());
         }
     }
     
@@ -340,6 +349,72 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         if (bannerHandler != null && bannerRunnable != null) {
             bannerHandler.removeCallbacks(bannerRunnable);
         }
+    }
+
+    /**
+     * Fetch home offers from API
+     */
+    private void fetchHomeOffers() {
+        Log.d(TAG, "Fetching home offers...");
+        
+        Call<JsonObject> call = APIClient.getInterface().getHomeOffers();
+        call.enqueue(new retrofit2.Callback<JsonObject>() {
+            @Override
+            public void onResponse(Call<JsonObject> call, retrofit2.Response<JsonObject> response) {
+                if (getActivity() == null || binding == null) return;
+                
+                try {
+                    if (response.body() != null) {
+                        Log.d(TAG, "Home Offers API Response: " + response.body().toString());
+                        JsonObject responseObj = response.body();
+                        
+                        if (responseObj.has("Result") && 
+                            responseObj.get("Result").getAsString().equalsIgnoreCase("true") &&
+                            responseObj.has("Offers")) {
+                            
+                            com.google.gson.JsonArray offersArray = responseObj.getAsJsonArray("Offers");
+                            if (offersArray != null && offersArray.size() > 0) {
+                                homeOfferList.clear();
+                                
+                                for (int i = 0; i < offersArray.size(); i++) {
+                                    JsonObject offerObj = offersArray.get(i).getAsJsonObject();
+                                    com.cscodetech.eatggy.model.HomeOffer item = new Gson().fromJson(offerObj, com.cscodetech.eatggy.model.HomeOffer.class);
+                                    homeOfferList.add(item);
+                                }
+                                
+                                // Setup adapter
+                                homeOfferAdapter = new com.cscodetech.eatggy.adepter.HomeOfferAdapter(getActivity(), homeOfferList);
+                                
+                                // Set click listener for offers
+                                homeOfferAdapter.setOnOfferClickListener(new com.cscodetech.eatggy.adepter.HomeOfferAdapter.OnOfferClickListener() {
+                                    @Override
+                                    public void onOfferClick(com.cscodetech.eatggy.model.HomeOffer offer, int position) {
+                                        // Navigate to OfferRestaurantsActivity
+                                        Intent intent = new Intent(getActivity(), com.cscodetech.eatggy.activity.OfferRestaurantsActivity.class);
+                                        intent.putExtra("offer_id", String.valueOf(offer.getId()));
+                                        intent.putExtra("offer_title", offer.getTitle());
+                                        startActivity(intent);
+                                    }
+                                });
+                                
+                                binding.recyclerHomeOffers.setAdapter(homeOfferAdapter);
+                                binding.recyclerHomeOffers.setVisibility(View.VISIBLE);
+                                
+                                Log.d(TAG, "Home offers loaded: " + homeOfferList.size() + " offers");
+                            }
+                        }
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "Error parsing home offers: " + e.getMessage());
+                    e.printStackTrace();
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<JsonObject> call, Throwable t) {
+                Log.e(TAG, "Home offers API failed: " + t.getMessage());
+            }
+        });
     }
 
     // Start rotating the search EditText hint every HINT_UPDATE_DELAY milliseconds
@@ -558,6 +633,9 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     
                     // Fetch banner slider
                     fetchBannerSlider();
+                    
+                    // Fetch home offers
+                    fetchHomeOffers();
                 }
             } else if (callNo.equalsIgnoreCase("2")) {
                 // Cuisine filtered API response - only update restaurants
@@ -614,6 +692,21 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     public void onCuisineSelected(String catId, String title, int position) {
         Log.d(TAG, "Cuisine selected: " + title + " (catId: " + catId + ")");
         selectedCatId = catId;
+        
+        // Hide banner slider, 99 Store section, and More on Foodzippy section
+        if (binding.recyclerBannerSlider != null) {
+            binding.recyclerBannerSlider.setVisibility(View.GONE);
+        }
+        if (binding.zippyCafeSection != null) {
+            binding.zippyCafeSection.setVisibility(View.GONE);
+        }
+        if (binding.txtMoreOnFoodzippyTitle != null) {
+            binding.txtMoreOnFoodzippyTitle.setVisibility(View.GONE);
+        }
+        if (binding.layoutMoreOnFoodzippy != null) {
+            binding.layoutMoreOnFoodzippy.setVisibility(View.GONE);
+        }
+        
         getHomeWithCategory(catId);
     }
     
@@ -621,6 +714,21 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     public void onCuisineDeselected() {
         Log.d(TAG, "Cuisine deselected, loading all restaurants");
         selectedCatId = null;
+        
+        // Show banner slider, 99 Store section, and More on Foodzippy section
+        if (binding.recyclerBannerSlider != null) {
+            binding.recyclerBannerSlider.setVisibility(View.VISIBLE);
+        }
+        if (binding.zippyCafeSection != null) {
+            binding.zippyCafeSection.setVisibility(View.VISIBLE);
+        }
+        if (binding.txtMoreOnFoodzippyTitle != null) {
+            binding.txtMoreOnFoodzippyTitle.setVisibility(View.VISIBLE);
+        }
+        if (binding.layoutMoreOnFoodzippy != null) {
+            binding.layoutMoreOnFoodzippy.setVisibility(View.VISIBLE);
+        }
+        
         getHomeWithCategory(null);
     }
 
@@ -878,11 +986,6 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             } catch (Exception e) {
                 Log.e(TAG, "Animation error: " + e.getMessage());
             }
-        }
-        
-        // Show offer cards with banner
-        if (offerCardsContainer != null) {
-            offerCardsContainer.setVisibility(View.VISIBLE);
         }
     }
     @Override

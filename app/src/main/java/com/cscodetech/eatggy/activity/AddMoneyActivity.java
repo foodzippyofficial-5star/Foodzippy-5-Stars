@@ -180,6 +180,7 @@ public class AddMoneyActivity extends BaseActivity implements GetResult.MyListen
     @Override
     public void callback(JsonObject result, String callNo) {
         try {
+            custPrograssbar.closePrograssBar();
             if (callNo.equalsIgnoreCase("1")) {
                 Gson gson = new Gson();
                 RestResponse response = gson.fromJson(result.toString(), RestResponse.class);

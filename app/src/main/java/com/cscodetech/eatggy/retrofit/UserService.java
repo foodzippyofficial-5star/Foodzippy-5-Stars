@@ -179,4 +179,16 @@ public interface UserService {
 
     @GET(APIClient.APPEND_URL + "e_facility_list.php")
     Call<JsonObject> getFacilityList();
+
+    @GET(APIClient.APPEND_URL + "e_home_offers.php")
+    Call<JsonObject> getHomeOffers();
+
+    @POST(APIClient.APPEND_URL + "e_home_offer_restaurants.php")
+    Call<JsonObject> getOfferRestaurants(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_corporate_cashback_send_otp.php")
+    Call<JsonObject> sendCorporateOtp(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_corporate_cashback_verify_otp.php")
+    Call<JsonObject> verifyCorporateOtp(@Body RequestBody requestBody);
 }

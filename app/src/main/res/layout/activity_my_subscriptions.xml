@@ -5,40 +5,59 @@
     android:layout_height="match_parent"
     android:background="@drawable/gradient_yellow_white">
 
-    <!-- Blinkit Style Yellow Header -->
+    <!-- Header with gradient background -->
     <LinearLayout
-        android:id="@+id/header"
+        android:id="@+id/header_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/gradient_yellow_header"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:padding="16dp">
+        android:orientation="vertical"
+        android:paddingTop="24dp"
+        android:fitsSystemWindows="true">
 
-        <ImageView
-            android:id="@+id/img_back"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:src="@drawable/ic_back"
-            android:tint="#1F1F1F"
-            android:padding="4dp" />
-
-        <TextView
-            android:layout_width="0dp"
+        <!-- Blinkit Style Yellow Header -->
+        <LinearLayout
+            android:id="@+id/header"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="12dp"
-            android:text="My Subscriptions"
-            android:textColor="#1F1F1F"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:background="@drawable/gradient_yellow_header"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:padding="16dp">
+
+            <ImageView
+                android:id="@+id/img_back"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:src="@drawable/ic_back"
+                android:tint="#1F1F1F"
+                android:padding="4dp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:text="My Subscriptions"
+                android:textColor="#1F1F1F"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Banner Slider -->
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/viewpager_banners"
+            android:layout_width="match_parent"
+            android:layout_height="240dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="16dp" />
     </LinearLayout>
 
     <!-- Content -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@+id/header"
+        android:layout_below="@id/header_layout"
         android:fillViewport="true">
 
         <LinearLayout

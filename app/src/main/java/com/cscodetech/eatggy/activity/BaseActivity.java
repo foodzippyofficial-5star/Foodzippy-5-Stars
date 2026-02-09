@@ -25,12 +25,8 @@ public abstract class BaseActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_base);
         sessionManager = new SessionManager(this);
-
         setApplicationlanguage(sessionManager.getStringDatal(languages));
-
-
     }
 
     public void setApplicationlanguage(String language) {

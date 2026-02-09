@@ -1,8 +1,13 @@
 package com.cscodetech.eatggy.activity;
 
+import android.animation.ArgbEvaluator;
+import android.animation.ValueAnimator;
 import android.app.AlertDialog;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
@@ -17,11 +22,14 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.cscodetech.eatggy.R;
 import com.cscodetech.eatggy.adapter.DailyMealAdapter;
+import com.cscodetech.eatggy.adepter.PromoBannerAdapter;
+import com.cscodetech.eatggy.model.PromoBanner;
 import com.cscodetech.eatggy.model.User;
 import com.cscodetech.eatggy.model.subscription.ActiveSubscription;
 import com.cscodetech.eatggy.model.subscription.DailyMeal;
@@ -55,13 +63,25 @@ import com.cscodetech.eatggy.model.MyHolidaysModel.HolidayRequest;
 public class SubscriptionScheduleActivity extends AppCompatActivity implements DailyMealAdapter.OnSkipMealListener {
 
     private static final String TAG = "SubscriptionSchedule";
+    private static final long AUTO_SCROLL_DELAY = 3500;
+
+    // Banner slider components
+    private RecyclerView recyclerBanners;
+    private LinearLayout headerLayout;
+    private View rootLayout;
+    private PromoBannerAdapter bannerAdapter;
+    private List<PromoBanner> bannerList = new ArrayList<>();
+    private Handler bannerHandler;
+    private Runnable bannerRunnable;
+    private int currentBannerPosition = 0;
+    private LinearLayoutManager bannerLayoutManager;
 
     private ImageView imgBack, imgRestaurant;
     private TextView txtHeaderTitle, txtOrderId, txtPlanTitle, txtRestaurantName, txtPlanDays;
     private TextView txtDaysRemaining, txtCompleted, txtUpcoming, txtHolidays;
     private TextView txtStartDate, txtEndDate;
     private TextView txtTodayDate, txtTodayStatus;
-    private CardView cardTodayMeal;
+    private CardView cardTodayMeal, cardTomorrowMeal;
     private View progressLoading;
     private ShimmerFrameLayout shimmerLayout;
     private NestedScrollView nestedScrollContent;
@@ -73,6 +93,14 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
     private TextView txtTodayDinnerItem, txtTodayDinnerStatus;
     private TextView btnSkipTodayBreakfast, btnSkipTodayLunch, btnSkipTodayDinner;
     private TextView txtNoMealsSchedule;
+    
+    // Tomorrow's meal sections
+    private LinearLayout layoutTomorrowBreakfast, layoutTomorrowLunch, layoutTomorrowDinner;
+    private TextView txtTomorrowBreakfastItem, txtTomorrowBreakfastStatus;
+    private TextView txtTomorrowLunchItem, txtTomorrowLunchStatus;
+    private TextView txtTomorrowDinnerItem, txtTomorrowDinnerStatus;
+    private TextView btnSkipTomorrowBreakfast, btnSkipTomorrowLunch, btnSkipTomorrowDinner;
+    private TextView txtNoMealsTomorrow, txtTomorrowDate;
     
     // Date Tabs & Schedule sections
     private LinearLayout layoutDateTabs;
@@ -104,6 +132,14 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        
+        // Enable edge-to-edge layout
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+        );
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        
         setContentView(R.layout.activity_subscription_schedule);
 
         sessionManager = new SessionManager(this);
@@ -115,11 +151,22 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
 
         initViews();
         
+        // Setup banner slider safely
+        try {
+            setupBannerSlider();
+            loadBannerData();
+        } catch (Exception e) {
+            Log.e(TAG, "Error setting up banners: " + e.getMessage(), e);
+        }
+        
         // Fetch fresh data from API
         fetchSubscriptionDetails();
     }
 
     private void initViews() {
+        rootLayout = findViewById(R.id.root_layout);
+        recyclerBanners = findViewById(R.id.recycler_banners);
+        headerLayout = findViewById(R.id.header_layout);
         imgBack = findViewById(R.id.img_back);
         imgRestaurant = findViewById(R.id.img_restaurant);
         txtHeaderTitle = findViewById(R.id.txt_header_title);
@@ -134,10 +181,14 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
         txtStartDate = findViewById(R.id.txt_start_date);
         txtEndDate = findViewById(R.id.txt_end_date);
         cardTodayMeal = findViewById(R.id.card_today_meal);
+        cardTomorrowMeal = findViewById(R.id.card_tomorrow_meal);
         txtTodayDate = findViewById(R.id.txt_today_date);
         txtTodayStatus = findViewById(R.id.txt_today_status);
         shimmerLayout = findViewById(R.id.shimmer_layout);
         nestedScrollContent = findViewById(R.id.nested_scroll_content);
+        
+        // Setup scroll listener for background transition
+        setupScrollListener();
         
         // Today's meal sections
         layoutTodayBreakfast = findViewById(R.id.layout_today_breakfast);
@@ -153,6 +204,22 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
         btnSkipTodayLunch = findViewById(R.id.btn_skip_today_lunch);
         btnSkipTodayDinner = findViewById(R.id.btn_skip_today_dinner);
         txtNoMealsSchedule = findViewById(R.id.txt_no_meals_schedule);
+        
+        // Tomorrow's meal sections
+        layoutTomorrowBreakfast = findViewById(R.id.layout_tomorrow_breakfast);
+        layoutTomorrowLunch = findViewById(R.id.layout_tomorrow_lunch);
+        layoutTomorrowDinner = findViewById(R.id.layout_tomorrow_dinner);
+        txtTomorrowBreakfastItem = findViewById(R.id.txt_tomorrow_breakfast_item);
+        txtTomorrowBreakfastStatus = findViewById(R.id.txt_tomorrow_breakfast_status);
+        txtTomorrowLunchItem = findViewById(R.id.txt_tomorrow_lunch_item);
+        txtTomorrowLunchStatus = findViewById(R.id.txt_tomorrow_lunch_status);
+        txtTomorrowDinnerItem = findViewById(R.id.txt_tomorrow_dinner_item);
+        txtTomorrowDinnerStatus = findViewById(R.id.txt_tomorrow_dinner_status);
+        btnSkipTomorrowBreakfast = findViewById(R.id.btn_skip_tomorrow_breakfast);
+        btnSkipTomorrowLunch = findViewById(R.id.btn_skip_tomorrow_lunch);
+        btnSkipTomorrowDinner = findViewById(R.id.btn_skip_tomorrow_dinner);
+        txtNoMealsTomorrow = findViewById(R.id.txt_no_meals_tomorrow);
+        txtTomorrowDate = findViewById(R.id.txt_tomorrow_date);
         
         // Date tabs and schedule sections
         layoutDateTabs = findViewById(R.id.layout_date_tabs);
@@ -177,6 +244,20 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
         txtNoMealsForDate = findViewById(R.id.txt_no_meals_for_date);
 
         imgBack.setOnClickListener(v -> finish());
+    }
+    
+    private void setupScrollListener() {
+        if (nestedScrollContent == null || rootLayout == null) return;
+        
+        nestedScrollContent.setOnScrollChangeListener((View.OnScrollChangeListener) (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
+            // Show/hide header title based on scroll
+            if (scrollY > 200 && txtHeaderTitle != null) {
+                txtHeaderTitle.setVisibility(View.VISIBLE);
+                txtHeaderTitle.setAlpha(Math.min(scrollY / 300.0f, 1.0f));
+            } else if (txtHeaderTitle != null) {
+                txtHeaderTitle.setVisibility(View.GONE);
+            }
+        });
     }
     
     private void fetchSubscriptionDetails() {
@@ -352,6 +433,9 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
 
         // Display Today's Meals
         displayTodayMeals();
+        
+        // Display Tomorrow's Meals
+        displayTomorrowMeals();
 
         // Process daily schedule for date tabs
         if (subscription.getDailySchedule() != null && !subscription.getDailySchedule().isEmpty()) {
@@ -925,6 +1009,77 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
         }
     }
     
+    private void displayTomorrowMeals() {
+        // Hide all meal sections initially
+        layoutTomorrowBreakfast.setVisibility(View.GONE);
+        layoutTomorrowLunch.setVisibility(View.GONE);
+        layoutTomorrowDinner.setVisibility(View.GONE);
+        txtNoMealsTomorrow.setVisibility(View.GONE);
+        
+        // Calculate tomorrow's date
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+        SimpleDateFormat displayFormat = new SimpleDateFormat("MMM dd", Locale.getDefault());
+        
+        java.util.Calendar calendar = java.util.Calendar.getInstance();
+        calendar.add(java.util.Calendar.DAY_OF_YEAR, 1);
+        String tomorrowDateStr = dateFormat.format(calendar.getTime());
+        String tomorrowDisplay = displayFormat.format(calendar.getTime());
+        
+        // Update tomorrow date text
+        if (txtTomorrowDate != null) {
+            txtTomorrowDate.setText(tomorrowDisplay);
+        }
+        
+        // Filter tomorrow's meals from daily schedule
+        List<DailyMeal> tomorrowMeals = new ArrayList<>();
+        if (dailyMealList != null) {
+            for (DailyMeal meal : dailyMealList) {
+                if (tomorrowDateStr.equals(meal.getDeliveryDate())) {
+                    tomorrowMeals.add(meal);
+                }
+            }
+        }
+        
+        if (tomorrowMeals != null && !tomorrowMeals.isEmpty()) {
+            cardTomorrowMeal.setVisibility(View.VISIBLE);
+            
+            for (DailyMeal meal : tomorrowMeals) {
+                String mealType = meal.getMealType();
+                if (mealType == null) continue;
+                
+                switch (mealType.toLowerCase()) {
+                    case "breakfast":
+                        layoutTomorrowBreakfast.setVisibility(View.VISIBLE);
+                        txtTomorrowBreakfastItem.setText(meal.getItemTitle() != null ? meal.getItemTitle() : "--");
+                        txtTomorrowBreakfastStatus.setText(getStatusText(meal.getStatus(), meal.isHoliday()));
+                        txtTomorrowBreakfastStatus.setTextColor(getStatusColor(meal.getStatus(), meal.isHoliday()));
+                        setupSkipButton(btnSkipTomorrowBreakfast, meal);
+                        break;
+                        
+                    case "lunch":
+                        layoutTomorrowLunch.setVisibility(View.VISIBLE);
+                        txtTomorrowLunchItem.setText(meal.getItemTitle() != null ? meal.getItemTitle() : "--");
+                        txtTomorrowLunchStatus.setText(getStatusText(meal.getStatus(), meal.isHoliday()));
+                        txtTomorrowLunchStatus.setTextColor(getStatusColor(meal.getStatus(), meal.isHoliday()));
+                        setupSkipButton(btnSkipTomorrowLunch, meal);
+                        break;
+                        
+                    case "dinner":
+                        layoutTomorrowDinner.setVisibility(View.VISIBLE);
+                        txtTomorrowDinnerItem.setText(meal.getItemTitle() != null ? meal.getItemTitle() : "--");
+                        txtTomorrowDinnerStatus.setText(getStatusText(meal.getStatus(), meal.isHoliday()));
+                        txtTomorrowDinnerStatus.setTextColor(getStatusColor(meal.getStatus(), meal.isHoliday()));
+                        setupSkipButton(btnSkipTomorrowDinner, meal);
+                        break;
+                }
+            }
+        } else {
+            // No meals tomorrow
+            cardTomorrowMeal.setVisibility(View.VISIBLE);
+            txtNoMealsTomorrow.setVisibility(View.VISIBLE);
+        }
+    }
+    
     private void setupSkipButton(TextView skipButton, DailyMeal meal) {
         // Hide skip button if meal is already delivered/skipped/holiday or is past
         if (meal.isHoliday() || meal.isPast() || 
@@ -1127,6 +1282,238 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
             shimmerLayout.stopShimmer();
             shimmerLayout.setVisibility(View.GONE);
             nestedScrollContent.setVisibility(View.VISIBLE);
+        }
+    }
+
+    // ==================== Banner Slider Methods ====================
+    
+    private void setupBannerSlider() {
+        if (recyclerBanners == null) {
+            Log.w(TAG, "recyclerBanners is null, skipping banner setup");
+            return;
+        }
+        
+        try {
+            // Setup horizontal LinearLayoutManager
+            bannerLayoutManager = new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false);
+            recyclerBanners.setLayoutManager(bannerLayoutManager);
+            
+            // Setup adapter
+            bannerAdapter = new PromoBannerAdapter(bannerList);
+            recyclerBanners.setAdapter(bannerAdapter);
+            
+            // Add scroll listener for gradient animation
+            recyclerBanners.addOnScrollListener(new RecyclerView.OnScrollListener() {
+                @Override
+                public void onScrollStateChanged(RecyclerView recyclerView, int newState) {
+                    super.onScrollStateChanged(recyclerView, newState);
+                    if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                        try {
+                            // Find center item and animate gradient
+                            int centerPosition = findCenterItemPosition();
+                            if (centerPosition >= 0 && centerPosition < bannerList.size()) {
+                                currentBannerPosition = centerPosition;
+                                PromoBanner banner = bannerList.get(centerPosition);
+                                if (banner != null && banner.getBackgroundColor() != null) {
+                                    animateFullScreenGradient(banner.getBackgroundColor());
+                                }
+                            }
+                            resetBannerAutoScrollTimer();
+                        } catch (Exception e) {
+                            Log.e(TAG, "Scroll error: " + e.getMessage());
+                        }
+                    }
+                }
+            });
+            
+            // Snap helper for center alignment
+            new PagerSnapHelper().attachToRecyclerView(recyclerBanners);
+        } catch (Exception e) {
+            Log.e(TAG, "Error setting up banner slider: " + e.getMessage(), e);
+        }
+    }
+    
+    private int findCenterItemPosition() {
+        if (recyclerBanners == null || recyclerBanners.getChildCount() == 0) {
+            return 0;
+        }
+        
+        int centerX = recyclerBanners.getWidth() / 2;
+        View centerView = null;
+        int minDistance = Integer.MAX_VALUE;
+        
+        for (int i = 0; i < recyclerBanners.getChildCount(); i++) {
+            View child = recyclerBanners.getChildAt(i);
+            if (child == null) continue;
+            
+            int childCenterX = (child.getLeft() + child.getRight()) / 2;
+            int distance = Math.abs(centerX - childCenterX);
+            
+            if (distance < minDistance) {
+                minDistance = distance;
+                centerView = child;
+            }
+        }
+        
+        if (centerView != null) {
+            int position = recyclerBanners.getChildAdapterPosition(centerView);
+            return position >= 0 ? position : 0;
+        }
+        return 0;
+    }
+    
+    private void loadBannerData() {
+        try {
+            bannerList.clear();
+            bannerList.add(new PromoBanner(
+                    R.drawable.home_banner,
+                    "Special Offer",
+                    "Save up to 50%",
+                    "#FF6B6B"
+            ));
+            bannerList.add(new PromoBanner(
+                    R.drawable.food_delivery,
+                    "New Arrivals",
+                    "Fresh & Healthy",
+                    "#4ECDC4"
+            ));
+            bannerList.add(new PromoBanner(
+                    R.drawable.delicious_food,
+                    "Best Deals",
+                    "Premium Quality",
+                    "#95E1D3"
+            ));
+            bannerList.add(new PromoBanner(
+                    R.drawable.buffet,
+                    "Trending Now",
+                    "Popular Meals",
+                    "#F38181"
+            ));
+            
+            if (bannerAdapter != null) {
+                bannerAdapter.notifyDataSetChanged();
+            }
+            
+            if (!bannerList.isEmpty() && rootLayout != null) {
+                setFullScreenGradient(bannerList.get(0).getBackgroundColor());
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error loading banner data: " + e.getMessage(), e);
+        }
+    }
+    
+    private void animateFullScreenGradient(String endColorHex) {
+        if (rootLayout == null) return;
+        
+        try {
+            int endColor = Color.parseColor(endColorHex);
+            int currentColor = Color.parseColor("#F5F5F5"); // Default color
+            
+            // Safely get current background color
+            if (rootLayout.getBackground() instanceof android.graphics.drawable.ColorDrawable) {
+                currentColor = ((android.graphics.drawable.ColorDrawable) rootLayout.getBackground()).getColor();
+            }
+            
+            ValueAnimator colorAnimation = ValueAnimator.ofObject(
+                    new ArgbEvaluator(),
+                    currentColor,
+                    adjustAlpha(endColor, 0.3f)
+            );
+            
+            colorAnimation.setDuration(600);
+            colorAnimation.addUpdateListener(animator -> {
+                int animatedColor = (int) animator.getAnimatedValue();
+                rootLayout.setBackgroundColor(animatedColor);
+            });
+            
+            colorAnimation.start();
+        } catch (Exception e) {
+            Log.e(TAG, "Gradient animation error: " + e.getMessage());
+            setFullScreenGradient(endColorHex);
+        }
+    }
+    
+    private void setFullScreenGradient(String colorHex) {
+        if (rootLayout == null) return;
+        
+        try {
+            int baseColor = Color.parseColor(colorHex);
+            int backgroundColor = adjustAlpha(baseColor, 0.3f);
+            rootLayout.setBackgroundColor(backgroundColor);
+        } catch (Exception e) {
+            Log.e(TAG, "Gradient setup error: " + e.getMessage());
+        }
+    }
+    
+    private int adjustAlpha(int color, float factor) {
+        int alpha = Math.round(255 * factor);
+        int red = Color.red(color);
+        int green = Color.green(color);
+        int blue = Color.blue(color);
+        return Color.argb(alpha, red, green, blue);
+    }
+    
+    private void startBannerAutoScroll() {
+        if (recyclerBanners == null || bannerAdapter == null || bannerList.isEmpty()) {
+            Log.w(TAG, "Cannot start auto-scroll: recyclerBanners, adapter or list not ready");
+            return;
+        }
+        
+        if (bannerHandler == null) {
+            bannerHandler = new Handler(Looper.getMainLooper());
+        }
+        
+        stopBannerAutoScroll();
+        
+        bannerRunnable = new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (recyclerBanners != null && bannerList.size() > 0 && bannerLayoutManager != null) {
+                        currentBannerPosition = (currentBannerPosition + 1) % bannerList.size();
+                        recyclerBanners.smoothScrollToPosition(currentBannerPosition);
+                        if (bannerHandler != null) {
+                            bannerHandler.postDelayed(this, AUTO_SCROLL_DELAY);
+                        }
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "Auto-scroll error: " + e.getMessage());
+                }
+            }
+        };
+        
+        bannerHandler.postDelayed(bannerRunnable, AUTO_SCROLL_DELAY);
+    }
+    
+    private void stopBannerAutoScroll() {
+        if (bannerHandler != null && bannerRunnable != null) {
+            bannerHandler.removeCallbacks(bannerRunnable);
+        }
+    }
+    
+    private void resetBannerAutoScrollTimer() {
+        stopBannerAutoScroll();
+        startBannerAutoScroll();
+    }
+    
+    @Override
+    protected void onResume() {
+        super.onResume();
+        startBannerAutoScroll();
+    }
+    
+    @Override
+    protected void onPause() {
+        super.onPause();
+        stopBannerAutoScroll();
+    }
+    
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        stopBannerAutoScroll();
+        if (bannerHandler != null) {
+            bannerHandler.removeCallbacksAndMessages(null);
         }
     }
 }

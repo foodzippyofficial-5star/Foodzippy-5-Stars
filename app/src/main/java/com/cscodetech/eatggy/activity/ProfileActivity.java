@@ -93,103 +93,146 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
         });
 
         // Open wallet when user taps on the money card
-        findViewById(R.id.card_empty_money).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(ProfileActivity.this, MywalletActivity.class));
-            }
-        });
+        View cardEmptyMoney = findViewById(R.id.card_empty_money);
+        if (cardEmptyMoney != null) {
+            Log.d(TAG, "card_empty_money view found, setting click listener");
+            cardEmptyMoney.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Log.d(TAG, "Zippy Money card clicked!");
+                    try {
+                        Intent intent = new Intent(ProfileActivity.this, MywalletActivity.class);
+                        startActivity(intent);
+                        Log.d(TAG, "MywalletActivity started successfully");
+                    } catch (Exception e) {
+                        Log.e(TAG, "Error opening wallet: " + e.getMessage(), e);
+                        Toast.makeText(ProfileActivity.this, "Unable to open wallet: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
+        } else {
+            Log.e(TAG, "card_empty_money view is NULL!");
+            Toast.makeText(this, "Error: Wallet button not found", Toast.LENGTH_SHORT).show();
+        }
 
         // Open Buy Plus screen when user taps on Plus Membership card
-        findViewById(R.id.card_buy_plus).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(ProfileActivity.this, PlusBenefitsActivity.class));
-            }
-        });
+        View cardBuyPlus = findViewById(R.id.card_buy_plus);
+        if (cardBuyPlus != null) {
+            Log.d(TAG, "card_buy_plus view found");
+            cardBuyPlus.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Log.d(TAG, "Buy Plus card clicked!");
+                    startActivity(new Intent(ProfileActivity.this, PlusBenefitsActivity.class));
+                }
+            });
+        }
 
         // Open refunds screen when user taps on My Refunds card
-        findViewById(R.id.card_my_refunds).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(ProfileActivity.this, RefundsActivity.class));
-            }
-        });
+        View cardMyRefunds = findViewById(R.id.card_my_refunds);
+        if (cardMyRefunds != null) {
+            Log.d(TAG, "card_my_refunds view found");
+            cardMyRefunds.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Log.d(TAG, "My Refunds card clicked!");
+                    startActivity(new Intent(ProfileActivity.this, RefundsActivity.class));
+                }
+            });
+        }
 
         // Open subscription history screen when user taps on Subscription History card
-        findViewById(R.id.card_payment_mode).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(ProfileActivity.this, SubscriptionHistoryActivity.class));
-            }
-        });
+        View cardPaymentMode = findViewById(R.id.card_payment_mode);
+        if (cardPaymentMode != null) {
+            Log.d(TAG, "card_payment_mode view found");
+            cardPaymentMode.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Log.d(TAG, "Subscription History card clicked!");
+                    startActivity(new Intent(ProfileActivity.this, SubscriptionHistoryActivity.class));
+                }
+            });
+        }
 
         // Open saved address screen when user taps on Saved Address card
-        findViewById(R.id.card_saved_address).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(ProfileActivity.this, DeliveryLocationActivity.class));
-            }
-        });
+        View cardSavedAddress = findViewById(R.id.card_saved_address);
+        if (cardSavedAddress != null) {
+            Log.d(TAG, "card_saved_address view found");
+            cardSavedAddress.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Log.d(TAG, "Saved Address card clicked!");
+                    startActivity(new Intent(ProfileActivity.this, DeliveryLocationActivity.class));
+                }
+            });
+        }
         
         // Load user profile data
         loadUserProfile();
     }
     
     private void setupProfileMenu() {
-        // Create menu items
-        menuItems.clear();
-        menuItems.add(new ProfileMenuItem(R.drawable.ic_credit_card, "Foodzippy SBI Bank Credit Card"));
-        menuItems.add(new ProfileMenuItem(R.drawable.ic_wallet_card, "My Vouchers"));
-        menuItems.add(new ProfileMenuItem(R.drawable.ic_date_range, "Account Statements"));
-        menuItems.add(new ProfileMenuItem(R.drawable.ic_restaurant, "Order Food on Train"));
-        menuItems.add(new ProfileMenuItem(R.drawable.ic_offer_tag, "Corporate Cashback"));
-        menuItems.add(new ProfileMenuItem(R.drawable.ic_user, "Student Cashback"));
-        menuItems.add(new ProfileMenuItem(R.drawable.ic_favorite_border, "Favourites"));
-        menuItems.add(new ProfileMenuItem(R.drawable.ic_star_rate, "Partner Rewards"));
-        menuItems.add(new ProfileMenuItem(R.drawable.ic_info, "Allow restaurants to contact you"));
-        
-        // Setup adapter with click listener
-        profileMenuAdapter = new ProfileMenuAdapter(menuItems, item -> {
-            // Handle menu item click
-            String title = item.getTitle().trim();
-            Log.d(TAG, "Menu item clicked: " + title);
-            Toast.makeText(this, "Clicked: " + title, Toast.LENGTH_SHORT).show();
+        try {
+            // Create menu items
+            menuItems.clear();
+            menuItems.add(new ProfileMenuItem(R.drawable.ic_credit_card, "Foodzippy SBI Bank Credit Card"));
+            menuItems.add(new ProfileMenuItem(R.drawable.voucher, "My Vouchers"));
+            menuItems.add(new ProfileMenuItem(R.drawable.ic_date_range, "Account Statements"));
+            menuItems.add(new ProfileMenuItem(R.drawable.ic_restaurant, "Order Food on Train"));
+            menuItems.add(new ProfileMenuItem(R.drawable.ic_offer_tag, "Corporate Cashback"));
+            menuItems.add(new ProfileMenuItem(R.drawable.ic_user, "Student Cashback"));
+            menuItems.add(new ProfileMenuItem(R.drawable.ic_restaurant, "Registered as Restaurant"));
+            menuItems.add(new ProfileMenuItem(R.drawable.ic_favorite_border, "Favourites"));
+            menuItems.add(new ProfileMenuItem(R.drawable.ic_star_rate, "Partner Rewards"));
+            menuItems.add(new ProfileMenuItem(R.drawable.ic_info, "Allow restaurants to contact you"));
             
-            if (title.equalsIgnoreCase("Favourites")) {
-                // Open Favourites screen
-                Log.d(TAG, "Opening FavouritesActivity");
-                Intent intent = new Intent(ProfileActivity.this, FavouritesActivity.class);
-                startActivity(intent);
-            } else if (title.equalsIgnoreCase("Foodzippy SBI Bank Credit Card")) {
-                // Open SBI Credit Card screen
-                Log.d(TAG, "Opening SbiCreditCardActivity");
-                Intent intent = new Intent(ProfileActivity.this, SbiCreditCardActivity.class);
-                startActivity(intent);
-            } else if (title.equalsIgnoreCase("Corporate Rewards") || title.equalsIgnoreCase("Corporate Cashback")) {
-                // Open Corporate Rewards screen
-                Log.d(TAG, "Opening CorporateRewardsActivity");
-                Intent intent = new Intent(ProfileActivity.this, CorporateRewardsActivity.class);
-                startActivity(intent);
-            } else if (title.equalsIgnoreCase("Student Rewards") || title.equalsIgnoreCase("Student Cashback")) {
-                // Open Student Rewards screen
-                Log.d(TAG, "Opening StudentRewardsActivity");
-                Intent intent = new Intent(ProfileActivity.this, StudentRewardsActivity.class);
-                startActivity(intent);
-            } else {
-                // Open Coming Soon screen for other features
-                Log.d(TAG, "Opening ComingSoonActivity for: " + title);
-                Intent intent = new Intent(ProfileActivity.this, ComingSoonActivity.class);
-                intent.putExtra("feature_name", item.getTitle());
-                startActivity(intent);
+            // Setup adapter with click listener
+            profileMenuAdapter = new ProfileMenuAdapter(menuItems, item -> {
+                // Handle menu item click
+                String title = item.getTitle().trim();
+                Log.d(TAG, "Menu item clicked: " + title);
+                Toast.makeText(this, "Clicked: " + title, Toast.LENGTH_SHORT).show();
+                
+                if (title.equalsIgnoreCase("Favourites")) {
+                    // Open Favourites screen
+                    Log.d(TAG, "Opening FavouritesActivity");
+                    Intent intent = new Intent(ProfileActivity.this, FavouritesActivity.class);
+                    startActivity(intent);
+                } else if (title.equalsIgnoreCase("Foodzippy SBI Bank Credit Card")) {
+                    // Open SBI Credit Card screen
+                    Log.d(TAG, "Opening SbiCreditCardActivity");
+                    Intent intent = new Intent(ProfileActivity.this, SbiCreditCardActivity.class);
+                    startActivity(intent);
+                } else if (title.equalsIgnoreCase("Corporate Rewards") || title.equalsIgnoreCase("Corporate Cashback")) {
+                    // Open Corporate Rewards screen
+                    Log.d(TAG, "Opening CorporateRewardsActivity");
+                    Intent intent = new Intent(ProfileActivity.this, CorporateRewardsActivity.class);
+                    startActivity(intent);
+                } else if (title.equalsIgnoreCase("Student Rewards") || title.equalsIgnoreCase("Student Cashback")) {
+                    // Open Student Rewards screen
+                    Log.d(TAG, "Opening StudentRewardsActivity");
+                    Intent intent = new Intent(ProfileActivity.this, StudentRewardsActivity.class);
+                    startActivity(intent);
+                } else {
+                    // Open Coming Soon screen for other features
+                    Log.d(TAG, "Opening ComingSoonActivity for: " + title);
+                    Intent intent = new Intent(ProfileActivity.this, ComingSoonActivity.class);
+                    intent.putExtra("feature_name", item.getTitle());
+                    startActivity(intent);
+                }
+            });
+            
+            if (recyclerProfileMenu != null) {
+                recyclerProfileMenu.setLayoutManager(new LinearLayoutManager(this));
+                recyclerProfileMenu.setAdapter(profileMenuAdapter);
+                recyclerProfileMenu.setNestedScrollingEnabled(false);
+                recyclerProfileMenu.setHasFixedSize(true);
+                recyclerProfileMenu.setItemViewCacheSize(20);
             }
-        });
-        
-        recyclerProfileMenu.setLayoutManager(new LinearLayoutManager(this));
-        recyclerProfileMenu.setAdapter(profileMenuAdapter);
-        recyclerProfileMenu.setNestedScrollingEnabled(false);
-        recyclerProfileMenu.setHasFixedSize(true);
-        recyclerProfileMenu.setItemViewCacheSize(20);
+        } catch (Exception e) {
+            Log.e(TAG, "Error setting up profile menu: " + e.getMessage(), e);
+            Toast.makeText(this, "Error loading menu", Toast.LENGTH_SHORT).show();
+        }
     }
     
     private void enableEdgeToEdge() {

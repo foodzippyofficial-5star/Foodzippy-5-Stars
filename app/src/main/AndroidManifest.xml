@@ -65,6 +65,9 @@
             android:name=".activity.FavouritesActivity"
             android:exported="true" />
         <activity
+            android:name=".activity.OfferRestaurantsActivity"
+            android:exported="true" />
+        <activity
             android:name=".activity.OrderActivity"
             android:exported="true" />
         <activity
@@ -88,6 +91,9 @@
         <activity
             android:name=".activity.ProfileActivity"
             android:exported="true" />
+        <activity
+            android:name=".activity.OtpVerificationActivity"
+            android:exported="false" />
         <activity
             android:name=".activity.CorporateRewardsActivity"
             android:exported="false" />

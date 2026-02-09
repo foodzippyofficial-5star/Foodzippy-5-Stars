@@ -7,9 +7,11 @@ import static com.cscodetech.eatggy.utiles.SessionManager.walletname;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DefaultItemAnimator;
@@ -48,32 +50,74 @@ public class MywalletActivity extends BaseActivity implements GetResult.MyListen
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        
         binding = ActivityMywalletBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         custPrograssbar = new CustPrograssbar();
         sessionManager = new SessionManager(this);
-        user = sessionManager.getUserDetails("");
+        
+        try {
+            user = sessionManager.getUserDetails("");
+            Log.d("MywalletActivity", "User object: " + (user != null ? "not null" : "null"));
+            if (user != null) {
+                Log.d("MywalletActivity", "User ID: " + user.getId());
+            }
+        } catch (Exception e) {
+            Log.e("MywalletActivity", "Error getting user details: " + e.getMessage());
+            e.printStackTrace();
+            user = null;
+        }
 
-        binding.txtWalletname.setText("" + sessionManager.getStringData(walletname));
-        binding.txtTotal.setText("" + sessionManager.getStringData(currency) + sessionManager.getIntData(wallet));
+        // Set wallet name
+        String walletName = sessionManager.getStringData(walletname);
+        if (walletName == null || walletName.isEmpty()) {
+            walletName = "Foodzippy Money";
+        }
+        binding.txtWalletname.setText(walletName);
+        
+        // Set currency and wallet amount
+        String currencySymbol = sessionManager.getStringData(currency);
+        if (currencySymbol == null || currencySymbol.isEmpty()) {
+            currencySymbol = "₹";
+        }
+        int walletAmount = getWalletAmount();
+        binding.txtTotal.setText(currencySymbol + walletAmount);
 
         binding.recyTransaction.setLayoutManager(new GridLayoutManager(this, 1));
         binding.recyTransaction.setItemAnimator(new DefaultItemAnimator());
 
         binding.imgBack.setOnClickListener(v -> finish());
-        binding.txtAddmunny.setOnClickListener(v -> startActivity(new Intent(MywalletActivity.this, AddMoneyActivity.class)));
+        binding.txtAddmunny.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(MywalletActivity.this, AddMoneyActivity.class));
+            } catch (Exception e) {
+                Log.e("MywalletActivity", "Error opening AddMoneyActivity: " + e.getMessage());
+            }
+        });
 
-        getHistry();
+        if (user != null && user.getId() != null && !user.getId().isEmpty()) {
+            getHistry();
+        } else {
+            Log.w("MywalletActivity", "User not logged in, showing empty wallet");
+            binding.recyTransaction.setVisibility(View.GONE);
+            binding.lvlNotfound.setVisibility(View.VISIBLE);
+        }
     }
 
     private void getHistry() {
+        if (user == null || user.getId() == null) {
+            return;
+        }
+        
         custPrograssbar.prograssCreate(MywalletActivity.this);
         JSONObject jsonObject = new JSONObject();
         try {
             jsonObject.put("uid", user.getId());
         } catch (Exception e) {
             e.printStackTrace();
+            custPrograssbar.closePrograssBar();
+            return;
         }
         RequestBody bodyRequest = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
         Call<JsonObject> call = APIClient.getInterface().walletReport(bodyRequest);
@@ -87,17 +131,40 @@ public class MywalletActivity extends BaseActivity implements GetResult.MyListen
         try {
             custPrograssbar.closePrograssBar();
             if (callNo.equalsIgnoreCase("1")) {
+                if (result == null) {
+                    Log.e("MywalletActivity", "Result is null in callback");
+                    binding.recyTransaction.setVisibility(View.GONE);
+                    binding.lvlNotfound.setVisibility(View.VISIBLE);
+                    return;
+                }
+                
                 Gson gson = new Gson();
                 Wallet walletHistry = gson.fromJson(result.toString(), Wallet.class);
-                sessionManager.setIntData(wallet, Integer.parseInt(walletHistry.getWallets()));
-                binding.txtTotal.setText("" + sessionManager.getStringData(currency) + sessionManager.getIntData(wallet));
-                if (walletHistry.getResult().equalsIgnoreCase("true")) {
-                    if (walletHistry.getWalletitem().isEmpty()) {
-                        binding.recyTransaction.setVisibility(View.GONE);
-                        binding.lvlNotfound.setVisibility(View.VISIBLE);
-                    } else {
+                
+                if (walletHistry != null && walletHistry.getWallets() != null && !walletHistry.getWallets().isEmpty()) {
+                    try {
+                        sessionManager.setIntData(wallet, Integer.parseInt(walletHistry.getWallets()));
+                    } catch (NumberFormatException e) {
+                        Log.e("MywalletActivity", "Error parsing wallet amount: " + e.getMessage());
+                        sessionManager.setIntData(wallet, 0);
+                    }
+                }
+                
+                String currencySymbol = sessionManager.getStringData(currency);
+                if (currencySymbol == null || currencySymbol.isEmpty()) {
+                    currencySymbol = "₹";
+                }
+                binding.txtTotal.setText(currencySymbol + getWalletAmount());
+                
+                if (walletHistry != null && walletHistry.getResult() != null && walletHistry.getResult().equalsIgnoreCase("true")) {
+                    if (walletHistry.getWalletitem() != null && !walletHistry.getWalletitem().isEmpty()) {
                         HistryAdp histryAdp = new HistryAdp(walletHistry.getWalletitem());
                         binding.recyTransaction.setAdapter(histryAdp);
+                        binding.recyTransaction.setVisibility(View.VISIBLE);
+                        binding.lvlNotfound.setVisibility(View.GONE);
+                    } else {
+                        binding.recyTransaction.setVisibility(View.GONE);
+                        binding.lvlNotfound.setVisibility(View.VISIBLE);
                     }
                 } else {
                     binding.recyTransaction.setVisibility(View.GONE);
@@ -105,7 +172,12 @@ public class MywalletActivity extends BaseActivity implements GetResult.MyListen
                 }
             }
         } catch (Exception e) {
+            Log.e("MywalletActivity", "Error in callback: " + e.getMessage());
             e.printStackTrace();
+            if (binding != null) {
+                binding.recyTransaction.setVisibility(View.GONE);
+                binding.lvlNotfound.setVisibility(View.VISIBLE);
+            }
         }
     }
 
@@ -135,16 +207,30 @@ public class MywalletActivity extends BaseActivity implements GetResult.MyListen
 
         @Override
         public void onBindViewHolder(@NonNull MyViewHolder holder, int position) {
-            WalletitemItem item = list.get(position);
-            holder.binding.txtDate.setText(item.getTdate());
-            holder.binding.txtMessage.setText(item.getMessage());
+            try {
+                WalletitemItem item = list.get(position);
+                if (item == null) return;
+                
+                holder.binding.txtDate.setText(item.getTdate() != null ? item.getTdate() : "");
+                holder.binding.txtMessage.setText(item.getMessage() != null ? item.getMessage() : "");
 
-            if (item.getStatus().equalsIgnoreCase("Credit")) {
-                holder.binding.txtAmount.setTextColor(holder.itemView.getContext().getResources().getColor(R.color.colorgreen));
-                holder.binding.txtAmount.setText("+" + sessionManager.getStringData(SessionManager.currency) + item.getAmt());
-            } else {
-                holder.binding.txtAmount.setTextColor(holder.itemView.getContext().getResources().getColor(R.color.red));
-                holder.binding.txtAmount.setText("-" + sessionManager.getStringData(SessionManager.currency) + item.getAmt());
+                String currencySymbol = sessionManager.getStringData(SessionManager.currency);
+                if (currencySymbol == null || currencySymbol.isEmpty()) {
+                    currencySymbol = "₹";
+                }
+                
+                String amount = item.getAmt() != null ? item.getAmt() : "0";
+                
+                if (item.getStatus() != null && item.getStatus().equalsIgnoreCase("Credit")) {
+                    holder.binding.txtAmount.setTextColor(holder.itemView.getContext().getResources().getColor(R.color.colorgreen));
+                    holder.binding.txtAmount.setText("+" + currencySymbol + amount);
+                } else {
+                    holder.binding.txtAmount.setTextColor(holder.itemView.getContext().getResources().getColor(R.color.red));
+                    holder.binding.txtAmount.setText("-" + currencySymbol + amount);
+                }
+            } catch (Exception e) {
+                Log.e("MywalletActivity", "Error in onBindViewHolder: " + e.getMessage());
+                e.printStackTrace();
             }
         }
 
@@ -160,6 +246,29 @@ public class MywalletActivity extends BaseActivity implements GetResult.MyListen
         if (walletUp) {
             walletUp = false;
             getHistry();
+        }
+    }
+
+    /**
+     * Safely get wallet amount - handles both String and Int stored in SharedPreferences
+     */
+    private int getWalletAmount() {
+        try {
+            return sessionManager.getIntData(wallet);
+        } catch (ClassCastException e) {
+            // wallet was stored as String, read it as String and parse
+            try {
+                String walletStr = sessionManager.getStringData(wallet);
+                if (walletStr != null && !walletStr.isEmpty()) {
+                    int amount = Integer.parseInt(walletStr);
+                    // Fix the stored type for future
+                    sessionManager.setIntData(wallet, amount);
+                    return amount;
+                }
+            } catch (Exception ex) {
+                Log.e("MywalletActivity", "Error parsing wallet string: " + ex.getMessage());
+            }
+            return 0;
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.cscodetech.eatggy.adepter;
 
+import android.graphics.Typeface;
+import android.os.Build;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -7,8 +9,10 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.res.ResourcesCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.cscodetech.eatggy.R;
 import com.cscodetech.eatggy.model.ProfileMenuItem;
 
@@ -39,8 +43,31 @@ public class ProfileMenuAdapter extends RecyclerView.Adapter<ProfileMenuAdapter.
     @Override
     public void onBindViewHolder(@NonNull MenuViewHolder holder, int position) {
         ProfileMenuItem item = menuItems.get(position);
-        holder.iconImageView.setImageResource(item.getIconResId());
+        
+        // Use Glide to load image safely (handles large images properly)
+        Glide.with(holder.itemView.getContext())
+                .load(item.getIconResId())
+                .override(100, 100) // Resize to small icon size
+                .centerCrop()
+                .into(holder.iconImageView);
+        
         holder.titleTextView.setText(item.getTitle());
+        
+        // Set font weight to regular (400) for "Foodzippy SBI Bank Credit Card" item
+        if (item.getTitle().equalsIgnoreCase("Foodzippy SBI Bank Credit Card")) {
+            // Load the regular font explicitly
+            Typeface regularFont = ResourcesCompat.getFont(holder.itemView.getContext(), R.font.gilroyregular);
+            holder.titleTextView.setTypeface(regularFont, Typeface.NORMAL);
+            
+            // For API 28+, also set font weight explicitly
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                holder.titleTextView.setTypeface(Typeface.create(regularFont, 400, false));
+            }
+        } else {
+            // Keep default styling for other items
+            Typeface regularFont = ResourcesCompat.getFont(holder.itemView.getContext(), R.font.gilroyregular);
+            holder.titleTextView.setTypeface(regularFont);
+        }
         
         // Show divider for all items except the last one
         if (position == menuItems.size() - 1) {

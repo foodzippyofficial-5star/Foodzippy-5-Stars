@@ -2,9 +2,13 @@ package com.cscodetech.eatggy.activity;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -37,10 +41,12 @@ public class SbiCreditCardActivity extends AppCompatActivity {
     
     private ImageView imgBack;
     private CardView cardRazorpay, cardStripe;
+    private EditText edtAmount;
+    private TextView btnAmount100, btnAmount500, btnAmount1000;
     
     private SessionManager sessionManager;
     private CustPrograssbar custPrograssbar;
-    private double amount = 1.0; // Minimum amount for card linking (₹1)
+    private double amount = 0.0;
     
     private ActivityResultLauncher<Intent> paymentLauncher;
     private List<PaymentItem> paymentList = new ArrayList<>();
@@ -81,13 +87,59 @@ public class SbiCreditCardActivity extends AppCompatActivity {
         imgBack = findViewById(R.id.img_back);
         cardRazorpay = findViewById(R.id.card_razorpay);
         cardStripe = findViewById(R.id.card_stripe);
+        edtAmount = findViewById(R.id.edt_amount);
+        btnAmount100 = findViewById(R.id.btn_amount_100);
+        btnAmount500 = findViewById(R.id.btn_amount_500);
+        btnAmount1000 = findViewById(R.id.btn_amount_1000);
     }
 
     private void setupListeners() {
         imgBack.setOnClickListener(v -> onBackPressed());
 
+        // Amount input listener
+        edtAmount.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                try {
+                    if (s.toString().isEmpty()) {
+                        amount = 0.0;
+                    } else {
+                        amount = Double.parseDouble(s.toString());
+                    }
+                } catch (NumberFormatException e) {
+                    amount = 0.0;
+                }
+            }
+        });
+
+        // Quick amount buttons
+        btnAmount100.setOnClickListener(v -> {
+            amount = 100.0;
+            edtAmount.setText("100");
+            edtAmount.setSelection(edtAmount.getText().length());
+        });
+
+        btnAmount500.setOnClickListener(v -> {
+            amount = 500.0;
+            edtAmount.setText("500");
+            edtAmount.setSelection(edtAmount.getText().length());
+        });
+
+        btnAmount1000.setOnClickListener(v -> {
+            amount = 1000.0;
+            edtAmount.setText("1000");
+            edtAmount.setSelection(edtAmount.getText().length());
+        });
+
         // Razorpay option
         cardRazorpay.setOnClickListener(v -> {
+            if (!validateAmount()) return;
             if (razorpayItem != null) {
                 openRazorpayPayment();
             } else {
@@ -97,12 +149,32 @@ public class SbiCreditCardActivity extends AppCompatActivity {
 
         // Stripe option
         cardStripe.setOnClickListener(v -> {
+            if (!validateAmount()) return;
             if (stripeItem != null) {
                 openStripePayment();
             } else {
                 Toast.makeText(this, "Stripe not available", Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private boolean validateAmount() {
+        if (amount <= 0) {
+            Toast.makeText(this, "Please enter amount", Toast.LENGTH_SHORT).show();
+            edtAmount.requestFocus();
+            return false;
+        }
+        if (amount < 1) {
+            Toast.makeText(this, "Minimum amount is ₹1", Toast.LENGTH_SHORT).show();
+            edtAmount.requestFocus();
+            return false;
+        }
+        if (amount > 100000) {
+            Toast.makeText(this, "Maximum amount is ₹1,00,000", Toast.LENGTH_SHORT).show();
+            edtAmount.requestFocus();
+            return false;
+        }
+        return true;
     }
     
     private void fetchPaymentGateways() {
