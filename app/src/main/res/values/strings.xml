@@ -168,6 +168,10 @@
     <string name="what_s_on_your_mind">WHAT\'S ON YOUR MIND?</string>
     <string name="distance">Distance</string>
     <string name="reviews">Reviews</string>
+    <string name="back">Back</string>
+    <string name="more">More</string>
+    <string name="message">Message</string>
+    <string name="delivery_partner">Delivery Partner</string>
 
     <string-array name="codeSelect">
         <item>PAN</item>

@@ -239,18 +239,89 @@ public class SubscriptionActivity extends AppCompatActivity {
         
         // Banner click listener
         bannerAdapter.setOnBannerClickListener((banner, position) -> {
-            Toast.makeText(this, "Clicked: " + banner.getTitle(), Toast.LENGTH_SHORT).show();
+            handleBannerClick(banner);
         });
     }
     
     /**
-     * Load banner data (dummy data - replace with API call)
+     * Load banner data from API
      */
     private void loadBannerData() {
         bannerList.clear();
         
-        // TODO: Replace with actual API call
-        // For now using dummy data
+        Call<JsonObject> call = APIClient.getInterface().getSubscriptionBanners();
+        call.enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    try {
+                        JsonObject jsonResponse = response.body();
+                        Log.d(TAG, "Banners Response: " + jsonResponse.toString());
+                        
+                        String responseCode = jsonResponse.get("ResponseCode").getAsString();
+                        String result = jsonResponse.get("Result").getAsString();
+                        
+                        if (responseCode.equals("200") && result.equals("true")) {
+                            // Parse banners array
+                            Gson gson = new Gson();
+                            PromoBanner[] bannersArray = gson.fromJson(
+                                jsonResponse.getAsJsonArray("banners").toString(),
+                                PromoBanner[].class
+                            );
+                            
+                            if (bannersArray != null && bannersArray.length > 0) {
+                                for (PromoBanner banner : bannersArray) {
+                                    bannerList.add(banner);
+                                }
+                                
+                                bannerAdapter.notifyDataSetChanged();
+                                
+                                // Set initial full-screen gradient from first banner
+                                if (!bannerList.isEmpty()) {
+                                    try {
+                                        currentBannerBackgroundColor = Color.parseColor(
+                                            bannerList.get(0).getBackgroundColor()
+                                        );
+                                        setFullScreenGradientFromTop(currentBannerBackgroundColor);
+                                    } catch (Exception e) {
+                                        Log.e(TAG, "Error parsing color: " + e.getMessage());
+                                    }
+                                }
+                                
+                                // Start auto-scroll
+                                startBannerAutoScroll();
+                            } else {
+                                Log.w(TAG, "No banners found");
+                                loadDummyBanners();
+                            }
+                        } else {
+                            Log.w(TAG, "API returned error");
+                            loadDummyBanners();
+                        }
+                    } catch (Exception e) {
+                        Log.e(TAG, "Error parsing banners: " + e.getMessage(), e);
+                        loadDummyBanners();
+                    }
+                } else {
+                    Log.e(TAG, "Response unsuccessful");
+                    loadDummyBanners();
+                }
+            }
+            
+            @Override
+            public void onFailure(Call<JsonObject> call, Throwable t) {
+                Log.e(TAG, "Failed to load banners: " + t.getMessage(), t);
+                loadDummyBanners();
+            }
+        });
+    }
+    
+    /**
+     * Load dummy banners as fallback
+     */
+    private void loadDummyBanners() {
+        bannerList.clear();
+        
         bannerList.add(new PromoBanner(
                 R.drawable.home_banner, 
                 "All Under ₹299", 
@@ -281,7 +352,7 @@ public class SubscriptionActivity extends AppCompatActivity {
         
         bannerAdapter.notifyDataSetChanged();
         
-        // Set initial full-screen gradient (Amazon style - from top to white)
+        // Set initial full-screen gradient
         if (!bannerList.isEmpty()) {
             try {
                 currentBannerBackgroundColor = Color.parseColor(bannerList.get(0).getBackgroundColor());
@@ -296,46 +367,42 @@ public class SubscriptionActivity extends AppCompatActivity {
     }
     
     /**
-     * Setup dots indicator for banner slider
+     * Handle banner click - Navigate to restaurant or external link
      */
-    /*private void setupBannerDotsIndicator(int count) {
-        binding.bannerDotsIndicator.removeAllViews();
-        
-        for (int i = 0; i < count; i++) {
-            View dot = new View(this);
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    dpToPx(8), dpToPx(8)
-            );
-            params.setMargins(dpToPx(4), 0, dpToPx(4), 0);
-            dot.setLayoutParams(params);
-            dot.setBackgroundResource(R.drawable.dot_inactive);
-            binding.bannerDotsIndicator.addView(dot);
+    private void handleBannerClick(PromoBanner banner) {
+        if (banner.getBannerType() == null) {
+            Toast.makeText(this, "Clicked: " + banner.getTitle(), Toast.LENGTH_SHORT).show();
+            return;
         }
         
-        // Highlight first dot
-        if (count > 0) {
-            binding.bannerDotsIndicator.getChildAt(0).setBackgroundResource(R.drawable.dot_active);
-        }
-    }*/
-    
-    /**
-     * Update banner dots indicator
-     */
-    /*private void updateBannerDotsIndicator(int position) {
-        int childCount = binding.bannerDotsIndicator.getChildCount();
-        for (int i = 0; i < childCount; i++) {
-            View dot = binding.bannerDotsIndicator.getChildAt(i);
-            if (i == position) {
-                dot.setBackgroundResource(R.drawable.dot_active);
+        if (banner.getBannerType().equalsIgnoreCase("Restaurant")) {
+            // Navigate to restaurant detail
+            if (banner.getTypeId() != null && !banner.getTypeId().isEmpty()) {
+                Intent intent = new Intent(this, RestaurantsActivity.class);
+                intent.putExtra("rid", banner.getTypeId());
+                startActivity(intent);
             } else {
-                dot.setBackgroundResource(R.drawable.dot_inactive);
+                Toast.makeText(this, "Restaurant ID not found", Toast.LENGTH_SHORT).show();
             }
+        } else if (banner.getBannerType().equalsIgnoreCase("External")) {
+            // Open external link
+            if (banner.getExternalLink() != null && !banner.getExternalLink().isEmpty()) {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW);
+                    intent.setData(android.net.Uri.parse(banner.getExternalLink()));
+                    startActivity(intent);
+                } catch (Exception e) {
+                    Toast.makeText(this, "Cannot open link", Toast.LENGTH_SHORT).show();
+                    Log.e(TAG, "Error opening external link: " + e.getMessage());
+                }
+            } else {
+                Toast.makeText(this, "External link not found", Toast.LENGTH_SHORT).show();
+            }
+        } else {
+            Toast.makeText(this, "Clicked: " + banner.getTitle(), Toast.LENGTH_SHORT).show();
         }
-    }*/
+    }
     
-    /**
-     * Animate full-screen gradient (Amazon style - from status bar to white)
-     */
     private void animateFullScreenGradient(String targetColorHex) {
         try {
             int targetColor;
@@ -440,197 +507,6 @@ public class SubscriptionActivity extends AppCompatActivity {
         startBannerAutoScroll();
     }
     
-    /**
-     * Setup meal carousel with ViewPager2
-     */
-    /*private void setupMealCarousel() {
-        mealCarouselAdapter = new MealCarouselAdapter(this, mealCardList);
-        binding.viewpagerMeals.setAdapter(mealCarouselAdapter);
-        
-        // Set off-screen page limit for smoother scrolling
-        binding.viewpagerMeals.setOffscreenPageLimit(3);
-        
-        // Reduce drag sensitivity for smoother feel
-        try {
-            RecyclerView recyclerView = (RecyclerView) binding.viewpagerMeals.getChildAt(0);
-            recyclerView.setOverScrollMode(RecyclerView.OVER_SCROLL_NEVER);
-        } catch (Exception e) {
-            Log.e(TAG, "Error setting recycler view: " + e.getMessage());
-        }
-        
-        // Add page transformer for center-focused carousel with side previews
-        CompositePageTransformer compositePageTransformer = new CompositePageTransformer();
-        compositePageTransformer.addTransformer(new MarginPageTransformer(dpToPx(16)));
-        compositePageTransformer.addTransformer((page, position) -> {
-            float absPosition = Math.abs(position);
-            
-            // Center card (position 0) is fully visible
-            // Side cards (position ±1) are scaled down and partially visible
-            if (absPosition >= 1) {
-                // Cards beyond immediate neighbors
-                page.setAlpha(0f);
-            } else {
-                // Smooth scale transition: center=1.0, sides=0.85
-                float scale = 1f - (absPosition * 0.15f);
-                page.setScaleY(scale);
-                page.setScaleX(scale);
-                
-                // Smooth alpha transition: center=1.0, sides=0.6
-                float alpha = 1f - (absPosition * 0.4f);
-                page.setAlpha(alpha);
-                
-                // Add subtle elevation/shadow effect for center card
-                page.setTranslationZ(1f - absPosition);
-            }
-        });
-        binding.viewpagerMeals.setPageTransformer(compositePageTransformer);
-        
-        // Page change listener for background color animation and dots indicator
-        binding.viewpagerMeals.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
-            @Override
-            public void onPageSelected(int position) {
-                super.onPageSelected(position);
-                
-                // Update background color
-                if (position >= 0 && position < mealCardList.size()) {
-                    MealCard selectedCard = mealCardList.get(position);
-                    animateBackgroundColor(selectedCard.getBackgroundColor());
-                }
-                
-                // Update dots indicator
-                updateDotsIndicator(position);
-                
-                // Reset auto-scroll timer
-                resetAutoScrollTimer();
-            }
-        });
-        
-        // Card click listener
-        mealCarouselAdapter.setOnCardClickListener((mealCard, position) -> {
-            // Navigate to subscription detail activity
-            startActivity(new Intent(SubscriptionActivity.this, SubscriptionDetailActivity.class));
-        });
-    }*/
-    
-    /*
-     * Load meal cards (from API or static data)
-     * 
-     * TO INTEGRATE WITH API:
-     * 1. Call the API endpoint that returns MealCardsResponse
-     * 2. Parse the response and populate mealCardList
-     * 3. Call mealCarouselAdapter.notifyDataSetChanged()
-     * 4. Setup dots indicator and start auto-scroll
-     * 
-     * Example API integration:
-     * 
-     * JSONObject jsonObject = new JSONObject();
-     * jsonObject.put("service_type", "Subscription");
-     * 
-     * RequestBody requestBody = RequestBody.create(
-     *     MediaType.parse("application/json; charset=utf-8"),
-     *     jsonObject.toString()
-     * );
-     * 
-     * UserService userService = APIClient.getInterface();
-     * userService.getMealCards(requestBody).enqueue(new Callback<JsonObject>() {
-     *     @Override
-     *     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-     *         if (response.isSuccessful() && response.body() != null) {
-     *             MealCardsResponse mealCardsResponse = new Gson().fromJson(
-     *                 response.body().toString(), 
-     *                 MealCardsResponse.class
-     *             );
-     *             
-     *             if (mealCardsResponse != null && 
-     *                 "true".equalsIgnoreCase(mealCardsResponse.getResult()) &&
-     *                 mealCardsResponse.getMealCards() != null) {
-     *                 
-     *                 mealCardList.clear();
-     *                 mealCardList.addAll(mealCardsResponse.getMealCards());
-     *                 mealCarouselAdapter.notifyDataSetChanged();
-     *                 setupDotsIndicator(mealCardList.size());
-     *                 
-     *                 if (!mealCardList.isEmpty()) {
-     *                     currentBackgroundColor = Color.parseColor(mealCardList.get(0).getBackgroundColor());
-     *                     binding.rootLayout.setBackgroundColor(currentBackgroundColor);
-     *                 }
-     *                 
-     *                 startAutoScroll();
-     *             }
-     *         }
-     *     }
-     *     
-     *     @Override
-     *     public void onFailure(Call<JsonObject> call, Throwable t) {
-     *         Log.e(TAG, "Failed to load meal cards: " + t.getMessage());
-     *         // Fallback to static data or show error
-     *     }
-     * });
-     */
-    /*private void loadMealCards() {
-        // TODO: Replace with actual API call (see documentation above)
-        // For now, using static data as example
-        mealCardList.clear();
-        
-        MealCard card1 = new MealCard();
-        card1.setId("1");
-        card1.setMealName("Meal 1");
-        card1.setDescription("Chole kulche, Rauntha, Mini Thai");
-        card1.setBackgroundColor("#FFC107");
-        card1.setImageUrl(""); // Will use default drawable
-        card1.setMealType("Breakfast");
-        mealCardList.add(card1);
-        
-        MealCard card2 = new MealCard();
-        card2.setId("2");
-        card2.setMealName("Meal 2");
-        card2.setDescription("Delicious lunch options");
-        card2.setBackgroundColor("#1CA672");
-        card2.setImageUrl("");
-        card2.setMealType("Lunch");
-        mealCardList.add(card2);
-        
-        MealCard card3 = new MealCard();
-        card3.setId("3");
-        card3.setMealName("Meal 3");
-        card3.setDescription("Amazing dinner specials");
-        card3.setBackgroundColor("#FF5722");
-        card3.setImageUrl("");
-        card3.setMealType("Dinner");
-        mealCardList.add(card3);
-        
-        MealCard card4 = new MealCard();
-        card4.setId("4");
-        card4.setMealName("Meal 4");
-        card4.setDescription("Special combo meals");
-        card4.setBackgroundColor("#9C27B0");
-        card4.setImageUrl("");
-        card4.setMealType("All Day");
-        mealCardList.add(card4);
-        
-        mealCarouselAdapter.notifyDataSetChanged();
-        
-        // Setup dots indicator
-        setupDotsIndicator(mealCardList.size());
-        
-        // Set initial background gradient
-        if (!mealCardList.isEmpty()) {
-            try {
-                currentBackgroundColor = Color.parseColor(mealCardList.get(0).getBackgroundColor());
-                setGradientBackground(currentBackgroundColor);
-                setHeaderBackground(currentBackgroundColor);
-            } catch (Exception e) {
-                Log.e(TAG, "Error setting initial background: " + e.getMessage());
-            }
-        }
-        
-        // Start auto-scroll
-        startAutoScroll();
-    }*/
-    
-    /**
-     * Animate background color change
-     */
     private void animateBackgroundColor(String targetColorHex) {
         try {
             int targetColor;
@@ -688,46 +564,6 @@ public class SubscriptionActivity extends AppCompatActivity {
         }
     }
     
-    /**
-     * Start auto-scroll for carousel
-     */
-    /*private void startAutoScroll() {
-        if (carouselRunnable == null) {
-            carouselRunnable = new Runnable() {
-                @Override
-                public void run() {
-                    if (mealCardList.size() > 0) {
-                        //int currentItem = binding.viewpagerMeals.getCurrentItem();
-                        //int nextItem = (currentItem + 1) % mealCardList.size(); // Loop back to start
-                        //binding.viewpagerMeals.setCurrentItem(nextItem, true);
-                    }
-                    carouselHandler.postDelayed(this, AUTO_SCROLL_DELAY);
-                }
-            };
-        }
-        carouselHandler.postDelayed(carouselRunnable, AUTO_SCROLL_DELAY);
-    }*/
-    
-    /**
-     * Stop auto-scroll
-     */
-    /*private void stopAutoScroll() {
-        if (carouselRunnable != null) {
-            carouselHandler.removeCallbacks(carouselRunnable);
-        }
-    }
-    
-    /**
-     * Reset auto-scroll timer (when user manually scrolls)
-     */
-    /*private void resetAutoScrollTimer() {
-        stopAutoScroll();
-        startAutoScroll();
-    }*/
-    
-    /**
-     * Convert dp to pixels
-     */
     private int dpToPx(int dp) {
         float density = getResources().getDisplayMetrics().density;
         return Math.round(dp * density);
@@ -868,6 +704,7 @@ public class SubscriptionActivity extends AppCompatActivity {
                         binding.txtBreakfastStatus.setText(getStatusText(meal.getStatus(), meal.isHoliday()));
                         binding.txtBreakfastStatus.setTextColor(getStatusColor(meal.getStatus(), meal.isHoliday()));
                         setupSkipButton(binding.btnSkipBreakfast, meal, subscription);
+                        setupAddonButton(binding.btnAddonBreakfast, meal, subscription);
                         break;
                         
                     case "lunch":
@@ -876,6 +713,7 @@ public class SubscriptionActivity extends AppCompatActivity {
                         binding.txtLunchStatus.setText(getStatusText(meal.getStatus(), meal.isHoliday()));
                         binding.txtLunchStatus.setTextColor(getStatusColor(meal.getStatus(), meal.isHoliday()));
                         setupSkipButton(binding.btnSkipLunch, meal, subscription);
+                        setupAddonButton(binding.btnAddonLunch, meal, subscription);
                         break;
                         
                     case "dinner":
@@ -884,6 +722,7 @@ public class SubscriptionActivity extends AppCompatActivity {
                         binding.txtDinnerStatus.setText(getStatusText(meal.getStatus(), meal.isHoliday()));
                         binding.txtDinnerStatus.setTextColor(getStatusColor(meal.getStatus(), meal.isHoliday()));
                         setupSkipButton(binding.btnSkipDinner, meal, subscription);
+                        setupAddonButton(binding.btnAddonDinner, meal, subscription);
                         break;
                 }
             }
@@ -927,6 +766,33 @@ public class SubscriptionActivity extends AppCompatActivity {
                 showSkipConfirmDialog(meal, subscription);
             });
         }
+    }
+    
+    private void setupAddonButton(TextView addonButton, DailyMeal meal, ActiveSubscription subscription) {
+        // Show addon button only if meal is not delivered, skipped, or past
+        if (meal.isPast() || 
+            "delivered".equalsIgnoreCase(meal.getStatus()) ||
+            "skipped".equalsIgnoreCase(meal.getStatus()) ||
+            meal.isHoliday()) {
+            addonButton.setVisibility(View.GONE);
+        } else {
+            addonButton.setVisibility(View.VISIBLE);
+            addonButton.setOnClickListener(v -> {
+                openAddonSelection(meal, subscription);
+            });
+        }
+    }
+    
+    private void openAddonSelection(DailyMeal meal, ActiveSubscription subscription) {
+        // Open addon selection screen or bottom sheet
+        Toast.makeText(this, "Add-on for " + capitalizeFirst(meal.getMealType()), Toast.LENGTH_SHORT).show();
+        
+        // TODO: Navigate to addon selection activity or show bottom sheet
+        // Intent intent = new Intent(this, MealAddonActivity.class);
+        // intent.putExtra("meal", meal);
+        // intent.putExtra("subscription", subscription);
+        // intent.putExtra("order_id", subscription.getOrderId());
+        // startActivity(intent);
     }
     
     private void showSkipConfirmDialog(DailyMeal meal, ActiveSubscription subscription) {

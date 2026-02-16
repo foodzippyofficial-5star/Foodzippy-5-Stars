@@ -49,6 +49,9 @@ import com.cscodetech.eatggy.model.BannerItem;
 import com.cscodetech.eatggy.model.Home;
 import com.cscodetech.eatggy.model.MenuitemDataItem;
 import com.cscodetech.eatggy.model.MyAddress;
+import com.cscodetech.eatggy.model.OfferPopup;
+import com.cscodetech.eatggy.model.ProductDataItem;
+import com.cscodetech.eatggy.model.Restorent;
 import com.cscodetech.eatggy.model.RestuarantDataItem;
 import com.cscodetech.eatggy.model.ServicesBannerDatum;
 import com.cscodetech.eatggy.model.User;
@@ -59,6 +62,7 @@ import com.cscodetech.eatggy.utiles.BannerHelper;
 import com.cscodetech.eatggy.utiles.CustPrograssbar;
 import com.cscodetech.eatggy.utiles.MyHelper;
 import com.cscodetech.eatggy.utiles.SessionManager;
+import com.foodzippy.customer.cart.CartManager;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
@@ -130,10 +134,15 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     private TextView txt_total;
     private TextView txt_viewcart;
     private MyHelper myHelper;
+    private CartManager.CartChangeListener cartChangeListener;
     
     // Veg/Non-Veg filter
     private boolean isVegFilterEnabled = false;
     private List<RestuarantDataItem> allRestaurants = new ArrayList<>();
+    
+    // ImportantRestaurant (99 store) variables
+    private RestuarantDataItem importantRestaurant;
+    private List<MenuitemDataItem> importantRestaurantMenuItems = new ArrayList<>();
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -164,11 +173,8 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         // Setup veg/non-veg toggle
         setupVegToggle();
         
-        // Show offer popup on first launch
-        showOfferPopupIfFirstTime();
-        
-        // Show cashback popup every time
-        showCashbackPopup();
+        // Fetch and show offer popup from API only
+        fetchOfferPopup();
         
         // Setup window insets for banner to extend into status bar
         setupWindowInsets();
@@ -178,6 +184,24 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         binding.txtAddress.setOnClickListener(v -> startActivity(new Intent(getActivity(), DeliveryLocationActivity.class)));
         
         binding.imgProfile.setOnClickListener(v -> startActivity(new Intent(getActivity(), ProfileActivity.class)));
+
+        // Search bar and container click to open SearchActivity
+        View.OnClickListener searchClickListener = v -> {
+            Intent intent = new Intent(getActivity(), com.cscodetech.eatggy.activity.SearchActivity.class);
+            startActivity(intent);
+            // Apply slide-in from top animation
+            getActivity().overridePendingTransition(R.anim.slide_in_from_top, R.anim.fade_out);
+        };
+        
+        if (binding.searchBar != null) {
+            binding.searchBar.setOnClickListener(searchClickListener);
+        }
+        
+        // Also make the parent container clickable
+        View searchBarContainer = binding.getRoot().findViewById(R.id.search_bar_container);
+        if (searchBarContainer != null) {
+            searchBarContainer.setOnClickListener(searchClickListener);
+        }
 
         // Removed old scroll listener that was causing ClassCastException with new adapter
 
@@ -636,6 +660,17 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     
                     // Fetch home offers
                     fetchHomeOffers();
+                    
+                    // Check if ImportantRestaurant exists and fetch its menu
+                    if (home.getResultData().getImportantRestaurant() != null) {
+                        importantRestaurant = home.getResultData().getImportantRestaurant();
+                        Log.d(TAG, "ImportantRestaurant found: " + importantRestaurant.getRestTitle());
+                        fetchImportantRestaurantMenu(importantRestaurant.getRestId());
+                    } else {
+                        // No ImportantRestaurant from API, hide the section or use default data
+                        Log.d(TAG, "No ImportantRestaurant in API response, using default 99 store data");
+                        setupZippyCafeSection();
+                    }
                 }
             } else if (callNo.equalsIgnoreCase("2")) {
                 // Cuisine filtered API response - only update restaurants
@@ -669,6 +704,29 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     allRestaurants = new ArrayList<>();
                     restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), allRestaurants, this);
                     binding.recyclerRestorent.setAdapter(restaurantWithProductsAdapter);
+                }
+            } else if (callNo.equalsIgnoreCase("3")) {
+                // ImportantRestaurant menu API response
+                Log.d(TAG, "Processing ImportantRestaurant menu API response");
+                Restorent restorent = new Gson().fromJson(result.toString(), Restorent.class);
+                if (restorent.getResult().equalsIgnoreCase("true")) {
+                    importantRestaurantMenuItems.clear();
+                    
+                    // Extract all menu items from all categories
+                    if (restorent.getResultData() != null && restorent.getResultData().getProductData() != null) {
+                        for (ProductDataItem category : restorent.getResultData().getProductData()) {
+                            if (category.getMenuitemData() != null) {
+                                importantRestaurantMenuItems.addAll(category.getMenuitemData());
+                            }
+                        }
+                        Log.d(TAG, "Fetched " + importantRestaurantMenuItems.size() + " menu items from ImportantRestaurant");
+                    }
+                    
+                    // Update 99 store section with fetched data
+                    setupZippyCafeSectionWithApiData();
+                } else {
+                    Log.d(TAG, "Failed to fetch ImportantRestaurant menu, using default data");
+                    setupZippyCafeSection();
                 }
             }
         } catch (Exception e) {
@@ -1004,6 +1062,11 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     public void onDestroyView() {
         super.onDestroyView();
         instance = null;
+        // Unregister CartManager listener
+        if (cartChangeListener != null) {
+            CartManager.getInstance().removeCartChangeListener(cartChangeListener);
+            cartChangeListener = null;
+        }
         // Stop banner auto-scroll
         stopBannerAutoScroll();
         // Stop search hint rotation to avoid handler leaks
@@ -1029,7 +1092,19 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             });
         }
         
-        // Don't call update() here - let onResume handle it
+        // Register CartManager listener to update cart UI
+        cartChangeListener = () -> {
+            if (getActivity() != null) {
+                getActivity().runOnUiThread(() -> {
+                    update(); // Use existing MyHelper-based update method
+                    updateCartUI(); // Also update CartManager UI
+                });
+            }
+        };
+        CartManager.getInstance().addCartChangeListener(cartChangeListener);
+        
+        // Initial update
+        update();
     }
     
     private void setupVegToggle() {
@@ -1109,6 +1184,37 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         }
     }
     
+    /**
+     * Update cart UI using CartManager for 99 store items
+     */
+    private void updateCartUI() {
+        if (lvl_viewcart == null || txt_item == null || txt_total == null) {
+            return;
+        }
+        
+        try {
+            CartManager cartManager = CartManager.getInstance();
+            
+            if (cartManager.isEmpty()) {
+                lvl_viewcart.setVisibility(View.GONE);
+            } else {
+                lvl_viewcart.setVisibility(View.VISIBLE);
+                
+                int totalItems = cartManager.getTotalItemCount();
+                double totalPrice = cartManager.getTotalPrice();
+                
+                // Format price with rupee symbol
+                txt_total.setText("₹" + String.format("%.2f", totalPrice));
+                
+                // Display item count
+                String itemText = totalItems + " " + (totalItems == 1 ? "Item" : "Items");
+                txt_item.setText(itemText);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    
     private void showOfferPopupIfFirstTime() {
         try {
             // Check if popup has been shown before
@@ -1130,21 +1236,6 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                 // Setup shop now button
                 androidx.cardview.widget.CardView btnShopNow = view.findViewById(R.id.btn_shop_now);
                 btnShopNow.setOnClickListener(v -> bottomSheetDialog.dismiss());
-                
-                // Start countdown timer
-                android.widget.TextView txtTimer = view.findViewById(R.id.txt_timer);
-                new android.os.CountDownTimer(11 * 60 * 60 * 1000 + 43 * 60 * 1000 + 52 * 1000, 1000) {
-                    public void onTick(long millisUntilFinished) {
-                        long hours = (millisUntilFinished / (1000 * 60 * 60)) % 24;
-                        long minutes = (millisUntilFinished / (1000 * 60)) % 60;
-                        long seconds = (millisUntilFinished / 1000) % 60;
-                        txtTimer.setText(String.format("Offer expires in %02d:%02d:%02d", hours, minutes, seconds));
-                    }
-                    
-                    public void onFinish() {
-                        txtTimer.setText("Offer expired");
-                    }
-                }.start();
                 
                 bottomSheetDialog.show();
                 
@@ -1187,11 +1278,215 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     }
     
     /**
+     * Fetch and show offer popup banner from API
+     */
+    private void fetchOfferPopup() {
+        try {
+            Log.d(TAG, "Fetching offer popup...");
+            
+            // Create request body with user ID
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("uid", user.getId());
+            
+            RequestBody requestBody = RequestBody.create(
+                MediaType.parse("application/json"), 
+                jsonObject.toString()
+            );
+            
+            // Call API
+            Call<JsonObject> call = APIClient.getInterface().getOfferPopup(requestBody);
+            call.enqueue(new retrofit2.Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, retrofit2.Response<JsonObject> response) {
+                    if (getActivity() == null || binding == null) return;
+                    
+                    try {
+                        if (response.body() != null) {
+                            Log.d(TAG, "Offer Popup API Response: " + response.body().toString());
+                            
+                            Gson gson = new Gson();
+                            OfferPopup offerPopup = gson.fromJson(response.body(), OfferPopup.class);
+                            
+                            if (offerPopup != null && 
+                                offerPopup.getResult() != null && 
+                                offerPopup.getResult().equalsIgnoreCase("true") &&
+                                offerPopup.getOfferData() != null) {
+                                
+                                // Show popup with offer data
+                                showOfferPopupDialog(offerPopup.getOfferData());
+                            } else {
+                                Log.d(TAG, "No offer popup available");
+                            }
+                        }
+                    } catch (Exception e) {
+                        Log.e(TAG, "Error parsing offer popup: " + e.getMessage());
+                        e.printStackTrace();
+                    }
+                }
+                
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                    Log.e(TAG, "Offer popup API failed: " + t.getMessage());
+                }
+            });
+            
+        } catch (Exception e) {
+            Log.e(TAG, "Error fetching offer popup: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    /**
+     * Show offer popup bottom sheet dialog
+     */
+    private void showOfferPopupDialog(OfferPopup.OfferData offerData) {
+        try {
+            if (getActivity() == null || offerData == null) return;
+            
+            Log.d(TAG, "Showing offer popup: " + offerData.getBannerTitle());
+            
+            // Create bottom sheet dialog
+            com.google.android.material.bottomsheet.BottomSheetDialog bottomSheetDialog = 
+                new com.google.android.material.bottomsheet.BottomSheetDialog(getActivity());
+            
+            View view = LayoutInflater.from(getActivity()).inflate(R.layout.dialog_offer_popup, null);
+            bottomSheetDialog.setContentView(view);
+            
+            // Find views
+            TextView txtBannerTitle = view.findViewById(R.id.txt_banner_title);
+            TextView txtOfferText = view.findViewById(R.id.txt_offer_text);
+            android.widget.ImageView imgRestaurant = view.findViewById(R.id.img_restaurant);
+            android.widget.ImageView btnClose = view.findViewById(R.id.btn_close);
+            androidx.cardview.widget.CardView btnShopNow = view.findViewById(R.id.btn_shop_now);
+            TextView txtShopButton = view.findViewById(R.id.txt_shop_button);
+            
+            // Set data
+            if (txtBannerTitle != null && offerData.getBannerTitle() != null) {
+                txtBannerTitle.setText(offerData.getBannerTitle());
+            }
+            
+            if (txtOfferText != null && offerData.getOfferText() != null) {
+                txtOfferText.setText(offerData.getOfferText());
+            }
+            
+            // Set button text to show restaurant name
+            if (txtShopButton != null && offerData.getRestaurantName() != null) {
+                txtShopButton.setText("Order from " + offerData.getRestaurantName());
+            }
+            
+            // Load restaurant image
+            if (imgRestaurant != null && offerData.getRestaurantImage() != null && !offerData.getRestaurantImage().isEmpty()) {
+                String imageUrl = offerData.getRestaurantImage();
+                if (!imageUrl.startsWith("http")) {
+                    imageUrl = APIClient.baseUrl + imageUrl;
+                }
+                
+                Log.d(TAG, "Loading restaurant image: " + imageUrl);
+                Glide.with(getActivity())
+                    .load(imageUrl)
+                    .placeholder(R.drawable.ic_offers_profile)
+                    .error(R.drawable.ic_offers_profile)
+                    .into(imgRestaurant);
+            }
+            
+            // Setup close button - track and dismiss
+            if (btnClose != null) {
+                btnClose.setOnClickListener(v -> {
+                    // Track offer click
+                    trackOfferClick(offerData.getOfferId());
+                    bottomSheetDialog.dismiss();
+                });
+            }
+            
+            // Setup shop now button - track, navigate to restaurant
+            if (btnShopNow != null && offerData.getRestaurantId() != null && !offerData.getRestaurantId().isEmpty()) {
+                btnShopNow.setOnClickListener(v -> {
+                    // Track offer click
+                    trackOfferClick(offerData.getOfferId());
+                    bottomSheetDialog.dismiss();
+                    
+                    // Navigate to restaurant
+                    Intent intent = new Intent(getActivity(), RestaurantsActivity.class);
+                    intent.putExtra("rid", offerData.getRestaurantId());
+                    intent.putExtra("title", offerData.getRestaurantName());
+                    startActivity(intent);
+                    
+                    Log.d(TAG, "Navigating to restaurant: " + offerData.getRestaurantName() + " (ID: " + offerData.getRestaurantId() + ")");
+                });
+            }
+            
+            bottomSheetDialog.show();
+            
+        } catch (Exception e) {
+            Log.e(TAG, "Error showing offer popup dialog: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    /**
+     * Track offer click when user clicks on popup
+     */
+    private void trackOfferClick(String offerId) {
+        try {
+            if (offerId == null || offerId.isEmpty()) {
+                Log.w(TAG, "Offer ID is null or empty, cannot track click");
+                return;
+            }
+            
+            Log.d(TAG, "Tracking offer click for offer ID: " + offerId);
+            
+            // Create request body with user ID and offer ID
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("uid", user.getId());
+            jsonObject.put("offer_id", offerId);
+            
+            RequestBody requestBody = RequestBody.create(
+                MediaType.parse("application/json"), 
+                jsonObject.toString()
+            );
+            
+            // Call API
+            Call<JsonObject> call = APIClient.getInterface().trackOfferClick(requestBody);
+            call.enqueue(new retrofit2.Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, retrofit2.Response<JsonObject> response) {
+                    try {
+                        if (response.body() != null) {
+                            Log.d(TAG, "Track offer click API Response: " + response.body().toString());
+                        }
+                    } catch (Exception e) {
+                        Log.e(TAG, "Error parsing track offer click response: " + e.getMessage());
+                    }
+                }
+                
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                    Log.e(TAG, "Track offer click API failed: " + t.getMessage());
+                }
+            });
+            
+        } catch (Exception e) {
+            Log.e(TAG, "Error tracking offer click: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    /**
      * Setup ZippyCafe 99 Store section with sample data
      * Similar to Swiggy's 99 Store UI
      */
     private void setupZippyCafeSection() {
         if (binding == null || binding.recyclerZippyCafe == null) return;
+        
+        // Hide restaurant name when using default data
+        if (binding.txtImportantRestaurantName != null) {
+            binding.txtImportantRestaurantName.setVisibility(View.GONE);
+        }
+        
+        // Reset subtitle to default
+        if (binding.txtZippySubtitle != null) {
+            binding.txtZippySubtitle.setText("Meals at ₹99 + Free Delivery");
+        }
         
         // Create sample data for ZippyCafe items
         List<ZippyCafeItem> zippyCafeItems = new ArrayList<>();
@@ -1214,7 +1509,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         ));
         
         // Setup adapter
-        ZippyCafeAdapter adapter = new ZippyCafeAdapter(getActivity(), zippyCafeItems, new ZippyCafeAdapter.ZippyCafeClickListener() {
+        ZippyCafeAdapter adapter = new ZippyCafeAdapter(getActivity(), zippyCafeItems, null, new ZippyCafeAdapter.ZippyCafeClickListener() {
             @Override
             public void onZippyCafeItemClick(ZippyCafeItem item, int position) {
                 // Navigate to restaurant when card is clicked
@@ -1232,7 +1527,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                 // TODO: Implement add to cart logic
                 android.widget.Toast.makeText(getActivity(), item.getFoodName() + " added to cart", android.widget.Toast.LENGTH_SHORT).show();
             }
-        });
+        }, null);
         
         binding.recyclerZippyCafe.setAdapter(adapter);
         
@@ -1241,6 +1536,166 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             binding.txtZippySeeAll.setOnClickListener(v -> {
                 // Navigate to full ZippyCafe list
                 android.widget.Toast.makeText(getActivity(), "See All ZippyCafe items", android.widget.Toast.LENGTH_SHORT).show();
+            });
+        }
+    }
+    
+    /**
+     * Fetch menu items for ImportantRestaurant (99 store)
+     * @param restaurantId The restaurant ID to fetch menu from
+     */
+    private void fetchImportantRestaurantMenu(String restaurantId) {
+        Log.d(TAG, "Fetching menu for ImportantRestaurant ID: " + restaurantId);
+        
+        JSONObject jsonObject = new JSONObject();
+        try {
+            String userId = (user != null && user.getId() != null) ? user.getId() : "0";
+            String latitude = (myAddress != null && myAddress.getLatMap() != null) ? myAddress.getLatMap() : "0";
+            String longitude = (myAddress != null && myAddress.getLongMap() != null) ? myAddress.getLongMap() : "0";
+            
+            jsonObject.put("uid", userId);
+            jsonObject.put("rid", restaurantId);
+            jsonObject.put("fid", "0"); // 0 = all items, 1 = veg only
+            jsonObject.put("lats", latitude);
+            jsonObject.put("longs", longitude);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        
+        RequestBody bodyRequest = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
+        Call<JsonObject> call = APIClient.getInterface().getRestorent(bodyRequest);
+        GetResult getResult = new GetResult();
+        getResult.setMyListener(this);
+        getResult.callForLogin(call, "3"); // callNo "3" for ImportantRestaurant menu
+    }
+    
+    /**
+     * Setup ZippyCafe 99 Store section with real API data from ImportantRestaurant
+     */
+    private void setupZippyCafeSectionWithApiData() {
+        if (binding == null || binding.recyclerZippyCafe == null) return;
+        if (importantRestaurant == null || importantRestaurantMenuItems.isEmpty()) {
+            // Fallback to default data if no API data
+            setupZippyCafeSection();
+            return;
+        }
+        
+        Log.d(TAG, "Setting up 99 store section with " + importantRestaurantMenuItems.size() + " items from " + importantRestaurant.getRestTitle());
+        
+        // Show restaurant name in the section header
+        if (binding.txtImportantRestaurantName != null) {
+            binding.txtImportantRestaurantName.setText(importantRestaurant.getRestTitle());
+            binding.txtImportantRestaurantName.setVisibility(View.VISIBLE);
+        }
+        
+        // Update subtitle to show restaurant details
+        if (binding.txtZippySubtitle != null) {
+            String subtitle = "⭐ " + importantRestaurant.getRestRating() + " • " + 
+                            importantRestaurant.getRestDeliverytime() + " mins • ₹" + 
+                            importantRestaurant.getRestCostfortwo() + " for two";
+            binding.txtZippySubtitle.setText(subtitle);
+        }
+        
+        // Convert MenuitemDataItem to ZippyCafeItem (limit to 5-10 items for display)
+        List<ZippyCafeItem> zippyCafeItems = new ArrayList<>();
+        int itemCount = Math.min(importantRestaurantMenuItems.size(), 10); // Show max 10 items
+        
+        for (int i = 0; i < itemCount; i++) {
+            MenuitemDataItem menuItem = importantRestaurantMenuItems.get(i);
+            
+            // Log the image URL for debugging
+            Log.d(TAG, "Menu Item " + i + ": " + menuItem.getTitle() + " | Image: " + menuItem.getItemImg());
+            
+            // Create ZippyCafeItem from MenuitemDataItem
+            ZippyCafeItem zippyItem = new ZippyCafeItem(
+                menuItem.getId(),
+                menuItem.getTitle(),
+                menuItem.getItemImg(),
+                "", // oldPrice - not available in MenuitemDataItem, could calculate or leave empty
+                String.valueOf((int) menuItem.getPrice()), // newPrice
+                importantRestaurant.getRestRating() != null ? importantRestaurant.getRestRating() : "4.0", // rating from restaurant
+                "100+", // reviews - hardcoded as not available in menu item
+                importantRestaurant.getRestTitle(),
+                importantRestaurant.getRestId(),
+                String.valueOf(menuItem.getIsVeg())
+            );
+            zippyCafeItems.add(zippyItem);
+        }
+        
+        // Setup adapter
+        ZippyCafeAdapter adapter = new ZippyCafeAdapter(getActivity(), zippyCafeItems, importantRestaurantMenuItems, new ZippyCafeAdapter.ZippyCafeClickListener() {
+            @Override
+            public void onZippyCafeItemClick(ZippyCafeItem item, int position) {
+                // Navigate to restaurant when card is clicked
+                if (importantRestaurant != null) {
+                    Intent intent = new Intent(getActivity(), RestaurantsActivity.class);
+                    intent.putExtra("rid", importantRestaurant.getRestId());
+                    intent.putExtra("title", importantRestaurant.getRestTitle());
+                    startActivity(intent);
+                }
+            }
+
+            @Override
+            public void onZippyCafeAddClick(ZippyCafeItem item, int position) {
+                // Find the corresponding MenuitemDataItem
+                MenuitemDataItem menuItem = importantRestaurantMenuItems.get(position);
+                
+                Log.d(TAG, "=== Adding item to cart from ImportantRestaurant ===");
+                Log.d(TAG, "Restaurant ID: " + importantRestaurant.getRestId());
+                Log.d(TAG, "Restaurant Title: " + importantRestaurant.getRestTitle());
+                Log.d(TAG, "Item Title: " + menuItem.getTitle());
+                Log.d(TAG, "Item ID: " + menuItem.getId());
+                
+                // Add to cart - similar to how it's done in RestaurantsActivity
+                menuItem.setRid(importantRestaurant.getRestId());
+                menuItem.setRtitel(importantRestaurant.getRestTitle());
+                menuItem.setRlocation(importantRestaurant.getRestFullAddress());
+                menuItem.setRimage(importantRestaurant.getRestImg());
+                
+                Log.d(TAG, "After setting - RID: " + menuItem.getRid());
+                
+                // Check if item can be customized
+                if (menuItem.getIsCustomize() == 1) {
+                    // Show customization dialog - for now just show toast
+                    android.widget.Toast.makeText(getActivity(), 
+                        "Customization available for " + menuItem.getTitle(), 
+                        android.widget.Toast.LENGTH_SHORT).show();
+                    // In real implementation, you'd show a customization dialog here
+                } else {
+                    // Direct add to cart
+                    menuItem.setQty(1);
+                    menuItem.setAddonID("");
+                    menuItem.setAddonTitel("");
+                    menuItem.setAddonPrice("");
+                    
+                    myHelper.insertData(menuItem);
+                    HomeActivity.getInstance().cartCounter();
+                    android.widget.Toast.makeText(getActivity(), 
+                        menuItem.getTitle() + " added to cart", 
+                        android.widget.Toast.LENGTH_SHORT).show();
+                }
+            }
+        }, myHelper);
+        
+        // Set restaurant data on adapter for proper cart operations
+        adapter.setRestaurantData(
+            importantRestaurant.getRestId(),
+            importantRestaurant.getRestTitle(),
+            importantRestaurant.getRestFullAddress(),
+            importantRestaurant.getRestImg()
+        );
+        
+        binding.recyclerZippyCafe.setAdapter(adapter);
+        
+        // Setup See All click - navigate to the restaurant
+        if (binding.txtZippySeeAll != null) {
+            binding.txtZippySeeAll.setOnClickListener(v -> {
+                if (importantRestaurant != null) {
+                    Intent intent = new Intent(getActivity(), RestaurantsActivity.class);
+                    intent.putExtra("rid", importantRestaurant.getRestId());
+                    intent.putExtra("title", importantRestaurant.getRestTitle());
+                    startActivity(intent);
+                }
             });
         }
     }

@@ -130,10 +130,9 @@ public class AddMoneyActivity extends BaseActivity implements GetResult.MyListen
                 try {
                     switch (paymentList.get(finalI).getmTitle()) {
                         case "Razorpay":
-                            int temtoal = (int) Math.round(total);
                             mBottomSheetDialog.cancel();
                             startActivity(new Intent(this, RazerpayActivity.class)
-                                    .putExtra("amount", temtoal)
+                                    .putExtra("amount", total)
                                     .putExtra("detail", paymentItem));
                             break;
                         case "Paypal":

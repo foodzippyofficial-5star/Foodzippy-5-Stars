@@ -21,6 +21,7 @@
 
     <!-- Offer Title -->
     <TextView
+        android:id="@+id/txt_banner_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
@@ -35,6 +36,7 @@
 
     <!-- Offer Description -->
     <TextView
+        android:id="@+id/txt_offer_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
@@ -46,12 +48,14 @@
         android:paddingEnd="32dp"
         android:layout_marginTop="12dp" />
 
-    <!-- Offer Image -->
+    <!-- Restaurant Image -->
     <ImageView
+        android:id="@+id/img_restaurant"
         android:layout_width="200dp"
         android:layout_height="200dp"
         android:layout_gravity="center"
         android:src="@drawable/ic_offers_profile"
+        android:scaleType="centerCrop"
         android:layout_marginTop="24dp" />
 
     <!-- Action Button -->
@@ -65,6 +69,7 @@
         app:cardElevation="4dp">
 
         <TextView
+            android:id="@+id/txt_shop_button"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:text="Shop and Save ₹50 Instantly"
@@ -74,28 +79,4 @@
             android:gravity="center" />
     </androidx.cardview.widget.CardView>
 
-    <!-- Timer -->
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:layout_marginBottom="24dp">
-
-        <ImageView
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:src="@drawable/ic_time"
-            android:tint="@color/white" />
-
-        <TextView
-            android:id="@+id/txt_timer"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Offer expires in 11:43:52"
-            android:textColor="@color/white"
-            android:textSize="13sp"
-            android:layout_marginStart="8dp" />
-    </LinearLayout>
 </LinearLayout>

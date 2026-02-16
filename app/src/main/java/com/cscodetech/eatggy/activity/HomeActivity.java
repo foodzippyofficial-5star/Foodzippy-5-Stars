@@ -175,8 +175,7 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
     }
 
     public void cartCounter() {
-
-
+        
         int total = myHelper.getAllData().getCount();
 
         TextView txtItemt = cartBadge.findViewById(R.id.txt_itemt);

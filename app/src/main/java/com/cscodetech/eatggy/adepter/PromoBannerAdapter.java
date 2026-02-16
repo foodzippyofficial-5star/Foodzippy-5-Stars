@@ -10,8 +10,10 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.cscodetech.eatggy.R;
 import com.cscodetech.eatggy.model.PromoBanner;
+import com.cscodetech.eatggy.retrofit.APIClient;
 
 import java.util.List;
 
@@ -46,9 +48,24 @@ public class PromoBannerAdapter extends RecyclerView.Adapter<PromoBannerAdapter.
         
         holder.txtTitle.setText(banner.getTitle());
         holder.txtSubtitle.setText(banner.getSubtitle());
-        holder.imgBackground.setImageResource(banner.getImageResId());
         
-        // Background color removed to eliminate border effect around cards
+        // Load image - check if it's URL or resource ID
+        if (banner.getBannerImg() != null && !banner.getBannerImg().isEmpty()) {
+            // Load from URL
+            String imageUrl = APIClient.baseUrl + "/" + banner.getBannerImg();
+            Glide.with(holder.itemView.getContext())
+                    .load(imageUrl)
+                    .placeholder(R.drawable.placeholder)
+                    .error(R.drawable.placeholder)
+                    .centerCrop()
+                    .into(holder.imgBackground);
+        } else if (banner.getImageResId() != 0) {
+            // Load from resource (for backward compatibility)
+            holder.imgBackground.setImageResource(banner.getImageResId());
+        } else {
+            // Default placeholder
+            holder.imgBackground.setImageResource(R.drawable.placeholder);
+        }
         
         holder.itemView.setOnClickListener(v -> {
             if (clickListener != null) {

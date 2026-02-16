@@ -90,6 +90,10 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
 
         binding.txtCanceloreder.setOnClickListener(v -> orderCancle());
 
+        binding.btnViewItems.setOnClickListener(v -> {
+            startActivity(new Intent(OrderTrackerActivity.this, OrderActivity.class).putExtra("oid", oID));
+        });
+
         binding.imgMore.setOnClickListener(v -> {
             PopupMenu popup = new PopupMenu(this, binding.imgMore);
             popup.getMenuInflater().inflate(R.menu.menupopup, popup.getMenu());
@@ -180,10 +184,20 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
                         binding.txtDeliveryboy.setVisibility(View.GONE);
                     }
 
-                    binding.txtOrderid.setText(mapinfo.getOrderid());
+                    // Set order header info
+                    binding.txtOrderid.setText("Order #" + mapinfo.getOrderid());
+                    binding.txtOrdertime.setText(mapinfo.getArriveTime() + " • " + "Items");
+                    
+                    // Set restaurant info
                     binding.txtRtitle.setText(mapinfo.getRestName());
                     binding.txtRstatus.setText(mapinfo.getRestMsg());
-                    binding.txtOrdertime.setText(mapinfo.getArriveTime());
+                    
+                    // Set delivery status
+                    updateDeliveryStatus(mapinfo);
+                    
+                    // Calculate and display estimated time
+                    int estimatedMins = calculateEstimatedTime(mapinfo);
+                    binding.txtEstimatedTime.setText(String.valueOf(estimatedMins));
 
                     Glide.with(this)
                             .load(APIClient.baseUrl + "/" + mapinfo.getRestImg())
@@ -219,6 +233,12 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
     }
 
     private void handleRestaurantOnly(Mapinfo mapinfo) {
+        // Show restaurant card, hide delivery partner contact
+        binding.lvlRestorent.setVisibility(View.VISIBLE);
+        binding.txtDmobile.setVisibility(View.GONE);
+        binding.imgMessage.setVisibility(View.GONE);
+        binding.imgDelivery.setImageResource(R.drawable.ic_delivery_boy_assign);
+        
         if (mMap != null && marker != null) {
             animateMarkerToGB(marker, new LatLng(mapinfo.getRestLats(), mapinfo.getRestLongs()), new LatLngInterpolator.Spherical());
         } else {
@@ -247,27 +267,34 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
             marker.showInfoWindow();
         }
 
-        binding.txtDeliveryboy.setVisibility(View.VISIBLE);
-        binding.txtDeliveryboy.setText(mapinfo.getRiderName());
-        binding.txtDstatus.setText(mapinfo.getRiderMsg());
+        // Show delivery partner contact icons
         binding.txtDmobile.setVisibility(View.VISIBLE);
+        binding.imgMessage.setVisibility(View.VISIBLE);
+        
+        // Update delivery status text
+        binding.txtDstatus.setText(mapinfo.getRiderName() + " is on the way to pick up your order");
 
         Glide.with(this)
                 .load(APIClient.baseUrl + "/" + mapinfo.getRiderImg())
-                .thumbnail(Glide.with(this).load(R.drawable.animationbg))
+                .placeholder(R.drawable.ic_delivery_boy_assign)
+                .circleCrop()
                 .into(binding.imgDelivery);
     }
 
     private void handleRiderAndCustomer(Mapinfo mapinfo) {
+        // Hide restaurant card, show delivery partner contact
         binding.lvlRestorent.setVisibility(View.GONE);
-        binding.txtDeliveryboy.setVisibility(View.VISIBLE);
         binding.txtDmobile.setVisibility(View.VISIBLE);
-        binding.txtDeliveryboy.setText(mapinfo.getRiderName());
-        binding.txtDstatus.setText(mapinfo.getRiderMsg());
+        binding.imgMessage.setVisibility(View.VISIBLE);
+        
+        // Update delivery status - out for delivery
+        binding.txtDeliveryStatus.setText("Out for delivery");
+        binding.txtDstatus.setText(mapinfo.getRiderName() + " is on the way to deliver your order");
 
         Glide.with(this)
                 .load(APIClient.baseUrl + "/" + mapinfo.getRiderImg())
-                .thumbnail(Glide.with(this).load(R.drawable.animationbg))
+                .placeholder(R.drawable.ic_delivery_boy_assign)
+                .circleCrop()
                 .into(binding.imgDelivery);
 
         if (mMap != null) {
@@ -358,5 +385,60 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         String parameters = strOrigin + "&" + strDest + "&" + mode;
         String output = "json";
         return "https://maps.googleapis.com/maps/api/directions/" + output + "?" + parameters + "&key=" + getString(R.string.api_key);
+    }
+    
+    /**
+     * Update delivery status text based on order step
+     */
+    private void updateDeliveryStatus(Mapinfo mapinfo) {
+        int step = mapinfo.getOrderStep();
+        
+        switch (step) {
+            case 1:
+                binding.txtDeliveryStatus.setText("Preparing your order");
+                binding.txtDstatus.setText(mapinfo.getRestName() + " is preparing your delicious food");
+                break;
+            case 2:
+                binding.txtDeliveryStatus.setText("Order picked up");
+                binding.txtDstatus.setText(mapinfo.getRiderName() + " has picked up your order from restaurant");
+                break;
+            case 3:
+                binding.txtDeliveryStatus.setText("Out for delivery");
+                binding.txtDstatus.setText(mapinfo.getRiderName() + " is on the way to deliver your order");
+                break;
+            default:
+                binding.txtDeliveryStatus.setText("Order status");
+                binding.txtDstatus.setText("Processing your order");
+                break;
+        }
+    }
+    
+    /**
+     * Calculate estimated delivery time in minutes
+     */
+    private int calculateEstimatedTime(Mapinfo mapinfo) {
+        try {
+            int arriveSeconds = mapinfo.getOrderArriveSeconds();
+            
+            if (arriveSeconds > 0) {
+                // Convert seconds to minutes and round up
+                int minutes = (int) Math.ceil(arriveSeconds / 60.0);
+                
+                // Ensure minimum 1 minute, maximum 60 minutes for display
+                return Math.max(1, Math.min(minutes, 60));
+            } else {
+                // Default estimated time based on order step
+                int step = mapinfo.getOrderStep();
+                switch (step) {
+                    case 1: return 30; // Preparing
+                    case 2: return 15; // Picked up
+                    case 3: return 5;  // Out for delivery
+                    default: return 20;
+                }
+            }
+        } catch (Exception e) {
+            Log.e("OrderTrackerActivity", "Error calculating estimated time: " + e.getMessage());
+            return 15; // Default 15 minutes
+        }
     }
 }

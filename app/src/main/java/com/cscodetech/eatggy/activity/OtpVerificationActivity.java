@@ -33,12 +33,15 @@ import retrofit2.Response;
 public class OtpVerificationActivity extends AppCompatActivity {
 
     private ImageView imgBack;
+    private ImageView imgBanner;
     private TextView txtEmailInfo;
     private EditText etOtp1, etOtp2, etOtp3, etOtp4, etOtp5, etOtp6;
     private Button btnVerify;
     private TextView txtResendOtp;
     
     private String email;
+    private String emailMasked;
+    private String verificationType;
     private EditText[] otpFields;
     private SessionManager sessionManager;
     private ProgressDialog progressDialog;
@@ -48,8 +51,10 @@ public class OtpVerificationActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_otp_verification);
 
-        // Get email from intent
+        // Get data from intent
         email = getIntent().getStringExtra("email");
+        emailMasked = getIntent().getStringExtra("email_masked");
+        verificationType = getIntent().getStringExtra("type"); // "student_cashback" or "corporate_cashback"
 
         // Initialize SessionManager
         sessionManager = new SessionManager(this);
@@ -66,6 +71,7 @@ public class OtpVerificationActivity extends AppCompatActivity {
 
     private void initViews() {
         imgBack = findViewById(R.id.img_back);
+        imgBanner = findViewById(R.id.img_banner);
         txtEmailInfo = findViewById(R.id.txt_email_info);
         etOtp1 = findViewById(R.id.et_otp_1);
         etOtp2 = findViewById(R.id.et_otp_2);
@@ -77,8 +83,16 @@ public class OtpVerificationActivity extends AppCompatActivity {
         txtResendOtp = findViewById(R.id.txt_resend_otp);
 
         // Set email in info text
-        if (email != null && !email.isEmpty()) {
-            txtEmailInfo.setText("We've sent a 6-digit OTP to\n" + email);
+        String displayEmail = (emailMasked != null && !emailMasked.isEmpty()) ? emailMasked : email;
+        if (displayEmail != null && !displayEmail.isEmpty()) {
+            txtEmailInfo.setText("We've sent a 6-digit OTP to\n" + displayEmail);
+        }
+
+        // Set banner based on verification type
+        if ("student_cashback".equals(verificationType)) {
+            imgBanner.setImageResource(R.drawable.student_cashback);
+        } else {
+            imgBanner.setImageResource(R.drawable.coporate_reward);
         }
 
         // Store OTP fields in array for easier management
@@ -182,8 +196,15 @@ public class OtpVerificationActivity extends AppCompatActivity {
 
         RequestBody requestBody = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
 
-        // Make API call
-        Call<JsonObject> call = APIClient.getInterface().verifyCorporateOtp(requestBody);
+        // Make API call based on verification type
+        Call<JsonObject> call;
+        if ("student_cashback".equals(verificationType)) {
+            Log.d("OtpVerification", "Calling student cashback verify OTP API");
+            call = APIClient.getInterface().verifyStudentOtp(requestBody);
+        } else {
+            Log.d("OtpVerification", "Calling corporate cashback verify OTP API");
+            call = APIClient.getInterface().verifyCorporateOtp(requestBody);
+        }
         call.enqueue(new Callback<JsonObject>() {
             @Override
             public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {

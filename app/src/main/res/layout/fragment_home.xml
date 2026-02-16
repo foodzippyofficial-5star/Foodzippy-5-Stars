@@ -139,6 +139,7 @@
                     android:gravity="center_vertical">
 
                     <LinearLayout
+                        android:id="@+id/search_bar_container"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -147,9 +148,11 @@
                         android:background="@drawable/veg_toggle_bg"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
-                        android:paddingTop="10dp"
-                        android:paddingBottom="10dp"
-                        android:layout_marginEnd="12dp">
+                        android:paddingTop="14dp"
+                        android:paddingBottom="14dp"
+                        android:layout_marginEnd="12dp"
+                        android:clickable="true"
+                        android:focusable="true">
 
                         <ImageView
                             android:layout_width="20dp"
@@ -170,6 +173,9 @@
                             android:paddingStart="10dp"
                             android:paddingEnd="10dp"
                             android:inputType="text"
+                            android:focusable="false"
+                            android:clickable="false"
+                            android:cursorVisible="false"
                             android:maxLines="1" />
 
                         <ImageView
@@ -346,7 +352,7 @@
                 android:text="WHAT'S ON YOUR MIND"
                 android:textColor="@color/black"
                 android:textAllCaps="true"
-                android:textSize="16dp" />
+                android:textSize="14dp" />
             
             <!-- <TextView
                 android:id="@+id/txt_view_all_cuisines"
@@ -424,20 +430,30 @@
                             android:orientation="horizontal">
 
                             <!-- 99 Icon -->
-                            <ImageView
+                            <!-- <ImageView
                                 android:layout_width="36dp"
                                 android:layout_height="36dp"
-                                android:src="@drawable/ic_99_store" />
+                                android:src="@drawable/ic_99_store" /> -->
 
                             <!-- ZippyCafe Title -->
-                            <TextView
+                            <!-- <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="8dp"
                                 android:text="store"
                                 android:textColor="@color/black"
                                 android:textSize="20sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold" /> -->
+                            
+                            <!-- Restaurant Name (optional, shown when ImportantRestaurant exists) -->
+                            <TextView
+                                android:id="@+id/txt_zippy_restaurant_name"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
+                                android:textColor="#666666"
+                                android:textSize="12sp"
+                                android:visibility="gone" />
                         </LinearLayout>
 
                         <!-- See All Button -->
@@ -470,6 +486,7 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/txt_zippy_subtitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"
@@ -477,6 +494,17 @@
                             android:textColor="#333333"
                             android:textSize="13sp" />
                     </LinearLayout>
+                    
+                    <!-- Restaurant Details (shown when ImportantRestaurant exists) -->
+                    <TextView
+                        android:id="@+id/txt_important_restaurant_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/black"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
 
                     <!-- Horizontal Food Items RecyclerView -->
                     <androidx.recyclerview.widget.RecyclerView
@@ -502,7 +530,7 @@
                 android:layout_marginBottom="8dp"
                 android:text="More on Foodzippy"
                 android:textColor="@color/black"
-                android:textSize="16sp"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <LinearLayout
@@ -658,11 +686,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="8dp"
                 android:layout_marginTop="3dp"
-                android:layout_marginBottom="3dp"
+                android:layout_marginBottom="2dp"
                 android:padding="2dp"
                 android:text="@string/all_restaurants"
                 android:textColor="@color/black"
-                android:textSize="16dp" />
+                android:textSize="14dp" />
 
             <!-- Shimmer Loading Layout for Restaurants -->
             <com.facebook.shimmer.ShimmerFrameLayout

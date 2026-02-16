@@ -36,8 +36,8 @@ public class RazerpayActivity extends AppCompatActivity implements PaymentResult
 
         sessionManager = new SessionManager(this);
         user = sessionManager.getUserDetails("");
-        // Fix: amount is sent as int from AddMoneyActivity, convert to double
-        amount = getIntent().getIntExtra("amount", 0);
+        // Fix: amount is sent as double from CartActivity
+        amount = getIntent().getDoubleExtra("amount", 0.0);
         paymentItem = (PaymentItem) getIntent().getSerializableExtra("detail");
         
         Log.d(TAG, "Razorpay Payment Details:");

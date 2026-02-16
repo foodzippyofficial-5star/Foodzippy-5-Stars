@@ -43,6 +43,11 @@ public class CartAdp extends RecyclerView.Adapter<CartAdp.MyViewHolder> {
         this.categoryList = categoryList;
         sessionManager = new SessionManager(mContext);
     }
+    
+    public void updateData(List<MenuitemDataItem> newList) {
+        this.categoryList = newList;
+        notifyDataSetChanged();
+    }
 
     @Override
     public MyViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {

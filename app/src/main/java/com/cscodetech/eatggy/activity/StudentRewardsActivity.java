@@ -1,6 +1,9 @@
 package com.cscodetech.eatggy.activity;
 
+import android.app.ProgressDialog;
+import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -10,17 +13,34 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.cscodetech.eatggy.R;
+import com.cscodetech.eatggy.retrofit.APIClient;
+import com.google.gson.JsonObject;
+
+import org.json.JSONObject;
+
+import okhttp3.MediaType;
+import okhttp3.RequestBody;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class StudentRewardsActivity extends AppCompatActivity {
 
+    private static final String TAG = "StudentRewardsActivity";
     private ImageView imgBack;
     private EditText etEmail;
     private Button btnGetOtp;
+    private ProgressDialog progressDialog;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_student_rewards);
+
+        // Initialize ProgressDialog
+        progressDialog = new ProgressDialog(this);
+        progressDialog.setMessage("Sending OTP...");
+        progressDialog.setCancelable(false);
 
         initViews();
         setupListeners();
@@ -42,13 +62,79 @@ public class StudentRewardsActivity extends AppCompatActivity {
             } else if (!isValidEmail(email)) {
                 Toast.makeText(this, "Please enter a valid email address", Toast.LENGTH_SHORT).show();
             } else {
-                // TODO: Implement OTP sending logic
-                Toast.makeText(this, "OTP sent to " + email, Toast.LENGTH_SHORT).show();
+                sendOtpToEmail(email);
             }
         });
     }
 
     private boolean isValidEmail(String email) {
         return android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches();
+    }
+
+    private void sendOtpToEmail(String email) {
+        progressDialog.show();
+        
+        try {
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("email", email);
+            
+            RequestBody requestBody = RequestBody.create(
+                MediaType.parse("application/json"),
+                jsonObject.toString()
+            );
+            
+            Log.d(TAG, "Sending OTP to email: " + email);
+            
+            Call<JsonObject> call = APIClient.getInterface().sendStudentOtp(requestBody);
+            call.enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    progressDialog.dismiss();
+                    
+                    if (response.isSuccessful() && response.body() != null) {
+                        JsonObject jsonResponse = response.body();
+                        Log.d(TAG, "Response: " + jsonResponse.toString());
+                        
+                        String responseCode = jsonResponse.get("ResponseCode").getAsString();
+                        String result = jsonResponse.get("Result").getAsString();
+                        String responseMsg = jsonResponse.get("ResponseMsg").getAsString();
+                        
+                        if (responseCode.equals("200") && result.equals("true")) {
+                            // Success - navigate to OTP verification screen
+                            String emailMasked = "";
+                            if (jsonResponse.has("email_masked")) {
+                                emailMasked = jsonResponse.get("email_masked").getAsString();
+                            }
+                            
+                            Toast.makeText(StudentRewardsActivity.this, responseMsg, Toast.LENGTH_SHORT).show();
+                            
+                            // Navigate to OTP verification screen
+                            Intent intent = new Intent(StudentRewardsActivity.this, OtpVerificationActivity.class);
+                            intent.putExtra("email", email);
+                            intent.putExtra("email_masked", emailMasked);
+                            intent.putExtra("type", "student_cashback");
+                            startActivity(intent);
+                        } else {
+                            // Error in response
+                            Toast.makeText(StudentRewardsActivity.this, responseMsg, Toast.LENGTH_LONG).show();
+                        }
+                    } else {
+                        Log.e(TAG, "Response unsuccessful: " + response.message());
+                        Toast.makeText(StudentRewardsActivity.this, "Failed to send OTP. Please try again.", Toast.LENGTH_LONG).show();
+                    }
+                }
+                
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                    progressDialog.dismiss();
+                    Log.e(TAG, "API Error: " + t.getMessage(), t);
+                    Toast.makeText(StudentRewardsActivity.this, "Network error. Please check your connection.", Toast.LENGTH_LONG).show();
+                }
+            });
+        } catch (Exception e) {
+            progressDialog.dismiss();
+            Log.e(TAG, "Exception: " + e.getMessage(), e);
+            Toast.makeText(this, "Error sending OTP. Please try again.", Toast.LENGTH_SHORT).show();
+        }
     }
 }

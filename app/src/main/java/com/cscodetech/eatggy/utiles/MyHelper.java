@@ -41,13 +41,22 @@ public class MyHelper extends SQLiteOpenHelper {
         List<MenuitemDataItem> list = new ArrayList<>();
         SQLiteDatabase db = this.getWritableDatabase();
 
+        Log.d("MyHelper", "=== getCData called ===");
+        
         try {
             Cursor c = db.rawQuery("select * from items ", null);
+            Log.d("MyHelper", "Total items in database: " + c.getCount());
+            
             if (c.getCount() != -1) { //if the row exist then return the id
                 while (c.moveToNext()) {
                     MenuitemDataItem item = new MenuitemDataItem();
                     item.setRid(c.getString(1));
                     item.setId(c.getString(2));
+                    
+                    Log.d("MyHelper", "Reading item from DB:");
+                    Log.d("MyHelper", "  RID: " + c.getString(1));
+                    Log.d("MyHelper", "  PID: " + c.getString(2));
+                    Log.d("MyHelper", "  Title: " + c.getString(3));
                     item.setTitle(c.getString(3));
                     item.setItemImg(c.getString(4));
                     item.setCdesc("" + c.getDouble(5));
@@ -123,7 +132,13 @@ public class MyHelper extends SQLiteOpenHelper {
                 contentValues.put(ICOL_2, rModel.getRid());
                 contentValues.put(ICOL_3, rModel.getId());
                 contentValues.put(ICOL_4, rModel.getTitle());
-                Log.d("MyHelper", "Title being inserted: " + rModel.getTitle());
+                Log.d("MyHelper", "=== INSERT DATA ===");
+                Log.d("MyHelper", "RID: " + rModel.getRid());
+                Log.d("MyHelper", "PID: " + rModel.getId());
+                Log.d("MyHelper", "Title: " + rModel.getTitle());
+                Log.d("MyHelper", "Image: " + rModel.getItemImg());
+                Log.d("MyHelper", "Price: " + rModel.getPrice());
+                Log.d("MyHelper", "Qty: " + rModel.getQty());
                 contentValues.put(ICOL_5, rModel.getItemImg());
                 contentValues.put(ICOL_6, rModel.getCdesc());
                 contentValues.put(ICOL_7, rModel.getPrice());
@@ -197,7 +212,7 @@ public class MyHelper extends SQLiteOpenHelper {
         }
     }
 
-    private int getID(String pid) {
+    public int getID(String pid) {
         SQLiteDatabase db = this.getWritableDatabase();
         Cursor c = db.query(TABLE_NAME, new String[]{"PID"}, "PID =? ", new String[]{pid}, null, null, null, null);
         if (c.moveToFirst()) //if the row exist then return the id

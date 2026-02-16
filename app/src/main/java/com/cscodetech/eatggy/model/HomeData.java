@@ -24,6 +24,9 @@ public class HomeData {
 	@SerializedName("popular_restuarant")
 	private List<RestuarantDataItem> popularRestuarant;
 
+	@SerializedName("ImportantRestaurant")
+	private RestuarantDataItem importantRestaurant;
+
 	public int getWallet(){
 		return wallet;
 	}
@@ -50,5 +53,13 @@ public class HomeData {
 
 	public void setPopularRestuarant(List<RestuarantDataItem> popularRestuarant) {
 		this.popularRestuarant = popularRestuarant;
+	}
+
+	public RestuarantDataItem getImportantRestaurant() {
+		return importantRestaurant;
+	}
+
+	public void setImportantRestaurant(RestuarantDataItem importantRestaurant) {
+		this.importantRestaurant = importantRestaurant;
 	}
 }

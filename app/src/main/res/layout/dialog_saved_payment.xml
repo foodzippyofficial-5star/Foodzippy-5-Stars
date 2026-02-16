@@ -5,78 +5,115 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:background="@drawable/roun_box"
-    android:padding="20dp">
+    android:padding="24dp">
+
+    <!-- Top Icon with Animation -->
+    <ImageView
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:layout_gravity="center_horizontal"
+        android:src="@drawable/ic_check"
+        android:tint="@color/colorPrimary"
+        android:background="@drawable/box1"
+        android:padding="18dp"
+        android:layout_marginBottom="16dp" />
 
     <!-- Title -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Payment Method"
+        android:text="Use Previous Payment Method?"
         android:textColor="@color/black"
-        android:textSize="18sp"
+        android:textSize="20sp"
         android:textStyle="bold"
         android:gravity="center"
-        android:paddingBottom="16dp" />
+        android:paddingBottom="8dp" />
 
-    <!-- Selected Payment Method Section -->
-    <LinearLayout
+    <!-- Description -->
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="@drawable/box1"
-        android:padding="16dp">
+        android:text="You can continue with your last payment method or choose a different one"
+        android:textColor="@color/gray"
+        android:textSize="13sp"
+        android:gravity="center"
+        android:paddingBottom="20dp" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Selected Payment Method"
-            android:textColor="@color/gray"
-            android:textSize="12sp"
-            android:paddingBottom="8dp" />
+    <!-- Selected Payment Method Card -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="3dp"
+        android:layout_marginBottom="20dp"
+        app:cardBackgroundColor="@color/white">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:padding="18dp"
+            android:gravity="center_vertical"
+            android:background="@drawable/box1">
 
             <ImageView
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
                 android:src="@drawable/ic_check"
                 android:tint="#4CAF50"
-                android:layout_marginEnd="12dp" />
+                android:layout_marginEnd="16dp"
+                android:padding="10dp"
+                android:background="@drawable/box1" />
 
-            <TextView
-                android:id="@+id/txt_payment_name"
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Cash on Delivery"
-                android:textColor="@color/black"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Your Payment Method"
+                    android:textColor="@color/gray"
+                    android:textSize="11sp"
+                    android:paddingBottom="4dp" />
+
+                <TextView
+                    android:id="@+id/txt_payment_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Cash on Delivery"
+                    android:textColor="@color/black"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:src="@drawable/ic_check"
+                android:tint="#4CAF50" />
         </LinearLayout>
-    </LinearLayout>
+    </androidx.cardview.widget.CardView>
 
     <!-- Buttons -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:layout_marginTop="20dp"
         android:gravity="center">
 
         <!-- Change Payment Method Button -->
         <TextView
             android:id="@+id/btn_change_payment"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="52dp"
             android:layout_weight="1"
             android:layout_marginEnd="8dp"
-            android:text="Change"
-            android:textColor="@color/colorPrimary"
-            android:textSize="14sp"
+            android:text="Choose Different"
+            android:textColor="@color/gray"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:gravity="center"
             android:background="@drawable/box1"
@@ -87,12 +124,12 @@
         <TextView
             android:id="@+id/btn_proceed_payment"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="52dp"
             android:layout_weight="1"
             android:layout_marginStart="8dp"
             android:text="Proceed"
             android:textColor="@color/white"
-            android:textSize="14sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:gravity="center"
             android:background="@drawable/rounded_botome_cart"

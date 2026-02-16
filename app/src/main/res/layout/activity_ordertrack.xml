@@ -1,249 +1,352 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/white"
     tools:context=".activity.MapActivity">
 
+    <!-- Header -->
     <LinearLayout
-        android:id="@+id/layoutMap"
+        android:id="@+id/header"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:elevation="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="16dp"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/img_back"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:padding="4dp"
+            android:src="@drawable/ic_back"
+            android:contentDescription="@string/back" />
 
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center|left"
-            android:orientation="horizontal"
-            android:padding="10dp">
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:orientation="vertical">
 
-            <ImageView
-                android:id="@+id/img_back"
+            <TextView
+                android:id="@+id/txt_orderid"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:src="@drawable/ic_back" />
+                android:text="Order #12345"
+                android:textColor="@color/black"
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
-            <LinearLayout
-                android:layout_weight="1"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/txt_orderid"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:padding="2dp"
-                    android:text="ORDER ID#"
-                    android:textColor="@color/black"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/txt_ordertime"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:padding="2dp"
-                    android:text=""
-                    android:textSize="12dp"
-
-                    android:textStyle="bold" />
-            </LinearLayout>
-            <ImageView
-                android:id="@+id/img_more"
+            <TextView
+                android:id="@+id/txt_ordertime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:src="@drawable/ic_more" />
+                android:layout_marginTop="2dp"
+                android:text="11:30 AM • 1 items"
+                android:textColor="@color/gray"
+                android:textSize="12sp" />
         </LinearLayout>
 
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_weight="1">
+        <ImageView
+            android:id="@+id/img_more"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:padding="4dp"
+            android:src="@drawable/ic_more"
+            android:contentDescription="@string/more" />
+    </LinearLayout>
 
-            <fragment
-                android:id="@+id/map"
-                android:name="com.google.android.gms.maps.SupportMapFragment"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+    <!-- Full Screen Map -->
+    <fragment
+        android:id="@+id/map"
+        android:name="com.google.android.gms.maps.SupportMapFragment"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toBottomOf="@id/header"
+        app:layout_constraintBottom_toTopOf="@id/bottom_card"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
-        </RelativeLayout>
-
+    <!-- Bottom Delivery Status Card -->
+    <androidx.cardview.widget.CardView
+        android:id="@+id/bottom_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="8dp"
+        app:cardBackgroundColor="@color/white"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-
-            android:gravity="center"
-            android:background="@drawable/rounded_location"
-            android:elevation="10dp"
             android:orientation="vertical"
-            android:padding="10dp">
+            android:padding="20dp">
 
+            <!-- Delivery Status Header -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/box"
-                android:orientation="vertical">
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
                 <LinearLayout
-                    android:id="@+id/lvl_restorent"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/txt_delivery_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Out for delivery"
+                        android:textColor="@color/black"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/txt_dstatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="PINKESH MEENA is on the way to deliver your order"
+                        android:textColor="@color/gray"
+                        android:textSize="13sp"
+                        android:maxLines="2" />
+                </LinearLayout>
+
+                <!-- Estimated Time Badge -->
+                <LinearLayout
+                    android:layout_width="70dp"
+                    android:layout_height="70dp"
+                    android:layout_marginStart="12dp"
+                    android:background="@drawable/rounded_botome_cart"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:backgroundTint="#4CAF50">
+
+                    <TextView
+                        android:id="@+id/txt_estimated_time"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="5"
+                        android:textColor="@color/white"
+                        android:textSize="24sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="mins"
+                        android:textColor="@color/white"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Divider -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp"
+                android:background="#E0E0E0" />
+
+            <!-- View Item List & Actions Row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <!-- View Item List Button -->
+                <TextView
+                    android:id="@+id/btn_view_items"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="View item list"
+                    android:textColor="@color/gray"
+                    android:textSize="14sp"
+                    android:drawableEnd="@drawable/ic_baseline_keyboard_arrow_right_24"
+                    android:drawableTint="@color/gray"
+                    android:gravity="center_vertical"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+                <!-- Contact Icons -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center">
+
+                    <!-- Call Icon -->
+                    <ImageView
+                        android:id="@+id/txt_dmobile"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_baseline_call_24"
+                        android:background="@drawable/box1"
+                        android:layout_marginEnd="8dp"
+                        android:tint="@color/black"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="@string/call" />
+
+                    <!-- Message Icon -->
+                    <ImageView
+                        android:id="@+id/img_message"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_chat"
+                        android:background="@drawable/box1"
+                        android:layout_marginEnd="8dp"
+                        android:tint="@color/black"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="@string/message" />
+
+                    <!-- Delivery Partner Image -->
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        app:cardCornerRadius="22dp"
+                        app:cardElevation="2dp">
+
+                        <ImageView
+                            android:id="@+id/img_delivery"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/ic_delivery_boy_assign"
+                            android:contentDescription="@string/delivery_partner" />
+                    </androidx.cardview.widget.CardView>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Restaurant Info Card (Hidden initially, shown when needed) -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/lvl_restorent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="2dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="#F5F5F5">
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_margin="2dp"
-
-                    android:gravity="center"
                     android:orientation="horizontal"
-                    android:padding="8dp">
+                    android:padding="12dp"
+                    android:gravity="center_vertical">
 
                     <ImageView
                         android:id="@+id/img_restorent"
                         android:layout_width="50dp"
                         android:layout_height="50dp"
-                        android:layout_margin="5dp"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/test1" />
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/test1"
+                        android:contentDescription="@string/restaurant" />
 
                     <LinearLayout
-                        android:layout_width="match_parent"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:gravity="center"
+                        android:layout_marginStart="12dp"
                         android:orientation="vertical">
 
                         <TextView
                             android:id="@+id/txt_rtitle"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-
-                            android:drawablePadding="5dp"
-                            android:gravity="center|left"
-                            android:padding="5dp"
-                            android:text=""
+                            android:text="Restaurant Name"
                             android:textColor="@color/black"
+                            android:textSize="14sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/txt_rstatus"
-
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:maxLines="3"
-                            android:padding="2dp"
-                            android:lines="2"
-                            android:text=""
-                            android:textSize="12dp" />
+                            android:layout_marginTop="2dp"
+                            android:text="Preparing your order"
+                            android:textColor="@color/gray"
+                            android:textSize="12sp"
+                            android:maxLines="2" />
                     </LinearLayout>
-
 
                     <TextView
                         android:id="@+id/txt_rmobile"
-                        android:layout_width="70dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/button_tranfarent"
-                        android:drawablePadding="5dp"
-                        android:gravity="center"
-                        android:padding="5dp"
+                        android:padding="8dp"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
                         android:text="@string/call"
                         android:textColor="@color/colorPrimary"
-                        android:textStyle="bold" />
-
-
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/colorgrey" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_margin="10dp"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingLeft="6dp">
-
-                    <TextView
-                        android:id="@+id/txt_canceloreder"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:drawablePadding="5dp"
-                        android:gravity="center|left"
-                        android:padding="15dp"
-                        android:text="@string/cancel_order"
-                        android:textColor="@color/colorPrimary"
+                        android:textSize="13sp"
                         android:textStyle="bold"
-                        android:visibility="visible" />
-
-                    <ProgressBar
-                        android:id="@+id/pb"
-                        style="@android:style/Widget.ProgressBar.Horizontal"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:indeterminate="false"
-                        android:padding="10dp"
-                        android:visibility="visible" />
-
-                    <LinearLayout
-                        android:id="@+id/lvl_deleveryboy"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:visibility="gone">
-
-                        <ImageView
-                            android:id="@+id/img_delivery"
-                            android:layout_width="50dp"
-                            android:layout_height="50dp"
-                            android:scaleType="fitXY"
-                            android:src="@drawable/ic_delivery_boy_assign" />
-
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:gravity="center"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/txt_deliveryboy"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:padding="5dp"
-                                android:text="Amit Zala"
-                                android:textColor="@color/black"
-                                android:textSize="14dp" />
-
-                            <TextView
-                                android:id="@+id/txt_dstatus"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginLeft="3dp"
-                                android:maxLines="3"
-                                android:padding="2dp"
-                                android:text="We'll assign a delivery partner when your food is just about ready"
-                                android:textSize="12dp" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/txt_dmobile"
-                            android:layout_width="70dp"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/button_tranfarent"
-                            android:gravity="center"
-                            android:padding="5dp"
-                            android:text="Call"
-                            android:visibility="gone"
-                            android:textColor="@color/colorPrimary"
-                            android:textSize="14dp" />
-                    </LinearLayout>
+                        android:clickable="true"
+                        android:focusable="true" />
                 </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Cancel Order Button (Hidden when order is out for delivery) -->
+            <TextView
+                android:id="@+id/txt_canceloreder"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/box1"
+                android:gravity="center"
+                android:padding="14dp"
+                android:text="@string/cancel_order"
+                android:textColor="@color/red"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <!-- Progress Bar -->
+            <ProgressBar
+                android:id="@+id/pb"
+                style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:indeterminate="false"
+                android:visibility="gone" />
+
+            <!-- Hidden Legacy Elements -->
+            <LinearLayout
+                android:id="@+id/lvl_deleveryboy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/txt_deliveryboy"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
+    </androidx.cardview.widget.CardView>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

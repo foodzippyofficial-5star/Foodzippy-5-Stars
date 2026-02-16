@@ -191,4 +191,25 @@ public interface UserService {
 
     @POST(APIClient.APPEND_URL + "e_corporate_cashback_verify_otp.php")
     Call<JsonObject> verifyCorporateOtp(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_student_cashback_send_otp.php")
+    Call<JsonObject> sendStudentOtp(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_student_cashback_verify_otp.php")
+    Call<JsonObject> verifyStudentOtp(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_sbi_add_money.php")
+    Call<JsonObject> sbiAddMoney(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_sbi_payment_verify.php")
+    Call<JsonObject> sbiPaymentVerify(@Body RequestBody requestBody);
+
+    @GET(APIClient.APPEND_URL + "e_subscription_banners.php")
+    Call<JsonObject> getSubscriptionBanners();
+    
+    @POST(APIClient.APPEND_URL + "e_get_offer_popup.php")
+    Call<JsonObject> getOfferPopup(@Body RequestBody requestBody);
+    
+    @POST(APIClient.APPEND_URL + "e_track_offer_click.php")
+    Call<JsonObject> trackOfferClick(@Body RequestBody requestBody);
 }

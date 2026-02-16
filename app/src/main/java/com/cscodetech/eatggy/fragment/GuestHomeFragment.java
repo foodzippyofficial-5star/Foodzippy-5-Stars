@@ -145,6 +145,22 @@ public class GuestHomeFragment extends Fragment {
         
         setupSearchBar();
         
+        // Setup search bar click to open SearchActivity with slide animation
+        View searchBarContainer = view.findViewById(R.id.search_bar_container);
+        View.OnClickListener searchClickListener = v -> {
+            Intent intent = new Intent(getActivity(), com.cscodetech.eatggy.activity.SearchActivity.class);
+            startActivity(intent);
+            // Apply slide-in from top animation
+            getActivity().overridePendingTransition(R.anim.slide_in_from_top, R.anim.fade_out);
+        };
+        
+        if (searchBarContainer != null) {
+            searchBarContainer.setOnClickListener(searchClickListener);
+        }
+        if (etSearch != null) {
+            etSearch.setOnClickListener(searchClickListener);
+        }
+        
         // Load banner from cache first, then fetch from API
         loadBannerFromCache();
         fetchMainBanners();
@@ -232,35 +248,17 @@ public class GuestHomeFragment extends Fragment {
      * Setup search bar functionality
      */
     private void setupSearchBar() {
-        if (etSearch == null) return;
+        // Search bar now opens SearchActivity on click
+        // Voice recognition and other functionality moved to SearchActivity
         
-        // Handle search action when user presses search/enter key
-        etSearch.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                performSearch(etSearch.getText().toString());
-                return true;
-            }
-            return false;
-        });
-        
-        // Optional: Real-time search as user types
-        etSearch.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                // You can implement real-time search filtering here if needed
-                Log.d(TAG, "Search text changed: " + s.toString());
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {}
-        });
-        
-        // Setup mic button for voice input
+        // Keep mic button for quick voice search (optional)
         if (imgMic != null) {
-            imgMic.setOnClickListener(v -> startVoiceRecognition());
+            imgMic.setOnClickListener(v -> {
+                // Open SearchActivity directly
+                Intent intent = new Intent(getActivity(), com.cscodetech.eatggy.activity.SearchActivity.class);
+                startActivity(intent);
+                getActivity().overridePendingTransition(R.anim.slide_in_from_top, R.anim.fade_out);
+            });
         }
     }
     
