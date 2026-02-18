@@ -66,7 +66,7 @@ public class CouponAdpOne extends RecyclerView.Adapter<CouponAdpOne.MyViewHolder
         CouponItem coupon = couponsList.get(position);
         Glide.with(mContext).load(APIClient.baseUrl + "/" + coupon.getCImg()).thumbnail(Glide.with(mContext).load(R.drawable.animationbg)).into(holder.binding.imageView);
         Log.e("amount", amount + " " + coupon.getMinAmt());
-        if (amount < coupon.getMinAmt()) {
+        if (amount < coupon.getMinAmtInt()) {
             holder.binding.txtApply.setTextColor(mContext.getResources().getColor(R.color.colorgrey));
             holder.binding.txtApply.setEnabled(false);
         } else {
@@ -74,8 +74,8 @@ public class CouponAdpOne extends RecyclerView.Adapter<CouponAdpOne.MyViewHolder
             holder.binding.txtApply.setTextColor(mContext.getResources().getColor(R.color.black));
         }
 
-        holder.binding.txtCoupon.setText("" + coupon.getCouponCode());
-        holder.binding.txtTitel.setText("" + coupon.getCouponTitle());
+        holder.binding.txtCoupon.setText("" + coupon.getCouponTitle());
+        holder.binding.txtTitel.setVisibility(android.view.View.GONE);
         holder.binding.txtAmount.setText(sessionManager.getStringData(SessionManager.currency) + coupon.getCValue());
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             holder.binding.txtDesc.setText(Html.fromHtml(coupon.getCDesc(), Html.FROM_HTML_MODE_COMPACT));

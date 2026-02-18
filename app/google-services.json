@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "138218711767-7ke5dmu35kd553fau2rg9i20v85kk0nn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.cscodetech.eatggy",
+            "certificate_hash": "18cc41ba99b0b369a7886d99f8d00adae0f9f292"
+          }
+        },
+        {
           "client_id": "138218711767-haevmr0d408skhinkigm6l3d6ki3rhb1.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

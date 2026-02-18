@@ -405,6 +405,7 @@
                 android:layout_marginEnd="12dp"
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="16dp"
+                android:clipChildren="false"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="4dp"
                 app:cardBackgroundColor="@android:color/transparent">
@@ -414,47 +415,28 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:padding="16dp"
+                    android:clipChildren="false"
                     android:background="@drawable/bg_zippy_cafe_gradient">
 
-                    <!-- Header Row: Logo + Title + See All -->
+                    <!-- Header Row: Restaurant Name + See All -->
                     <RelativeLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content">
 
-                        <LinearLayout
+                        <!-- Restaurant Name -->
+                        <TextView
+                            android:id="@+id/txt_important_restaurant_name"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_alignParentStart="true"
-                            android:layout_centerVertical="true"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <!-- 99 Icon -->
-                            <!-- <ImageView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:src="@drawable/ic_99_store" /> -->
-
-                            <!-- ZippyCafe Title -->
-                            <!-- <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:text="store"
-                                android:textColor="@color/black"
-                                android:textSize="20sp"
-                                android:textStyle="bold" /> -->
-                            
-                            <!-- Restaurant Name (optional, shown when ImportantRestaurant exists) -->
-                            <TextView
-                                android:id="@+id/txt_zippy_restaurant_name"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="4dp"
-                                android:textColor="#666666"
-                                android:textSize="12sp"
-                                android:visibility="gone" />
-                        </LinearLayout>
+                            android:layout_toStartOf="@+id/txt_zippy_see_all"
+                            android:layout_marginEnd="8dp"
+                            android:text="The Pankh Restaurant and Cafe &amp; Banquet Hall"
+                            android:textColor="@color/black"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:maxLines="2"
+                            android:ellipsize="end" />
 
                         <!-- See All Button -->
                         <TextView
@@ -469,14 +451,15 @@
                             android:textStyle="bold" />
                     </RelativeLayout>
 
-                    <!-- Subtitle with checkmark -->
+                    <!-- Rating and Price Info Row -->
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="8dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
+                        <!-- Checkmark -->
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -485,25 +468,65 @@
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
+                        <!-- Star Icon -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text=" ⭐"
+                            android:textSize="14sp"
+                            android:layout_marginStart="4dp" />
+
+                        <!-- Rating -->
+                        <TextView
+                            android:id="@+id/txt_zippy_rating"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="3"
+                            android:textColor="#333333"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:layout_marginStart="2dp" />
+
+                        <!-- Dot Separator -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text=" • "
+                            android:textColor="#666666"
+                            android:textSize="14sp" />
+
+                        <!-- Delivery Time -->
+                        <TextView
+                            android:id="@+id/txt_zippy_time"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="12 mins"
+                            android:textColor="#666666"
+                            android:textSize="13sp" />
+
+                        <!-- Dot Separator -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text=" • "
+                            android:textColor="#666666"
+                            android:textSize="14sp" />
+
+                        <!-- Price for Two -->
                         <TextView
                             android:id="@+id/txt_zippy_subtitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
-                            android:text="Meals at ₹99 + Free Delivery"
+                            android:text="₹450 for two"
                             android:textColor="#333333"
                             android:textSize="13sp" />
                     </LinearLayout>
                     
-                    <!-- Restaurant Details (shown when ImportantRestaurant exists) -->
+                    <!-- Hidden Restaurant Name (keep for backward compatibility) -->
                     <TextView
-                        android:id="@+id/txt_important_restaurant_name"
+                        android:id="@+id/txt_zippy_restaurant_name"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:textColor="@color/black"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
                         android:visibility="gone" />
 
                     <!-- Horizontal Food Items RecyclerView -->
@@ -512,7 +535,151 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
+                        android:paddingBottom="8dp"
                         android:clipToPadding="false"
+                        android:clipChildren="false"
+                        android:nestedScrollingEnabled="false"
+                        android:orientation="horizontal"
+                        android:overScrollMode="never"
+                        android:scrollbars="none" />
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Zippy Cafe Section (Duplicate) -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/zippy_cafe_section_2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp"
+                android:clipChildren="false"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="@android:color/transparent">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp"
+                    android:clipChildren="false"
+                    android:background="@drawable/bg_zippy_cafe_gradient">
+
+                    <!-- Header Row: Restaurant Name + See All -->
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <!-- Restaurant Name -->
+                        <TextView
+                            android:id="@+id/txt_zippy_cafe_name_2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentStart="true"
+                            android:layout_toStartOf="@+id/txt_zippy_see_all_2"
+                            android:layout_marginEnd="8dp"
+                            android:text="Zippy Cafe"
+                            android:textColor="@color/black"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:maxLines="2"
+                            android:ellipsize="end" />
+
+                        <!-- See All Button -->
+                        <TextView
+                            android:id="@+id/txt_zippy_see_all_2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:text="See All >"
+                            android:textColor="#1976D2"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </RelativeLayout>
+
+                    <!-- Rating and Price Info Row -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <!-- Checkmark -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="✓"
+                            android:textColor="#1976D2"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <!-- Star Icon -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text=" ⭐"
+                            android:textSize="14sp"
+                            android:layout_marginStart="4dp" />
+
+                        <!-- Rating -->
+                        <TextView
+                            android:id="@+id/txt_zippy_rating_2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="4.2"
+                            android:textColor="#333333"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:layout_marginStart="2dp" />
+
+                        <!-- Dot Separator -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text=" • "
+                            android:textColor="#666666"
+                            android:textSize="14sp" />
+
+                        <!-- Delivery Time -->
+                        <TextView
+                            android:id="@+id/txt_zippy_time_2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="15 mins"
+                            android:textColor="#666666"
+                            android:textSize="13sp" />
+
+                        <!-- Dot Separator -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text=" • "
+                            android:textColor="#666666"
+                            android:textSize="14sp" />
+
+                        <!-- Price for Two -->
+                        <TextView
+                            android:id="@+id/txt_zippy_subtitle_2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="₹350 for two"
+                            android:textColor="#333333"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <!-- Horizontal Food Items RecyclerView -->
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/recycler_zippy_cafe_2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:paddingBottom="8dp"
+                        android:clipToPadding="false"
+                        android:clipChildren="false"
                         android:nestedScrollingEnabled="false"
                         android:orientation="horizontal"
                         android:overScrollMode="never"
@@ -541,17 +708,23 @@
                 android:layout_marginStart="12dp"
                 android:layout_marginEnd="12dp"
                 android:layout_marginBottom="16dp"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:gravity="start">
 
                 <!-- Flash Card -->
-                <androidx.cardview.widget.CardView
+                <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_flash"
                     android:layout_width="88dp"
                     android:layout_height="110dp"
                     android:layout_marginEnd="10dp"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="6dp"
                     app:cardCornerRadius="12dp"
-                    app:cardElevation="2dp"
-                    app:cardBackgroundColor="#FFFFFF">
+                    app:cardElevation="4dp"
+                    app:cardBackgroundColor="#FFFFFF"
+                    app:strokeColor="#CCCCCC"
+                    app:strokeWidth="1.5dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -587,17 +760,21 @@
                             android:gravity="center"
                             android:textStyle="bold" />
                     </LinearLayout>
-                </androidx.cardview.widget.CardView>
+                </com.google.android.material.card.MaterialCardView>
 
                 <!-- High Protein Card -->
-                <androidx.cardview.widget.CardView
+                <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_high_protein"
                     android:layout_width="88dp"
                     android:layout_height="110dp"
                     android:layout_marginEnd="10dp"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="6dp"
                     app:cardCornerRadius="12dp"
-                    app:cardElevation="2dp"
-                    app:cardBackgroundColor="#FFFFFF">
+                    app:cardElevation="4dp"
+                    app:cardBackgroundColor="#FFFFFF"
+                    app:strokeColor="#CCCCCC"
+                    app:strokeWidth="1.5dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -633,16 +810,20 @@
                             android:gravity="center"
                             android:textStyle="bold" />
                     </LinearLayout>
-                </androidx.cardview.widget.CardView>
+                </com.google.android.material.card.MaterialCardView>
 
                 <!-- Reorder Card -->
-                <androidx.cardview.widget.CardView
+                <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_reorder"
                     android:layout_width="88dp"
                     android:layout_height="110dp"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="6dp"
                     app:cardCornerRadius="12dp"
-                    app:cardElevation="2dp"
-                    app:cardBackgroundColor="#FFFFFF">
+                    app:cardElevation="4dp"
+                    app:cardBackgroundColor="#FFFFFF"
+                    app:strokeColor="#CCCCCC"
+                    app:strokeWidth="1.5dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -678,7 +859,7 @@
                             android:gravity="center"
                             android:textStyle="bold" />
                     </LinearLayout>
-                </androidx.cardview.widget.CardView>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
             <TextView

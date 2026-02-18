@@ -8,13 +8,15 @@
     android:padding="8dp">
 
     <!-- Circular Image Card -->
-    <androidx.cardview.widget.CardView
+    <com.google.android.material.card.MaterialCardView
         android:id="@+id/card_brand"
         android:layout_width="80dp"
         android:layout_height="80dp"
         app:cardCornerRadius="40dp"
         app:cardElevation="4dp"
-        app:cardBackgroundColor="@color/white">
+        app:cardBackgroundColor="@color/white"
+        app:strokeColor="#CCCCCC"
+        app:strokeWidth="1.5dp">
 
         <ImageView
             android:id="@+id/img_brand"
@@ -22,7 +24,7 @@
             android:layout_height="match_parent"
             android:scaleType="centerCrop"
             android:src="@drawable/subs_cake" />
-    </androidx.cardview.widget.CardView>
+    </com.google.android.material.card.MaterialCardView>
 
     <!-- Brand Name -->
     <TextView

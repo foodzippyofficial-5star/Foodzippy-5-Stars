@@ -27,6 +27,9 @@ public class HomeData {
 	@SerializedName("ImportantRestaurant")
 	private RestuarantDataItem importantRestaurant;
 
+	@SerializedName("ZippyCafe")
+	private RestuarantDataItem zippyCafe;
+
 	public int getWallet(){
 		return wallet;
 	}
@@ -61,5 +64,13 @@ public class HomeData {
 
 	public void setImportantRestaurant(RestuarantDataItem importantRestaurant) {
 		this.importantRestaurant = importantRestaurant;
+	}
+
+	public RestuarantDataItem getZippyCafe() {
+		return zippyCafe;
+	}
+
+	public void setZippyCafe(RestuarantDataItem zippyCafe) {
+		this.zippyCafe = zippyCafe;
 	}
 }

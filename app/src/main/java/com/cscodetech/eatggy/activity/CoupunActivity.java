@@ -8,6 +8,9 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.GridLayoutManager;
 
@@ -28,9 +31,6 @@ import com.google.gson.JsonObject;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
 import retrofit2.Call;
@@ -42,6 +42,7 @@ public class CoupunActivity extends BaseActivity implements GetResult.MyListener
     int amount = 0;
     CustPrograssbar custPrograssbar;
     String rid;
+    private List<CouponItem> couponList = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,8 +60,8 @@ public class CoupunActivity extends BaseActivity implements GetResult.MyListener
         // Display cart amount
         binding.txtCartAmount.setText("Your Cart: " + sessionManager.getStringData(SessionManager.currency) + amount);
         
-        // Load static coupon data
-        loadStaticCoupons();
+        // Load coupons from API
+        getCoupuns();
 
         // Set click listener for img_back
         binding.imgBack.setOnClickListener(v -> finish());
@@ -68,53 +69,35 @@ public class CoupunActivity extends BaseActivity implements GetResult.MyListener
         // Set click listener for apply button
         binding.btnApply.setOnClickListener(v -> {
             String couponCode = binding.edCouponCode.getText().toString().trim();
-            if (!couponCode.isEmpty()) {
-                Toast.makeText(this, "Please select a coupon from the list", Toast.LENGTH_SHORT).show();
-            } else {
+            if (couponCode.isEmpty()) {
                 Toast.makeText(this, "Please enter a coupon code", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            // Find matching coupon from loaded list
+            CouponItem matched = null;
+            for (CouponItem item : couponList) {
+                if (item.getCouponCode() != null &&
+                        item.getCouponCode().equalsIgnoreCase(couponCode)) {
+                    matched = item;
+                    break;
+                }
+            }
+            if (matched == null) {
+                Toast.makeText(this, "Invalid coupon code", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (matched.getMinAmt() >= amount) {
+                Toast.makeText(this, getResources().getString(R.string.sorrynotapply), Toast.LENGTH_LONG).show();
+                return;
+            }
+            try {
+                sessionManager.setIntData(coupon, Integer.parseInt(matched.getCValue()));
+                sessionManager.setIntData(couponid, Integer.parseInt(matched.getId()));
+                chalkCoupons(matched.getId());
+            } catch (Exception e) {
+                Log.e("CoupunActivity", "Apply button error: " + e.getMessage());
             }
         });
-    }
-
-    private void loadStaticCoupons() {
-        List<CouponItem> couponList = new ArrayList<>();
-        
-        // Create static coupon 1
-        CouponItem coupon1 = new CouponItem();
-        coupon1.setId("1");
-        coupon1.setCouponCode("ZIPPYIT");
-        coupon1.setCouponTitle("ZIPPYIT");
-        coupon1.setSubtitle("Add 199 more to avail this offer\nGet 40% off");
-        coupon1.setCDesc("Use code ZIPPYIT & get 40% off on orders above 199. Maximum discount: 80");
-        coupon1.setCValue("80");
-        coupon1.setMinAmt(199);
-        couponList.add(coupon1);
-        
-        // Create static coupon 2
-        CouponItem coupon2 = new CouponItem();
-        coupon2.setId("2");
-        coupon2.setCouponCode("ZIPPYIT");
-        coupon2.setCouponTitle("ZIPPYIT");
-        coupon2.setSubtitle("Add 199 more to avail this offer\nGet 40% off");
-        coupon2.setCDesc("Use code ZIPPYIT & get 40% off on orders above 199. Maximum discount: 80");
-        coupon2.setCValue("80");
-        coupon2.setMinAmt(199);
-        couponList.add(coupon2);
-        
-        // Create static coupon 3
-        CouponItem coupon3 = new CouponItem();
-        coupon3.setId("3");
-        coupon3.setCouponCode("ZIPPYIT");
-        coupon3.setCouponTitle("ZIPPYIT");
-        coupon3.setSubtitle("Add 199 more to avail this offer\nGet 40% off");
-        coupon3.setCDesc("Use code ZIPPYIT & get 40% off on orders above 199. Maximum discount: 80");
-        coupon3.setCValue("80");
-        coupon3.setMinAmt(199);
-        couponList.add(coupon3);
-        
-        // Set adapter with static data
-        CouponAdpOne couponAdp = new CouponAdpOne(this, couponList, this, amount);
-        binding.recyclerView.setAdapter(couponAdp);
     }
 
     private void getCoupuns() {
@@ -153,14 +136,33 @@ public class CoupunActivity extends BaseActivity implements GetResult.MyListener
         try {
             custPrograssbar.closePrograssBar();
             if (callNo.equalsIgnoreCase("1")) {
+                Log.d("CoupunActivity", "Raw API response: " + result.toString());
                 Gson gson = new Gson();
-                Coupon coupon = gson.fromJson(result.toString(), Coupon.class);
-                if (coupon.getResult().equalsIgnoreCase("true")) {
-                    CouponAdpOne couponAdp = new CouponAdpOne(this, coupon.getCouponlist(), this, amount);
-                    binding.recyclerView.setAdapter(couponAdp);
+                Coupon couponResponse = gson.fromJson(result.toString(), Coupon.class);
+
+                String resultFlag = couponResponse.getResult();
+                Log.d("CoupunActivity", "Result flag: " + resultFlag);
+
+                // Accept "true" (case-insensitive) OR "1" OR "True"
+                boolean isSuccess = resultFlag != null &&
+                        (resultFlag.equalsIgnoreCase("true") || resultFlag.equals("1"));
+
+                if (isSuccess) {
+                    List<CouponItem> list = couponResponse.getCouponlist();
+                    if (list != null && !list.isEmpty()) {
+                        Log.d("CoupunActivity", "Coupons loaded: " + list.size());
+                        couponList = list; // save for Apply button lookup
+                        CouponAdpOne couponAdp = new CouponAdpOne(this, list, this, amount);
+                        binding.recyclerView.setAdapter(couponAdp);
+                    } else {
+                        Log.w("CoupunActivity", "Coupon list is null or empty");
+                        Toast.makeText(this, "No coupons available", Toast.LENGTH_SHORT).show();
+                    }
                 } else {
-                    Toast.makeText(CoupunActivity.this, coupon.getResponseMsg(), Toast.LENGTH_LONG).show();
-                    finish();
+                    String msg = couponResponse.getResponseMsg();
+                    Log.w("CoupunActivity", "API returned false. Msg: " + msg);
+                    Toast.makeText(this, msg != null ? msg : "No coupons available", Toast.LENGTH_LONG).show();
+                    // Do NOT finish() — stay on screen so user can go back manually
                 }
             } else if (callNo.equalsIgnoreCase("2")) {
                 Gson gson = new Gson();
@@ -173,6 +175,8 @@ public class CoupunActivity extends BaseActivity implements GetResult.MyListener
                 }
             }
         } catch (Exception e) {
+            Log.e("CoupunActivity", "callback error: " + e.getMessage(), e);
+            custPrograssbar.closePrograssBar();
             sessionManager.setIntData(coupon, 0);
         }
     }

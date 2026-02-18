@@ -15,10 +15,13 @@ import static com.cscodetech.eatggy.utiles.Utility.paymentId;
 import static com.cscodetech.eatggy.utiles.Utility.paymentsucsses; // Fixed typo
 import static com.cscodetech.eatggy.utiles.Utility.tragectionID; // Fixed typo
 
+import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.os.AsyncTask;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -27,6 +30,8 @@ import android.view.ViewGroup;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -53,6 +58,7 @@ import com.cscodetech.eatggy.retrofit.APIClient;
 import com.cscodetech.eatggy.retrofit.GetResult;
 import com.cscodetech.eatggy.utiles.CustPrograssbar;
 import com.cscodetech.eatggy.utiles.MyHelper;
+import com.cscodetech.eatggy.utiles.NotificationHelper;
 import com.cscodetech.eatggy.utiles.SessionManager;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.gson.Gson;
@@ -114,10 +120,25 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         binding = ActivityCartBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        // Extend red color behind status bar / notch
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            getWindow().setStatusBarColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorPrimary));
+        }
+
         activity = this;
         custPrograssbar = new CustPrograssbar();
         sessionManager = new SessionManager(this);
         sessionManager.setIntData(coupon, 0);
+
+        // Create notification channel and request permission (Android 13+)
+        NotificationHelper.createNotificationChannel(this);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this,
+                        new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1002);
+            }
+        }
         myAddress = sessionManager.getAddress();
         user = sessionManager.getUserDetails("");
 
@@ -1009,9 +1030,16 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                     myHelper.deleteCard();
                     // Show order success message
                     Toast.makeText(this, "Order placed successfully!", Toast.LENGTH_SHORT).show();
-                    
-                    // Navigate to OrderTrackerActivity with order ID
+
+                    // Fire local notification
                     String orderId = restResponse.getOrderId();
+                    Intent notifIntent = new Intent(this, OrderTrackerActivity.class);
+                    if (orderId != null && !orderId.isEmpty()) {
+                        notifIntent.putExtra("oid", orderId);
+                    }
+                    NotificationHelper.showOrderPlacedNotification(this, orderId, notifIntent);
+
+                    // Navigate to OrderTrackerActivity with order ID
                     if (orderId != null && !orderId.isEmpty()) {
                         Intent intent = new Intent(this, OrderTrackerActivity.class);
                         intent.putExtra("oid", orderId);

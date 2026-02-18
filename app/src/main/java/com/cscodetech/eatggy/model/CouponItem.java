@@ -20,7 +20,7 @@ public class CouponItem{
 	private String cValue;
 
 	@SerializedName("min_amt")
-	private int minAmt;
+	private String minAmt;
 
 	@SerializedName("c_img")
 	private String cImg;
@@ -52,7 +52,15 @@ public class CouponItem{
 	}
 
 	public int getMinAmt(){
-		return minAmt;
+		try { return Integer.parseInt(minAmt); } catch (Exception e) { return 0; }
+	}
+
+	public int getMinAmtInt(){
+		try { return Integer.parseInt(minAmt); } catch (Exception e) { return 0; }
+	}
+
+	public void setMinAmt(int minAmt){
+		this.minAmt = String.valueOf(minAmt);
 	}
 
 	public String getCImg(){
@@ -85,10 +93,6 @@ public class CouponItem{
 
 	public void setCValue(String cValue) {
 		this.cValue = cValue;
-	}
-
-	public void setMinAmt(int minAmt) {
-		this.minAmt = minAmt;
 	}
 
 	public void setId(String id) {

@@ -157,10 +157,58 @@ public class ZippyCafeAdapter extends RecyclerView.Adapter<ZippyCafeAdapter.View
 
         // Add button click (first time adding to cart)
         holder.btnAdd.setOnClickListener(v -> {
+            // STEP 1: Insert into MyHelper (SQLite) FIRST - so when CartManager triggers update(),
+            // MyHelper already has the item and View Cart bar will show correctly
+            if (myHelper != null && menuItemList != null) {
+                try {
+                    MenuitemDataItem menuItem = null;
+                    // Find by ID first (most reliable)
+                    for (MenuitemDataItem m : menuItemList) {
+                        if (m.getId() != null && m.getId().equals(menuItemId)) {
+                            menuItem = m;
+                            break;
+                        }
+                    }
+                    // Fallback to position-based lookup
+                    if (menuItem == null && position < menuItemList.size()) {
+                        menuItem = menuItemList.get(position);
+                    }
+                    
+                    if (menuItem != null) {
+                        android.util.Log.d("ZippyCafeAdapter", "=== Add button - inserting to MyHelper FIRST ===");
+                        android.util.Log.d("ZippyCafeAdapter", "Restaurant ID: " + restaurantId);
+                        android.util.Log.d("ZippyCafeAdapter", "Item ID: " + menuItem.getId());
+                        android.util.Log.d("ZippyCafeAdapter", "Item Title: " + menuItem.getTitle());
+                        
+                        menuItem.setRid(restaurantId);
+                        menuItem.setRtitel(restaurantTitle);
+                        menuItem.setRlocation(restaurantLocation);
+                        menuItem.setRimage(restaurantImage);
+                        menuItem.setQty(1);
+                        menuItem.setAddonID("");
+                        menuItem.setAddonTitel("");
+                        menuItem.setAddonPrice("");
+                        
+                        boolean inserted = myHelper.insertData(menuItem);
+                        android.util.Log.d("ZippyCafeAdapter", "Insert result: " + inserted);
+                    }
+                } catch (Exception e) {
+                    android.util.Log.e("ZippyCafeAdapter", "Error inserting to MyHelper: " + e.getMessage());
+                }
+            }
+            
+            // STEP 2: Update CartManager (triggers cartChangeListener -> update() -> MyHelper already has item -> View Cart shows)
             cartManager.addItem(menuItemId, item.getFoodName(), item.getNewPrice(), item.getFoodImage());
+            
+            // STEP 3: Update UI
             holder.btnAdd.setVisibility(View.GONE);
             holder.layoutQuantityCounter.setVisibility(View.VISIBLE);
             holder.txtQuantity.setText("1");
+            
+            // Update cart counter
+            if (HomeActivity.getInstance() != null) {
+                HomeActivity.getInstance().cartCounter();
+            }
             
             if (listener != null) {
                 listener.onZippyCafeAddClick(item, holder.getAdapterPosition());
@@ -169,80 +217,88 @@ public class ZippyCafeAdapter extends RecyclerView.Adapter<ZippyCafeAdapter.View
 
         // Plus button click
         holder.btnPlus.setOnClickListener(v -> {
+            // STEP 1: Update MyHelper FIRST
+            if (myHelper != null && menuItemList != null) {
+                MenuitemDataItem menuItem = null;
+                for (MenuitemDataItem m : menuItemList) {
+                    if (m.getId() != null && m.getId().equals(menuItemId)) {
+                        menuItem = m;
+                        break;
+                    }
+                }
+                if (menuItem == null && position < menuItemList.size()) {
+                    menuItem = menuItemList.get(position);
+                }
+                
+                if (menuItem != null) {
+                    int currentDbQty = myHelper.getCard(menuItem.getId());
+                    if (currentDbQty > 0) {
+                        myHelper.updateData(menuItem.getId(), currentDbQty + 1);
+                    } else {
+                        // Item not in DB yet, insert it
+                        menuItem.setRid(restaurantId);
+                        menuItem.setRtitel(restaurantTitle);
+                        menuItem.setRlocation(restaurantLocation);
+                        menuItem.setRimage(restaurantImage);
+                        menuItem.setQty(1);
+                        menuItem.setAddonID("");
+                        menuItem.setAddonTitel("");
+                        menuItem.setAddonPrice("");
+                        myHelper.insertData(menuItem);
+                    }
+                    
+                    if (HomeActivity.getInstance() != null) {
+                        HomeActivity.getInstance().cartCounter();
+                    }
+                }
+            }
+            
+            // STEP 2: Update CartManager (triggers update() -> MyHelper already updated)
             cartManager.addItem(menuItemId, item.getFoodName(), item.getNewPrice(), item.getFoodImage());
             int newQuantity = cartManager.getQuantity(menuItemId);
             holder.txtQuantity.setText(String.valueOf(newQuantity));
-            
-            // Update MyHelper for cart persistence
-            if (myHelper != null && menuItemList != null && position < menuItemList.size()) {
-                MenuitemDataItem menuItem = menuItemList.get(position);
-                
-                android.util.Log.d("ZippyCafeAdapter", "=== Plus button clicked ===" );
-                android.util.Log.d("ZippyCafeAdapter", "Restaurant ID: " + restaurantId);
-                android.util.Log.d("ZippyCafeAdapter", "Item ID: " + menuItem.getId());
-                android.util.Log.d("ZippyCafeAdapter", "Item Title: " + menuItem.getTitle());
-                android.util.Log.d("ZippyCafeAdapter", "Checking if exists: " + myHelper.getID(menuItem.getId()));
-                
-                // Check if item exists in database
-                if (myHelper.getID(menuItem.getId()) == -1) {
-                    // Item doesn't exist - insert it with full restaurant data
-                    android.util.Log.d("ZippyCafeAdapter", "Item not in DB, inserting with restaurant data");
-                    menuItem.setRid(restaurantId);
-                    menuItem.setRtitel(restaurantTitle);
-                    menuItem.setRlocation(restaurantLocation);
-                    menuItem.setRimage(restaurantImage);
-                    menuItem.setQty(newQuantity);
-                    menuItem.setAddonID("");
-                    menuItem.setAddonTitel("");
-                    menuItem.setAddonPrice("");
-                    
-                    android.util.Log.d("ZippyCafeAdapter", "About to insert - RID: " + menuItem.getRid());
-                    myHelper.insertData(menuItem);
-                } else {
-                    // Item exists - just update quantity
-                    android.util.Log.d("ZippyCafeAdapter", "Item exists in DB, updating quantity to: " + newQuantity);
-                    myHelper.updateData(menuItem.getId(), newQuantity);
-                }
-                
-                // Update cart counter in toolbar
-                if (HomeActivity.getInstance() != null) {
-                    HomeActivity.getInstance().cartCounter();
-                }
-            }
         });
 
         // Minus button click
         holder.btnMinus.setOnClickListener(v -> {
-            cartManager.removeItem(menuItemId);
-            int newQuantity = cartManager.getQuantity(menuItemId);
+            int currentCmQty = cartManager.getQuantity(menuItemId);
+            int newQuantity = currentCmQty - 1;
             
-            if (newQuantity > 0) {
-                holder.txtQuantity.setText(String.valueOf(newQuantity));
+            // STEP 1: Update MyHelper FIRST
+            if (myHelper != null && menuItemList != null) {
+                MenuitemDataItem menuItem = null;
+                for (MenuitemDataItem m : menuItemList) {
+                    if (m.getId() != null && m.getId().equals(menuItemId)) {
+                        menuItem = m;
+                        break;
+                    }
+                }
+                if (menuItem == null && position < menuItemList.size()) {
+                    menuItem = menuItemList.get(position);
+                }
                 
-                // Update MyHelper for cart persistence
-                if (myHelper != null && menuItemList != null && position < menuItemList.size()) {
-                    MenuitemDataItem menuItem = menuItemList.get(position);
-                    myHelper.updateData(menuItem.getId(), newQuantity);
+                if (menuItem != null) {
+                    if (newQuantity > 0) {
+                        myHelper.updateData(menuItem.getId(), newQuantity);
+                    } else {
+                        myHelper.deleteRData(menuItem.getId());
+                    }
                     
-                    // Update cart counter in toolbar
                     if (HomeActivity.getInstance() != null) {
                         HomeActivity.getInstance().cartCounter();
                     }
                 }
+            }
+            
+            // STEP 2: Update CartManager (triggers update() -> MyHelper already updated)
+            cartManager.removeItem(menuItemId);
+            
+            // STEP 3: Update UI
+            if (newQuantity > 0) {
+                holder.txtQuantity.setText(String.valueOf(newQuantity));
             } else {
                 holder.layoutQuantityCounter.setVisibility(View.GONE);
                 holder.btnAdd.setVisibility(View.VISIBLE);
-                
-                // Remove from MyHelper
-                if (myHelper != null && menuItemList != null && position < menuItemList.size()) {
-                    MenuitemDataItem menuItem = menuItemList.get(position);
-                    myHelper.deleteRData(menuItem.getId());
-                    
-                    // Update cart counter in toolbar
-                    if (HomeActivity.getInstance() != null) {
-                        HomeActivity.getInstance().cartCounter();
-                    }
-                }
             }
         });
     }
