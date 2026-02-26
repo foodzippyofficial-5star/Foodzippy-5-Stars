@@ -309,7 +309,7 @@
                 android:id="@+id/card_today_meal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
+                android:layout_margin="16dp"
                 app:cardCornerRadius="12dp"
                 app:cardElevation="3dp"
                 android:backgroundTint="@android:color/white"
@@ -401,14 +401,15 @@
                         </LinearLayout>
                         
                         <TextView
-                            android:id="@+id/btn_skip_today_breakfast"
+                            android:id="@+id/btn_addon_today_breakfast"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/btn_outline_red"
                             android:paddingHorizontal="14dp"
                             android:paddingVertical="8dp"
-                            android:text="Holiday"
-                            android:textColor="#E53935"
+                            android:text="Add On"
+                            android:textColor="#999999"
+                            android:alpha="0.5"
                             android:textSize="12sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -473,14 +474,15 @@
                         </LinearLayout>
                         
                         <TextView
-                            android:id="@+id/btn_skip_today_lunch"
+                            android:id="@+id/btn_addon_today_lunch"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/btn_outline_red"
                             android:paddingHorizontal="14dp"
                             android:paddingVertical="8dp"
-                            android:text="Holiday"
-                            android:textColor="#E53935"
+                            android:text="Add On"
+                            android:textColor="#999999"
+                            android:alpha="0.5"
                             android:textSize="12sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -538,14 +540,15 @@
                         </LinearLayout>
                         
                         <TextView
-                            android:id="@+id/btn_skip_today_dinner"
+                            android:id="@+id/btn_addon_today_dinner"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/btn_outline_red"
                             android:paddingHorizontal="14dp"
                             android:paddingVertical="8dp"
-                            android:text="Holiday"
-                            android:textColor="#E53935"
+                            android:text="Add On"
+                            android:textColor="#999999"
+                            android:alpha="0.5"
                             android:textSize="12sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -670,13 +673,13 @@
                         </LinearLayout>
                         
                         <TextView
-                            android:id="@+id/btn_skip_tomorrow_breakfast"
+                            android:id="@+id/btn_addon_tomorrow_breakfast"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/btn_outline_red"
                             android:paddingHorizontal="14dp"
                             android:paddingVertical="8dp"
-                            android:text="Holiday"
+                            android:text="Add On"
                             android:textColor="#E53935"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -735,13 +738,13 @@
                         </LinearLayout>
                         
                         <TextView
-                            android:id="@+id/btn_skip_tomorrow_lunch"
+                            android:id="@+id/btn_addon_tomorrow_lunch"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/btn_outline_red"
                             android:paddingHorizontal="14dp"
                             android:paddingVertical="8dp"
-                            android:text="Holiday"
+                            android:text="Add On"
                             android:textColor="#E53935"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -800,13 +803,13 @@
                         </LinearLayout>
                         
                         <TextView
-                            android:id="@+id/btn_skip_tomorrow_dinner"
+                            android:id="@+id/btn_addon_tomorrow_dinner"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/btn_outline_red"
                             android:paddingHorizontal="14dp"
                             android:paddingVertical="8dp"
-                            android:text="Holiday"
+                            android:text="Add On"
                             android:textColor="#E53935"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -833,6 +836,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
+                android:layout_marginHorizontal="16dp"
                 android:text="📅 Daily Schedule"
                 android:textColor="#333333"
                 android:textSize="17sp"
@@ -843,6 +847,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
+                android:layout_marginHorizontal="16dp"
                 android:scrollbars="none"
                 android:clipToPadding="false">
 
@@ -859,7 +864,8 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginBottom="16dp">
+                android:layout_marginBottom="16dp"
+                android:layout_marginHorizontal="16dp">
                 
                 <TextView
                     android:id="@+id/txt_selected_date"
@@ -903,6 +909,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
+                android:layout_marginHorizontal="16dp"
                 android:visibility="gone">
                 
                 <TextView
@@ -926,7 +933,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:padding="12dp"
+                        android:padding="3dp"
                         android:gravity="center_vertical">
                         
                         <androidx.cardview.widget.CardView
@@ -989,6 +996,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
+                android:layout_marginHorizontal="16dp"
                 android:visibility="gone">
                 
                 <TextView
@@ -1012,7 +1020,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:padding="12dp"
+                        android:padding="3dp"
                         android:gravity="center_vertical">
                         
                         <androidx.cardview.widget.CardView
@@ -1075,6 +1083,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
+                android:layout_marginHorizontal="16dp"
                 android:visibility="gone">
                 
                 <TextView
@@ -1098,7 +1107,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:padding="12dp"
+                        android:padding="3dp"
                         android:gravity="center_vertical">
                         
                         <androidx.cardview.widget.CardView
@@ -1161,6 +1170,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
+                android:layout_marginHorizontal="16dp"
                 android:padding="24dp"
                 android:text="No meals scheduled for this date"
                 android:textColor="#999999"

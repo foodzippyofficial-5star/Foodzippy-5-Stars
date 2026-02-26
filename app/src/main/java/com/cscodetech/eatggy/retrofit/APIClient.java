@@ -13,7 +13,7 @@ public class APIClient {
     static Retrofit retrofit = null;
     // http://192.168.1.59:8080/web.foodzippy.co/ --> Local API
     // http://zippy.truebasket.in/ --> Live API
-    public static String baseUrl = "http://192.168.1.59:8080/web.foodzippy.co/";
+    public static String baseUrl = "http://zippy.truebasket.in/";
     public static final String APPEND_URL = "eapi/";
     public static UserService getInterface() {
         HttpLoggingInterceptor interceptor = new HttpLoggingInterceptor();

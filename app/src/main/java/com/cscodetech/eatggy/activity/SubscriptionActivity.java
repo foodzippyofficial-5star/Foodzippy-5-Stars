@@ -703,8 +703,6 @@ public class SubscriptionActivity extends AppCompatActivity {
                         binding.txtBreakfastItem.setText(meal.getItemTitle() != null ? meal.getItemTitle() : "--");
                         binding.txtBreakfastStatus.setText(getStatusText(meal.getStatus(), meal.isHoliday()));
                         binding.txtBreakfastStatus.setTextColor(getStatusColor(meal.getStatus(), meal.isHoliday()));
-                        setupSkipButton(binding.btnSkipBreakfast, meal, subscription);
-                        setupAddonButton(binding.btnAddonBreakfast, meal, subscription);
                         break;
                         
                     case "lunch":
@@ -712,8 +710,6 @@ public class SubscriptionActivity extends AppCompatActivity {
                         binding.txtLunchItem.setText(meal.getItemTitle() != null ? meal.getItemTitle() : "--");
                         binding.txtLunchStatus.setText(getStatusText(meal.getStatus(), meal.isHoliday()));
                         binding.txtLunchStatus.setTextColor(getStatusColor(meal.getStatus(), meal.isHoliday()));
-                        setupSkipButton(binding.btnSkipLunch, meal, subscription);
-                        setupAddonButton(binding.btnAddonLunch, meal, subscription);
                         break;
                         
                     case "dinner":
@@ -721,8 +717,6 @@ public class SubscriptionActivity extends AppCompatActivity {
                         binding.txtDinnerItem.setText(meal.getItemTitle() != null ? meal.getItemTitle() : "--");
                         binding.txtDinnerStatus.setText(getStatusText(meal.getStatus(), meal.isHoliday()));
                         binding.txtDinnerStatus.setTextColor(getStatusColor(meal.getStatus(), meal.isHoliday()));
-                        setupSkipButton(binding.btnSkipDinner, meal, subscription);
-                        setupAddonButton(binding.btnAddonDinner, meal, subscription);
                         break;
                 }
             }

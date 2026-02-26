@@ -91,7 +91,7 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
     private TextView txtTodayBreakfastItem, txtTodayBreakfastStatus;
     private TextView txtTodayLunchItem, txtTodayLunchStatus;
     private TextView txtTodayDinnerItem, txtTodayDinnerStatus;
-    private TextView btnSkipTodayBreakfast, btnSkipTodayLunch, btnSkipTodayDinner;
+    private TextView btnAddOnTodayBreakfast, btnAddOnTodayLunch, btnAddOnTodayDinner;
     private TextView txtNoMealsSchedule;
     
     // Tomorrow's meal sections
@@ -99,7 +99,7 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
     private TextView txtTomorrowBreakfastItem, txtTomorrowBreakfastStatus;
     private TextView txtTomorrowLunchItem, txtTomorrowLunchStatus;
     private TextView txtTomorrowDinnerItem, txtTomorrowDinnerStatus;
-    private TextView btnSkipTomorrowBreakfast, btnSkipTomorrowLunch, btnSkipTomorrowDinner;
+    private TextView btnAddOnTomorrowBreakfast, btnAddOnTomorrowLunch, btnAddOnTomorrowDinner;
     private TextView txtNoMealsTomorrow, txtTomorrowDate;
     
     // Date Tabs & Schedule sections
@@ -200,9 +200,9 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
         txtTodayLunchStatus = findViewById(R.id.txt_today_lunch_status);
         txtTodayDinnerItem = findViewById(R.id.txt_today_dinner_item);
         txtTodayDinnerStatus = findViewById(R.id.txt_today_dinner_status);
-        btnSkipTodayBreakfast = findViewById(R.id.btn_skip_today_breakfast);
-        btnSkipTodayLunch = findViewById(R.id.btn_skip_today_lunch);
-        btnSkipTodayDinner = findViewById(R.id.btn_skip_today_dinner);
+        btnAddOnTodayBreakfast = findViewById(R.id.btn_addon_today_breakfast);
+        btnAddOnTodayLunch = findViewById(R.id.btn_addon_today_lunch);
+        btnAddOnTodayDinner = findViewById(R.id.btn_addon_today_dinner);
         txtNoMealsSchedule = findViewById(R.id.txt_no_meals_schedule);
         
         // Tomorrow's meal sections
@@ -215,9 +215,9 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
         txtTomorrowLunchStatus = findViewById(R.id.txt_tomorrow_lunch_status);
         txtTomorrowDinnerItem = findViewById(R.id.txt_tomorrow_dinner_item);
         txtTomorrowDinnerStatus = findViewById(R.id.txt_tomorrow_dinner_status);
-        btnSkipTomorrowBreakfast = findViewById(R.id.btn_skip_tomorrow_breakfast);
-        btnSkipTomorrowLunch = findViewById(R.id.btn_skip_tomorrow_lunch);
-        btnSkipTomorrowDinner = findViewById(R.id.btn_skip_tomorrow_dinner);
+        btnAddOnTomorrowBreakfast = findViewById(R.id.btn_addon_tomorrow_breakfast);
+        btnAddOnTomorrowLunch = findViewById(R.id.btn_addon_tomorrow_lunch);
+        btnAddOnTomorrowDinner = findViewById(R.id.btn_addon_tomorrow_dinner);
         txtNoMealsTomorrow = findViewById(R.id.txt_no_meals_tomorrow);
         txtTomorrowDate = findViewById(R.id.txt_tomorrow_date);
         
@@ -431,18 +431,21 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
         txtEndDate.setText(subscription.getEndDateFormatted() != null ? 
                 subscription.getEndDateFormatted() : subscription.getEndDate());
 
-        // Display Today's Meals
-        displayTodayMeals();
-        
-        // Display Tomorrow's Meals
-        displayTomorrowMeals();
-
-        // Process daily schedule for date tabs
+        // Populate dailyMealList first (needed for tomorrow meals display)
         if (subscription.getDailySchedule() != null && !subscription.getDailySchedule().isEmpty()) {
             dailyMealList.clear();
             dailyMealList.addAll(subscription.getDailySchedule());
             Log.d(TAG, "Total schedule items loaded: " + dailyMealList.size());
-            
+        }
+
+        // Display Today's Meals
+        displayTodayMeals();
+        
+        // Display Tomorrow's Meals (requires dailyMealList to be populated)
+        displayTomorrowMeals();
+
+        // Process daily schedule for date tabs
+        if (!dailyMealList.isEmpty()) {
             // Process meals by date
             processMealsByDate();
             
@@ -493,12 +496,14 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
                             );
                             
                             if (holidaysModel != null && holidaysModel.getHolidayRequests() != null) {
-                                // Store holiday requests by date for quick lookup
-                                holidayRequestsByDate.clear();
+                                // Merge server entries without overwriting locally-added optimistic entries
                                 for (HolidayRequest request : holidaysModel.getHolidayRequests()) {
                                     String requestDate = request.getRequestedDate();
                                     if (requestDate != null && !requestDate.isEmpty()) {
-                                        holidayRequestsByDate.put(requestDate, request);
+                                        // Preserve optimistic pending entries — don't overwrite them
+                                        if (!holidayRequestsByDate.containsKey(requestDate)) {
+                                            holidayRequestsByDate.put(requestDate, request);
+                                        }
                                         Log.d(TAG, "Holiday request for date " + requestDate + " - status: " + request.getStatus());
                                     }
                                 }
@@ -884,10 +889,8 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
             .setTitle("Holiday")
             .setMessage("Are you sure you want to mark " + mealTypes.toString() + " for this date as Holiday?")
             .setPositiveButton("Mark as Holiday", (dialog, which) -> {
-                // For each skippable meal open reason dialog (Holiday)
-                for (DailyMeal meal : skippableMeals) {
-                    showSkipMealDialog(meal);
-                }
+                // One API call is enough — skipMealApi marks ALL meals for the date
+                showSkipMealDialog(skippableMeals.get(0));
             })
             .setNegativeButton("Cancel", null)
             .show();
@@ -915,7 +918,7 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
                         txtTodayBreakfastItem.setText(meal.getItemTitle() != null ? meal.getItemTitle() : "--");
                         txtTodayBreakfastStatus.setText(getStatusText(meal.getStatus(), meal.isHoliday()));
                         txtTodayBreakfastStatus.setTextColor(getStatusColor(meal.getStatus(), meal.isHoliday()));
-                        setupSkipButton(btnSkipTodayBreakfast, meal);
+                        setupTodayAddOnButton(btnAddOnTodayBreakfast);
                         break;
                         
                     case "lunch":
@@ -923,7 +926,7 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
                         txtTodayLunchItem.setText(meal.getItemTitle() != null ? meal.getItemTitle() : "--");
                         txtTodayLunchStatus.setText(getStatusText(meal.getStatus(), meal.isHoliday()));
                         txtTodayLunchStatus.setTextColor(getStatusColor(meal.getStatus(), meal.isHoliday()));
-                        setupSkipButton(btnSkipTodayLunch, meal);
+                        setupTodayAddOnButton(btnAddOnTodayLunch);
                         break;
                         
                     case "dinner":
@@ -931,7 +934,7 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
                         txtTodayDinnerItem.setText(meal.getItemTitle() != null ? meal.getItemTitle() : "--");
                         txtTodayDinnerStatus.setText(getStatusText(meal.getStatus(), meal.isHoliday()));
                         txtTodayDinnerStatus.setTextColor(getStatusColor(meal.getStatus(), meal.isHoliday()));
-                        setupSkipButton(btnSkipTodayDinner, meal);
+                        setupTodayAddOnButton(btnAddOnTodayDinner);
                         break;
                 }
             }
@@ -947,33 +950,33 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
                         layoutTodayBreakfast.setVisibility(View.VISIBLE);
                         txtTodayBreakfastItem.setText(today.getItemTitle() != null ? today.getItemTitle() : "--");
                         txtTodayBreakfastStatus.setText(getStatusText(today.getStatus(), today.isHoliday()));
-                        setupSkipButton(btnSkipTodayBreakfast, today);
+                        setupTodayAddOnButton(btnAddOnTodayBreakfast);
                         break;
                     case "lunch":
                         layoutTodayLunch.setVisibility(View.VISIBLE);
                         txtTodayLunchItem.setText(today.getItemTitle() != null ? today.getItemTitle() : "--");
                         txtTodayLunchStatus.setText(getStatusText(today.getStatus(), today.isHoliday()));
-                        setupSkipButton(btnSkipTodayLunch, today);
+                        setupTodayAddOnButton(btnAddOnTodayLunch);
                         break;
                     case "dinner":
                         layoutTodayDinner.setVisibility(View.VISIBLE);
                         txtTodayDinnerItem.setText(today.getItemTitle() != null ? today.getItemTitle() : "--");
                         txtTodayDinnerStatus.setText(getStatusText(today.getStatus(), today.isHoliday()));
-                        setupSkipButton(btnSkipTodayDinner, today);
+                        setupTodayAddOnButton(btnAddOnTodayDinner);
                         break;
                     default:
                         // Show as lunch by default if meal type not specified
                         layoutTodayLunch.setVisibility(View.VISIBLE);
                         txtTodayLunchItem.setText(today.getItemTitle() != null ? today.getItemTitle() : "--");
                         txtTodayLunchStatus.setText(getStatusText(today.getStatus(), today.isHoliday()));
-                        setupSkipButton(btnSkipTodayLunch, today);
+                        setupTodayAddOnButton(btnAddOnTodayLunch);
                 }
             } else {
                 // Default to showing lunch section
                 layoutTodayLunch.setVisibility(View.VISIBLE);
                 txtTodayLunchItem.setText(today.getItemTitle() != null ? today.getItemTitle() : "--");
                 txtTodayLunchStatus.setText(getStatusText(today.getStatus(), today.isHoliday()));
-                setupSkipButton(btnSkipTodayLunch, today);
+                setupTodayAddOnButton(btnAddOnTodayLunch);
             }
             
             if (today.getDateFormatted() != null) {
@@ -1053,7 +1056,7 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
                         txtTomorrowBreakfastItem.setText(meal.getItemTitle() != null ? meal.getItemTitle() : "--");
                         txtTomorrowBreakfastStatus.setText(getStatusText(meal.getStatus(), meal.isHoliday()));
                         txtTomorrowBreakfastStatus.setTextColor(getStatusColor(meal.getStatus(), meal.isHoliday()));
-                        setupSkipButton(btnSkipTomorrowBreakfast, meal);
+                        setupTomorrowAddOnButton(btnAddOnTomorrowBreakfast);
                         break;
                         
                     case "lunch":
@@ -1061,7 +1064,7 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
                         txtTomorrowLunchItem.setText(meal.getItemTitle() != null ? meal.getItemTitle() : "--");
                         txtTomorrowLunchStatus.setText(getStatusText(meal.getStatus(), meal.isHoliday()));
                         txtTomorrowLunchStatus.setTextColor(getStatusColor(meal.getStatus(), meal.isHoliday()));
-                        setupSkipButton(btnSkipTomorrowLunch, meal);
+                        setupTomorrowAddOnButton(btnAddOnTomorrowLunch);
                         break;
                         
                     case "dinner":
@@ -1069,7 +1072,7 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
                         txtTomorrowDinnerItem.setText(meal.getItemTitle() != null ? meal.getItemTitle() : "--");
                         txtTomorrowDinnerStatus.setText(getStatusText(meal.getStatus(), meal.isHoliday()));
                         txtTomorrowDinnerStatus.setTextColor(getStatusColor(meal.getStatus(), meal.isHoliday()));
-                        setupSkipButton(btnSkipTomorrowDinner, meal);
+                        setupTomorrowAddOnButton(btnAddOnTomorrowDinner);
                         break;
                 }
             }
@@ -1080,19 +1083,29 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
         }
     }
     
-    private void setupSkipButton(TextView skipButton, DailyMeal meal) {
-        // Hide skip button if meal is already delivered/skipped/holiday or is past
-        if (meal.isHoliday() || meal.isPast() || 
-            "delivered".equalsIgnoreCase(meal.getStatus()) ||
-            "skipped".equalsIgnoreCase(meal.getStatus()) ||
-            "holiday".equalsIgnoreCase(meal.getStatus())) {
-            skipButton.setVisibility(View.GONE);
-        } else {
-            skipButton.setVisibility(View.VISIBLE);
-            skipButton.setOnClickListener(v -> {
-                showSkipMealDialog(meal);
-            });
-        }
+    private void setupTodayAddOnButton(TextView addOnButton) {
+        // Today's Add On button is always visible but disabled (grey)
+        addOnButton.setVisibility(View.VISIBLE);
+        addOnButton.setAlpha(0.5f);
+        addOnButton.setTextColor(Color.parseColor("#999999"));
+        addOnButton.setOnClickListener(null);
+        addOnButton.setClickable(false);
+    }
+
+    private void setupTomorrowAddOnButton(TextView addOnButton) {
+        // Tomorrow's Add On button is always visible and enabled (red)
+        addOnButton.setVisibility(View.VISIBLE);
+        addOnButton.setAlpha(1.0f);
+        addOnButton.setTextColor(Color.parseColor("#E53935"));
+        addOnButton.setClickable(true);
+        addOnButton.setOnClickListener(v -> {
+            android.content.Intent intent = new android.content.Intent(
+                    SubscriptionScheduleActivity.this, RestaurantsActivity.class);
+            if (subscription != null && subscription.getRestaurant() != null) {
+                intent.putExtra("rid", subscription.getRestaurant().getId());
+            }
+            startActivity(intent);
+        });
     }
     
     private void showSkipMealDialog(DailyMeal meal) {
@@ -1135,41 +1148,110 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
                     jsonObject.toString()
             );
 
+            // ---- OPTIMISTIC UI UPDATE (before API call) ----
+            String mealDate = meal.getDeliveryDate();
+
+            // Save previous state for rollback on failure
+            final List<DailyMeal> mealsOnDate = dateMealsMap.get(mealDate);
+            final Map<DailyMeal, String> prevStatus = new HashMap<>();
+            final Map<DailyMeal, Boolean> prevHoliday = new HashMap<>();
+            if (mealsOnDate != null) {
+                for (DailyMeal m : mealsOnDate) {
+                    prevStatus.put(m, m.getStatus());
+                    prevHoliday.put(m, m.isHoliday());
+                    m.setStatus("holiday");
+                    m.setHoliday(true);
+                }
+            }
+            final HolidayRequest prevRequest = holidayRequestsByDate.get(mealDate);
+            HolidayRequest pendingRequest = new HolidayRequest();
+            pendingRequest.setRequestedDate(mealDate);
+            pendingRequest.setStatus("pending");
+            holidayRequestsByDate.put(mealDate, pendingRequest);
+
+            // Refresh UI immediately
+            if (selectedDate != null) {
+                loadMealsForDate(selectedDate);
+            }
+            // ---- END OPTIMISTIC UPDATE ----
+
             APIClient.getInterface().requestHoliday(requestBody).enqueue(new Callback<JsonObject>() {
                 @Override
                 public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
                     if (response.isSuccessful() && response.body() != null) {
                         try {
-                            String result = response.body().has("result") ? 
+                            String result = response.body().has("result") ?
                                     response.body().get("result").getAsString() : "";
-                            String responseMsg = response.body().has("ResponseMsg") ? 
+                            String responseMsg = response.body().has("ResponseMsg") ?
                                     response.body().get("ResponseMsg").getAsString() : "";
-                            
+
                             if ("true".equalsIgnoreCase(result) || "1".equals(result)) {
-                                String message = !responseMsg.isEmpty() ? responseMsg : 
-                                        capitalizeFirst(meal.getMealType()) + " skipped successfully!";
+                                String message = !responseMsg.isEmpty() ? responseMsg :
+                                        capitalizeFirst(meal.getMealType()) + " marked as Holiday!";
                                 Toast.makeText(SubscriptionScheduleActivity.this, message, Toast.LENGTH_SHORT).show();
-                                // Refresh data
-                                fetchSubscriptionDetails();
+                                // UI already updated — nothing more to do
                             } else {
-                                String msg = !responseMsg.isEmpty() ? responseMsg : "Failed to skip meal";
+                                // Rollback optimistic update
+                                if (mealsOnDate != null) {
+                                    for (DailyMeal m : mealsOnDate) {
+                                        m.setStatus(prevStatus.get(m));
+                                        m.setHoliday(prevHoliday.get(m));
+                                    }
+                                }
+                                if (prevRequest != null) {
+                                    holidayRequestsByDate.put(mealDate, prevRequest);
+                                } else {
+                                    holidayRequestsByDate.remove(mealDate);
+                                }
+                                if (selectedDate != null) {
+                                    loadMealsForDate(selectedDate);
+                                }
+                                String msg = !responseMsg.isEmpty() ? responseMsg : "Failed to mark as Holiday";
                                 Toast.makeText(SubscriptionScheduleActivity.this, msg, Toast.LENGTH_SHORT).show();
                             }
                         } catch (Exception e) {
                             Log.e(TAG, "Parse error: " + e.getMessage());
-                            Toast.makeText(SubscriptionScheduleActivity.this, 
-                                    "Error processing response", Toast.LENGTH_SHORT).show();
                         }
                     } else {
-                        Toast.makeText(SubscriptionScheduleActivity.this, 
-                                "Failed to skip meal", Toast.LENGTH_SHORT).show();
+                        // Rollback optimistic update
+                        if (mealsOnDate != null) {
+                            for (DailyMeal m : mealsOnDate) {
+                                m.setStatus(prevStatus.get(m));
+                                m.setHoliday(prevHoliday.get(m));
+                            }
+                        }
+                        if (prevRequest != null) {
+                            holidayRequestsByDate.put(mealDate, prevRequest);
+                        } else {
+                            holidayRequestsByDate.remove(mealDate);
+                        }
+                        if (selectedDate != null) {
+                            loadMealsForDate(selectedDate);
+                        }
+                        Toast.makeText(SubscriptionScheduleActivity.this,
+                                "Failed to mark as Holiday", Toast.LENGTH_SHORT).show();
                     }
                 }
 
                 @Override
                 public void onFailure(Call<JsonObject> call, Throwable t) {
                     Log.e(TAG, "API Error: " + t.getMessage());
-                    Toast.makeText(SubscriptionScheduleActivity.this, 
+                    // Rollback optimistic update
+                    if (mealsOnDate != null) {
+                        for (DailyMeal m : mealsOnDate) {
+                            m.setStatus(prevStatus.get(m));
+                            m.setHoliday(prevHoliday.get(m));
+                        }
+                    }
+                    if (prevRequest != null) {
+                        holidayRequestsByDate.put(mealDate, prevRequest);
+                    } else {
+                        holidayRequestsByDate.remove(mealDate);
+                    }
+                    if (selectedDate != null) {
+                        loadMealsForDate(selectedDate);
+                    }
+                    Toast.makeText(SubscriptionScheduleActivity.this,
                             "Network error. Please try again.", Toast.LENGTH_SHORT).show();
                 }
             });

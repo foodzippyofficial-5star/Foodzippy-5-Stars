@@ -23,6 +23,9 @@ public class RestuarantDataItem{
 	@SerializedName("rest_img")
 	private String restImg;
 
+	@SerializedName("rest_logo")
+	private String restLogo;
+
 	@SerializedName("rest_title")
 	private String restTitle;
 
@@ -123,6 +126,14 @@ public class RestuarantDataItem{
 
 	public String getRestImg(){
 		return restImg;
+	}
+
+	public String getRestLogo(){
+		return restLogo;
+	}
+
+	public void setRestLogo(String restLogo){
+		this.restLogo = restLogo;
 	}
 
 	public String getRestTitle(){

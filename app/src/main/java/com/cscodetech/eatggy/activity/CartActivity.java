@@ -16,6 +16,8 @@ import static com.cscodetech.eatggy.utiles.Utility.paymentsucsses; // Fixed typo
 import static com.cscodetech.eatggy.utiles.Utility.tragectionID; // Fixed typo
 
 import android.Manifest;
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -69,7 +71,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
@@ -98,6 +102,14 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
     private String orderType = "delivery"; // Default order type
     private String takeawayTime = "30 minutes"; // Default takeaway time
     private double selectedTipAmount = 0; // Track user selected tip amount
+    
+    // Schedule / Pre Order variables
+    private boolean isScheduledOrder = false;
+    private String scheduledDate = ""; // e.g. "Sun, 12th Nov"
+    private String scheduledTime = ""; // e.g. "06:30 PM"
+    private String scheduledDateRaw = ""; // e.g. "2026-02-25" for API
+    private String scheduledTimeRaw = ""; // e.g. "18:30" for API
+    private int scheduleYear, scheduleMonth, scheduleDay, scheduleHour, scheduleMinute;
     
     // Payment persistence
     private String savedPaymentId = null;
@@ -253,9 +265,19 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         // Tab click listeners
         binding.tabDeliveryType.setOnClickListener(v -> selectTab("delivery"));
         binding.tabTip.setOnClickListener(v -> selectTab("tip"));
+        binding.tabPreOrder.setOnClickListener(v -> selectTab("preorder"));
         
         // Add Tip button in Tip tab
         binding.btnAddTipTab.setOnClickListener(v -> showTipSelectionDialog());
+        
+        // Pre Order / Schedule buttons
+        binding.btnScheduleOrder.setOnClickListener(v -> openSchedulePickers());
+        binding.txtChangeSchedule.setOnClickListener(v -> toggleSchedulePickers());
+        binding.btnScheduleUpdate.setOnClickListener(v -> confirmSchedule());
+        binding.btnScheduleCancel.setOnClickListener(v -> cancelScheduleEdit());
+        binding.btnRemoveSchedule.setOnClickListener(v -> removeSchedule());
+        binding.btnPickDate.setOnClickListener(v -> showDatePicker());
+        binding.btnPickTime.setOnClickListener(v -> showTimePicker());
         
         // Set initial order type text based on order type
         updateOrderTypeText();
@@ -307,10 +329,13 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         binding.tabDeliveryType.setTypeface(null, android.graphics.Typeface.NORMAL);
         binding.tabTip.setTextColor(getResources().getColor(R.color.gray));
         binding.tabTip.setTypeface(null, android.graphics.Typeface.NORMAL);
+        binding.tabPreOrder.setTextColor(getResources().getColor(R.color.gray));
+        binding.tabPreOrder.setTypeface(null, android.graphics.Typeface.NORMAL);
         
         // Hide all content areas
         binding.contentDeliveryType.setVisibility(View.GONE);
         binding.contentTip.setVisibility(View.GONE);
+        binding.contentPreOrder.setVisibility(View.GONE);
         
         // Show selected tab and content
         switch (tabName) {
@@ -325,6 +350,11 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 binding.contentTip.setVisibility(View.VISIBLE);
                 // Open tip dialog automatically when tip tab is selected
                 showTipSelectionDialog();
+                break;
+            case "preorder":
+                binding.tabPreOrder.setTextColor(getResources().getColor(R.color.black));
+                binding.tabPreOrder.setTypeface(null, android.graphics.Typeface.BOLD);
+                binding.contentPreOrder.setVisibility(View.VISIBLE);
                 break;
         }
     }
@@ -440,6 +470,174 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
             binding.txtSelectedTip.setTextColor(getResources().getColor(R.color.gray));
             binding.btnAddTipTab.setText("Add Tip");
         }
+    }
+
+    // =================== Pre Order / Schedule Methods ===================
+    
+    private void openSchedulePickers() {
+        // Show date and time pickers area
+        binding.lvlSchedulePickers.setVisibility(View.VISIBLE);
+        binding.lvlScheduleButtons.setVisibility(View.VISIBLE);
+        binding.btnScheduleOrder.setVisibility(View.GONE);
+        
+        // Default to tomorrow if no date selected yet
+        if (scheduledDate.isEmpty()) {
+            Calendar cal = Calendar.getInstance();
+            cal.add(Calendar.DAY_OF_MONTH, 1);
+            scheduleYear = cal.get(Calendar.YEAR);
+            scheduleMonth = cal.get(Calendar.MONTH);
+            scheduleDay = cal.get(Calendar.DAY_OF_MONTH);
+            scheduleHour = 12;
+            scheduleMinute = 0;
+            updateDateDisplay();
+            updateTimeDisplay();
+        }
+        
+        showDatePicker();
+    }
+    
+    private void toggleSchedulePickers() {
+        if (binding.lvlSchedulePickers.getVisibility() == View.VISIBLE) {
+            binding.lvlSchedulePickers.setVisibility(View.GONE);
+            binding.lvlScheduleButtons.setVisibility(View.GONE);
+        } else {
+            binding.lvlSchedulePickers.setVisibility(View.VISIBLE);
+            binding.lvlScheduleButtons.setVisibility(View.VISIBLE);
+        }
+    }
+    
+    private void showDatePicker() {
+        Calendar cal = Calendar.getInstance();
+        int year = scheduleYear > 0 ? scheduleYear : cal.get(Calendar.YEAR);
+        int month = scheduleYear > 0 ? scheduleMonth : cal.get(Calendar.MONTH);
+        int day = scheduleYear > 0 ? scheduleDay : cal.get(Calendar.DAY_OF_MONTH);
+        
+        DatePickerDialog datePickerDialog = new DatePickerDialog(this, (view, selectedYear, selectedMonth, selectedDay) -> {
+            scheduleYear = selectedYear;
+            scheduleMonth = selectedMonth;
+            scheduleDay = selectedDay;
+            updateDateDisplay();
+        }, year, month, day);
+        
+        // Set minimum date to today
+        datePickerDialog.getDatePicker().setMinDate(System.currentTimeMillis() - 1000);
+        // Set maximum date to 7 days from now
+        datePickerDialog.getDatePicker().setMaxDate(System.currentTimeMillis() + (7L * 24 * 60 * 60 * 1000));
+        datePickerDialog.show();
+    }
+    
+    private void showTimePicker() {
+        Calendar cal = Calendar.getInstance();
+        int hour = scheduleHour > 0 ? scheduleHour : cal.get(Calendar.HOUR_OF_DAY);
+        int minute = scheduleMinute > 0 ? scheduleMinute : cal.get(Calendar.MINUTE);
+        
+        TimePickerDialog timePickerDialog = new TimePickerDialog(this, (view, selectedHour, selectedMinute) -> {
+            scheduleHour = selectedHour;
+            scheduleMinute = selectedMinute;
+            updateTimeDisplay();
+        }, hour, minute, false);
+        timePickerDialog.show();
+    }
+    
+    private void updateDateDisplay() {
+        Calendar cal = Calendar.getInstance();
+        cal.set(scheduleYear, scheduleMonth, scheduleDay);
+        
+        String[] dayNames = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+        String[] monthNames = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+        
+        String dayName = dayNames[cal.get(Calendar.DAY_OF_WEEK) - 1];
+        String daySuffix = getDaySuffix(scheduleDay);
+        scheduledDate = dayName + ", " + scheduleDay + daySuffix + " " + monthNames[scheduleMonth];
+        scheduledDateRaw = String.format(Locale.US, "%04d-%02d-%02d", scheduleYear, scheduleMonth + 1, scheduleDay);
+        
+        binding.txtSelectedDate.setText(scheduledDate);
+    }
+    
+    private void updateTimeDisplay() {
+        String amPm = scheduleHour >= 12 ? "PM" : "AM";
+        int displayHour = scheduleHour % 12;
+        if (displayHour == 0) displayHour = 12;
+        scheduledTime = String.format(Locale.US, "%02d:%02d %s", displayHour, scheduleMinute, amPm);
+        scheduledTimeRaw = String.format(Locale.US, "%02d:%02d", scheduleHour, scheduleMinute);
+        
+        binding.txtSelectedTime.setText(scheduledTime);
+    }
+    
+    private String getDaySuffix(int day) {
+        if (day >= 11 && day <= 13) return "th";
+        switch (day % 10) {
+            case 1: return "st";
+            case 2: return "nd";
+            case 3: return "rd";
+            default: return "th";
+        }
+    }
+    
+    private void confirmSchedule() {
+        if (scheduledDate.isEmpty() || scheduledTime.isEmpty()) {
+            Toast.makeText(this, "Please select both date and time", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        // Validate that selected time is in the future
+        Calendar selectedCal = Calendar.getInstance();
+        selectedCal.set(scheduleYear, scheduleMonth, scheduleDay, scheduleHour, scheduleMinute, 0);
+        if (selectedCal.before(Calendar.getInstance())) {
+            Toast.makeText(this, "Please select a future date and time", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        isScheduledOrder = true;
+        
+        // Show scheduled status
+        binding.lvlScheduleStatus.setVisibility(View.VISIBLE);
+        binding.txtScheduleStatus.setText("Your order is scheduled!");
+        binding.txtScheduleInfo.setText("We will place your order, so that it reaches your\ndoorstep at  " + scheduledTime + "  on  " + scheduledDate);
+        binding.txtChangeSchedule.setVisibility(View.VISIBLE);
+        
+        // Hide pickers and buttons
+        binding.lvlSchedulePickers.setVisibility(View.GONE);
+        binding.lvlScheduleButtons.setVisibility(View.GONE);
+        binding.btnScheduleOrder.setVisibility(View.GONE);
+        binding.btnRemoveSchedule.setVisibility(View.VISIBLE);
+        
+        Toast.makeText(this, "Order scheduled for " + scheduledDate + " at " + scheduledTime, Toast.LENGTH_SHORT).show();
+        Log.d("CartActivity", "Order scheduled: " + scheduledDate + " " + scheduledTime);
+    }
+    
+    private void cancelScheduleEdit() {
+        if (isScheduledOrder) {
+            // Already scheduled, just hide pickers
+            binding.lvlSchedulePickers.setVisibility(View.GONE);
+            binding.lvlScheduleButtons.setVisibility(View.GONE);
+        } else {
+            // Not scheduled yet, reset everything
+            binding.lvlSchedulePickers.setVisibility(View.GONE);
+            binding.lvlScheduleButtons.setVisibility(View.GONE);
+            binding.btnScheduleOrder.setVisibility(View.VISIBLE);
+        }
+    }
+    
+    private void removeSchedule() {
+        isScheduledOrder = false;
+        scheduledDate = "";
+        scheduledTime = "";
+        scheduledDateRaw = "";
+        scheduledTimeRaw = "";
+        
+        // Reset UI
+        binding.lvlScheduleStatus.setVisibility(View.GONE);
+        binding.txtScheduleInfo.setText("Schedule your order for later delivery. Select date and time below.");
+        binding.txtChangeSchedule.setVisibility(View.VISIBLE);
+        binding.lvlSchedulePickers.setVisibility(View.GONE);
+        binding.lvlScheduleButtons.setVisibility(View.GONE);
+        binding.btnScheduleOrder.setVisibility(View.VISIBLE);
+        binding.btnRemoveSchedule.setVisibility(View.GONE);
+        binding.txtSelectedDate.setText("Select Date");
+        binding.txtSelectedTime.setText("Select Time");
+        
+        Toast.makeText(this, "Schedule removed", Toast.LENGTH_SHORT).show();
     }
 
     private void checkUserMembership() {
@@ -942,6 +1140,15 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
             jsonObject.put("longs", longitude);
             jsonObject.put("ProductData", jsonArray);
             
+            // Schedule / Pre Order data
+            jsonObject.put("is_scheduled", isScheduledOrder ? "1" : "0");
+            if (isScheduledOrder) {
+                jsonObject.put("schedule_date", scheduledDateRaw);
+                jsonObject.put("schedule_time", scheduledTimeRaw);
+                jsonObject.put("schedule_display_date", scheduledDate);
+                jsonObject.put("schedule_display_time", scheduledTime);
+            }
+            
             Log.d("CartActivity", "Order API Request: " + jsonObject.toString());
             
             RequestBody bodyRequest = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
@@ -1029,7 +1236,11 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 if (restResponse.getResult().equalsIgnoreCase("true")) {
                     myHelper.deleteCard();
                     // Show order success message
-                    Toast.makeText(this, "Order placed successfully!", Toast.LENGTH_SHORT).show();
+                    if (isScheduledOrder) {
+                        Toast.makeText(this, "Your order schedule successful!", Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(this, "Order placed successfully!", Toast.LENGTH_SHORT).show();
+                    }
 
                     // Fire local notification
                     String orderId = restResponse.getOrderId();
@@ -1037,7 +1248,12 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                     if (orderId != null && !orderId.isEmpty()) {
                         notifIntent.putExtra("oid", orderId);
                     }
-                    NotificationHelper.showOrderPlacedNotification(this, orderId, notifIntent);
+                    
+                    if (isScheduledOrder) {
+                        NotificationHelper.showOrderScheduledNotification(this, orderId, scheduledDate, scheduledTime, notifIntent);
+                    } else {
+                        NotificationHelper.showOrderPlacedNotification(this, orderId, notifIntent);
+                    }
 
                     // Navigate to OrderTrackerActivity with order ID
                     if (orderId != null && !orderId.isEmpty()) {

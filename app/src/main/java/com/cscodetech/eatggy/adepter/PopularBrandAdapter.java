@@ -48,8 +48,10 @@ public class PopularBrandAdapter extends RecyclerView.Adapter<PopularBrandAdapte
         // Set brand/restaurant name
         holder.txtBrandName.setText(brand.getRestTitle());
         
-        // Load brand/restaurant image
-        String imageUrl = brand.getRestImg();
+        // Load logo if available, otherwise fallback to rest_img
+        String logoUrl = brand.getRestLogo();
+        String imgUrl = brand.getRestImg();
+        String imageUrl = (logoUrl != null && !logoUrl.isEmpty()) ? logoUrl : imgUrl;
         if (imageUrl != null && !imageUrl.isEmpty()) {
             if (!imageUrl.startsWith("http")) {
                 imageUrl = APIClient.baseUrl + "/" + imageUrl;

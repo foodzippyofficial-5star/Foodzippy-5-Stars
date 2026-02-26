@@ -55,7 +55,7 @@ import com.cscodetech.eatggy.model.Restorent;
 import com.cscodetech.eatggy.model.RestuarantDataItem;
 import com.cscodetech.eatggy.model.ServicesBannerDatum;
 import com.cscodetech.eatggy.model.User;
-import com.cscodetech.eatggy.model.ZippyCafeItem;
+import com.cscodetech.eatggy.model.ZippyCafeItem; 
 import com.cscodetech.eatggy.retrofit.APIClient;
 import com.cscodetech.eatggy.retrofit.GetResult;
 import com.cscodetech.eatggy.utiles.BannerHelper;

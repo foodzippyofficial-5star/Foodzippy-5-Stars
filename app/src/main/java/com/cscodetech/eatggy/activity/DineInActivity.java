@@ -58,6 +58,12 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
     private ServiceRestaurantAdapter restaurantAdapter;
     private List<RestuarantDataItem> restaurantList = new ArrayList<>();
     
+    // Popular Brands
+    private RecyclerView recyclerPopularBrands;
+    private PopularBrandAdapter popularBrandAdapter;
+    private List<RestuarantDataItem> popularBrandList = new ArrayList<>();
+    private TextView txtNoPopularBrands;
+
     // Banner/Spotlight fields
     private RecyclerView recyclerSpotlightBanners;
     private BannerAdp spotlightBannerAdapter;
@@ -95,6 +101,8 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
         shimmerFacilities = findViewById(R.id.shimmer_facilities);
         txtNoFacilities = findViewById(R.id.txt_no_facilities);
         recyclerSpotlightBanners = findViewById(R.id.recycler_spotlight_banners);
+        recyclerPopularBrands = findViewById(R.id.recycler_popular_brands);
+        txtNoPopularBrands = findViewById(R.id.txt_no_popular_brands);
 
         // Initialize banner helper and fetch banner from API
         bannerHelper = new BannerHelper(this);
@@ -110,11 +118,32 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
         setupRecyclerView();
         setupFacilitiesRecyclerView();
         setupSpotlightBannersRecyclerView();
+        setupPopularBrandsRecyclerView();
         fetchRestaurantData();
         fetchFacilities();
         fetchSpotlightBanners();
     }
     
+    private void setupPopularBrandsRecyclerView() {
+        if (recyclerPopularBrands == null) return;
+
+        popularBrandAdapter = new PopularBrandAdapter(this, popularBrandList, brand -> {
+            Intent intent = new Intent(DineInActivity.this, DineInRestaurantDetailActivity.class);
+            intent.putExtra("restaurant_name", brand.getRestTitle());
+            intent.putExtra("rest_id", brand.getRestId());
+            intent.putExtra("rest_img", brand.getRestImg());
+            intent.putExtra("rest_rating", brand.getRestRating());
+            intent.putExtra("rest_lats", brand.getRestLats());
+            intent.putExtra("rest_longs", brand.getRestLongs());
+            startActivity(intent);
+        });
+
+        // 3 columns grid for popular brands
+        recyclerPopularBrands.setLayoutManager(new GridLayoutManager(this, 3));
+        recyclerPopularBrands.setAdapter(popularBrandAdapter);
+        recyclerPopularBrands.setNestedScrollingEnabled(false);
+    }
+
     private void setupFacilitiesRecyclerView() {
         if (recyclerFacilities == null) return;
         
@@ -319,6 +348,16 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
                                     restaurantList.clear();
                                     restaurantList.addAll(home.getResultData().getRestuarantData());
                                     restaurantAdapter.notifyDataSetChanged();
+
+                                    // Populate popular brands with same data
+                                    popularBrandList.clear();
+                                    popularBrandList.addAll(home.getResultData().getRestuarantData());
+                                    if (popularBrandAdapter != null) {
+                                        popularBrandAdapter.notifyDataSetChanged();
+                                    }
+                                    if (txtNoPopularBrands != null) {
+                                        txtNoPopularBrands.setVisibility(popularBrandList.isEmpty() ? View.VISIBLE : View.GONE);
+                                    }
                                     
                                     Log.d(TAG, "Restaurants added to list: " + restaurantList.size());
                                     
