@@ -56,9 +56,9 @@
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:src="@android:drawable/ic_menu_share"
-                        android:tint="@android:color/white"
-                        android:background="@drawable/circle"
-                        android:padding="8dp"
+                        android:tint="@color/colorPrimaryclick"
+                        android:background="@drawable/circle_white_bg"
+                        android:padding="6dp"
                         android:layout_marginEnd="8dp" />
 
                     <ImageView
@@ -66,9 +66,9 @@
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:src="@drawable/ic_favorite_border"
-                        android:tint="@android:color/white"
-                        android:background="@drawable/circle"
-                        android:padding="8dp"
+                        android:tint="@color/colorPrimaryclick"
+                        android:background="@drawable/circle_white_bg"
+                        android:padding="6dp"
                         android:layout_marginEnd="8dp" />
 
                     <ImageView
@@ -76,9 +76,9 @@
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:src="@drawable/ic_user"
-                        android:tint="@android:color/white"
-                        android:background="@drawable/circle"
-                        android:padding="8dp" />
+                        android:tint="@color/colorPrimaryclick"
+                        android:background="@drawable/circle_white_bg"
+                        android:padding="6dp" />
                 </LinearLayout>
 
                 <!-- Spacer -->
@@ -149,12 +149,6 @@
                         android:layout_height="1dp"
                         android:layout_weight="1" />
 
-                    <ImageView
-                        android:id="@+id/img_bookmark"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@android:drawable/star_big_off"
-                        android:tint="#888888" />
                 </LinearLayout>
 
                 <!-- Restaurant Name -->
@@ -376,7 +370,7 @@
             android:visibility="gone" />
 
         <!-- Location Section -->
-        <TextView
+        <!-- <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Location"
@@ -384,7 +378,7 @@
             android:textSize="16sp"
             android:textStyle="bold"
             android:layout_marginStart="16dp"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginBottom="12dp" /> -->
 
         <!-- Map Container -->
         <androidx.cardview.widget.CardView
@@ -392,6 +386,7 @@
             android:layout_height="200dp"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
+            android:layout_marginTop="16dp"
             android:layout_marginBottom="12dp"
             app:cardCornerRadius="12dp"
             app:cardElevation="2dp">
@@ -439,13 +434,13 @@
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
-                <TextView
+                <!-- <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="View full address"
                     android:textColor="#E23744"
                     android:textSize="12sp"
-                    android:layout_marginTop="8dp" />
+                    android:layout_marginTop="8dp" /> -->
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 

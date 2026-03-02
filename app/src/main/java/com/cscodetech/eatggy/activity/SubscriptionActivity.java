@@ -65,6 +65,7 @@ public class SubscriptionActivity extends AppCompatActivity {
     private SessionManager sessionManager;
     private ServiceRestaurantAdapter restaurantAdapter;
     private List<RestuarantDataItem> restaurantList = new ArrayList<>();
+    private List<RestuarantDataItem> restaurantFullList = new ArrayList<>();
     private ActiveSubscription currentSubscription;
     
     // Carousel variables
@@ -143,6 +144,7 @@ public class SubscriptionActivity extends AppCompatActivity {
         // Setup RecyclerView and fetch data
         setupRecyclerView();
         fetchRestaurantData();
+        setupSearch();
         
         // Fetch user's subscriptions
         fetchUserSubscriptions();
@@ -834,6 +836,30 @@ public class SubscriptionActivity extends AppCompatActivity {
         return str.substring(0, 1).toUpperCase() + str.substring(1).toLowerCase();
     }
     
+    private void setupSearch() {
+        binding.edtSearch.setFocusable(false);
+        binding.edtSearch.setClickable(true);
+        binding.edtSearch.setOnClickListener(v -> {
+            startActivity(new Intent(SubscriptionActivity.this, SearchSubscriptionActivity.class));
+        });
+    }
+
+    private void filterRestaurants(String query) {
+        restaurantList.clear();
+        if (query.trim().isEmpty()) {
+            restaurantList.addAll(restaurantFullList);
+        } else {
+            String lower = query.toLowerCase().trim();
+            for (RestuarantDataItem item : restaurantFullList) {
+                if (item.getRestTitle() != null && item.getRestTitle().toLowerCase().contains(lower)) {
+                    restaurantList.add(item);
+                }
+            }
+        }
+        restaurantAdapter.notifyDataSetChanged();
+        binding.txtNoRestaurants.setVisibility(restaurantList.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
     private void setupRecyclerView() {
         restaurantAdapter = new ServiceRestaurantAdapter(this, restaurantList, restaurant -> {
             // Navigate to SubscriptionPlansActivity to show all plans for this restaurant
@@ -911,6 +937,8 @@ public class SubscriptionActivity extends AppCompatActivity {
                                     
                                     restaurantList.clear();
                                     restaurantList.addAll(home.getResultData().getRestuarantData());
+                                    restaurantFullList.clear();
+                                    restaurantFullList.addAll(restaurantList);
                                     restaurantAdapter.notifyDataSetChanged();
                                     
                                     if (restaurantList.isEmpty()) {

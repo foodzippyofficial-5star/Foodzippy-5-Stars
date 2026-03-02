@@ -611,19 +611,35 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
             dateTab.addView(txtDayName);
             dateTab.addView(txtDayNum);
             dateTab.addView(txtMonth);
-            
+
+            // Tag date for background restoration logic
+            dateTab.setTag(date);
+
             // Check if today
-            if (date.equals(todayDate)) {
+            boolean isToday = date.equals(todayDate);
+            if (isToday) {
                 todayIndex = i;
+                // Green capsule for today (always visible)
+                GradientDrawable todayBg = new GradientDrawable();
+                todayBg.setShape(GradientDrawable.RECTANGLE);
+                todayBg.setCornerRadius(100);
+                todayBg.setColor(Color.parseColor("#4CAF50"));
+                dateTab.setBackground(todayBg);
+                txtDayName.setTextColor(Color.WHITE);
+                txtDayNum.setTextColor(Color.WHITE);
+                txtMonth.setTextColor(Color.WHITE);
+            } else {
+                // Always show unselected capsule background
+                dateTab.setBackgroundResource(R.drawable.day_unselected_bg);
             }
-            
+
             // Set click listener
             final int index = i;
             dateTab.setOnClickListener(v -> selectDate(dateTab, date, index));
-            
+
             layoutDateTabs.addView(dateTab);
-            
-            // Select first date or today's date
+
+            // Select first date (today will be auto-selected below if present)
             if (i == 0) {
                 selectDate(dateTab, date, i);
             }
@@ -642,14 +658,26 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
     }
     
     private void selectDate(LinearLayout dateTab, String date, int index) {
-        // Deselect previous
+        String todayStr = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+
+        // Deselect previous — restore green if today, else normal unselected
         if (selectedDateTabView != null) {
-            selectedDateTabView.setBackgroundResource(R.drawable.day_unselected_bg);
+            String prevDate = (String) selectedDateTabView.getTag();
+            boolean prevIsToday = todayStr.equals(prevDate);
+            if (prevIsToday) {
+                GradientDrawable todayBg = new GradientDrawable();
+                todayBg.setShape(GradientDrawable.RECTANGLE);
+                todayBg.setCornerRadius(100);
+                todayBg.setColor(Color.parseColor("#4CAF50"));
+                selectedDateTabView.setBackground(todayBg);
+            } else {
+                selectedDateTabView.setBackgroundResource(R.drawable.day_unselected_bg);
+            }
         }
-        
+
         // Select new
         dateTab.setBackgroundResource(R.drawable.day_selected_bg);
-        
+
         // Update text colors for selected tab
         for (int i = 0; i < dateTab.getChildCount(); i++) {
             View child = dateTab.getChildAt(i);
@@ -657,18 +685,25 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
                 ((TextView) child).setTextColor(Color.WHITE);
             }
         }
-        
-        // Reset previous tab colors
+
+        // Reset previous tab text colors
         if (selectedDateTabView != null && selectedDateTabView != dateTab) {
             if (selectedDateTabView instanceof LinearLayout) {
                 LinearLayout prevTab = (LinearLayout) selectedDateTabView;
+                String prevDate = (String) prevTab.getTag();
+                boolean prevIsToday = todayStr.equals(prevDate);
                 for (int i = 0; i < prevTab.getChildCount(); i++) {
                     View child = prevTab.getChildAt(i);
                     if (child instanceof TextView) {
-                        if (i == 1) { // Day number
-                            ((TextView) child).setTextColor(Color.parseColor("#333333"));
+                        if (prevIsToday) {
+                            // Today keeps white text on green background
+                            ((TextView) child).setTextColor(Color.WHITE);
                         } else {
-                            ((TextView) child).setTextColor(Color.parseColor("#666666"));
+                            if (i == 1) { // Day number
+                                ((TextView) child).setTextColor(Color.parseColor("#333333"));
+                            } else {
+                                ((TextView) child).setTextColor(Color.parseColor("#666666"));
+                            }
                         }
                     }
                 }
@@ -1448,25 +1483,25 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
         try {
             bannerList.clear();
             bannerList.add(new PromoBanner(
-                    R.drawable.home_banner,
+                    R.drawable.food_banner_1,
                     "Special Offer",
                     "Save up to 50%",
                     "#FF6B6B"
             ));
             bannerList.add(new PromoBanner(
-                    R.drawable.food_delivery,
+                    R.drawable.food_banner_2,
                     "New Arrivals",
                     "Fresh & Healthy",
                     "#4ECDC4"
             ));
             bannerList.add(new PromoBanner(
-                    R.drawable.delicious_food,
+                    R.drawable.food_banner_1,
                     "Best Deals",
                     "Premium Quality",
                     "#95E1D3"
             ));
             bannerList.add(new PromoBanner(
-                    R.drawable.buffet,
+                    R.drawable.food_banner_2,
                     "Trending Now",
                     "Popular Meals",
                     "#F38181"

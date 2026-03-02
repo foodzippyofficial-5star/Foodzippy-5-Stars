@@ -12,6 +12,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.content.res.ColorStateList;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -64,7 +65,7 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
 
     private static final String TAG = "DineInRestaurantDetail";
 
-    private ImageView imgBack, imgShare, imgFavorite, imgBookmark, imgProfile;
+    private ImageView imgBack, imgShare, imgFavorite, imgProfile;
     private TextView txtRestaurantName, txtRating, txtRatingCount;
     private TextView txtCuisineType, txtAddress, txtOpenStatus;
     private View btnDirection, btnCall, btnScanQr;
@@ -171,7 +172,6 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
         imgBack = findViewById(R.id.img_back);
         imgShare = findViewById(R.id.img_share);
         imgFavorite = findViewById(R.id.img_favorite);
-        imgBookmark = findViewById(R.id.img_bookmark);
         imgProfile = findViewById(R.id.img_profile);
         
         txtRestaurantName = findViewById(R.id.txt_restaurant_name);
@@ -552,10 +552,6 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
         });
         
         imgFavorite.setOnClickListener(v -> toggleFavorite());
-        
-        imgBookmark.setOnClickListener(v -> {
-            Toast.makeText(this, "Bookmarked", Toast.LENGTH_SHORT).show();
-        });
 
         imgProfile.setOnClickListener(v -> {
             startActivity(new Intent(this, ProfileActivity.class));
@@ -799,10 +795,12 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
         if (imgFavorite != null) {
             if (isFavorite == 1) {
                 imgFavorite.setImageResource(R.drawable.ic_favorite);
-                imgFavorite.setColorFilter(android.graphics.Color.parseColor("#E23744"));
+                imgFavorite.setImageTintList(ColorStateList.valueOf(
+                        getResources().getColor(R.color.red, getTheme())));
             } else {
                 imgFavorite.setImageResource(R.drawable.ic_favorite_border);
-                imgFavorite.setColorFilter(android.graphics.Color.parseColor("#888888"));
+                imgFavorite.setImageTintList(ColorStateList.valueOf(
+                        getResources().getColor(R.color.gray, getTheme())));
             }
         }
     }

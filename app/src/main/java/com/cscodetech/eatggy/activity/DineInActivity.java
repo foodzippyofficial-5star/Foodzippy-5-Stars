@@ -5,11 +5,12 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.content.res.ColorStateList;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.VideoView;
 import android.widget.Toast;
-
+ 
 import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -52,6 +53,8 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
     VideoView videoBanner;
     ImageView imgBack, imgBanner;
     CardView cardRestaurant1, cardRestaurant2, cardRestaurant3;
+    ImageView imgFav1, imgFav2, imgFav3;
+    boolean isFav1 = false, isFav2 = false, isFav3 = false;
     
     private BannerHelper bannerHelper;
     private SessionManager sessionManager;
@@ -92,6 +95,9 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
         cardRestaurant1 = findViewById(R.id.card_restaurant_1);
         cardRestaurant2 = findViewById(R.id.card_restaurant_2);
         cardRestaurant3 = findViewById(R.id.card_restaurant_3);
+        imgFav1 = findViewById(R.id.img_fav_1);
+        imgFav2 = findViewById(R.id.img_fav_2);
+        imgFav3 = findViewById(R.id.img_fav_3);
         
         // RecyclerView and Shimmer
         recyclerRestaurants = findViewById(R.id.recycler_restaurants);
@@ -409,6 +415,37 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
             cardRestaurant2.setOnClickListener(v -> openRestaurantDetail("Kohna"));
         if (cardRestaurant3 != null)
             cardRestaurant3.setOnClickListener(v -> openRestaurantDetail("Restaurant 3"));
+
+        if (imgFav1 != null) {
+            imgFav1.setOnClickListener(v -> {
+                isFav1 = !isFav1;
+                toggleFavIcon(imgFav1, isFav1);
+            });
+        }
+        if (imgFav2 != null) {
+            imgFav2.setOnClickListener(v -> {
+                isFav2 = !isFav2;
+                toggleFavIcon(imgFav2, isFav2);
+            });
+        }
+        if (imgFav3 != null) {
+            imgFav3.setOnClickListener(v -> {
+                isFav3 = !isFav3;
+                toggleFavIcon(imgFav3, isFav3);
+            });
+        }
+    }
+
+    private void toggleFavIcon(ImageView imgFav, boolean isFav) {
+        if (isFav) {
+            imgFav.setImageResource(R.drawable.ic_favorite);
+            imgFav.setImageTintList(ColorStateList.valueOf(
+                    getResources().getColor(R.color.red, getTheme())));
+        } else {
+            imgFav.setImageResource(R.drawable.ic_favorite_border);
+            imgFav.setImageTintList(ColorStateList.valueOf(
+                    getResources().getColor(R.color.gray, getTheme())));
+        }
     }
 
     private void openRestaurantDetail(String restaurantName) {

@@ -38,7 +38,7 @@ public class BillDetailsActivity extends AppCompatActivity {
 
     private TextView txtRestaurantName, txtLocation;
     private TextView txtRestaurantDetailName, txtRestaurantTiming;
-    private TextView txtCoverCharge, txtPlanAmount, txtTotalAmount;
+    private TextView txtCoverCharge, txtCoverChargeLabel, txtTotalAmount;
     private TextView btnProceedToPay;
     private ImageView imgBack;
 
@@ -96,7 +96,7 @@ public class BillDetailsActivity extends AppCompatActivity {
         txtRestaurantTiming = findViewById(R.id.txt_restaurant_timing);
         
         txtCoverCharge = findViewById(R.id.txt_cover_charge);
-        txtPlanAmount = findViewById(R.id.txt_plan_amount);
+        txtCoverChargeLabel = findViewById(R.id.txt_cover_charge_label);
         txtTotalAmount = findViewById(R.id.txt_total_amount);
         
         btnProceedToPay = findViewById(R.id.btn_proceed_to_pay);
@@ -168,7 +168,7 @@ public class BillDetailsActivity extends AppCompatActivity {
         
         // Update UI
         txtCoverCharge.setText("₹" + String.format("%.0f", coverCharge));
-        txtPlanAmount.setText("₹" + String.format("%.0f", planAmount));
+        txtCoverChargeLabel.setText("Cover Charges for " + numberOfGuests);
         txtTotalAmount.setText("₹" + String.format("%.0f", finalTotal));
     }
 

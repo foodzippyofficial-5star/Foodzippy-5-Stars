@@ -163,6 +163,10 @@
             android:name=".activity.SubscriptionDetailActivity"
             android:exported="true" />
         <activity
+            android:name=".activity.SearchSubscriptionActivity"
+            android:exported="true"
+            android:windowSoftInputMode="stateVisible" />
+        <activity
             android:name=".activity.SubscriptionPlansActivity"
             android:exported="true" />
         <activity

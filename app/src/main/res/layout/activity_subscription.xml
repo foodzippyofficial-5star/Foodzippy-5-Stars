@@ -131,14 +131,21 @@
                                 android:src="@drawable/ic_search"
                                 android:tint="#9E9E9E" />
 
-                            <TextView
+                            <EditText
+                                android:id="@+id/edt_search"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:layout_marginStart="12dp"
-                                android:text="Search subscription restaurants"
-                                android:textColor="#9E9E9E"
-                                android:textSize="14sp" />
+                                android:hint="Search subscription restaurants"
+                                android:textColorHint="#9E9E9E"
+                                android:textColor="@android:color/black"
+                                android:textSize="14sp"
+                                android:background="@null"
+                                android:inputType="text"
+                                android:imeOptions="actionSearch"
+                                android:maxLines="1"
+                                android:singleLine="true" />
                         </LinearLayout>
                     </androidx.cardview.widget.CardView>
                 </LinearLayout>
@@ -237,7 +244,8 @@
                                     android:layout_marginTop="2dp"
                                     android:text="Restaurant Name"
                                     android:textColor="#666666"
-                                    android:textSize="12sp" />
+                                    android:textSize="12sp"
+                                    android:textStyle="normal" />
                             </LinearLayout>
                             
                             <!-- Status Badge -->
@@ -472,7 +480,7 @@
                                     android:text="26-11-25"
                                     android:textColor="#E23744"
                                     android:textSize="13sp"
-                                    android:textStyle="bold" />
+                                    android:textStyle="normal" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -496,7 +504,7 @@
                                     android:text="28-11-25"
                                     android:textColor="#E23744"
                                     android:textSize="13sp"
-                                    android:textStyle="bold" />
+                                    android:textStyle="normal" />
                             </LinearLayout>
                         </LinearLayout>
 
@@ -527,7 +535,8 @@
                                     android:text="5 days"
                                     android:textColor="#E23744"
                                     android:textSize="13sp"
-                                    android:textStyle="bold" />
+                                    android:textStyle="normal"
+                                    android:fontFamily="@font/gilroyregular" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -551,7 +560,8 @@
                                     android:text="10 deliveries"
                                     android:textColor="#E23744"
                                     android:textSize="13sp"
-                                    android:textStyle="bold" />
+                                    android:textStyle="normal"
+                                    android:fontFamily="@font/gilroyregular" />
                             </LinearLayout>
                         </LinearLayout>
 

@@ -162,19 +162,20 @@
                             android:orientation="vertical">
 
                             <TextView
+                                android:id="@+id/txt_cover_charge_label"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Cover Charges for 1"
                                 android:textColor="@android:color/black"
                                 android:textSize="14sp" />
 
-                            <TextView
+                            <!-- <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Redeemed 1₹ by paying bill via Food apply"
                                 android:textColor="#4CAF50"
                                 android:textSize="10sp"
-                                android:layout_marginTop="2dp" />
+                                android:layout_marginTop="2dp" /> -->
                         </LinearLayout>
 
                         <TextView
@@ -187,7 +188,7 @@
                     </LinearLayout>
 
                     <!-- Plus Plan -->
-                    <LinearLayout
+                    <!-- <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
@@ -229,7 +230,7 @@
                             android:text="₹1"
                             android:textColor="@android:color/black"
                             android:textSize="14sp" />
-                    </LinearLayout>
+                    </LinearLayout> -->
 
                     <View
                         android:layout_width="match_parent"
