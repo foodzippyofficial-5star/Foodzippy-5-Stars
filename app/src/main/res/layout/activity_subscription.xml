@@ -88,15 +88,15 @@
                                 android:layout_height="wrap_content"
                                 android:text="Subscription"
                                 android:textColor="#1F1F1F"
-                                android:textSize="11sp" />
+                                android:textSize="18sp" />
 
-                            <TextView
+                            <!-- <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Food Zippy"
                                 android:textColor="#1F1F1F"
                                 android:textSize="18sp"
-                                android:textStyle="bold" />
+                                android:textStyle="bold" /> -->
                         </LinearLayout>
 
                         <ImageView

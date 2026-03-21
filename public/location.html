@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Opening App...</title>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const query = new URLSearchParams();
+      params.forEach(function (value, key) {
+        const safeKey = (key || "").trim();
+        const safeValue = (value || "").trim();
+        if (safeKey && safeValue) {
+          query.set(safeKey, safeValue);
+        }
+      });
+
+      const appLink = `myapp://location${query.toString() ? "?" + query.toString() : ""}`;
+
+      // Try opening app first.
+      window.location.href = appLink;
+
+      // If app is not installed, go to Play Store.
+      setTimeout(function () {
+        window.location.href = "https://play.google.com/store/apps/details?id=com.cscodetech.foodzippy";
+      }, 2000);
+    })();
+  </script>
+</head>
+<body>
+  <h2>Opening Foodzippy App...</h2>
+</body>
+</html>

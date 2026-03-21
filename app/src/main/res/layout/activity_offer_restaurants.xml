@@ -46,7 +46,7 @@
     </RelativeLayout>
 
     <!-- Filter Buttons Row -->
-    <LinearLayout
+    <!-- <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
@@ -54,7 +54,7 @@
         android:background="@color/white"
         android:gravity="start">
 
-        <!-- Filter Button -->
+         Filter Button 
         <LinearLayout
             android:id="@+id/btn_filter"
             android:layout_width="wrap_content"
@@ -85,7 +85,7 @@
                 android:fontFamily="@font/gilroymedium" />
         </LinearLayout>
 
-        <!-- Sort By Button -->
+        Sort By Button 
         <LinearLayout
             android:id="@+id/btn_sort"
             android:layout_width="wrap_content"
@@ -116,7 +116,7 @@
                 android:layout_marginStart="4dp" />
         </LinearLayout>
 
-        <!-- Veg/Non-Veg Button -->
+        Veg/Non-Veg Button 
         <LinearLayout
             android:id="@+id/btn_veg_filter"
             android:layout_width="wrap_content"
@@ -145,7 +145,7 @@
                 android:rotation="270"
                 android:layout_marginStart="4dp" />
         </LinearLayout>
-    </LinearLayout>
+    </LinearLayout> -->
 
     <!-- More offers to Explore text -->
     <TextView

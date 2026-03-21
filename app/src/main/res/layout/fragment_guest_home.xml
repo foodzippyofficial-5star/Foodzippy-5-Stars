@@ -361,7 +361,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="MEGA SAVING FESTIVAL"
+                                android:text="Take Away your food"
                                 android:textColor="@android:color/white"
                                 android:textSize="10sp"
                                 android:layout_marginTop="2dp" />
@@ -444,7 +444,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="CASHBACK CARNIVAL"
+                                android:text="Enjoy your meal at restaurant"
                                 android:textColor="@android:color/white"
                                 android:textSize="10sp"
                                 android:layout_marginTop="2dp" />

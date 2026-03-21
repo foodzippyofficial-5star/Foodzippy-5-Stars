@@ -81,7 +81,7 @@
     <string name="almost_there">ALMOST THERE</string>
     <string name="login_create">Login/Create Account quickly to place order</string>
     <string name="login">Login</string>
-    <string name="restclose">Restaurant is currently Close.</string>
+    <string name="restclose">Schedule your order</string>
     <string name="view_similar">VIEW SIMILAR</string>
     <string name="restaurant">restaurant</string>
     <string name="delivery_location">Set your delivery location</string>

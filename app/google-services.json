@@ -1,163 +1,26 @@
 {
   "project_info": {
-    "project_number": "138218711767",
-    "project_id": "foodzippy-4bf62",
-    "storage_bucket": "foodzippy-4bf62.firebasestorage.app"
+    "project_number": "904807828502",
+    "project_id": "foodzippy-java-2025",
+    "storage_bucket": "foodzippy-java-2025.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:138218711767:android:fe2cef9758f71b8dbc1e92",
+        "mobilesdk_app_id": "1:904807828502:android:f3b35c8534437057683937",
         "android_client_info": {
-          "package_name": "com.cscodetech.eatggy"
+          "package_name": "com.cscodetech.foodzippy"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "138218711767-7ke5dmu35kd553fau2rg9i20v85kk0nn.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.cscodetech.eatggy",
-            "certificate_hash": "18cc41ba99b0b369a7886d99f8d00adae0f9f292"
-          }
-        },
-        {
-          "client_id": "138218711767-haevmr0d408skhinkigm6l3d6ki3rhb1.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.cscodetech.eatggy",
-            "certificate_hash": "5d8be439c992c8b580b5e4a1af33acccc3b28ef7"
-          }
-        },
-        {
-          "client_id": "138218711767-4fhpf7vg1vkagodfhpktq6hebdhsp88t.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCNSTbzKXVR5aB5daxcG9zdKo3op6c7h-0"
+          "current_key": "AIzaSyCMhU8P8y-qtjui2pITN0KYwUGx2eEQ6Mc"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "138218711767-4fhpf7vg1vkagodfhpktq6hebdhsp88t.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "138218711767-cji3tjbpt5sbjr2o7c9rgrcvo9tfli96.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.foodzippy.app"
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:138218711767:android:78e43315d7189e76bc1e92",
-        "android_client_info": {
-          "package_name": "com.foodzippy.app"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "138218711767-6ild2f0fv5f4jmoklt4cmv363k8pc033.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.foodzippy.app",
-            "certificate_hash": "96420046802124d30c06bf8c32427c3338da76e4"
-          }
-        },
-        {
-          "client_id": "138218711767-7efilfr7nqmi8s0t3cjenm9s27h4ngkh.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.foodzippy.app",
-            "certificate_hash": "68b6cad7ab7ee8666817f06effcd3a5f0474f9fc"
-          }
-        },
-        {
-          "client_id": "138218711767-974d4l27qbki29gngo4boql0gnu7u1p9.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.foodzippy.app",
-            "certificate_hash": "f9d7e75748982825d9731f674961ae2abb73b3a1"
-          }
-        },
-        {
-          "client_id": "138218711767-u3hgbdvu9mijh1p8sd4e9ta94ev56ves.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.foodzippy.app",
-            "certificate_hash": "be9f8197b97615411335e34f49569af2d236660c"
-          }
-        },
-        {
-          "client_id": "138218711767-4fhpf7vg1vkagodfhpktq6hebdhsp88t.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCNSTbzKXVR5aB5daxcG9zdKo3op6c7h-0"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "138218711767-4fhpf7vg1vkagodfhpktq6hebdhsp88t.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "138218711767-cji3tjbpt5sbjr2o7c9rgrcvo9tfli96.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.foodzippy.app"
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:138218711767:android:ac13f9c359331e34bc1e92",
-        "android_client_info": {
-          "package_name": "com.foodzippy.true_basket"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "138218711767-4fhpf7vg1vkagodfhpktq6hebdhsp88t.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyCNSTbzKXVR5aB5daxcG9zdKo3op6c7h-0"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "138218711767-4fhpf7vg1vkagodfhpktq6hebdhsp88t.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "138218711767-cji3tjbpt5sbjr2o7c9rgrcvo9tfli96.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.foodzippy.app"
-              }
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }

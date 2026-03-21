@@ -9,10 +9,11 @@
     <!-- Header with back arrow and title -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="70dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingStart="16dp"
+        android:paddingTop="30dp"
         android:paddingEnd="16dp"
         android:background="#E31E24">
 

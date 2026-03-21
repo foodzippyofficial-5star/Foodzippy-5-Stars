@@ -177,13 +177,29 @@
                 android:layout_height="38dp"
                 android:layout_marginLeft="5dp"
                 android:layout_marginRight="5dp"
-                android:layout_marginBottom="15dp"
+                android:layout_marginBottom="8dp"
                 android:background="@drawable/rounded_button"
                 android:gravity="center"
                 android:text="@string/confirm_location"
                 android:textAllCaps="true"
                 android:visibility="gone"
                 android:textColor="@color/white"
+                android:textSize="14dp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_request_location"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_marginLeft="5dp"
+                android:layout_marginRight="5dp"
+                android:layout_marginBottom="15dp"
+                android:background="@drawable/rounded_button_outline"
+                android:gravity="center"
+                android:text="Request Location from Someone Else"
+                android:textAllCaps="false"
+                android:visibility="gone"
+                android:textColor="@color/colorPrimary"
                 android:textSize="14dp"
                 android:textStyle="bold" />
         </LinearLayout>

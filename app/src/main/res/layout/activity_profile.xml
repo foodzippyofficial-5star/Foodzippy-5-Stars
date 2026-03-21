@@ -370,6 +370,21 @@
                     android:nestedScrollingEnabled="false" />
             </androidx.cardview.widget.CardView>
 
+            <!-- Logout Button -->
+            <TextView
+                android:id="@+id/btn_logout"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="24dp"
+                android:gravity="center"
+                android:text="Logout"
+                android:textAllCaps="false"
+                android:textColor="#D00D11"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:fontFamily="@font/gilroybold" />
+
             <!-- MY ORDERS Section -->
             <TextView
                 android:layout_width="wrap_content"
@@ -437,6 +452,7 @@
                     ]]>
                 </TextView>
             </LinearLayout>
+
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>
