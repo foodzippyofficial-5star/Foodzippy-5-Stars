@@ -56,7 +56,7 @@ public class MenuItemAdapter extends RecyclerView.Adapter<MenuItemAdapter.ViewHo
 
         // Veg/Non-veg indicator
         if (item.getIsVeg() != null && item.getIsVeg().equals("1")) {
-            holder.imgVegIndicator.setColorFilter(context.getResources().getColor(android.R.color.holo_green_dark));
+            holder.imgVegIndicator.setColorFilter(context.getResources().getColor(R.color.darkGreen));
         } else {
             holder.imgVegIndicator.setColorFilter(context.getResources().getColor(android.R.color.holo_red_dark));
         }

@@ -4,8 +4,9 @@
     <corners android:radius="2dp" />
     <stroke
         android:width="2dp"
-        android:color="#4CAF50" />
+        android:color="@color/darkGreen" />
     <size
         android:width="18dp"
         android:height="18dp" />
 </shape>
+

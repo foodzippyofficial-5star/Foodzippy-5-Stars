@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_offer_popup"
+    android:clipToOutline="true">
+
+    <!-- Full-width offer image fills the sheet; centerCrop fills space without grey bars -->
+    <ImageView
+        android:id="@+id/img_offer"
+        android:layout_width="match_parent"
+        android:layout_height="420dp"
+        android:scaleType="centerCrop"
+        android:background="@color/colorgrey"
+        android:contentDescription="Offer" />
+
+    <!-- Close button at top-right -->
+    <ImageView
+        android:id="@+id/btn_close_offer"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="12dp"
+        android:background="@drawable/circle_white_bg"
+        android:padding="8dp"
+        android:src="@drawable/ic_close"
+        android:contentDescription="Close" />
+
+</FrameLayout>

@@ -110,7 +110,7 @@
                 android:layout_height="match_parent"
                 android:src="@drawable/ic_minus"
                 android:padding="10dp"
-                android:tint="#1CA672" />
+                android:tint="@color/darkGreen" />
 
             <TextView
                 android:id="@+id/txt_quantity"
@@ -128,7 +128,7 @@
                 android:layout_height="match_parent"
                 android:src="@drawable/ic_add"
                 android:padding="10dp"
-                android:tint="#1CA672" />
+                android:tint="@color/darkGreen" />
         </LinearLayout>
 
         <!-- Add Item Button -->
@@ -140,7 +140,7 @@
             android:layout_marginStart="12dp"
             app:cardCornerRadius="8dp"
             app:cardElevation="2dp"
-            android:backgroundTint="#1CA672">
+            android:backgroundTint="@color/darkGreen">
 
             <LinearLayout
                 android:layout_width="match_parent"

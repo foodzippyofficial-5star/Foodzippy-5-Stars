@@ -13,6 +13,7 @@ import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -73,6 +74,10 @@ import retrofit2.Call;
 
 public class HomeActivity extends BaseActivity implements BottomNavigationView.OnNavigationItemSelectedListener, GetResult.MyListener {
 
+    private static final int REQUEST_CODE_APP_PERMISSIONS = 101;
+    private static final int REQUEST_CODE_AUTO_LOCATION = 102;
+    private static final String AUTO_LOCATION_PLACEHOLDER = "Detecting your location...";
+
     private ActivityHomeBinding binding;
     SessionManager sessionManager;
     MyHelper myHelper;
@@ -122,7 +127,11 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
                     selectLocation(this, new ArrayList<>());
                 }
             } else {
-                requestPermissions(new String[]{Manifest.permission.CALL_PHONE, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, 101);
+                if (!hasUsableSavedAddress()) {
+                    autoDetectCurrentLocation();
+                } else {
+                    requestPermissions(new String[]{Manifest.permission.CALL_PHONE, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, REQUEST_CODE_APP_PERMISSIONS);
+                }
                 binding.bottomNavigation.setSelectedItemId(R.id.menu_food);
             }
         }
@@ -420,7 +429,7 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
         // Create a default "Current Location" address with loading state
         MyAddress currentLocationAddress = new MyAddress();
         currentLocationAddress.setType("Current Location");
-        currentLocationAddress.setAddress("Detecting your location...");
+        currentLocationAddress.setAddress(AUTO_LOCATION_PLACEHOLDER);
         currentLocationAddress.setHno("");
         currentLocationAddress.setLandmark("");
         currentLocationAddress.setLatMap("26.9124"); // Default coordinates (Jaipur)
@@ -430,7 +439,8 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
         sessionManager.setAddress(currentLocationAddress);
         
         // Check if we have location permissions
-        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
             // Permissions granted, get actual location
             fetchCurrentLocation();
         } else {
@@ -438,7 +448,7 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
             requestPermissions(new String[]{
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION
-            }, 101);
+            }, REQUEST_CODE_AUTO_LOCATION);
         }
     }
     
@@ -522,6 +532,7 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
                 
                 // Save to session
                 sessionManager.setAddress(currentLocationAddress);
+                notifyAddressUpdated();
                 
                 Log.d("HomeActivity", "Address set: " + addressString.toString());
             } else {
@@ -546,6 +557,7 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
         currentLocationAddress.setLatMap(String.valueOf(latitude));
         currentLocationAddress.setLongMap(String.valueOf(longitude));
         sessionManager.setAddress(currentLocationAddress);
+        notifyAddressUpdated();
     }
     
     /**
@@ -560,20 +572,43 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
         defaultAddress.setLatMap("26.9124");
         defaultAddress.setLongMap("75.7873");
         sessionManager.setAddress(defaultAddress);
+        notifyAddressUpdated();
         Log.d("HomeActivity", "Using default location: Jaipur");
+    }
+
+    private boolean hasUsableSavedAddress() {
+        MyAddress savedAddress = sessionManager.getAddress();
+        if (savedAddress == null) {
+            return false;
+        }
+
+        String addressText = savedAddress.getAddress() != null ? savedAddress.getAddress().trim() : "";
+        if (TextUtils.isEmpty(addressText) || AUTO_LOCATION_PLACEHOLDER.equalsIgnoreCase(addressText)) {
+            return false;
+        }
+
+        return !TextUtils.isEmpty(savedAddress.getLatMap()) && !TextUtils.isEmpty(savedAddress.getLongMap());
+    }
+
+    private void notifyAddressUpdated() {
+        Utility.changeAddress = true;
+        HomeFragment homeFragment = HomeFragment.getInstance();
+        if (homeFragment != null && homeFragment.isAdded()) {
+            runOnUiThread(homeFragment::refreshAddressFromSession);
+        }
     }
     
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        
-        if (requestCode == 101) {
-            // Location permission result
-            if (grantResults.length > 0 && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                // Permission granted, fetch location
+
+        if (requestCode == REQUEST_CODE_AUTO_LOCATION) {
+            boolean fineGranted = ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+            boolean coarseGranted = ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+
+            if (fineGranted || coarseGranted) {
                 fetchCurrentLocation();
-            } else {
-                // Permission denied, use default location
+            } else if (!hasUsableSavedAddress()) {
                 setDefaultLocation();
             }
         }

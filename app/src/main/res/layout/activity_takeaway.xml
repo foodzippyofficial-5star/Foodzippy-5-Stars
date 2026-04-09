@@ -108,20 +108,28 @@
                     android:src="@drawable/ic_search"
                     android:tint="@color/gray" />
 
-                <TextView
+                <EditText
+                    android:id="@+id/ed_search"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="12dp"
-                    android:text="Search for restaurants or cuisines"
-                    android:textColor="@color/gray"
-                    android:textSize="14sp" />
+                    android:background="@null"
+                    android:hint="Search for restaurants or cuisines"
+                    android:textColorHint="@color/gray"
+                    android:textColor="@color/black"
+                    android:textSize="14sp"
+                    android:inputType="text"
+                    android:imeOptions="actionSearch"
+                    android:singleLine="true" />
 
                 <ImageView
+                    android:id="@+id/img_clear_search"
                     android:layout_width="20dp"
                     android:layout_height="20dp"
-                    android:src="@drawable/ic_mic"
-                    android:tint="#E23744" />
+                    android:src="@drawable/ic_cancel_coupon"
+                    android:tint="@color/gray"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <!-- Veg/Non-Veg Toggle -->
@@ -135,7 +143,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="VEG"
-                    android:textColor="#4CAF50"
+                    android:textColor="@color/darkGreen"
                     android:textSize="10sp"
                     android:textStyle="bold"
                     android:layout_marginBottom="2dp" />
@@ -204,6 +212,7 @@
                     android:layout_marginEnd="8dp" />
 
                 <TextView
+                    android:id="@+id/chip_rating"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Rating 4.0+"
@@ -270,3 +279,4 @@
     </ScrollView>
 
 </FrameLayout>
+

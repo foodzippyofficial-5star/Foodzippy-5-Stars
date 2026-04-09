@@ -55,13 +55,13 @@
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/rounded_courner"
+                        android:background="@drawable/bg_flash_rating_capsule"
                         android:orientation="horizontal"
                         android:gravity="center"
-                        android:paddingStart="5dp"
-                        android:paddingEnd="5dp"
-                        android:paddingTop="2dp"
-                        android:paddingBottom="2dp">
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:paddingTop="3dp"
+                        android:paddingBottom="3dp">
 
                         <ImageView
                             android:layout_width="12dp"

@@ -106,7 +106,7 @@
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:src="@drawable/ic_check"
-                android:tint="#4CAF50" />
+                android:tint="@color/darkGreen" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
@@ -132,7 +132,7 @@
             android:id="@+id/txt_total_amount"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="₹250"
+            android:text="â‚¹250"
             android:textColor="@color/black"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -185,3 +185,4 @@
             android:focusable="true" />
     </LinearLayout>
 </LinearLayout>
+

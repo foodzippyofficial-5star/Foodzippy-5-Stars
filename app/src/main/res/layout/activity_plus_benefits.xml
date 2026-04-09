@@ -9,7 +9,7 @@
         android:id="@+id/shimmer_layout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:visibility="gone"
+    android:visibility="gone"
         app:shimmer_auto_start="true"
         app:shimmer_base_alpha="0.7"
         app:shimmer_direction="left_to_right"
@@ -23,7 +23,7 @@
         android:id="@+id/scroll_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/white"
+    android:background="@color/white"
         android:fillViewport="true">
 
     <LinearLayout

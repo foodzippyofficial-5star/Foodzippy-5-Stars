@@ -17,18 +17,27 @@ import static com.cscodetech.foodzippy.utiles.Utility.tragectionID; // Fixed typ
 
 import android.Manifest;
 import android.app.DatePickerDialog;
+import android.app.Dialog;
 import android.app.TimePickerDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -51,8 +60,12 @@ import com.cscodetech.foodzippy.map.OrderTrackerActivity;
 import com.cscodetech.foodzippy.model.Address;
 import com.cscodetech.foodzippy.model.Cart;
 import com.cscodetech.foodzippy.model.MenuitemDataItem;
+import com.cscodetech.foodzippy.model.MenuitemDatum;
 import com.cscodetech.foodzippy.model.MyAddress;
 import com.cscodetech.foodzippy.model.PaymentItem;
+import com.cscodetech.foodzippy.model.ProductDatum;
+import com.cscodetech.foodzippy.model.RESTData;
+import com.cscodetech.foodzippy.model.RestaurentDetailModel;
 import com.cscodetech.foodzippy.model.RestResponse;
 import com.cscodetech.foodzippy.model.Tips;
 import com.cscodetech.foodzippy.model.User;
@@ -61,7 +74,10 @@ import com.cscodetech.foodzippy.retrofit.GetResult;
 import com.cscodetech.foodzippy.utiles.CustPrograssbar;
 import com.cscodetech.foodzippy.utiles.MyHelper;
 import com.cscodetech.foodzippy.utiles.NotificationHelper;
+import com.cscodetech.foodzippy.utiles.Product;
 import com.cscodetech.foodzippy.utiles.SessionManager;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -70,6 +86,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
@@ -124,6 +141,17 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
     private double minOrderAmount = 0;
     private double membershipDiscountPercentage = 0;
     private double maxMembershipDiscount = 0;
+    private Dialog foodPopupDialog;
+    private final android.os.Handler popupHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private Runnable showFoodPopupRunnable;
+
+    // Complete your meal variables
+    private final List<MenuitemDataItem> allCompleteMealItems = new ArrayList<>();
+    private final List<MenuitemDataItem> filteredCompleteMealItems = new ArrayList<>();
+    private CompleteMealAdapter completeMealAdapter;
+    private String currentRestaurantTitle = "";
+    private String currentRestaurantAddress = "";
+    private String currentRestaurantImage = "";
 
     public static CartActivity getInstance() {
         return activity;
@@ -161,7 +189,10 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         
         // Get order type from intent
         if (getIntent().hasExtra("order_type")) {
-            orderType = getIntent().getStringExtra("order_type");
+            String incomingOrderType = getIntent().getStringExtra("order_type");
+            if (incomingOrderType != null && !incomingOrderType.trim().isEmpty()) {
+                orderType = incomingOrderType;
+            }
         }
         if (getIntent().hasExtra("takeaway_time")) {
             takeawayTime = getIntent().getStringExtra("takeaway_time");
@@ -175,6 +206,12 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         LinearLayoutManager mLayoutManager1 = new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false);
         binding.recyclerTips.setLayoutManager(mLayoutManager1);
 
+        LinearLayoutManager completeMealLayoutManager = new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false);
+        binding.recyclerCompleteMeal.setLayoutManager(completeMealLayoutManager);
+        binding.recyclerCompleteMeal.setItemAnimator(new DefaultItemAnimator());
+        completeMealAdapter = new CompleteMealAdapter(filteredCompleteMealItems);
+        binding.recyclerCompleteMeal.setAdapter(completeMealAdapter);
+
         itemList = myHelper.getCData();
         adapter = new CartAdp(this, itemList);
         binding.recyclerCart.setItemAnimator(new DefaultItemAnimator());
@@ -183,10 +220,8 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         if (!itemList.isEmpty()) {
             // Show loading animation when cart screen opens (same as restaurant detail screen)
             custPrograssbar.prograssCreate(this);
-            
-            binding.lvlBottom.setVisibility(View.VISIBLE);
-            binding.lvlMain.setVisibility(View.VISIBLE);
-            binding.lvlNotfound.setVisibility(View.GONE);
+
+            showCartContentState();
             rid = itemList.get(0).getRid();
             
             Log.d("CartActivity", "=== onCreate - Cart has items ===");
@@ -211,10 +246,9 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 binding.txtType.setText(myAddress.getType());
                 binding.txtAddress.setText(myAddress.getHno() + "," + myAddress.getLandmark() + "," + myAddress.getAddress());
             } else {
-                if (sessionManager.getBooleanData(login)) {
-                    getAddress();
-                } else {
-                    binding.lvlBottom.setVisibility(View.GONE);
+                // No saved address — show user's current GPS location
+                showCurrentLocationInCart();
+                if (!sessionManager.getBooleanData(login)) {
                     binding.lvlNotlogin.setVisibility(View.VISIBLE);
                 }
             }
@@ -223,10 +257,10 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 checkUserMembership();
             }
             getHome(rid);
+            getCompleteMealData(rid);
         } else {
-            binding.lvlBottom.setVisibility(View.GONE);
-            binding.lvlMain.setVisibility(View.GONE);
-            binding.lvlNotfound.setVisibility(View.VISIBLE);
+            showEmptyCartState();
+            hideCompleteMealSection();
         }
 
         if (sessionManager.getIntData(wallet) != 0) {
@@ -316,6 +350,261 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         } catch (Exception e) {
             Log.e("CartActivity", "Error setting coupon listener: " + e.getMessage());
         }
+
+        // Show food popup banner 5 seconds after cart screen opens.
+        scheduleFoodPopup();
+    }
+
+    private void showEmptyCartState() {
+        binding.appbar.setVisibility(View.GONE);
+        binding.lvlBottom.setVisibility(View.GONE);
+        binding.lvlMain.setVisibility(View.GONE);
+        binding.lvlNotfound.setVisibility(View.VISIBLE);
+        loadEmptyCartGif();
+    }
+
+    private void showCartContentState() {
+        binding.appbar.setVisibility(View.VISIBLE);
+        binding.lvlBottom.setVisibility(View.VISIBLE);
+        binding.lvlMain.setVisibility(View.VISIBLE);
+        binding.lvlNotfound.setVisibility(View.GONE);
+    }
+
+    private void loadEmptyCartGif() {
+        try {
+            Glide.with(this)
+                    .asGif()
+                    .load(R.drawable.empty_cart)
+                    .into(binding.imgEmptyCartGif);
+        } catch (Exception e) {
+            Log.e("CartActivity", "Unable to load empty cart gif: " + e.getMessage());
+            binding.imgEmptyCartGif.setImageResource(R.drawable.empty_cart);
+        }
+    }
+
+    private void scheduleFoodPopup() {
+        if (showFoodPopupRunnable != null) {
+            popupHandler.removeCallbacks(showFoodPopupRunnable);
+        }
+        showFoodPopupRunnable = this::showFoodPopupOnCartEntry;
+        popupHandler.postDelayed(showFoodPopupRunnable, 5000L);
+    }
+
+    private void showFoodPopupOnCartEntry() {
+        if (isFinishing() || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 && isDestroyed())) {
+            return;
+        }
+
+        try {
+            foodPopupDialog = new Dialog(this);
+            LinearLayout popupRoot = new LinearLayout(this);
+            popupRoot.setOrientation(LinearLayout.VERTICAL);
+                popupRoot.setPadding(dp(20), dp(20), dp(20), dp(20));
+                popupRoot.setMinimumHeight(dp(430));
+
+            android.graphics.drawable.GradientDrawable popupBackground =
+                    new android.graphics.drawable.GradientDrawable(
+                            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                        new int[]{Color.parseColor("#FFE7D1"), Color.parseColor("#FFF8F1")}
+                    );
+                popupBackground.setCornerRadius(dp(24));
+                popupBackground.setStroke(dp(1), Color.parseColor("#FFD2B8"));
+            popupRoot.setBackground(popupBackground);
+
+            TextView closeView = new TextView(this);
+            closeView.setText("✕");
+            closeView.setTextSize(16f);
+            closeView.setTextColor(Color.parseColor("#333333"));
+            closeView.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams closeParams = new LinearLayout.LayoutParams(dp(28), dp(28));
+            closeParams.gravity = Gravity.END;
+            closeView.setLayoutParams(closeParams);
+            closeView.setOnClickListener(v -> {
+                if (foodPopupDialog != null && foodPopupDialog.isShowing()) {
+                    foodPopupDialog.dismiss();
+                }
+            });
+
+                TextView hero = new TextView(this);
+                hero.setText("🔥🎉🍔");
+                hero.setTextSize(TypedValue.COMPLEX_UNIT_SP, 34);
+                hero.setGravity(Gravity.CENTER_HORIZONTAL);
+                LinearLayout.LayoutParams heroParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+                heroParams.topMargin = dp(4);
+                hero.setLayoutParams(heroParams);
+
+            TextView title = new TextView(this);
+                title.setText("Festival Offer Blast");
+            title.setTextColor(Color.parseColor("#111111"));
+                title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28);
+            title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
+                title.setGravity(Gravity.CENTER_HORIZONTAL);
+                LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+                titleParams.topMargin = dp(8);
+                title.setLayoutParams(titleParams);
+
+            TextView offerBadge = new TextView(this);
+                offerBadge.setText("⚡ FLAT 30% OFF + FREE DELIVERY");
+            offerBadge.setTextColor(Color.WHITE);
+            offerBadge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            offerBadge.setTypeface(offerBadge.getTypeface(), android.graphics.Typeface.BOLD);
+                offerBadge.setPadding(dp(14), dp(8), dp(14), dp(8));
+            android.graphics.drawable.GradientDrawable badgeBackground = new android.graphics.drawable.GradientDrawable();
+                badgeBackground.setColor(Color.parseColor("#D7263D"));
+            badgeBackground.setCornerRadius(dp(50));
+            offerBadge.setBackground(badgeBackground);
+            LinearLayout.LayoutParams badgeParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            badgeParams.topMargin = dp(10);
+                badgeParams.gravity = Gravity.CENTER_HORIZONTAL;
+            offerBadge.setLayoutParams(badgeParams);
+
+            TextView subtitle = new TextView(this);
+                subtitle.setText("Today only deal for your cart.\nSave big and check out in one tap.");
+            subtitle.setTextColor(Color.parseColor("#555555"));
+                subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+                subtitle.setGravity(Gravity.CENTER_HORIZONTAL);
+            LinearLayout.LayoutParams subtitleParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+                subtitleParams.topMargin = dp(14);
+            subtitle.setLayoutParams(subtitleParams);
+
+                LinearLayout iconRow = new LinearLayout(this);
+                iconRow.setOrientation(LinearLayout.HORIZONTAL);
+                iconRow.setGravity(Gravity.CENTER);
+                LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+                rowParams.topMargin = dp(16);
+                iconRow.setLayoutParams(rowParams);
+
+                TextView chip1 = new TextView(this);
+                chip1.setText("🍟 Fast Delivery");
+                chip1.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+                chip1.setTextColor(Color.parseColor("#3B2F2F"));
+                chip1.setPadding(dp(10), dp(6), dp(10), dp(6));
+                android.graphics.drawable.GradientDrawable chipBg1 = new android.graphics.drawable.GradientDrawable();
+                chipBg1.setCornerRadius(dp(14));
+                chipBg1.setColor(Color.parseColor("#FFE6D5"));
+                chip1.setBackground(chipBg1);
+
+                TextView chip2 = new TextView(this);
+                chip2.setText("🎁 Extra Savings");
+                chip2.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+                chip2.setTextColor(Color.parseColor("#3B2F2F"));
+                chip2.setPadding(dp(10), dp(6), dp(10), dp(6));
+                android.graphics.drawable.GradientDrawable chipBg2 = new android.graphics.drawable.GradientDrawable();
+                chipBg2.setCornerRadius(dp(14));
+                chipBg2.setColor(Color.parseColor("#FFEBD9"));
+                chip2.setBackground(chipBg2);
+
+                LinearLayout.LayoutParams chip1Params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+                chip1Params.rightMargin = dp(8);
+                chip1.setLayoutParams(chip1Params);
+
+                iconRow.addView(chip1);
+                iconRow.addView(chip2);
+
+            TextView applyButton = new TextView(this);
+                applyButton.setText("Apply Offer Now 🚀");
+            applyButton.setGravity(Gravity.CENTER);
+            applyButton.setTextColor(Color.WHITE);
+                applyButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            applyButton.setTypeface(applyButton.getTypeface(), android.graphics.Typeface.BOLD);
+                applyButton.setPadding(dp(12), dp(14), dp(12), dp(14));
+            android.graphics.drawable.GradientDrawable buttonBg = new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[]{Color.parseColor("#FF7A2F"), Color.parseColor("#D7263D")}
+            );
+                buttonBg.setCornerRadius(dp(14));
+            applyButton.setBackground(buttonBg);
+            LinearLayout.LayoutParams btnParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+                btnParams.topMargin = dp(20);
+            applyButton.setLayoutParams(btnParams);
+
+            TextView skipButton = new TextView(this);
+                skipButton.setText("Maybe later");
+            skipButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            skipButton.setTextColor(Color.parseColor("#777777"));
+            skipButton.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams skipParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            skipParams.topMargin = dp(10);
+            skipButton.setLayoutParams(skipParams);
+
+            applyButton.setOnClickListener(v -> {
+                if (foodPopupDialog != null && foodPopupDialog.isShowing()) {
+                    foodPopupDialog.dismiss();
+                }
+
+                int temp = (int) Math.round(itemtotal > 0 ? itemtotal : total);
+                if (temp == 0 && itemList != null && !itemList.isEmpty()) {
+                    double manualTotal = 0;
+                    for (MenuitemDataItem item : itemList) {
+                        manualTotal += (item.getPrice() * item.getQty());
+                    }
+                    temp = (int) Math.round(manualTotal);
+                }
+                startActivity(new Intent(this, CoupunActivity.class).putExtra("rid", rid).putExtra("amount", temp));
+            });
+
+            skipButton.setOnClickListener(v -> {
+                if (foodPopupDialog != null && foodPopupDialog.isShowing()) {
+                    foodPopupDialog.dismiss();
+                }
+            });
+
+            popupRoot.addView(closeView);
+            popupRoot.addView(hero);
+            popupRoot.addView(title);
+            popupRoot.addView(offerBadge);
+            popupRoot.addView(subtitle);
+            popupRoot.addView(iconRow);
+            popupRoot.addView(applyButton);
+            popupRoot.addView(skipButton);
+
+            foodPopupDialog.setContentView(popupRoot);
+            foodPopupDialog.setCancelable(true);
+            foodPopupDialog.setCanceledOnTouchOutside(true);
+            if (foodPopupDialog.getWindow() != null) {
+                foodPopupDialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                WindowManager.LayoutParams params = foodPopupDialog.getWindow().getAttributes();
+                params.dimAmount = 0f;
+                foodPopupDialog.getWindow().setAttributes(params);
+                foodPopupDialog.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+                foodPopupDialog.getWindow().setLayout(
+                        (int) (getResources().getDisplayMetrics().widthPixels * 0.90f),
+                        WindowManager.LayoutParams.WRAP_CONTENT
+                );
+            }
+            foodPopupDialog.show();
+        } catch (Exception e) {
+            Log.e("CartActivity", "Unable to show food popup: " + e.getMessage());
+        }
+    }
+
+    private int dp(int value) {
+        return (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP,
+                value,
+                getResources().getDisplayMetrics()
+        );
     }
 
     /**
@@ -367,22 +656,40 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
     
     private void updateOrderTypeText() {
         String orderTypeText;
-        switch (orderType.toLowerCase()) {
+        switch (getNormalizedOrderType()) {
             case "takeaway":
-            case "take away":
-            case "take-away":
-                orderTypeText = "Take Away Order\\nReady in 15-20 mins";
+                orderTypeText = "TAKE-AWAY ORDER\\nReady in 15-20 mins";
+                binding.txtOrderType.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f);
+                binding.txtOrderType.setTypeface(null, android.graphics.Typeface.BOLD);
                 break;
             case "drive-thru":
-            case "drive thru":
-            case "drivethru":
-                orderTypeText = "Drive-Thru Order\\nPick up from counter";
+                orderTypeText = "DRIVE-THRU ORDER\\nPick up from counter";
+                binding.txtOrderType.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f);
+                binding.txtOrderType.setTypeface(null, android.graphics.Typeface.BOLD);
                 break;
             default:
                 orderTypeText = "10-15 mins Delivery\\non your flash Order";
+                binding.txtOrderType.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+                binding.txtOrderType.setTypeface(null, android.graphics.Typeface.NORMAL);
                 break;
         }
         binding.txtOrderType.setText(orderTypeText);
+    }
+
+    private String getNormalizedOrderType() {
+        String type = orderType != null ? orderType.trim().toLowerCase(Locale.ROOT) : "";
+        if ("takeaway".equals(type) || "take away".equals(type) || "take-away".equals(type)) {
+            return "takeaway";
+        }
+        if ("drive-thru".equals(type) || "drive thru".equals(type) || "drivethru".equals(type)) {
+            return "drive-thru";
+        }
+        return "delivery";
+    }
+
+    private boolean isPickupOrderType() {
+        String normalizedType = getNormalizedOrderType();
+        return "takeaway".equals(normalizedType) || "drive-thru".equals(normalizedType);
     }
 
     private void showTipSelectionDialog() {
@@ -694,6 +1001,194 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         }
     }
 
+    private void getCompleteMealData(String rid) {
+        if (rid == null || rid.isEmpty()) {
+            hideCompleteMealSection();
+            return;
+        }
+
+        JSONObject jsonObject = new JSONObject();
+        try {
+            String latitude = (myAddress != null && myAddress.getLatMap() != null) ? myAddress.getLatMap() : "0";
+            String longitude = (myAddress != null && myAddress.getLongMap() != null) ? myAddress.getLongMap() : "0";
+            String uid = (user != null && user.getId() != null) ? user.getId() : "0";
+
+            jsonObject.put("rid", rid);
+            jsonObject.put("lats", latitude);
+            jsonObject.put("longs", longitude);
+            jsonObject.put("fid", "0");
+            jsonObject.put("uid", uid);
+
+            RequestBody bodyRequest = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
+            Call<JsonObject> call = APIClient.getInterface().getRestorent(bodyRequest);
+            GetResult getResult = new GetResult();
+            getResult.setMyListener(this);
+            getResult.callForLogin(call, "5");
+        } catch (JSONException e) {
+            e.printStackTrace();
+            hideCompleteMealSection();
+        }
+    }
+
+
+
+    private void applyCompleteMealFilter() {
+        filteredCompleteMealItems.clear();
+
+        for (MenuitemDataItem item : allCompleteMealItems) {
+            if (item != null) {
+                filteredCompleteMealItems.add(item);
+            }
+        }
+
+        if (completeMealAdapter != null) {
+            completeMealAdapter.notifyDataSetChanged();
+        }
+
+        if (allCompleteMealItems.isEmpty()) {
+            hideCompleteMealSection();
+        } else {
+            binding.lvlCompleteMealSection.setVisibility(View.VISIBLE);
+            binding.txtNoCompleteMeal.setVisibility(filteredCompleteMealItems.isEmpty() ? View.VISIBLE : View.GONE);
+            binding.recyclerCompleteMeal.setVisibility(filteredCompleteMealItems.isEmpty() ? View.GONE : View.VISIBLE);
+        }
+    }
+
+    private boolean isBeverage(MenuitemDataItem item) {
+        String text = getMealItemSearchText(item);
+        return text.contains("beverage")
+                || text.contains("drink")
+                || text.contains("shake")
+                || text.contains("coffee")
+                || text.contains("tea")
+                || text.contains("juice")
+                || text.contains("frappe")
+                || text.contains("mojito")
+                || text.contains("lassi")
+                || text.contains("cold")
+                || text.contains("soda");
+    }
+
+    private boolean isSide(MenuitemDataItem item) {
+        String text = getMealItemSearchText(item);
+        return text.contains("side")
+                || text.contains("fries")
+                || text.contains("nugget")
+                || text.contains("wings")
+                || text.contains("dip")
+                || text.contains("bread")
+                || text.contains("salad")
+                || text.contains("snack")
+                || text.contains("starter");
+    }
+
+    private String getMealItemSearchText(MenuitemDataItem item) {
+        String title = item.getTitle() != null ? item.getTitle() : "";
+        String desc = item.getCdesc() != null ? item.getCdesc() : "";
+        return (title + " " + desc).toLowerCase(Locale.ROOT);
+    }
+
+    private void hideCompleteMealSection() {
+        allCompleteMealItems.clear();
+        filteredCompleteMealItems.clear();
+        if (completeMealAdapter != null) {
+            completeMealAdapter.notifyDataSetChanged();
+        }
+        binding.lvlCompleteMealSection.setVisibility(View.GONE);
+    }
+
+    private void updateMealItemRestaurantMeta(MenuitemDataItem item) {
+        if (item == null) {
+            return;
+        }
+        item.setRid(rid);
+        item.setRtitel(currentRestaurantTitle);
+        item.setRlocation(currentRestaurantAddress);
+        item.setRimage(currentRestaurantImage);
+    }
+
+    private void bindCompleteMealFromDetails(RestaurentDetailModel detailModel) {
+        if (detailModel == null || detailModel.getRESTData() == null) {
+            hideCompleteMealSection();
+            return;
+        }
+
+        RESTData restData = detailModel.getRESTData();
+        List<MenuitemDataItem> mappedItems = new ArrayList<>();
+        List<String> idsAlreadyInCart = new ArrayList<>();
+        for (MenuitemDataItem cartItem : myHelper.getCData()) {
+            if (cartItem != null && cartItem.getId() != null) {
+                idsAlreadyInCart.add(cartItem.getId());
+            }
+        }
+
+        if (restData.getProductData() != null && !restData.getProductData().isEmpty()) {
+            for (ProductDatum productDatum : restData.getProductData()) {
+                if (productDatum == null || productDatum.getMenuitemData() == null) {
+                    continue;
+                }
+                for (MenuitemDatum menuitemDatum : productDatum.getMenuitemData()) {
+                    MenuitemDataItem mapped = mapMenuitemDatum(menuitemDatum);
+                    if (mapped != null && mapped.getId() != null && !idsAlreadyInCart.contains(mapped.getId())) {
+                        updateMealItemRestaurantMeta(mapped);
+                        mappedItems.add(mapped);
+                    }
+                }
+            }
+        }
+
+        if (mappedItems.isEmpty() && restData.getMenuitemData() != null && !restData.getMenuitemData().isEmpty()) {
+            for (MenuitemDatum menuitemDatum : restData.getMenuitemData()) {
+                MenuitemDataItem mapped = mapMenuitemDatum(menuitemDatum);
+                if (mapped != null && mapped.getId() != null && !idsAlreadyInCart.contains(mapped.getId())) {
+                    updateMealItemRestaurantMeta(mapped);
+                    mappedItems.add(mapped);
+                }
+            }
+        }
+
+        allCompleteMealItems.clear();
+        allCompleteMealItems.addAll(mappedItems);
+        applyCompleteMealFilter();
+    }
+
+    private MenuitemDataItem mapMenuitemDatum(MenuitemDatum source) {
+        if (source == null || source.getID() == null || source.getID().trim().isEmpty()) {
+            return null;
+        }
+
+        MenuitemDataItem item = new MenuitemDataItem();
+        item.setId(source.getID());
+        item.setTitle(source.getTitle() != null ? source.getTitle() : "Item");
+        item.setItemImg(source.getItemImg());
+        item.setCdesc(source.getCdesc());
+        item.setQty(1);
+
+        try {
+            item.setPrice(Double.parseDouble(source.getPrice() != null ? source.getPrice() : "0"));
+        } catch (Exception e) {
+            item.setPrice(0);
+        }
+
+        try {
+            item.setIsVeg(Integer.parseInt(source.getIsVeg() != null ? source.getIsVeg() : "1"));
+        } catch (Exception e) {
+            item.setIsVeg(1);
+        }
+
+        try {
+            item.setIsCustomize(Integer.parseInt(source.getIsCustomize() != null ? source.getIsCustomize() : "0"));
+        } catch (Exception e) {
+            item.setIsCustomize(0);
+        }
+
+        if (source.getRequiredStep() != null) {
+            item.setRequiredStep(source.getRequiredStep().intValue());
+        }
+
+        return item;
+    }
+
     private void getAddress() {
         if (user == null || user.getId() == null) {
             custPrograssbar.closePrograssBar();
@@ -715,6 +1210,56 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         }
     }
 
+    /** Show the user's current GPS location in the cart address bar when no saved address exists. */
+    @android.annotation.SuppressLint("MissingPermission")
+    private void showCurrentLocationInCart() {
+        binding.txtType.setText("Current Location");
+        binding.txtAddress.setText("Fetching location...");
+        binding.lvlBottom.setVisibility(View.VISIBLE);
+
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            FusedLocationProviderClient fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+            fusedLocationClient.getLastLocation()
+                    .addOnSuccessListener(this, location -> {
+                        if (location != null) {
+                            geocodeAndDisplayLocation(location.getLatitude(), location.getLongitude());
+                        } else {
+                            binding.txtAddress.setText("Enable GPS for location");
+                        }
+                    })
+                    .addOnFailureListener(e -> binding.txtAddress.setText("Enable GPS for location"));
+        } else {
+            binding.txtAddress.setText("Enable location permission");
+        }
+    }
+
+    private void geocodeAndDisplayLocation(double latitude, double longitude) {
+        try {
+            android.location.Geocoder geocoder = new android.location.Geocoder(this, Locale.getDefault());
+            List<android.location.Address> addresses = geocoder.getFromLocation(latitude, longitude, 1);
+            if (addresses != null && !addresses.isEmpty()) {
+                android.location.Address addr = addresses.get(0);
+                StringBuilder sb = new StringBuilder();
+                if (addr.getSubLocality() != null) sb.append(addr.getSubLocality());
+                if (addr.getLocality() != null) {
+                    if (sb.length() > 0) sb.append(", ");
+                    sb.append(addr.getLocality());
+                }
+                if (addr.getAdminArea() != null) {
+                    if (sb.length() > 0) sb.append(", ");
+                    sb.append(addr.getAdminArea());
+                }
+                String addressText = sb.length() > 0 ? sb.toString() : "Current Location";
+                binding.txtAddress.setText(addressText);
+            } else {
+                binding.txtAddress.setText("Current Location");
+            }
+        } catch (IOException e) {
+            binding.txtAddress.setText("Current Location");
+        }
+    }
+
     public void updateCount() {
         itemList = myHelper.getCData();
         
@@ -731,9 +1276,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         
         // Check if we have items and cart data
         if (!itemList.isEmpty()) {
-            binding.lvlBottom.setVisibility(View.VISIBLE);
-            binding.lvlMain.setVisibility(View.VISIBLE);
-            binding.lvlNotfound.setVisibility(View.GONE);
+            showCartContentState();
             
             // If cart is null or rid changed, fetch new cart data
             String currentRid = itemList.get(0).getRid();
@@ -746,15 +1289,15 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 rid = currentRid;
                 Log.d("CartActivity", "Fetching cart data for rid: " + rid);
                 getHome(rid);
+                getCompleteMealData(rid);
             }
             
             // Always update bill details with whatever data we have
             updateCartData();
         } else {
             // No items in cart
-            binding.lvlBottom.setVisibility(View.GONE);
-            binding.lvlMain.setVisibility(View.GONE);
-            binding.lvlNotfound.setVisibility(View.VISIBLE);
+            showEmptyCartState();
+            hideCompleteMealSection();
         }
     }
 
@@ -791,9 +1334,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         }
         
         if (!itemList.isEmpty()) {
-            binding.lvlBottom.setVisibility(View.VISIBLE);
-            binding.lvlMain.setVisibility(View.VISIBLE);
-            binding.lvlNotfound.setVisibility(View.GONE);
+            showCartContentState();
 
             for (MenuitemDataItem item : itemList) {
                 aprice = 0;
@@ -836,6 +1377,11 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 } catch (Exception e) {
                     serviceCharge = 0;
                 }
+            }
+
+            if (isPickupOrderType()) {
+                deliveryCharge = 0;
+                serviceCharge = 0;
             }
             
             total = itemtotal + deliveryCharge;
@@ -916,9 +1462,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
             
             Log.d("CartActivity", "Bill updated - ItemTotal: " + itemtotal + ", Delivery: " + deliveryCharge + ", Service: " + serviceCharge + ", Total: " + total);
         } else {
-            binding.lvlBottom.setVisibility(View.GONE);
-            binding.lvlMain.setVisibility(View.GONE);
-            binding.lvlNotfound.setVisibility(View.VISIBLE);
+            showEmptyCartState();
         }
     }
 
@@ -1133,6 +1677,11 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
             } catch (Exception e) {
                 Log.e("CartActivity", "Error getting restaurant data: " + e.getMessage());
             }
+
+            if (isPickupOrderType()) {
+                dCharge = "0";
+                restCharge = "0";
+            }
             
             jsonObject.put("uid", userId);
             jsonObject.put("rest_id", rid);
@@ -1260,6 +1809,9 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                         .into(binding.imgRest);
                 binding.txtTitle.setText(cart.getRestuarantData().get(0).getRestTitle());
                 binding.txtLocation.setText(cart.getRestuarantData().get(0).getRestFullAddress());
+                currentRestaurantTitle = cart.getRestuarantData().get(0).getRestTitle() != null ? cart.getRestuarantData().get(0).getRestTitle() : "";
+                currentRestaurantAddress = cart.getRestuarantData().get(0).getRestFullAddress() != null ? cart.getRestuarantData().get(0).getRestFullAddress() : "";
+                currentRestaurantImage = cart.getRestuarantData().get(0).getRestImg() != null ? cart.getRestuarantData().get(0).getRestImg() : "";
                 
                 // Filter payment methods - only show enabled ones (status = 1)
                 paymentList = new ArrayList<>();
@@ -1295,6 +1847,14 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                     }
                 }
                 updateCartData();
+            } else if (callNo.equalsIgnoreCase("5")) {
+                Gson gson = new Gson();
+                RestaurentDetailModel detailModel = gson.fromJson(result.toString(), RestaurentDetailModel.class);
+                if (detailModel != null && detailModel.getResult() != null && detailModel.getResult().equalsIgnoreCase("true")) {
+                    bindCompleteMealFromDetails(detailModel);
+                } else {
+                    hideCompleteMealSection();
+                }
             } else if (callNo.equalsIgnoreCase("2")) {
                 Gson gson = new Gson();
                 RestResponse restResponse = gson.fromJson(result.toString(), RestResponse.class);
@@ -1351,8 +1911,8 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 if (address.getResult().equalsIgnoreCase("true")) {
                     selectLocation(this, address.getAddressList());
                 } else {
-                    binding.lvlAddaadress.setVisibility(View.VISIBLE); // Fixed typo
-                    binding.lvlBottom.setVisibility(View.GONE);
+                    // No saved addresses — fall back to current GPS location
+                    showCurrentLocationInCart();
                 }
             } else if (callNo.equalsIgnoreCase("4")) {
                 // Membership check response
@@ -1420,10 +1980,9 @@ try {
                 binding.txtType.setText(myAddress.getType());
                 binding.txtAddress.setText(myAddress.getHno() + "," + myAddress.getLandmark() + "," + myAddress.getAddress());
             } else {
-                if (sessionManager.getBooleanData(login)) {
-                    getAddress();
-                } else {
-                    binding.lvlBottom.setVisibility(View.GONE);
+                // No saved address — show user's current GPS location
+                showCurrentLocationInCart();
+                if (!sessionManager.getBooleanData(login)) {
                     binding.lvlNotlogin.setVisibility(View.VISIBLE);
                 }
             }
@@ -1432,6 +1991,19 @@ try {
             paymentsucsses = 0;
             new AsyncTaskRunner().execute("0");
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (showFoodPopupRunnable != null) {
+            popupHandler.removeCallbacks(showFoodPopupRunnable);
+            showFoodPopupRunnable = null;
+        }
+        if (foodPopupDialog != null && foodPopupDialog.isShowing()) {
+            foodPopupDialog.dismiss();
+        }
+        foodPopupDialog = null;
+        super.onDestroy();
     }
 
     public class TipsAdp extends RecyclerView.Adapter<TipsAdp.MyViewHolder> {
@@ -1656,6 +2228,75 @@ try {
             public AddressHolder(AddresssItem1Binding binding) {
                 super(binding.getRoot());
                 this.binding = binding;
+            }
+        }
+    }
+
+    private class CompleteMealAdapter extends RecyclerView.Adapter<CompleteMealAdapter.CompleteMealViewHolder> {
+        private final List<MenuitemDataItem> items;
+
+        CompleteMealAdapter(List<MenuitemDataItem> items) {
+            this.items = items;
+        }
+
+        @NonNull
+        @Override
+        public CompleteMealViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_order_tracker_product, parent, false);
+            return new CompleteMealViewHolder(view);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull CompleteMealViewHolder holder, int position) {
+            MenuitemDataItem item = items.get(position);
+            updateMealItemRestaurantMeta(item);
+
+            holder.txtProductName.setText(item.getTitle() != null ? item.getTitle() : "Item");
+            holder.txtProductPrice.setText(sessionManager.getStringData(SessionManager.currency) + (int) item.getPrice());
+
+            String subTitle = item.getCdesc() != null ? item.getCdesc().trim() : "";
+            holder.txtProductUnit.setText(subTitle.isEmpty() ? "Recommended" : (subTitle.length() > 16 ? subTitle.substring(0, 16) + "..." : subTitle));
+
+            String imagePath = item.getItemImg() != null ? item.getItemImg().trim() : "";
+            if (!imagePath.isEmpty()) {
+                String fullUrl = imagePath.startsWith("http") ? imagePath : APIClient.baseUrl + "/" + imagePath;
+                Glide.with(CartActivity.this)
+                        .load(fullUrl)
+                        .placeholder(R.drawable.food_icon)
+                        .error(R.drawable.food_icon)
+                        .into(holder.imgProduct);
+            } else {
+                holder.imgProduct.setImageResource(R.drawable.food_icon);
+            }
+
+            holder.imgProductType.setImageResource(item.getIsVeg() == 0 ? R.drawable.ic_nonveg : R.drawable.ic_veg);
+
+            holder.btnPlus.setOnClickListener(v ->
+                    Product.bottonProductDetails(CartActivity.this, item, CartActivity.this::updateCount)
+            );
+        }
+
+        @Override
+        public int getItemCount() {
+            return items != null ? items.size() : 0;
+        }
+
+        class CompleteMealViewHolder extends RecyclerView.ViewHolder {
+            ImageView imgProduct;
+            ImageView imgProductType;
+            TextView btnPlus;
+            TextView txtProductUnit;
+            TextView txtProductName;
+            TextView txtProductPrice;
+
+            CompleteMealViewHolder(@NonNull View itemView) {
+                super(itemView);
+                imgProduct = itemView.findViewById(R.id.img_product);
+                imgProductType = itemView.findViewById(R.id.img_product_type);
+                btnPlus = itemView.findViewById(R.id.txt_plus);
+                txtProductUnit = itemView.findViewById(R.id.txt_product_unit);
+                txtProductName = itemView.findViewById(R.id.txt_product_name);
+                txtProductPrice = itemView.findViewById(R.id.txt_product_price);
             }
         }
     }

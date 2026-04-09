@@ -19,6 +19,7 @@ public class NotificationHelper {
     private static final String CHANNEL_DESC = "Notifications for order status updates";
     private static final int ORDER_PLACED_NOTIFICATION_ID = 1001;
     private static final int ORDER_SCHEDULED_NOTIFICATION_ID = 1002;
+    private static final int SUBSCRIPTION_PURCHASED_NOTIFICATION_ID = 1003;
 
     /**
      * Creates the notification channel (required for Android 8.0+).
@@ -147,6 +148,53 @@ public class NotificationHelper {
         try {
             NotificationManagerCompat notificationManager = NotificationManagerCompat.from(context);
             notificationManager.notify(ORDER_SCHEDULED_NOTIFICATION_ID, builder.build());
+        } catch (SecurityException e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Shows a local notification when subscription plan purchase is successful.
+     *
+     * @param context   Application/Activity context
+     * @param planTitle Subscription plan title
+     * @param tapIntent Optional intent to open when user taps the notification
+     */
+    public static void showSubscriptionPurchasedNotification(Context context, String planTitle, Intent tapIntent) {
+        createNotificationChannel(context);
+
+        PendingIntent pendingIntent = null;
+        if (tapIntent != null) {
+            tapIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                flags |= PendingIntent.FLAG_IMMUTABLE;
+            }
+            pendingIntent = PendingIntent.getActivity(context, 0, tapIntent, flags);
+        }
+
+        String title = "Subscription Activated!";
+        String body = (planTitle != null && !planTitle.trim().isEmpty())
+                ? "Your " + planTitle.trim() + " plan is now active."
+                : "Your subscription plan is now active.";
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_check)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .setVibrate(new long[]{0, 300, 200, 300})
+                .setDefaults(NotificationCompat.DEFAULT_SOUND);
+
+        if (pendingIntent != null) {
+            builder.setContentIntent(pendingIntent);
+        }
+
+        try {
+            NotificationManagerCompat notificationManager = NotificationManagerCompat.from(context);
+            notificationManager.notify(SUBSCRIPTION_PURCHASED_NOTIFICATION_ID, builder.build());
         } catch (SecurityException e) {
             e.printStackTrace();
         }

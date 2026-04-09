@@ -4,6 +4,9 @@ import com.google.gson.annotations.SerializedName;
 
 public class Mapinfo{
 
+	@SerializedName(value = "rid", alternate = {"rest_id", "restaurant_id"})
+	private String rid;
+
 	@SerializedName("cust_address_lat")
 	private double custAddressLat;
 
@@ -55,8 +58,17 @@ public class Mapinfo{
 	@SerializedName("rider_mobile")
 	private String riderMobile;
 
+	@SerializedName(value = "rider_id", alternate = {"delivery_boy_id", "dboy_id", "riderid"})
+	private String riderId;
+
 	@SerializedName("rider_lats")
 	private double riderLats;
+
+	@SerializedName("rider_current_lats")
+	private String riderCurrentLats;
+
+	@SerializedName("rider_current_longs")
+	private String riderCurrentLongs;
 	@SerializedName("rider_img")
 	private String riderImg;
 
@@ -128,11 +140,38 @@ public class Mapinfo{
 		return riderMobile;
 	}
 
+	public String getRiderId() {
+		return riderId;
+	}
+
 	public double getRiderLats(){
 		return riderLats;
 	}
 
+	public double getRiderCurrentLats() {
+		return parseDoubleSafely(riderCurrentLats);
+	}
+
+	public double getRiderCurrentLongs() {
+		return parseDoubleSafely(riderCurrentLongs);
+	}
+
 	public String getRiderImg() {
 		return riderImg;
+	}
+
+	public String getRid() {
+		return rid;
+	}
+
+	private double parseDoubleSafely(String value) {
+		if (value == null) {
+			return 0d;
+		}
+		try {
+			return Double.parseDouble(value.trim());
+		} catch (Exception ignored) {
+			return 0d;
+		}
 	}
 }

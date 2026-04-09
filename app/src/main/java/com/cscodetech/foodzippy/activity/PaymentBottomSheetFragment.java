@@ -26,6 +26,7 @@ import com.cscodetech.foodzippy.model.Payment;
 import com.cscodetech.foodzippy.model.PaymentItem;
 import com.cscodetech.foodzippy.model.User;
 import com.cscodetech.foodzippy.retrofit.APIClient;
+import com.cscodetech.foodzippy.utiles.NotificationHelper;
 import com.cscodetech.foodzippy.utiles.SessionManager;
 import com.cscodetech.foodzippy.utiles.Utility;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
@@ -515,6 +516,8 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
                                            (body.has("result") ? body.get("result").getAsString() : "false");
                             
                             if ("true".equalsIgnoreCase(result) || "1".equals(result)) {
+                                Intent tapIntent = new Intent(requireContext(), MySubscriptionsActivity.class);
+                                NotificationHelper.showSubscriptionPurchasedNotification(requireContext(), title, tapIntent);
                                 Toast.makeText(requireContext(), "Subscription purchased successfully!", Toast.LENGTH_LONG).show();
                                 dismiss();
                                 
@@ -530,6 +533,8 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
                         } catch (Exception e) {
                             Log.e(TAG, "Parse error: " + e.getMessage());
                             // Assume success if we got a response
+                            Intent tapIntent = new Intent(requireContext(), MySubscriptionsActivity.class);
+                            NotificationHelper.showSubscriptionPurchasedNotification(requireContext(), title, tapIntent);
                             Toast.makeText(requireContext(), "Subscription purchased successfully!", Toast.LENGTH_LONG).show();
                             dismiss();
                             if (getActivity() != null) {

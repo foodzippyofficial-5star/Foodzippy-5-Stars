@@ -19,3 +19,8 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Stripe Java SDK on Android references optional logging/annotation classes.
+# Suppress these optional references so R8 can shrink release builds.
+-dontwarn lombok.**
+-dontwarn org.slf4j.**

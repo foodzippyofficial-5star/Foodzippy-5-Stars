@@ -204,7 +204,7 @@
                             android:layout_width="32dp"
                             android:layout_height="32dp"
                             android:src="@drawable/delicious_food"
-                            android:tint="#1CA672" />
+                            android:tint="@color/darkGreen" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -302,7 +302,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Breakfast Time Slots"
-                        android:textColor="#1CA672"
+                        android:textColor="@color/darkGreen"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:layout_marginBottom="12dp" />
@@ -523,7 +523,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Subscription Summary"
-                        android:textColor="#1CA672"
+                        android:textColor="@color/darkGreen"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -655,7 +655,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="₹0"
-                            android:textColor="#1CA672"
+                            android:textColor="@color/darkGreen"
                             android:textSize="16sp"
                             android:textStyle="bold" />
                     </LinearLayout>

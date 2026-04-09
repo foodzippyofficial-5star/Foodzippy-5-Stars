@@ -85,7 +85,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:text="Breakfast"
-                    android:textColor="#1CA672"
+                    android:textColor="@color/darkGreen"
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>

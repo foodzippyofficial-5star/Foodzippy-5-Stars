@@ -29,7 +29,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Day 4"
-            android:textColor="#1CA672"
+            android:textColor="@color/darkGreen"
             android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -108,7 +108,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
                     android:text="Add-on"
-                    android:textColor="#1CA672"
+                    android:textColor="@color/darkGreen"
                     android:textSize="12sp"
                     android:background="@drawable/btn_addon_outline"
                     android:paddingStart="16dp"
@@ -142,7 +142,7 @@
                 android:layout_width="30dp"
                 android:layout_height="30dp"
                 android:layout_gravity="center"
-                android:indeterminateTint="#1CA672"
+                android:indeterminateTint="@color/darkGreen"
                 android:visibility="gone" />
 
             <!-- Add Button (shown when quantity is 0) -->
@@ -154,7 +154,7 @@
                 android:layout_marginBottom="6dp"
                 app:cardCornerRadius="6dp"
                 app:cardElevation="4dp"
-                android:backgroundTint="#1CA672">
+                android:backgroundTint="@color/darkGreen">
 
                 <TextView
                     android:layout_width="match_parent"

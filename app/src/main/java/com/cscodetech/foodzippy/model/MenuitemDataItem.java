@@ -12,7 +12,22 @@ public class MenuitemDataItem{
 	private String itemImg;
 
 	@SerializedName("price")
-	private double price;
+	private Object price;  // Object handles both JSON string "200" and JSON number 200
+
+	@SerializedName("original_price")
+	private String originalPrice;
+
+	@SerializedName("offer_percentage")
+	private int offerPercentage;
+
+	@SerializedName("offer_percentage_text")
+	private String offerPercentageText;
+
+	@SerializedName("discount_amount")
+	private String discountAmount;
+
+	@SerializedName("final_price")
+	private String finalPrice;
 
 	@SerializedName("is_customize")
 	private int isCustomize;
@@ -56,7 +71,49 @@ public class MenuitemDataItem{
 	}
 
 	public double getPrice(){
-		return price;
+		if (price == null) return 0;
+		try {
+			return Double.parseDouble(price.toString().trim().replaceAll("[^0-9.]", ""));
+		} catch (Exception e) {
+			return 0;
+		}
+	}
+
+	/**
+	 * Returns the effective cart price: finalPrice if a valid discount exists, otherwise the base price.
+	 */
+	public double getEffectivePrice() {
+		try {
+			double fp = Double.parseDouble(finalPrice);
+			double compareTo = getPrice();
+			if (originalPrice != null && !originalPrice.trim().isEmpty()) {
+				compareTo = Double.parseDouble(originalPrice.trim());
+			}
+			if (fp > 0 && fp < compareTo) {
+				return fp;
+			}
+		} catch (Exception ignored) {}
+		return getPrice();
+	}
+
+	public String getOriginalPrice() {
+		return originalPrice;
+	}
+
+	public int getOfferPercentage() {
+		return offerPercentage;
+	}
+
+	public String getOfferPercentageText() {
+		return offerPercentageText;
+	}
+
+	public String getDiscountAmount() {
+		return discountAmount;
+	}
+
+	public String getFinalPrice() {
+		return finalPrice;
 	}
 
 	public int getIsCustomize(){
@@ -93,6 +150,26 @@ public class MenuitemDataItem{
 
 	public void setPrice(double price) {
 		this.price = price;
+	}
+
+	public void setOriginalPrice(String originalPrice) {
+		this.originalPrice = originalPrice;
+	}
+
+	public void setOfferPercentage(int offerPercentage) {
+		this.offerPercentage = offerPercentage;
+	}
+
+	public void setOfferPercentageText(String offerPercentageText) {
+		this.offerPercentageText = offerPercentageText;
+	}
+
+	public void setDiscountAmount(String discountAmount) {
+		this.discountAmount = discountAmount;
+	}
+
+	public void setFinalPrice(String finalPrice) {
+		this.finalPrice = finalPrice;
 	}
 
 	public void setIsCustomize(int isCustomize) {

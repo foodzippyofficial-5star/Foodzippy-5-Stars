@@ -37,6 +37,12 @@ public class OrderHistoryItem{
 	@SerializedName("order_items")
 	private String orderItems;
 
+	@SerializedName("rest_image")
+	private String restImage;
+
+	@SerializedName("order_thumbnail")
+	private String orderThumbnail;
+
 	public String getOStatus(){
 		return oStatus;
 	}
@@ -79,5 +85,13 @@ public class OrderHistoryItem{
 
 	public String getOrderItems(){
 		return orderItems;
+	}
+
+	public String getRestImage(){
+		return restImage;
+	}
+
+	public String getOrderThumbnail(){
+		return orderThumbnail;
 	}
 }

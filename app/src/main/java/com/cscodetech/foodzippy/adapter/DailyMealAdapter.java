@@ -118,7 +118,7 @@ public class DailyMealAdapter extends RecyclerView.Adapter<DailyMealAdapter.View
 
         // Veg indicator
         if (meal.isVeg()) {
-            holder.imgVegIndicator.setColorFilter(context.getResources().getColor(android.R.color.holo_green_dark));
+            holder.imgVegIndicator.setColorFilter(context.getResources().getColor(R.color.darkGreen));
         } else if (meal.isEgg()) {
             holder.imgVegIndicator.setColorFilter(context.getResources().getColor(android.R.color.holo_orange_dark));
         } else {

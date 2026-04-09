@@ -42,7 +42,7 @@
                         android:layout_height="50dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_check"
-                        android:tint="#4CAF50" />
+                        android:tint="@color/darkGreen" />
 
                 </FrameLayout>
 
@@ -102,8 +102,8 @@
                 android:id="@+id/txt_discount_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="₹50 OFF"
-                android:textColor="#4CAF50"
+                android:text="â‚¹50 OFF"
+                android:textColor="@color/darkGreen"
                 android:textSize="32sp"
                 android:textStyle="bold"
                 android:layout_marginTop="16dp" />
@@ -145,3 +145,4 @@
 
     </LinearLayout>
 </androidx.cardview.widget.CardView>
+

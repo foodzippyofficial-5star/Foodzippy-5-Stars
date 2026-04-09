@@ -1,5 +1,6 @@
 package com.cscodetech.foodzippy.activity;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -175,13 +176,7 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
                 @Override
                 public void onClick(View v) {
                     Log.d(TAG, "Logout button clicked!");
-                    // Clear session data
-                    sessionManager.logoutUser();
-                    // Navigate to login screen
-                    Intent intent = new Intent(ProfileActivity.this, LoginActivity.class);
-                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(intent);
-                    finish();
+                    showLogoutConfirmationDialog();
                 }
             });
         }
@@ -627,5 +622,87 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
                 Toast.makeText(ProfileActivity.this, "Network error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void logoutUserFromApi() {
+        User user = sessionManager.getUserDetails(SessionManager.user);
+        if (user == null || user.getId() == null || user.getId().trim().isEmpty()) {
+            Log.e(TAG, "User not found in session. Logging out locally.");
+            completeLogoutAndGoToLogin();
+            return;
+        }
+
+        try {
+            JSONObject jsonObject = new JSONObject();
+            try {
+                jsonObject.put("user_id", Integer.parseInt(user.getId().trim()));
+            } catch (NumberFormatException ignored) {
+                jsonObject.put("user_id", user.getId().trim());
+            }
+
+            RequestBody requestBody = RequestBody.create(
+                    MediaType.parse("application/json; charset=utf-8"),
+                    jsonObject.toString()
+            );
+
+            Call<JsonObject> call = APIClient.getInterface().userLogout(requestBody);
+            call.enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        JsonObject body = response.body();
+                        String result = "";
+                        if (body.has("Result") && !body.get("Result").isJsonNull()) {
+                            result = body.get("Result").getAsString();
+                        } else if (body.has("result") && !body.get("result").isJsonNull()) {
+                            result = body.get("result").getAsString();
+                        }
+
+                        String responseMsg = "";
+                        if (body.has("ResponseMsg") && !body.get("ResponseMsg").isJsonNull()) {
+                            responseMsg = body.get("ResponseMsg").getAsString();
+                        } else if (body.has("message") && !body.get("message").isJsonNull()) {
+                            responseMsg = body.get("message").getAsString();
+                        }
+
+                        Log.d(TAG, "Logout API response result=" + result + ", message=" + responseMsg);
+                    } else {
+                        Log.e(TAG, "Logout API failed - Response code: " + response.code());
+                    }
+
+                    completeLogoutAndGoToLogin();
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                    Log.e(TAG, "Logout API call failed: " + t.getMessage(), t);
+                    completeLogoutAndGoToLogin();
+                }
+            });
+        } catch (Exception e) {
+            Log.e(TAG, "Error creating logout request: " + e.getMessage(), e);
+            completeLogoutAndGoToLogin();
+        }
+    }
+
+    private void completeLogoutAndGoToLogin() {
+        sessionManager.logoutUser();
+        Intent intent = new Intent(ProfileActivity.this, LoginActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+
+    private void showLogoutConfirmationDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle("Logout")
+                .setMessage("Are you sure you want to logout?")
+                .setCancelable(true)
+                .setPositiveButton("Yes", (dialog, which) -> {
+                    dialog.dismiss();
+                    logoutUserFromApi();
+                })
+                .setNegativeButton("No", (dialog, which) -> dialog.dismiss())
+                .show();
     }
 }

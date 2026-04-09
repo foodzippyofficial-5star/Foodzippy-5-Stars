@@ -3,6 +3,7 @@ package com.cscodetech.foodzippy.activity;
 import static com.cscodetech.foodzippy.utiles.SessionManager.currency;
 
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -22,7 +23,12 @@ import com.google.gson.JsonObject;
 
 import org.json.JSONObject;
 
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
+import java.util.TimeZone;
 
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
@@ -34,6 +40,7 @@ public class OrderActivity extends BaseActivity implements GetResult.MyListener 
     CustPrograssbar custPrograssbar;
     SessionManager sessionManager;
     String oid;
+    private CountDownTimer scheduleCountDownTimer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -146,6 +153,16 @@ public class OrderActivity extends BaseActivity implements GetResult.MyListener 
                                 binding.txtScheduleDatetime.setText(rawDate + "  •  " + rawTime);
                             }
                         }
+
+                        startScheduleCountdown(
+                                orderDetail.getOrderInfo().getScheduleDisplayDate(),
+                                orderDetail.getOrderInfo().getScheduleDisplayTime(),
+                                orderDetail.getOrderInfo().getScheduleDate(),
+                                orderDetail.getOrderInfo().getScheduleTime()
+                        );
+                    } else {
+                        stopScheduleCountdown();
+                        binding.txtScheduleCountdown.setVisibility(View.GONE);
                     }
 
                     setNotiList(binding.lvlItmelist, orderDetail.getOrderInfo().getOrderItems());
@@ -182,5 +199,115 @@ public class OrderActivity extends BaseActivity implements GetResult.MyListener 
 
             lnrView.addView(view);
         }
+    }
+
+    private void startScheduleCountdown(String displayDate, String displayTime, String rawDate, String rawTime) {
+        stopScheduleCountdown();
+        long targetTimeMillis = parseScheduleDateTime(displayDate, displayTime, rawDate, rawTime);
+        if (targetTimeMillis <= 0) {
+            binding.txtScheduleCountdown.setVisibility(View.GONE);
+            return;
+        }
+
+        long remaining = targetTimeMillis - System.currentTimeMillis();
+        if (remaining <= 0) {
+            binding.txtScheduleCountdown.setVisibility(View.VISIBLE);
+            binding.txtScheduleCountdown.setText("Scheduled time reached");
+            return;
+        }
+
+        binding.txtScheduleCountdown.setVisibility(View.VISIBLE);
+        scheduleCountDownTimer = new CountDownTimer(remaining, 1000L) {
+            @Override
+            public void onTick(long millisUntilFinished) {
+                binding.txtScheduleCountdown.setText("Starts in " + formatRemaining(millisUntilFinished));
+            }
+
+            @Override
+            public void onFinish() {
+                binding.txtScheduleCountdown.setText("Scheduled time reached");
+            }
+        }.start();
+    }
+
+    private void stopScheduleCountdown() {
+        if (scheduleCountDownTimer != null) {
+            scheduleCountDownTimer.cancel();
+            scheduleCountDownTimer = null;
+        }
+    }
+
+    private String formatRemaining(long millis) {
+        long totalSeconds = Math.max(0, millis / 1000L);
+        long hours = totalSeconds / 3600L;
+        long minutes = (totalSeconds % 3600L) / 60L;
+        long seconds = totalSeconds % 60L;
+        return String.format(Locale.getDefault(), "%02d:%02d:%02d", hours, minutes, seconds);
+    }
+
+    private long parseScheduleDateTime(String displayDate, String displayTime, String rawDate, String rawTime) {
+        List<String> candidates = new ArrayList<>();
+
+        if (!isEmpty(displayDate) && !isEmpty(displayTime)) {
+            candidates.add(displayDate.trim() + " " + displayTime.trim());
+        }
+        if (!isEmpty(rawDate) && !isEmpty(rawTime)) {
+            candidates.add(rawDate.trim() + " " + rawTime.trim());
+        }
+        if (!isEmpty(rawDate)) {
+            candidates.add(rawDate.trim());
+        }
+
+        String[] patterns = new String[] {
+                "EEE, d MMM yyyy hh:mm a",
+                "EEE, d MMM yy hh:mm a",
+                "d MMM yyyy hh:mm a",
+                "d MMM yy hh:mm a",
+                "yyyy-MM-dd HH:mm:ss",
+                "yyyy-MM-dd HH:mm",
+                "yyyy-MM-dd hh:mm a",
+                "dd-MM-yyyy HH:mm:ss",
+                "dd-MM-yyyy HH:mm",
+                "dd-MM-yyyy hh:mm a",
+                "dd/MM/yyyy HH:mm:ss",
+                "dd/MM/yyyy HH:mm",
+                "dd/MM/yyyy hh:mm a"
+        };
+
+        for (String candidate : candidates) {
+            if (isEmpty(candidate)) continue;
+            String cleaned = stripOrdinalSuffix(candidate);
+            for (String pattern : patterns) {
+                try {
+                    SimpleDateFormat sdf = new SimpleDateFormat(pattern, Locale.ENGLISH);
+                    sdf.setLenient(true);
+                    sdf.setTimeZone(TimeZone.getDefault());
+                    Date parsedDate = sdf.parse(cleaned);
+                    if (parsedDate != null) {
+                        long time = parsedDate.getTime();
+                        if (time > 0) {
+                            return time;
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        return -1L;
+    }
+
+    private String stripOrdinalSuffix(String input) {
+        if (input == null) return "";
+        return input.replaceAll("(?i)(\\d+)(st|nd|rd|th)", "$1");
+    }
+
+    private boolean isEmpty(String value) {
+        return value == null || value.trim().isEmpty();
+    }
+
+    @Override
+    protected void onDestroy() {
+        stopScheduleCountdown();
+        super.onDestroy();
     }
 }

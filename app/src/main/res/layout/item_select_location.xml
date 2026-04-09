@@ -88,16 +88,6 @@
 
     </LinearLayout>
 
-    <!-- Share button on right -->
-    <ImageView
-        android:id="@+id/img_share"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
-        android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:padding="6dp"
-        android:src="@drawable/ic_share"
-        android:layout_marginStart="4dp" />
-
     <!-- 3-dot menu on right -->
     <ImageView
         android:id="@+id/img_more"

@@ -21,6 +21,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ListPopupWindow;
 import android.widget.TextView;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -59,6 +60,9 @@ import android.widget.ImageView;
 import org.json.JSONObject;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.HashMap;
 
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
@@ -82,11 +86,21 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
     BottomSheetDialog offerBottomSheet;
     int counter = 0;
     int progressCount = 0;
+    private int isOrderingEnabled = 1;
+    private final List<com.cscodetech.foodzippy.model.ProductDataItem> currentProductCategories = new ArrayList<>();
+    private final Map<com.cscodetech.foodzippy.model.ProductDataItem, List<com.cscodetech.foodzippy.model.MenuitemDataItem>> originalCategoryItems = new HashMap<>();
+    private boolean filterVegOnly = false;
+    private boolean filterNonVegOnly = false;
+    private boolean filterUnder199 = false;
 
     // Offer carousel
     private Handler offerAutoScrollHandler;
     private Runnable offerAutoScrollRunnable;
     private static final long OFFER_SCROLL_INTERVAL = 5000L;
+
+    // Restaurant offer bottom sheet
+    private BottomSheetDialog restaurantOfferBottomSheet;
+    private boolean offerShownThisVisit = false;
 
     public static RestaurantsActivity getInstance() {
         return activity;
@@ -122,6 +136,7 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
         binding.recyclerCoupon.setItemAnimator(new DefaultItemAnimator());
 
         getRestorent(rID);
+        fetchRestaurantOffer(rID);
 
         update();
 
@@ -161,19 +176,117 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
                 }
             }
         });
-        binding.txtVegnon.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (swichveg == 1) {
-                    swichveg = 0;
-                    binding.txtVegnon.setCompoundDrawablesWithIntrinsicBounds(getDrawable(R.drawable.ic_toggle_inactive_veg), null, null, null);
-                } else {
-                    swichveg = 1;
-                    binding.txtVegnon.setCompoundDrawablesWithIntrinsicBounds(getDrawable(R.drawable.ic_toggle_active_veg), null, null, null);
-                }
-                getRestorent(getIntent().getExtras().getString("rid"));
+        setupFilterChips();
+    }
+
+    private void setupFilterChips() {
+        binding.lvlVegnoveg.setOnClickListener(v -> {
+            filterVegOnly = !filterVegOnly;
+            if (filterVegOnly) {
+                filterNonVegOnly = false;
             }
+            applyMenuFilters();
+            updateFilterChipState();
         });
+
+        binding.chipFilterNonveg.setOnClickListener(v -> {
+            filterNonVegOnly = !filterNonVegOnly;
+            if (filterNonVegOnly) {
+                filterVegOnly = false;
+            }
+            applyMenuFilters();
+            updateFilterChipState();
+        });
+
+        binding.chipFilterPrice.setOnClickListener(v -> {
+            filterUnder199 = !filterUnder199;
+            applyMenuFilters();
+            updateFilterChipState();
+        });
+
+        binding.chipFilterReset.setOnClickListener(v -> {
+            filterVegOnly = false;
+            filterNonVegOnly = false;
+            filterUnder199 = false;
+            applyMenuFilters();
+            updateFilterChipState();
+        });
+
+        updateFilterChipState();
+    }
+
+    private void updateFilterChipState() {
+        setChipState(binding.lvlVegnoveg, filterVegOnly);
+        setChipState(binding.chipFilterNonveg, filterNonVegOnly);
+        setChipState(binding.chipFilterPrice, filterUnder199);
+
+        boolean hasAnyFilter = filterVegOnly || filterNonVegOnly || filterUnder199;
+        setChipState(binding.chipFilterReset, hasAnyFilter);
+    }
+
+    private void setChipState(LinearLayout chip, boolean isSelected) {
+        if (chip == null) {
+            return;
+        }
+        chip.setBackgroundResource(isSelected ? R.drawable.filter_chip_selected_bg : R.drawable.filter_chip_unselected_bg);
+    }
+
+    private void cacheOriginalCategoryItems(List<com.cscodetech.foodzippy.model.ProductDataItem> categories) {
+        currentProductCategories.clear();
+        originalCategoryItems.clear();
+
+        if (categories == null) {
+            return;
+        }
+
+        currentProductCategories.addAll(categories);
+        for (com.cscodetech.foodzippy.model.ProductDataItem category : currentProductCategories) {
+            List<com.cscodetech.foodzippy.model.MenuitemDataItem> source = category.getMenuitemData();
+            if (source == null) {
+                source = new ArrayList<>();
+            }
+            originalCategoryItems.put(category, new ArrayList<>(source));
+        }
+    }
+
+    private void applyMenuFilters() {
+        if (currentProductCategories.isEmpty()) {
+            return;
+        }
+
+        int totalVisibleItems = 0;
+        for (com.cscodetech.foodzippy.model.ProductDataItem category : currentProductCategories) {
+            List<com.cscodetech.foodzippy.model.MenuitemDataItem> original = originalCategoryItems.get(category);
+            if (original == null) {
+                original = new ArrayList<>();
+            }
+
+            List<com.cscodetech.foodzippy.model.MenuitemDataItem> filtered = new ArrayList<>();
+            for (com.cscodetech.foodzippy.model.MenuitemDataItem item : original) {
+                if (filterVegOnly && item.getIsVeg() != 1) {
+                    continue;
+                }
+                if (filterNonVegOnly && item.getIsVeg() == 1) {
+                    continue;
+                }
+                if (filterUnder199 && item.getPrice() > 199) {
+                    continue;
+                }
+                filtered.add(item);
+            }
+
+            totalVisibleItems += filtered.size();
+            category.setMenuitemData(filtered);
+        }
+
+        if (productMainAdapter == null) {
+            productMainAdapter = new ProductMainAdapter(this, currentProductCategories, isOrderingEnabled);
+            binding.recyclerProductMain.setAdapter(productMainAdapter);
+        } else {
+            productMainAdapter.notifyDataSetChanged();
+        }
+
+        binding.imgNotfound.setVisibility(totalVisibleItems == 0 ? View.VISIBLE : View.GONE);
     }
 
     /** Transparent status bar so the #1E1E1E header fills up to the notch */
@@ -490,13 +603,13 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
                                     filteredData.add(category);
                                 }
                             }
-                            int isOrderingEnabled = (restuarantDataItem.getRestIsopen() == 1 || restuarantDataItem.getIsPreorder() == 1 || isPreorderFromIntent == 1) ? 1 : 0;
-                            productMainAdapter = new ProductMainAdapter(this, filteredData, isOrderingEnabled);
+                            isOrderingEnabled = (restuarantDataItem.getRestIsopen() == 1 || restuarantDataItem.getIsPreorder() == 1 || isPreorderFromIntent == 1) ? 1 : 0;
+                            cacheOriginalCategoryItems(filteredData);
                         } else {
-                            int isOrderingEnabled = (restuarantDataItem.getRestIsopen() == 1 || restuarantDataItem.getIsPreorder() == 1 || isPreorderFromIntent == 1) ? 1 : 0;
-                            productMainAdapter = new ProductMainAdapter(this, productData, isOrderingEnabled);
+                            isOrderingEnabled = (restuarantDataItem.getRestIsopen() == 1 || restuarantDataItem.getIsPreorder() == 1 || isPreorderFromIntent == 1) ? 1 : 0;
+                            cacheOriginalCategoryItems(productData);
                         }
-                        binding.recyclerProductMain.setAdapter(productMainAdapter);
+                        applyMenuFilters();
                     }
 
                     java.util.List<com.cscodetech.foodzippy.model.CouponItem> coupons =
@@ -644,9 +757,12 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
     protected void onDestroy() {
         super.onDestroy();
         stopOfferAutoScroll();
-        // Clean up bottom sheet
+        // Clean up bottom sheets
         if (offerBottomSheet != null && offerBottomSheet.isShowing()) {
             offerBottomSheet.dismiss();
+        }
+        if (restaurantOfferBottomSheet != null && restaurantOfferBottomSheet.isShowing()) {
+            restaurantOfferBottomSheet.dismiss();
         }
     }
 
@@ -668,6 +784,101 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
     private void stopOfferAutoScroll() {
         if (offerAutoScrollHandler != null && offerAutoScrollRunnable != null) {
             offerAutoScrollHandler.removeCallbacks(offerAutoScrollRunnable);
+        }
+    }
+
+    private void fetchRestaurantOffer(String restId) {
+        if (restId == null || restId.isEmpty()) return;
+        APIClient.getInterface().getRestaurantOffer(restId).enqueue(new retrofit2.Callback<JsonObject>() {
+            @Override
+            public void onResponse(retrofit2.Call<JsonObject> call, retrofit2.Response<JsonObject> response) {
+                try {
+                    if (!response.isSuccessful() || response.body() == null) return;
+                    JsonObject body = response.body();
+                    String code = body.has("ResponseCode") ? body.get("ResponseCode").getAsString() : "";
+                    String result = body.has("Result") ? body.get("Result").getAsString() : "";
+                    if (!"200".equals(code) || !"true".equalsIgnoreCase(result)) return;
+                    if (!body.has("offer_data") || body.get("offer_data").isJsonNull()) return;
+
+                    com.google.gson.JsonArray offerArray = body.getAsJsonArray("offer_data");
+                    if (offerArray == null || offerArray.size() == 0) return;
+
+                    JsonObject offerObj = offerArray.get(0).getAsJsonObject();
+                    String imageRelative = offerObj.has("image") ? offerObj.get("image").getAsString() : "";
+                    if (imageRelative.isEmpty()) return;
+
+                    // Build full image URL using the same base URL as the API
+                    String imageUrl = APIClient.baseUrl + imageRelative;
+
+                    if (!offerShownThisVisit && !isFinishing()) {
+                        offerShownThisVisit = true;
+                        showRestaurantOfferBottomSheet(imageUrl);
+                    }
+                } catch (Exception e) {
+                    Log.e("RestOffer", "Error parsing offer: " + e.getMessage());
+                }
+            }
+
+            @Override
+            public void onFailure(retrofit2.Call<JsonObject> call, Throwable t) {
+                Log.e("RestOffer", "Fetch failed: " + t.getMessage());
+            }
+        });
+    }
+
+    private void showRestaurantOfferBottomSheet(String imageUrl) {
+        try {
+            Log.d("RestOffer", "Showing bottom sheet with URL: " + imageUrl);
+
+            restaurantOfferBottomSheet = new BottomSheetDialog(this, com.google.android.material.R.style.Theme_Design_BottomSheetDialog);
+
+            View sheetView = LayoutInflater.from(this)
+                    .inflate(R.layout.bottomsheet_restaurant_offer, null);
+
+            ImageView imgOffer = sheetView.findViewById(R.id.img_offer);
+            ImageView btnClose = sheetView.findViewById(R.id.btn_close_offer);
+
+            btnClose.setOnClickListener(v -> {
+                if (restaurantOfferBottomSheet != null && restaurantOfferBottomSheet.isShowing()) {
+                    restaurantOfferBottomSheet.dismiss();
+                }
+            });
+
+            restaurantOfferBottomSheet.setContentView(sheetView);
+
+            restaurantOfferBottomSheet.setOnShowListener(dialogInterface -> {
+                BottomSheetDialog dialog = (BottomSheetDialog) dialogInterface;
+                View bottomSheet = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+                if (bottomSheet != null) {
+                    BottomSheetBehavior<View> behavior = BottomSheetBehavior.from(bottomSheet);
+                    behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                    behavior.setSkipCollapsed(true);
+                    behavior.setHideable(true);
+                    behavior.setDraggable(true);
+                    ViewGroup.LayoutParams lp = bottomSheet.getLayoutParams();
+                    lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                    bottomSheet.setLayoutParams(lp);
+                }
+
+                // Use imgOffer.post() so Glide runs after the view is fully
+                // laid out and measured — guarantees non-zero width/height target.
+                imgOffer.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    Glide.with(RestaurantsActivity.this)
+                            .load(imageUrl)
+                            .placeholder(R.color.colorgrey)
+                            .error(R.color.colorgrey)
+                            .into(imgOffer);
+                });
+            });
+
+            if (restaurantOfferBottomSheet.getWindow() != null) {
+                restaurantOfferBottomSheet.getWindow().setDimAmount(0.6f);
+            }
+
+            restaurantOfferBottomSheet.show();
+        } catch (Exception e) {
+            Log.e("RestOffer", "Show bottom sheet error: " + e.getMessage());
         }
     }
 }

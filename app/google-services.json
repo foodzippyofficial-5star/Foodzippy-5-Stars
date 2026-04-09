@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "904807828502",
+    "firebase_url": "https://foodzippy-java-2025-default-rtdb.asia-southeast1.firebasedatabase.app",
     "project_id": "foodzippy-java-2025",
     "storage_bucket": "foodzippy-java-2025.firebasestorage.app"
   },
@@ -10,6 +11,44 @@
         "mobilesdk_app_id": "1:904807828502:android:f3b35c8534437057683937",
         "android_client_info": {
           "package_name": "com.cscodetech.foodzippy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCMhU8P8y-qtjui2pITN0KYwUGx2eEQ6Mc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:904807828502:android:aff2b13db77431c8683937",
+        "android_client_info": {
+          "package_name": "com.eatggy.deliveryboy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCMhU8P8y-qtjui2pITN0KYwUGx2eEQ6Mc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:904807828502:android:26c970a76c5e0874683937",
+        "android_client_info": {
+          "package_name": "com.example.foodzippy_vendor"
         }
       },
       "oauth_client": [],

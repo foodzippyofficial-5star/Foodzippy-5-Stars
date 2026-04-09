@@ -53,8 +53,17 @@ public class OrderHistoryAdapter extends RecyclerView.Adapter<OrderHistoryAdapte
         // Restaurant location
         holder.txtRestLocation.setText(order.getRestLandmark());
         
-        // Set default restaurant image
-        holder.imgRest.setImageResource(R.drawable.food_icon);
+        // Load order image from API response (thumbnail preferred, restaurant image fallback)
+        String imagePath = !isEmpty(order.getOrderThumbnail()) ? order.getOrderThumbnail() : order.getRestImage();
+        if (!isEmpty(imagePath)) {
+            Glide.with(context)
+                    .load(buildImageUrl(imagePath))
+                    .placeholder(R.drawable.food_icon)
+                    .error(R.drawable.food_icon)
+                    .into(holder.imgRest);
+        } else {
+            holder.imgRest.setImageResource(R.drawable.food_icon);
+        }
         
         // Order status
         String status = order.getOStatus();
@@ -89,6 +98,26 @@ public class OrderHistoryAdapter extends RecyclerView.Adapter<OrderHistoryAdapte
         int count = orderList != null ? orderList.size() : 0;
         android.util.Log.d("OrderHistoryAdapter", "getItemCount called: " + count);
         return count;
+    }
+
+    private boolean isEmpty(String value) {
+        return value == null || value.trim().isEmpty();
+    }
+
+    private String buildImageUrl(String imagePath) {
+        String trimmed = imagePath.trim();
+        if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+            return trimmed;
+        }
+
+        String base = APIClient.baseUrl;
+        if (!base.endsWith("/")) {
+            base = base + "/";
+        }
+        if (trimmed.startsWith("/")) {
+            trimmed = trimmed.substring(1);
+        }
+        return base + trimmed;
     }
 
     public static class OrderViewHolder extends RecyclerView.ViewHolder {

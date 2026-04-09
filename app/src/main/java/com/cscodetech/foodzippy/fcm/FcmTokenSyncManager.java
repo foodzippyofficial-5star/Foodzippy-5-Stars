@@ -47,7 +47,7 @@ public final class FcmTokenSyncManager {
                                            SyncCallback callback) {
         if (TextUtils.isEmpty(token)) {
             Log.w(TAG, "Skipping token sync: token is empty");
-            showToast(context, "FCM token empty hai");
+            // showToast(context, "FCM token empty hai");
             if (callback != null) {
                 callback.onFailure("FCM token empty hai");
             }
@@ -57,7 +57,7 @@ public final class FcmTokenSyncManager {
         SessionManager sessionManager = new SessionManager(context.getApplicationContext());
         if (!sessionManager.getBooleanData(SessionManager.login)) {
             Log.d(TAG, "Skipping token sync: user not logged in");
-            showToast(context, "User login nahi hai");
+            // showToast(context, "User login nahi hai");
             if (callback != null) {
                 callback.onFailure("User login nahi hai");
             }
@@ -67,7 +67,7 @@ public final class FcmTokenSyncManager {
         User user = sessionManager.getUserDetails(SessionManager.user);
         if (user == null || TextUtils.isEmpty(user.getId())) {
             Log.w(TAG, "Skipping token sync: user id missing");
-            showToast(context, "User ID missing hai");
+            // showToast(context, "User ID missing hai");
             if (callback != null) {
                 callback.onFailure("User ID missing hai");
             }
@@ -89,7 +89,7 @@ public final class FcmTokenSyncManager {
                                           SyncCallback callback) {
         if (TextUtils.isEmpty(userId) || "0".equals(userId.trim())) {
             Log.w(TAG, "Skipping token sync: invalid user id");
-            showToast(context, "Valid user ID nahi mila");
+            // showToast(context, "Valid user ID nahi mila");
             if (callback != null) {
                 callback.onFailure("Valid user ID nahi mila");
             }
@@ -98,7 +98,7 @@ public final class FcmTokenSyncManager {
 
         if (TextUtils.isEmpty(token)) {
             Log.w(TAG, "Skipping token sync: token is empty");
-            showToast(context, "FCM token empty hai");
+            // showToast(context, "FCM token empty hai");
             if (callback != null) {
                 callback.onFailure("FCM token empty hai");
             }
@@ -183,21 +183,21 @@ public final class FcmTokenSyncManager {
                             Log.d(TAG, "✅ FCM TOKEN SAVED SUCCESSFULLY!");
                             Log.d(TAG, "User ID: " + userId);
                             Log.d(TAG, "Success Message: " + message);
-                            showToast(context, message);
+                            // showToast(context, message);
                             if (callback != null) {
                                 callback.onSuccess();
                             }
                         } else {
                             Log.e(TAG, "❌ API returned false result");
                             Log.e(TAG, "Message: " + message);
-                            showToast(context, message);
+                            // showToast(context, message);
                             if (callback != null) {
                                 callback.onFailure(message);
                             }
                         }
                     } else {
                         Log.d(TAG, "✅ Response body null but HTTP 200 - Token saved!");
-                        showToast(context, "FCM Token saved!");
+                        // showToast(context, "FCM Token saved!");
                         if (callback != null) {
                             callback.onSuccess();
                         }
@@ -221,7 +221,7 @@ public final class FcmTokenSyncManager {
 
                     Log.e(TAG, "FCM token sync API error", t);
                     String errorMsg = t.getMessage() != null ? t.getMessage() : "Network/API error";
-                    showToast(context, "FCM Token save failed: " + errorMsg);
+                    // showToast(context, "FCM Token save failed: " + errorMsg);
                     if (callback != null) {
                         callback.onFailure(errorMsg);
                     }

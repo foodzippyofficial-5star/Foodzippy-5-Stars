@@ -4,7 +4,7 @@
         <shape android:shape="rectangle">
             <stroke
                 android:width="1.5dp"
-                android:color="@android:color/holo_green_dark" />
+                android:color="@color/darkGreen" />
             <corners android:radius="2dp" />
         </shape>
     </item>
@@ -14,7 +14,8 @@
         android:right="4dp"
         android:bottom="4dp">
         <shape android:shape="oval">
-            <solid android:color="@android:color/holo_green_dark" />
+            <solid android:color="@color/darkGreen" />
         </shape>
     </item>
 </layer-list>
+

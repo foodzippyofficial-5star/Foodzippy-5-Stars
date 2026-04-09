@@ -6,6 +6,9 @@ import java.util.List;
 
 public class OrderInfo{
 
+	@SerializedName(value = "rid", alternate = {"rest_id", "restaurant_id"})
+	private String rid;
+
 	@SerializedName("rest_charge")
 	private String restCharge;
 
@@ -48,6 +51,9 @@ public class OrderInfo{
 	@SerializedName("rest_address")
 	private String restAddress;
 
+	@SerializedName("rest_img")
+	private String restImg;
+
 	@SerializedName("subtotal")
 	private String subtotal;
 
@@ -86,6 +92,15 @@ public class OrderInfo{
 
 	@SerializedName("schedule_display_time")
 	private String scheduleDisplayTime;
+
+	@SerializedName("estimated_delivery_time")
+	private String estimatedDeliveryTime;
+
+	@SerializedName("order_end_time")
+	private String orderEndTime;
+
+	@SerializedName("current_server_time")
+	private String currentServerTime;
 
 	@SerializedName("order_items")
 	private List<OrderItemsItem> orderItems;
@@ -146,6 +161,10 @@ public class OrderInfo{
 		return restAddress;
 	}
 
+	public String getRestImg(){
+		return restImg;
+	}
+
 	public String getSubtotal(){
 		return subtotal;
 	}
@@ -198,7 +217,23 @@ public class OrderInfo{
 		return scheduleDisplayTime;
 	}
 
+	public String getEstimatedDeliveryTime(){
+		return estimatedDeliveryTime;
+	}
+
+	public String getOrderEndTime(){
+		return orderEndTime;
+	}
+
+	public String getCurrentServerTime(){
+		return currentServerTime;
+	}
+
 	public List<OrderItemsItem> getOrderItems(){
 		return orderItems;
+	}
+
+	public String getRid(){
+		return rid;
 	}
 }

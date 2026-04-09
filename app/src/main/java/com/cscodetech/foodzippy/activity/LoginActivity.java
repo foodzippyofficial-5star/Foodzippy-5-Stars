@@ -163,11 +163,11 @@ public class LoginActivity extends BaseActivity implements GetResult.MyListener 
                     sessionManager.setUserDetails("", apiUser);
 
                     isvarification = 2;
-                    Toast.makeText(LoginActivity.this, "OTP sent. Please verify.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(LoginActivity.this, "OTP sent to your number. Please verify.", Toast.LENGTH_SHORT).show();
                     startActivity(new Intent(LoginActivity.this, VerifyPhoneActivity.class));
                 } else {
                     // User not registered
-                    Toast.makeText(LoginActivity.this, "User not registered. Please create an account first.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(LoginActivity.this, "Account not found. Please register first.", Toast.LENGTH_LONG).show();
                 }
             }
         } catch (Exception e) {
@@ -181,11 +181,9 @@ public class LoginActivity extends BaseActivity implements GetResult.MyListener 
 
         if (userId == null || userId.trim().isEmpty() || "0".equals(userId.trim())) {
             android.util.Log.e("FCM_DEBUG", "Invalid user ID: " + userId);
-            Toast.makeText(getApplicationContext(), "User ID missing hai", Toast.LENGTH_LONG).show();
             return;
         }
 
-        Toast.makeText(getApplicationContext(), "Fetching Firebase token...", Toast.LENGTH_SHORT).show();
         getFirebaseToken(userId, 0); // Start retry from attempt 0
     }
 
@@ -214,15 +212,8 @@ public class LoginActivity extends BaseActivity implements GetResult.MyListener 
 
                 if (retryCount < MAX_FCM_RETRIES - 1) {
                     long nextDelay = FCM_BASE_RETRY_DELAY_MS * (retryCount + 1L);
-                    Toast.makeText(getApplicationContext(),
-                        "Firebase timeout, retry " + (retryCount + 1) + " of " + MAX_FCM_RETRIES,
-                        Toast.LENGTH_SHORT).show();
                     android.util.Log.d("FCM_DEBUG", "Auto-retry in " + nextDelay + " ms");
                     mainHandler.postDelayed(() -> getFirebaseToken(userId, retryCount + 1), nextDelay);
-                } else {
-                    Toast.makeText(getApplicationContext(),
-                        "Firebase not responding after " + MAX_FCM_RETRIES + " attempts. Check internet, SHA-1 in Firebase Console, and Google Play Services.",
-                        Toast.LENGTH_LONG).show();
                 }
             }
         };
@@ -245,7 +236,6 @@ public class LoginActivity extends BaseActivity implements GetResult.MyListener 
 
                 if (token == null || token.trim().isEmpty()) {
                     android.util.Log.e("FCM_DEBUG", "❌ ERROR: Token is null or empty!");
-                    Toast.makeText(getApplicationContext(), "FCM token empty, retrying...", Toast.LENGTH_SHORT).show();
                     // Retry if token is empty
                     if (retryCount < MAX_FCM_RETRIES - 1) {
                         long nextDelay = FCM_BASE_RETRY_DELAY_MS * (retryCount + 1L);
@@ -253,16 +243,12 @@ public class LoginActivity extends BaseActivity implements GetResult.MyListener 
                         mainHandler.postDelayed(() -> getFirebaseToken(userId, retryCount + 1), nextDelay);
                     } else {
                         android.util.Log.e("FCM_DEBUG", "FAILED: FCM token empty after retries");
-                        Toast.makeText(getApplicationContext(), "FCM token is empty after retries", Toast.LENGTH_LONG).show();
                     }
                     return;
                 }
 
                 // Token received successfully
                 android.util.Log.d("FCM_DEBUG", "✅ Token is valid, length: " + token.length() + " characters");
-
-                // Show full token in Toast for easy copying
-                Toast.makeText(getApplicationContext(), "✅ Firebase Token:\n" + token, Toast.LENGTH_LONG).show();
 
                 saveFcmToken(userId, token);
             })
@@ -295,17 +281,6 @@ public class LoginActivity extends BaseActivity implements GetResult.MyListener 
                 if (fullError.contains("FirebaseInstallations") || fullError.contains("FIS_AUTH_ERROR") || fullError.contains("FIS")) {
                     android.util.Log.e("FCM_DEBUG", "🔴 FirebaseInstallationsException - SHA-1 issue detected!");
 
-                    // Get current SHA-1 to show in message
-                    Toast.makeText(getApplicationContext(),
-                        "❌ Firebase Installation Error!\n\n" +
-                        "Fix Steps:\n" +
-                        "1. Open Firebase Console: foodzippy-70d36\n" +
-                        "2. Select app: com.cscodetech.foodzippy\n" +
-                        "3. Add SHA-1:\n18:CC:41:BA:99:B0:B3:69:A7:88:6D:99:F8:D0:0A:DA:E0:F9:F2:92\n" +
-                        "4. Wait 5-10 mins\n" +
-                        "5. Uninstall & reinstall app",
-                        Toast.LENGTH_LONG).show();
-
                     // Retry after delay
                     if (retryCount < MAX_FCM_RETRIES - 1) {
                         long nextDelay = FCM_BASE_RETRY_DELAY_MS * (retryCount + 1L);
@@ -318,37 +293,28 @@ public class LoginActivity extends BaseActivity implements GetResult.MyListener 
                     android.util.Log.e("FCM_DEBUG", "🔴 Network error detected");
                     if (retryCount < MAX_FCM_RETRIES - 1) {
                         long nextDelay = FCM_BASE_RETRY_DELAY_MS * (retryCount + 1L);
-                        Toast.makeText(getApplicationContext(), "Network issue while fetching token. Retrying...", Toast.LENGTH_SHORT).show();
                         mainHandler.postDelayed(() -> getFirebaseToken(userId, retryCount + 1), nextDelay);
-                    } else {
-                        Toast.makeText(getApplicationContext(), "Network error: " + errorMsg, Toast.LENGTH_LONG).show();
                     }
                 } else {
                     android.util.Log.e("FCM_DEBUG", "🔴 Other error: " + errorMsg);
                     if (retryCount < MAX_FCM_RETRIES - 1) {
                         long nextDelay = FCM_BASE_RETRY_DELAY_MS * (retryCount + 1L);
                         mainHandler.postDelayed(() -> getFirebaseToken(userId, retryCount + 1), nextDelay);
-                    } else {
-                        Toast.makeText(getApplicationContext(), "Firebase error: " + errorMsg, Toast.LENGTH_LONG).show();
                     }
                 }
             });
     }
 
     private void saveFcmToken(String userId, String token) {
-        Toast.makeText(getApplicationContext(), "API call ho rhi hai...", Toast.LENGTH_SHORT).show();
-
         FcmTokenSyncManager.syncTokenForUserId(getApplicationContext(), userId, token, new FcmTokenSyncManager.SyncCallback() {
             @Override
             public void onSuccess() {
                 android.util.Log.d("FCM_DEBUG", "Token saved successfully!");
-                Toast.makeText(getApplicationContext(), "✓ Token saved successfully!", Toast.LENGTH_LONG).show();
             }
 
             @Override
             public void onFailure(String message) {
                 android.util.Log.e("FCM_DEBUG", "Token save failed: " + message);
-                Toast.makeText(getApplicationContext(), "Token save failed: " + message, Toast.LENGTH_LONG).show();
             }
         });
     }

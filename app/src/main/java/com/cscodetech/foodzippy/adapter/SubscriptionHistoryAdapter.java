@@ -97,7 +97,7 @@ public class SubscriptionHistoryAdapter extends RecyclerView.Adapter<Subscriptio
             GradientDrawable statusBg = new GradientDrawable();
             statusBg.setCornerRadius(32);
             if ("active".equalsIgnoreCase(status)) {
-                statusBg.setColor(Color.parseColor("#4CAF50"));
+                statusBg.setColor(Color.parseColor("#098430"));
             } else if ("cancelled".equalsIgnoreCase(status)) {
                 statusBg.setColor(Color.parseColor("#F44336"));
             } else if ("expired".equalsIgnoreCase(status)) {

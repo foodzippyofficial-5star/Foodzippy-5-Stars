@@ -13,7 +13,7 @@
         android:visibility="visible"
         android:background="@color/colorPrimary"
         android:fitsSystemWindows="true"
-        app:popupTheme="@style/ThemeOverlay.AppCompat.Light">`
+        app:popupTheme="@style/ThemeOverlay.AppCompat.Light">
 
 
         <androidx.appcompat.widget.Toolbar
@@ -285,6 +285,47 @@
                     </LinearLayout>
                 </LinearLayout>
 
+                <!-- COMPLETE YOUR MEAL -->
+                <LinearLayout
+                    android:id="@+id/lvl_complete_meal_section"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="8dp"
+                    android:background="@drawable/roun_box"
+                    android:orientation="vertical"
+                    android:padding="12dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="COMPLETE YOUR MEAL"
+                        android:textColor="@color/black"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.06" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/recycler_complete_meal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:clipToPadding="false"
+                        android:nestedScrollingEnabled="false"
+                        android:paddingBottom="4dp"
+                        android:scrollbars="none" />
+
+                    <TextView
+                        android:id="@+id/txt_no_complete_meal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="No meal suggestions available"
+                        android:textColor="@color/gray"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
                 <!-- SAVINGS CORNER -->
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -500,7 +541,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="Pre Order"
+                            android:text="Schedule Order"
                             android:textColor="@color/gray"
                             android:textSize="13sp"
                             android:gravity="center"
@@ -1072,50 +1113,33 @@
 
         </androidx.core.widget.NestedScrollView>
 
-        <LinearLayout
+        <RelativeLayout
             android:id="@+id/lvl_notfound"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_gravity="center"
-            android:gravity="center"
             android:background="@color/white"
-            android:orientation="vertical"
             android:visibility="gone">
 
             <ImageView
-                android:layout_width="wrap_content"
-                android:layout_height="150dp"
-                android:layout_gravity="center"
-
-                android:padding="10dp"
-                android:src="@drawable/notfound" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:padding="5dp"
-                android:text="@string/good_food_is_always_cooking"
-                android:textColor="@color/black"
-                android:textSize="14dp" />
+                android:id="@+id/img_empty_cart_gif"
+                android:layout_width="340dp"
+                android:layout_height="340dp"
+                android:layout_centerHorizontal="true"
+                android:layout_centerVertical="true"
+                android:adjustViewBounds="true"
+                android:contentDescription="@string/yourcart"
+                android:scaleType="fitCenter"
+                android:src="@drawable/empty_cart" />
 
             <TextView
-                style="@style/Font"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:padding="5dp"
-                android:text="@string/yourcart"
-                android:textSize="12dp" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="50dp" />
-
-            <TextView
+                android:id="@+id/btn_browse_restaurants"
                 style="@style/Font"
                 android:layout_width="180dp"
                 android:layout_height="wrap_content"
+                android:layout_alignParentBottom="true"
+                android:layout_centerHorizontal="true"
+                android:layout_marginBottom="24dp"
                 android:background="@drawable/box1"
                 android:gravity="center"
                 android:onClick="onClickback"
@@ -1123,7 +1147,7 @@
                 android:text="@string/browse_restaurants"
                 android:textColor="@color/colorPrimary"
                 android:textSize="12dp" />
-        </LinearLayout>
+        </RelativeLayout>
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
     <LinearLayout
@@ -1271,13 +1295,13 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:gravity="center|top"
-                android:padding="5dp"
-                >
+                android:padding="15dp" >
 
                 <TextView
                     android:id="@+id/txt_process"
                     android:layout_width="150dp"
                     android:layout_height="44dp"
+                    android:layout_marginBottom="20dp"
                     android:gravity="center"
                     android:background="@drawable/rounded_botome_cart"
                     android:text="@string/proceed_to_pay"

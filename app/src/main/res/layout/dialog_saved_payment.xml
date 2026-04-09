@@ -60,7 +60,7 @@
                 android:layout_width="50dp"
                 android:layout_height="50dp"
                 android:src="@drawable/ic_check"
-                android:tint="#4CAF50"
+                android:tint="@color/darkGreen"
                 android:layout_marginEnd="16dp"
                 android:padding="10dp"
                 android:background="@drawable/box1" />
@@ -93,7 +93,7 @@
                 android:layout_width="30dp"
                 android:layout_height="30dp"
                 android:src="@drawable/ic_check"
-                android:tint="#4CAF50" />
+                android:tint="@color/darkGreen" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
@@ -137,3 +137,4 @@
             android:focusable="true" />
     </LinearLayout>
 </LinearLayout>
+

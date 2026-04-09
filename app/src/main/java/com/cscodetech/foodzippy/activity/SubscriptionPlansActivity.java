@@ -53,6 +53,7 @@ public class SubscriptionPlansActivity extends AppCompatActivity implements Subs
     private SubscriptionPlanAdapter planAdapter;
     private List<SubscriptionPlan> planList = new ArrayList<>();
     private List<String> subscribedPlanIds = new ArrayList<>();
+    private boolean hasActiveSubscription = false;
 
     // Restaurant data from intent
     private String restaurantId = "";
@@ -121,6 +122,9 @@ public class SubscriptionPlansActivity extends AppCompatActivity implements Subs
     
     private void fetchUserSubscriptions() {
         try {
+            hasActiveSubscription = false;
+            subscribedPlanIds.clear();
+
             String userId = "0";
             if (user != null && user.getId() != null) {
                 userId = user.getId();
@@ -152,12 +156,16 @@ public class SubscriptionPlansActivity extends AppCompatActivity implements Subs
                                 "true".equalsIgnoreCase(subscriptionResponse.getResult()) &&
                                 subscriptionResponse.getActiveOrders() != null) {
                                 
-                                subscribedPlanIds.clear();
+                                hasActiveSubscription = !subscriptionResponse.getActiveOrders().isEmpty();
                                 for (ActiveSubscription sub : subscriptionResponse.getActiveOrders()) {
                                     if (sub.getSubscriptionId() != null) {
                                         subscribedPlanIds.add(sub.getSubscriptionId());
                                         Log.d(TAG, "User has subscribed to plan ID: " + sub.getSubscriptionId());
                                     }
+                                }
+
+                                if (hasActiveSubscription) {
+                                    Log.d(TAG, "User already has an active subscription. New purchase disabled.");
                                 }
                             }
                         } catch (Exception e) {
@@ -239,7 +247,7 @@ public class SubscriptionPlansActivity extends AppCompatActivity implements Subs
                                     
                                     // Mark plans as subscribed if user already has them
                                     for (SubscriptionPlan plan : planList) {
-                                        if (subscribedPlanIds.contains(plan.getPlanId())) {
+                                        if (hasActiveSubscription || subscribedPlanIds.contains(plan.getPlanId())) {
                                             plan.setSubscribed(true);
                                             Log.d(TAG, "Plan " + plan.getPlanId() + " marked as subscribed");
                                         }
@@ -291,6 +299,11 @@ public class SubscriptionPlansActivity extends AppCompatActivity implements Subs
 
     @Override
     public void onPlanClick(SubscriptionPlan plan) {
+        if (hasActiveSubscription) {
+            Toast.makeText(this, "You already have an active subscription. You cannot buy another plan right now.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         // Don't navigate if already subscribed
         if (plan.isSubscribed()) {
             Toast.makeText(this, "You have already subscribed to this plan", Toast.LENGTH_SHORT).show();
@@ -308,6 +321,11 @@ public class SubscriptionPlansActivity extends AppCompatActivity implements Subs
 
     @Override
     public void onBuyClick(SubscriptionPlan plan) {
+        if (hasActiveSubscription) {
+            Toast.makeText(this, "You already have an active subscription. You cannot buy another plan right now.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         // Show payment dialog directly
         showPaymentDialog(plan);
     }

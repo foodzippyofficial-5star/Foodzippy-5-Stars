@@ -8,6 +8,7 @@ import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
+import android.text.TextUtils;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
@@ -19,6 +20,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.VideoView;
 import android.view.animation.Animation;
@@ -34,6 +36,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.bumptech.glide.Glide;
 import com.cscodetech.foodzippy.R;
+import com.cscodetech.foodzippy.activity.DeliveryLocationActivity;
 import com.cscodetech.foodzippy.activity.DineInActivity;
 import com.cscodetech.foodzippy.activity.DriveThruActivity;
 import com.cscodetech.foodzippy.activity.MapActivity;
@@ -43,6 +46,7 @@ import com.cscodetech.foodzippy.activity.SubscriptionActivity;
 import com.cscodetech.foodzippy.activity.TakeawayActivity;
 import com.cscodetech.foodzippy.model.HomeBannerItem;
 import com.cscodetech.foodzippy.model.HomeBannerResponse;
+import com.cscodetech.foodzippy.model.MyAddress;
 import com.cscodetech.foodzippy.model.User;
 import com.cscodetech.foodzippy.retrofit.APIClient;
 import com.cscodetech.foodzippy.utiles.SessionManager;
@@ -68,6 +72,8 @@ public class GuestHomeFragment extends Fragment {
     private FrameLayout bannerContainer;
     private ImageView imgBannerBg;
     private VideoView videoBannerBg;
+    private TextView txtLocationType;
+    private TextView txtLocationAddress;
     private EditText etSearch;
     private ImageView imgMic;
     private SharedPreferences bannerPrefs;
@@ -144,6 +150,10 @@ public class GuestHomeFragment extends Fragment {
         bannerContainer = view.findViewById(R.id.banner_container);
         imgBannerBg = view.findViewById(R.id.img_banner_bg);
         videoBannerBg = view.findViewById(R.id.video_banner_bg);
+        txtLocationType = view.findViewById(R.id.txt_location_type);
+        txtLocationAddress = view.findViewById(R.id.txt_location_address);
+
+        updateLocationHeaderFromSession();
         
         // Setup search bar and mic button
         etSearch = view.findViewById(R.id.et_search);
@@ -238,8 +248,8 @@ public class GuestHomeFragment extends Fragment {
         View layoutLocation = view.findViewById(R.id.layout_location);
         if (layoutLocation != null) {
             layoutLocation.setOnClickListener(v -> {
-                // Navigate to location selection screen
-                startActivity(new Intent(getActivity(), MapActivity.class));
+                // Navigate to delivery location selection screen
+                startActivity(new Intent(getActivity(), DeliveryLocationActivity.class));
             });
         }
         
@@ -488,6 +498,7 @@ public class GuestHomeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        updateLocationHeaderFromSession();
         // Resume video if it was playing
         if (videoBannerBg != null && videoBannerBg.getVisibility() == View.VISIBLE) {
             videoBannerBg.start();
@@ -538,5 +549,58 @@ public class GuestHomeFragment extends Fragment {
         if (getActivity() != null) {
             getActivity().finish();
         }
+    }
+
+    private void updateLocationHeaderFromSession() {
+        if (sessionManager == null || txtLocationType == null || txtLocationAddress == null) {
+            return;
+        }
+
+        txtLocationType.setText("Current Location");
+        txtLocationAddress.setText("Tap to set your delivery location");
+
+        MyAddress savedAddress = sessionManager.getAddress();
+        if (savedAddress == null) {
+            return;
+        }
+
+        String typeText = safeTrim(savedAddress.getType());
+        if (!TextUtils.isEmpty(typeText)) {
+            txtLocationType.setText(typeText);
+        }
+
+        String fullAddress = buildAddressText(savedAddress);
+        if (!TextUtils.isEmpty(fullAddress)) {
+            txtLocationAddress.setText(fullAddress);
+        }
+    }
+
+    private String buildAddressText(MyAddress address) {
+        if (address == null) {
+            return "";
+        }
+
+        StringBuilder builder = new StringBuilder();
+        appendAddressPart(builder, address.getHno());
+        appendAddressPart(builder, address.getLandmark());
+        appendAddressPart(builder, address.getAddress());
+
+        return builder.toString();
+    }
+
+    private void appendAddressPart(StringBuilder builder, String part) {
+        String safePart = safeTrim(part);
+        if (TextUtils.isEmpty(safePart)) {
+            return;
+        }
+
+        if (builder.length() > 0) {
+            builder.append(", ");
+        }
+        builder.append(safePart);
+    }
+
+    private String safeTrim(String value) {
+        return value == null ? "" : value.trim();
     }
 }

@@ -209,7 +209,7 @@ public class SubscriptionDetailActivity extends AppCompatActivity implements Sub
         // Set selected card with specific color
         switch (mealType) {
             case "Breakfast":
-                cardBreakfast.setCardBackgroundColor(Color.parseColor("#1CA672"));
+                cardBreakfast.setCardBackgroundColor(Color.parseColor("#098430"));
                 txtBreakfast.setTextColor(Color.WHITE);
                 breakfastTime.setTextColor(Color.parseColor("#CCFFFFFF"));
                 break;
@@ -246,7 +246,7 @@ public class SubscriptionDetailActivity extends AppCompatActivity implements Sub
             
             if (i == 0) {
                 // First slot is selected by default
-                drawable.setColor(Color.parseColor("#1CA672"));
+                drawable.setColor(Color.parseColor("#098430"));
                 slotView.setTextColor(Color.WHITE);
                 selectedTimeSlot = timeSlot;
                 txtSelectedTime.setText(timeSlot);
@@ -286,8 +286,8 @@ public class SubscriptionDetailActivity extends AppCompatActivity implements Sub
         // Select new
         GradientDrawable drawable = new GradientDrawable();
         drawable.setCornerRadius(16);
-        drawable.setColor(Color.parseColor("#1CA672"));
-        drawable.setStroke(2, Color.parseColor("#1CA672"));
+        drawable.setColor(Color.parseColor("#098430"));
+        drawable.setStroke(2, Color.parseColor("#098430"));
         view.setBackground(drawable);
         view.setTextColor(Color.WHITE);
         

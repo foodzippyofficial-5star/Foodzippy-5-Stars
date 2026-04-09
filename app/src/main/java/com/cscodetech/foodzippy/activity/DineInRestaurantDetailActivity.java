@@ -384,7 +384,7 @@ public class DineInRestaurantDetailActivity extends AppCompatActivity implements
             // Open status
             if (restaurant.getRESTIsOpen() != null && restaurant.getRESTIsOpen().equals("1")) {
                 txtOpenStatus.setText("Open");
-                txtOpenStatus.setTextColor(getResources().getColor(android.R.color.holo_green_dark));
+                txtOpenStatus.setTextColor(getResources().getColor(R.color.darkGreen));
             } else {
                 txtOpenStatus.setText("Closed");
                 txtOpenStatus.setTextColor(getResources().getColor(android.R.color.holo_red_dark));

@@ -21,9 +21,13 @@ import android.location.LocationManager;
 import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -56,6 +60,12 @@ import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.libraries.places.api.Places;
+import com.google.android.libraries.places.api.model.AutocompletePrediction;
+import com.google.android.libraries.places.api.model.Place;
+import com.google.android.libraries.places.api.net.FetchPlaceRequest;
+import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRequest;
+import com.google.android.libraries.places.api.net.PlacesClient;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
@@ -63,6 +73,7 @@ import org.json.JSONObject;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -74,6 +85,7 @@ import retrofit2.Call;
 
 public class MapActivity extends BaseActivity implements OnMapReadyCallback, LocationListener, GetResult.MyListener {
     private ActivityMapBinding binding;
+    private static final String TAG = "MapActivity";
 
 
 
@@ -105,6 +117,11 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
 
     Marker marker;
     List<AsyncTask> filterTaskList = new ArrayList<>();
+    private PlacesClient placesClient;
+    private ArrayAdapter<String> addressSuggestionAdapter;
+    private final List<AutocompletePrediction> predictionItems = new ArrayList<>();
+    private String pendingSuggestionQuery = "";
+    private boolean suppressAddressWatcher = false;
     boolean isZooming = false;
 
     @Override
@@ -115,6 +132,14 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
         custPrograssbar = new CustPrograssbar();
         sessionManager = new SessionManager(MapActivity.this);
         user = sessionManager.getUserDetails("");
+
+        if (!Places.isInitialized()) {
+            Places.initialize(getApplicationContext(), getString(R.string.api_key));
+        }
+        placesClient = Places.createClient(this);
+
+        setupAddressInputForSuggestions();
+
         SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager().findFragmentById(R.id.map);
         mapFragment.getMapAsync(this);
 //        pulsator.start();
@@ -169,14 +194,15 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
             currentLongitude = savedInstanceState.getDouble("currentLongitude");
         }
 
+        configureAddressInputMode();
+
         binding.txtChange.setOnClickListener(v -> finish());
 
         binding.imgBack.setOnClickListener(v -> finish());
 
         if (!TextUtils.isEmpty(deepLinkAddress)) {
-            binding.txtAddress.setText(deepLinkAddress);
+            setAddressTextProgrammatically(deepLinkAddress);
             binding.btnLocation.setVisibility(View.VISIBLE);
-            binding.btnRequestLocation.setVisibility(View.VISIBLE);
         }
 
         binding.btnLocation.setOnClickListener(v -> {
@@ -193,13 +219,170 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
                 startActivity(new Intent(MapActivity.this, HomeActivity.class));
             }
         });
+    }
 
-        binding.btnRequestLocation.setOnClickListener(v -> {
-            android.content.Intent shareIntent = new android.content.Intent(android.content.Intent.ACTION_SEND);
-            shareIntent.setType("text/plain");
-            shareIntent.putExtra(android.content.Intent.EXTRA_TEXT, "Hey! Can you share your live location with me so I can set it as my delivery address?");
-            startActivity(android.content.Intent.createChooser(shareIntent, "Request Location via"));
+    private void setupAddressInputForSuggestions() {
+        if (!(binding.txtAddress instanceof AutoCompleteTextView) || placesClient == null) {
+            return;
+        }
+
+        AutoCompleteTextView addressInput = binding.txtAddress;
+        addressSuggestionAdapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_dropdown_item_1line,
+                new ArrayList<>());
+        addressInput.setThreshold(1);
+        addressInput.setAdapter(addressSuggestionAdapter);
+
+        addressInput.setOnItemClickListener((parent, view, position, id) -> {
+            if (position < 0 || position >= predictionItems.size()) {
+                return;
+            }
+
+            AutocompletePrediction selectedPrediction = predictionItems.get(position);
+            setAddressTextProgrammatically(selectedPrediction.getFullText(null).toString());
+            addressInput.dismissDropDown();
+            fetchSelectedPlaceAndMoveMap(selectedPrediction.getPlaceId());
         });
+
+        addressInput.setOnFocusChangeListener((v, hasFocus) -> {
+            if (hasFocus) {
+                String query = addressInput.getText() != null ? addressInput.getText().toString().trim() : "";
+                if (!TextUtils.isEmpty(query)) {
+                    requestAddressSuggestions(query);
+                }
+            }
+        });
+
+        addressInput.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (suppressAddressWatcher) {
+                    return;
+                }
+
+                String query = s != null ? s.toString().trim() : "";
+                if (query.length() < 1) {
+                    clearAddressSuggestions();
+                    return;
+                }
+
+                requestAddressSuggestions(query);
+            }
+        });
+    }
+
+    private void requestAddressSuggestions(String query) {
+        if (placesClient == null || TextUtils.isEmpty(query) || !binding.txtAddress.isEnabled()) {
+            clearAddressSuggestions();
+            return;
+        }
+
+        pendingSuggestionQuery = query;
+
+        FindAutocompletePredictionsRequest request = FindAutocompletePredictionsRequest.builder()
+                .setQuery(query)
+                .build();
+
+        placesClient.findAutocompletePredictions(request)
+                .addOnSuccessListener(response -> {
+                    if (!TextUtils.equals(pendingSuggestionQuery, query)) {
+                        return;
+                    }
+
+                    predictionItems.clear();
+                    List<String> displayValues = new ArrayList<>();
+                    for (AutocompletePrediction prediction : response.getAutocompletePredictions()) {
+                        predictionItems.add(prediction);
+                        displayValues.add(prediction.getFullText(null).toString());
+                    }
+
+                    if (addressSuggestionAdapter != null) {
+                        addressSuggestionAdapter.clear();
+                        addressSuggestionAdapter.addAll(displayValues);
+                        addressSuggestionAdapter.notifyDataSetChanged();
+                    }
+
+                    if (!displayValues.isEmpty() && binding.txtAddress.hasFocus()) {
+                        binding.txtAddress.showDropDown();
+                    }
+                })
+                .addOnFailureListener(error -> {
+                    Log.w(TAG, "Address suggestions failed", error);
+                    clearAddressSuggestions();
+                });
+    }
+
+    private void fetchSelectedPlaceAndMoveMap(String placeId) {
+        if (placesClient == null || TextUtils.isEmpty(placeId)) {
+            return;
+        }
+
+        List<Place.Field> placeFields = Arrays.asList(Place.Field.LAT_LNG, Place.Field.ADDRESS, Place.Field.NAME);
+        FetchPlaceRequest request = FetchPlaceRequest.builder(placeId, placeFields).build();
+
+        placesClient.fetchPlace(request)
+                .addOnSuccessListener(response -> {
+                    Place place = response.getPlace();
+                    if (place.getAddress() != null) {
+                        setAddressTextProgrammatically(place.getAddress());
+                    }
+
+                    String placeName = place.getName();
+                    if (!TextUtils.isEmpty(placeName)) {
+                        binding.txtSociety.setText(placeName);
+                    }
+
+                    LatLng latLng = place.getLatLng();
+                    if (latLng != null && mMap != null) {
+                        mLatitude = latLng.latitude;
+                        mLongitude = latLng.longitude;
+                        mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(latLng, 16f));
+                    }
+
+                    binding.btnLocation.setVisibility(View.VISIBLE);
+                })
+                .addOnFailureListener(error -> Log.w(TAG, "Failed to fetch selected place", error));
+    }
+
+    private void clearAddressSuggestions() {
+        predictionItems.clear();
+        if (addressSuggestionAdapter != null) {
+            addressSuggestionAdapter.clear();
+            addressSuggestionAdapter.notifyDataSetChanged();
+        }
+    }
+
+    private void setAddressTextProgrammatically(String addressText) {
+        suppressAddressWatcher = true;
+        binding.txtAddress.setText(addressText != null ? addressText : "");
+        if (binding.txtAddress.getText() != null) {
+            binding.txtAddress.setSelection(binding.txtAddress.getText().length());
+        }
+        suppressAddressWatcher = false;
+    }
+
+    private void configureAddressInputMode() {
+        boolean allowManualAddressInput = (newAddress == 1) || !TextUtils.isEmpty(deepLinkAddress);
+
+        binding.txtAddress.setEnabled(allowManualAddressInput);
+        binding.txtAddress.setFocusable(allowManualAddressInput);
+        binding.txtAddress.setFocusableInTouchMode(allowManualAddressInput);
+        binding.txtAddress.setCursorVisible(allowManualAddressInput);
+        binding.txtAddress.setLongClickable(allowManualAddressInput);
+        binding.txtAddress.setTextIsSelectable(false);
+
+        if (!allowManualAddressInput) {
+            clearAddressSuggestions();
+        }
     }
 
     private void getLocationRequest() {
@@ -621,6 +804,10 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
         protected void onPostExecute(Bundle userAddress) {
             super.onPostExecute(userAddress);
 
+            if (userAddress == null) {
+                Utility.hideProgress();
+                return;
+            }
 
             String address = userAddress.getString("fulladdress"); // If any additional address line present than only, check with max available address lines by getMaxAddressLineIndex()
             String knownName = userAddress.getString("addressline2");
@@ -630,10 +817,9 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
                 binding.txtSociety.setText(knownName);
  
             }
-            binding.txtAddress.setText("" + address);
+            setAddressTextProgrammatically(address);
 
             binding.btnLocation.setVisibility(View.VISIBLE);
-            binding.btnRequestLocation.setVisibility(View.VISIBLE);
 
 
             Utility.hideProgress();

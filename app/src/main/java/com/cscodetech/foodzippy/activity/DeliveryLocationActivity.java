@@ -4,6 +4,7 @@ import static com.cscodetech.foodzippy.utiles.Utility.changeAddress;
 import static com.cscodetech.foodzippy.utiles.Utility.newAddress;
 
 import android.annotation.SuppressLint;
+import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.location.Location;
@@ -20,9 +21,11 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.FileProvider;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import android.view.ViewGroup;
 
 import com.cscodetech.foodzippy.R;
 import com.cscodetech.foodzippy.databinding.ActivityDeliveryLocationBinding;
@@ -48,6 +51,11 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.UnsupportedEncodingException;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URLEncoder;
 import java.util.Arrays;
 import java.util.List;
@@ -99,11 +107,8 @@ public class DeliveryLocationActivity extends BaseActivity implements GetResult.
         binding.lvlCurrentlocation.setOnClickListener(v ->
                 startActivity(new Intent(DeliveryLocationActivity.this, MapActivity.class)));
 
-        // Add New Address → MapActivity in add-mode
-        binding.lvlAddAddress.setOnClickListener(v -> {
-            newAddress = 1;
-            startActivity(new Intent(DeliveryLocationActivity.this, MapActivity.class));
-        });
+        // Add New Address → directly open map with editable address + suggestions
+        binding.lvlAddAddress.setOnClickListener(v -> openMapForNewAddress(""));
 
         // Request Address → WhatsApp / share chooser
         binding.lvlRequestAddress.setOnClickListener(v -> {
@@ -113,19 +118,69 @@ public class DeliveryLocationActivity extends BaseActivity implements GetResult.
             String requestMsg = "Hey! Can you share your live location with me so I can set it as my delivery address?"
                 + "\n\nOpen in Foodzippy:"
                 + "\n" + requestLink;
-            try {
-                Intent whatsappIntent = new Intent(Intent.ACTION_SEND);
-                whatsappIntent.setType("text/plain");
-                whatsappIntent.setPackage("com.whatsapp");
-                whatsappIntent.putExtra(Intent.EXTRA_TEXT, requestMsg);
-                startActivity(whatsappIntent);
-            } catch (android.content.ActivityNotFoundException e) {
-                Intent shareIntent = new Intent(Intent.ACTION_SEND);
-                shareIntent.setType("text/plain");
-                shareIntent.putExtra(Intent.EXTRA_TEXT, requestMsg);
-                startActivity(Intent.createChooser(shareIntent, "Request Address via"));
-            }
+            shareTextWithLogoViaWhatsApp(requestMsg, "Request Address via");
         });
+    }
+
+    private void shareTextWithLogoViaWhatsApp(String shareText, String chooserTitle) {
+        if (TextUtils.isEmpty(shareText)) {
+            return;
+        }
+
+        Uri logoUri = getLogoImageUri();
+        Intent whatsappIntent = new Intent(Intent.ACTION_SEND);
+        whatsappIntent.setPackage("com.whatsapp");
+        whatsappIntent.putExtra(Intent.EXTRA_TEXT, shareText);
+
+        if (logoUri != null) {
+            whatsappIntent.setType("image/png");
+            whatsappIntent.putExtra(Intent.EXTRA_STREAM, logoUri);
+            whatsappIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            whatsappIntent.setClipData(ClipData.newUri(getContentResolver(), "Foodzippy Logo", logoUri));
+        } else {
+            whatsappIntent.setType("text/plain");
+        }
+
+        try {
+            startActivity(whatsappIntent);
+        } catch (android.content.ActivityNotFoundException ex) {
+            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+            shareIntent.putExtra(Intent.EXTRA_TEXT, shareText);
+            if (logoUri != null) {
+                shareIntent.setType("image/png");
+                shareIntent.putExtra(Intent.EXTRA_STREAM, logoUri);
+                shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                shareIntent.setClipData(ClipData.newUri(getContentResolver(), "Foodzippy Logo", logoUri));
+            } else {
+                shareIntent.setType("text/plain");
+            }
+            startActivity(Intent.createChooser(shareIntent, chooserTitle));
+        }
+    }
+
+    @Nullable
+    private Uri getLogoImageUri() {
+        File cacheDir = new File(getCacheDir(), "shared");
+        if (!cacheDir.exists() && !cacheDir.mkdirs()) {
+            return null;
+        }
+
+        File imageFile = new File(cacheDir, "logo.png");
+        try (InputStream inputStream = getResources().openRawResource(R.drawable.logo);
+             OutputStream outputStream = new FileOutputStream(imageFile)) {
+            byte[] buffer = new byte[8 * 1024];
+            int bytesRead;
+            while ((bytesRead = inputStream.read(buffer)) != -1) {
+                outputStream.write(buffer, 0, bytesRead);
+            }
+            outputStream.flush();
+            return FileProvider.getUriForFile(this,
+                    getPackageName() + ".fileprovider",
+                    imageFile);
+        } catch (IOException e) {
+            Log.e("DeliveryLocation", "Unable to share logo image", e);
+            return null;
+        }
     }
 
     private void openPlacesSearch() {
@@ -134,6 +189,15 @@ public class DeliveryLocationActivity extends BaseActivity implements GetResult.
         Intent intent = new Autocomplete.IntentBuilder(AutocompleteActivityMode.OVERLAY, fields)
                 .build(this);
         startActivityForResult(intent, AUTOCOMPLETE_REQUEST_CODE);
+    }
+
+    private void openMapForNewAddress(String manualLocation) {
+        newAddress = 1;
+        Intent mapIntent = new Intent(DeliveryLocationActivity.this, MapActivity.class);
+        if (!TextUtils.isEmpty(manualLocation)) {
+            mapIntent.putExtra("deep_link_address", manualLocation);
+        }
+        startActivity(mapIntent);
     }
 
     @SuppressLint("MissingPermission")
@@ -244,11 +308,6 @@ public class DeliveryLocationActivity extends BaseActivity implements GetResult.
                 sessionManager.setAddress(address);
                 changeAddress = true;
                 finish();
-            });
-
-            // Share button
-            holder.imgShare.setOnClickListener(v -> {
-                shareLocationViaWhatsApp(address);
             });
 
             // 3-dot menu: Edit / Delete / Share
@@ -380,20 +439,7 @@ public class DeliveryLocationActivity extends BaseActivity implements GetResult.
                         .append(mapsUrl);
             }
             String shareText = shareTextBuilder.toString();
-
-            Intent whatsappIntent = new Intent(Intent.ACTION_SEND);
-            whatsappIntent.setType("text/plain");
-            whatsappIntent.setPackage("com.whatsapp");
-            whatsappIntent.putExtra(Intent.EXTRA_TEXT, shareText);
-
-            try {
-                context.startActivity(whatsappIntent);
-            } catch (android.content.ActivityNotFoundException ex) {
-                Intent shareIntent = new Intent(Intent.ACTION_SEND);
-                shareIntent.setType("text/plain");
-                shareIntent.putExtra(Intent.EXTRA_TEXT, shareText);
-                context.startActivity(Intent.createChooser(shareIntent, "Share Location"));
-            }
+            DeliveryLocationActivity.this.shareTextWithLogoViaWhatsApp(shareText, "Share Location");
         }
 
         @Override
@@ -403,7 +449,7 @@ public class DeliveryLocationActivity extends BaseActivity implements GetResult.
 
         public class BannerHolder extends RecyclerView.ViewHolder {
             TextView txtType, txtFulladdress, txtSelectedBadge, txtDistance;
-            ImageView imgMore, imgShare;
+            ImageView imgMore;
 
             public BannerHolder(@NonNull View itemView) {
                 super(itemView);
@@ -412,7 +458,6 @@ public class DeliveryLocationActivity extends BaseActivity implements GetResult.
                 txtSelectedBadge = itemView.findViewById(R.id.txt_selected_badge);
                 txtDistance = itemView.findViewById(R.id.txt_distance);
                 imgMore = itemView.findViewById(R.id.img_more);
-                imgShare = itemView.findViewById(R.id.img_share);
             }
         }
     }

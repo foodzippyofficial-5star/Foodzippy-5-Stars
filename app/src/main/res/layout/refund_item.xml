@@ -48,8 +48,9 @@
         android:id="@+id/txt_refund_amount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="+₹383"
-        android:textColor="#4CAF50"
+        android:text="+â‚¹383"
+        android:textColor="@color/darkGreen"
         android:textSize="16sp"
         android:textStyle="bold" />
 </LinearLayout>
+

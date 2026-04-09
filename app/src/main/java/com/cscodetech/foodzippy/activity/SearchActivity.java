@@ -13,6 +13,8 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -64,7 +66,7 @@ public class SearchActivity extends AppCompatActivity implements GetResult.MyLis
         void onSearchClick(String query);
     }
 
-    private android.widget.EditText edSearch;
+    private AutoCompleteTextView edSearch;
     private android.widget.ImageView imgBack;
     private android.widget.ImageView imgMic;
     private RecyclerView recyclerRecentSearches;
@@ -74,6 +76,7 @@ public class SearchActivity extends AppCompatActivity implements GetResult.MyLis
 
     private RecentSearchAdapter recentSearchAdapter;
     private RestaurantsAdp restaurantsAdp;
+    private ArrayAdapter<String> restaurantSuggestionAdapter;
 
     private List<String> recentSearches = new ArrayList<>();
 
@@ -111,6 +114,10 @@ public class SearchActivity extends AppCompatActivity implements GetResult.MyLis
     private void initViews() {
         imgBack = findViewById(R.id.img_back);
         edSearch = findViewById(R.id.ed_search);
+        restaurantSuggestionAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_dropdown_item_1line, new ArrayList<>());
+        edSearch.setAdapter(restaurantSuggestionAdapter);
+        edSearch.setThreshold(1);
         imgMic = findViewById(R.id.img_mic);
         recyclerRecentSearches = findViewById(R.id.recycler_recent_searches);
         recyclerSearchResults = findViewById(R.id.recycler_search_results);
@@ -125,6 +132,14 @@ public class SearchActivity extends AppCompatActivity implements GetResult.MyLis
         });
 
         imgMic.setOnClickListener(v -> startVoiceRecognition());
+
+        edSearch.setOnItemClickListener((parent, view, position, id) -> {
+            String selected = (String) parent.getItemAtPosition(position);
+            edSearch.setText(selected);
+            edSearch.setSelection(selected.length());
+            saveRecentSearch(selected);
+            performSearch(selected);
+        });
 
         edSearch.addTextChangedListener(new TextWatcher() {
             @Override
@@ -291,6 +306,20 @@ public class SearchActivity extends AppCompatActivity implements GetResult.MyLis
                 RetorentList response = gson.fromJson(result.toString(), RetorentList.class);
 
                 if (response.getRestuarantData() != null && response.getRestuarantData().size() != 0) {
+                    // Populate autocomplete suggestions with restaurant names
+                    List<String> names = new ArrayList<>();
+                    for (RestuarantDataItem r : response.getRestuarantData()) {
+                        if (r.getRestTitle() != null && !r.getRestTitle().trim().isEmpty()) {
+                            names.add(r.getRestTitle().trim());
+                        }
+                    }
+                    if (restaurantSuggestionAdapter != null) {
+                        restaurantSuggestionAdapter.clear();
+                        restaurantSuggestionAdapter.addAll(names);
+                        restaurantSuggestionAdapter.notifyDataSetChanged();
+                        if (!names.isEmpty()) edSearch.showDropDown();
+                    }
+
                     recyclerSearchResults.setVisibility(View.VISIBLE);
                     lvlNotFound.setVisibility(View.GONE);
                     restaurantsAdp = new RestaurantsAdp(this, response.getRestuarantData(), this);

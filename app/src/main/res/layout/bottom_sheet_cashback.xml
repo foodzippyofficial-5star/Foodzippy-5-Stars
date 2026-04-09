@@ -11,12 +11,12 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Cashback Banner GIF -->
+        <!-- Cashback Banner -->
         <ImageView
             android:id="@+id/img_cashback_banner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:src="@drawable/cashback_banner_2"
+            android:src="@drawable/banner_offer"
             android:scaleType="fitXY"
             android:adjustViewBounds="true" />
 

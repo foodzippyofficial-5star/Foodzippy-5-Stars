@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.content.res.ColorStateList;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.VideoView;
@@ -16,6 +17,8 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.cscodetech.foodzippy.R;
 import com.cscodetech.foodzippy.adepter.BannerAdp;
 import com.cscodetech.foodzippy.adepter.FacilityAdapter;
@@ -34,6 +37,7 @@ import com.cscodetech.foodzippy.utiles.SessionManager;
 import com.facebook.shimmer.ShimmerFrameLayout;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import com.google.gson.reflect.TypeToken;
 
 import org.json.JSONObject;
 
@@ -49,17 +53,24 @@ import retrofit2.Response;
 public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTouchListener {
 
     private static final String TAG = "DineInActivity";
+    private static final double MAX_NEARBY_DISTANCE_KM = 10.0;
     
     VideoView videoBanner;
     ImageView imgBack, imgBanner;
     CardView cardRestaurant1, cardRestaurant2, cardRestaurant3;
     ImageView imgFav1, imgFav2, imgFav3;
+    ImageView imgRestaurant1, imgRestaurant2, imgRestaurant3;
+    TextView txtRestaurantName1, txtRestaurantName2, txtRestaurantName3;
     boolean isFav1 = false, isFav2 = false, isFav3 = false;
     
     private BannerHelper bannerHelper;
     private SessionManager sessionManager;
     private ServiceRestaurantAdapter restaurantAdapter;
     private List<RestuarantDataItem> restaurantList = new ArrayList<>();
+    private List<RestuarantDataItem> allRestaurantList = new ArrayList<>();
+    private List<RestuarantDataItem> nearbyRestaurantList = new ArrayList<>();
+    private EditText edtSearchRestaurants;
+    private View layoutSearchBar;
     
     // Popular Brands
     private RecyclerView recyclerPopularBrands;
@@ -98,6 +109,12 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
         imgFav1 = findViewById(R.id.img_fav_1);
         imgFav2 = findViewById(R.id.img_fav_2);
         imgFav3 = findViewById(R.id.img_fav_3);
+        imgRestaurant1 = findViewById(R.id.img_restaurant_1);
+        imgRestaurant2 = findViewById(R.id.img_restaurant_2);
+        imgRestaurant3 = findViewById(R.id.img_restaurant_3);
+        txtRestaurantName1 = findViewById(R.id.txt_restaurant_name_1);
+        txtRestaurantName2 = findViewById(R.id.txt_restaurant_name_2);
+        txtRestaurantName3 = findViewById(R.id.txt_restaurant_name_3);
         
         // RecyclerView and Shimmer
         recyclerRestaurants = findViewById(R.id.recycler_restaurants);
@@ -109,6 +126,8 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
         recyclerSpotlightBanners = findViewById(R.id.recycler_spotlight_banners);
         recyclerPopularBrands = findViewById(R.id.recycler_popular_brands);
         txtNoPopularBrands = findViewById(R.id.txt_no_popular_brands);
+        edtSearchRestaurants = findViewById(R.id.edt_search_restaurants);
+        layoutSearchBar = findViewById(R.id.layout_search_bar);
 
         // Initialize banner helper and fetch banner from API
         bannerHelper = new BannerHelper(this);
@@ -125,9 +144,28 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
         setupFacilitiesRecyclerView();
         setupSpotlightBannersRecyclerView();
         setupPopularBrandsRecyclerView();
+        setupSearchBarNavigation();
         fetchRestaurantData();
         fetchFacilities();
         fetchSpotlightBanners();
+    }
+
+    private void setupSearchBarNavigation() {
+        View.OnClickListener openSearchScreen = v -> {
+            Intent intent = new Intent(DineInActivity.this, DineInSearchActivity.class);
+            intent.putExtra("restaurants_json", new Gson().toJson(
+                    allRestaurantList,
+                    new TypeToken<List<RestuarantDataItem>>() { }.getType()
+            ));
+            startActivity(intent);
+        };
+
+        if (layoutSearchBar != null) {
+            layoutSearchBar.setOnClickListener(openSearchScreen);
+        }
+        if (edtSearchRestaurants != null) {
+            edtSearchRestaurants.setOnClickListener(openSearchScreen);
+        }
     }
     
     private void setupPopularBrandsRecyclerView() {
@@ -346,38 +384,77 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
                                 
                                 if (home.getResultData() != null && 
                                     home.getResultData().getRestuarantData() != null) {
-                                    
-                                    restaurantList.clear();
-                                    restaurantList.addAll(home.getResultData().getRestuarantData());
-                                    restaurantAdapter.notifyDataSetChanged();
+                                    List<RestuarantDataItem> fetchedRestaurants = home.getResultData().getRestuarantData();
+                                    List<RestuarantDataItem> nearbyRestaurants =
+                                            getNearbyRestaurantsWithinKm(fetchedRestaurants,MAX_NEARBY_DISTANCE_KM);
 
-                                    // Populate popular brands with same data
+                                    allRestaurantList.clear();
+                                    allRestaurantList.addAll(fetchedRestaurants);
+
+                                    restaurantList.clear();
+                                    restaurantList.addAll(allRestaurantList);
+                                    if (restaurantAdapter != null) {
+                                        restaurantAdapter.updateData(new ArrayList<>(restaurantList));
+                                    }
+
+                                    nearbyRestaurantList.clear();
+                                    nearbyRestaurantList.addAll(nearbyRestaurants);
+
                                     popularBrandList.clear();
-                                    popularBrandList.addAll(home.getResultData().getRestuarantData());
+                                    popularBrandList.addAll(nearbyRestaurantList);
                                     if (popularBrandAdapter != null) {
-                                        popularBrandAdapter.notifyDataSetChanged();
+                                        popularBrandAdapter.updateData(new ArrayList<>(popularBrandList));
+                                    }
+
+                                    updateWalkInCardsState();
+
+                                    if (txtNoRestaurants != null) {
+                                        txtNoRestaurants.setVisibility(restaurantList.isEmpty() ? View.VISIBLE : View.GONE);
                                     }
                                     if (txtNoPopularBrands != null) {
                                         txtNoPopularBrands.setVisibility(popularBrandList.isEmpty() ? View.VISIBLE : View.GONE);
                                     }
                                     
-                                    Log.d(TAG, "Restaurants added to list: " + restaurantList.size());
-                                    
-                                    if (restaurantList.isEmpty() && txtNoRestaurants != null) {
-                                        txtNoRestaurants.setVisibility(View.VISIBLE);
-                                    } else if (txtNoRestaurants != null) {
-                                        txtNoRestaurants.setVisibility(View.GONE);
-                                    }
+                                    Log.d(TAG, "Restaurants to explore (all): " + restaurantList.size());
+                                    Log.d(TAG, "Walk-in nearby (<= " + MAX_NEARBY_DISTANCE_KM + " km): " + nearbyRestaurantList.size());
                                 } else {
                                     Log.e(TAG, "Restaurant data is null");
+                                    allRestaurantList.clear();
+                                    restaurantList.clear();
+                                    nearbyRestaurantList.clear();
+                                    popularBrandList.clear();
+                                    if (restaurantAdapter != null) {
+                                        restaurantAdapter.updateData(new ArrayList<>(restaurantList));
+                                    }
+                                    if (popularBrandAdapter != null) {
+                                        popularBrandAdapter.updateData(new ArrayList<>(popularBrandList));
+                                    }
+                                    updateWalkInCardsState();
                                     if (txtNoRestaurants != null) {
                                         txtNoRestaurants.setVisibility(View.VISIBLE);
+                                    }
+                                    if (txtNoPopularBrands != null) {
+                                        txtNoPopularBrands.setVisibility(View.VISIBLE);
                                     }
                                 }
                             } else {
                                 Log.e(TAG, "Result is not true or home is null");
+                                allRestaurantList.clear();
+                                restaurantList.clear();
+                                nearbyRestaurantList.clear();
+                                popularBrandList.clear();
+                                if (restaurantAdapter != null) {
+                                    restaurantAdapter.updateData(new ArrayList<>(restaurantList));
+                                }
+                                if (popularBrandAdapter != null) {
+                                    popularBrandAdapter.updateData(new ArrayList<>(popularBrandList));
+                                }
+                                updateWalkInCardsState();
                                 if (txtNoRestaurants != null) {
                                     txtNoRestaurants.setVisibility(View.VISIBLE);
+                                }
+                                if (txtNoPopularBrands != null) {
+                                    txtNoPopularBrands.setVisibility(View.VISIBLE);
                                 }
                             }
                         } catch (Exception e) {
@@ -404,13 +481,57 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
         }
     }
 
+    private List<RestuarantDataItem> getNearbyRestaurantsWithinKm(List<RestuarantDataItem> source, double maxKm) {
+        List<RestuarantDataItem> filtered = new ArrayList<>();
+        if (source == null || source.isEmpty()) {
+            return filtered;
+        }
+
+        for (RestuarantDataItem restaurant : source) {
+            if (restaurant == null) {
+                continue;
+            }
+
+            Double distanceKm = parseDistanceKm(restaurant.getRestDistance());
+            if (distanceKm != null && distanceKm <= maxKm) {
+                filtered.add(restaurant);
+            }
+        }
+
+        return filtered;
+    }
+
+    private Double parseDistanceKm(String distanceText) {
+        if (distanceText == null) {
+            return null;
+        }
+
+        String normalized = distanceText.trim();
+        if (normalized.isEmpty()) {
+            return null;
+        }
+
+        // Keep only numeric part (supports values like "4.5", "4.5 km", "within 4km").
+        String numeric = normalized.replaceAll("[^0-9.]", "");
+        if (numeric.isEmpty()) {
+            return null;
+        }
+
+        try {
+            return Double.parseDouble(numeric);
+        } catch (NumberFormatException e) {
+            Log.w(TAG, "Unable to parse rest_distance: " + distanceText);
+            return null;
+        }
+    }
+
     private void setupRestaurantCards() {
         if (cardRestaurant1 != null)
-            cardRestaurant1.setOnClickListener(v -> openRestaurantDetail("Dutch coffee House"));
+            cardRestaurant1.setOnClickListener(v -> openNearbyRestaurantDetail(0));
         if (cardRestaurant2 != null)
-            cardRestaurant2.setOnClickListener(v -> openRestaurantDetail("Kohna"));
+            cardRestaurant2.setOnClickListener(v -> openNearbyRestaurantDetail(1));
         if (cardRestaurant3 != null)
-            cardRestaurant3.setOnClickListener(v -> openRestaurantDetail("Restaurant 3"));
+            cardRestaurant3.setOnClickListener(v -> openNearbyRestaurantDetail(2));
 
         if (imgFav1 != null) {
             imgFav1.setOnClickListener(v -> {
@@ -448,6 +569,65 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
         Intent intent = new Intent(DineInActivity.this, DineInRestaurantDetailActivity.class);
         intent.putExtra("restaurant_name", restaurantName);
         startActivity(intent);
+    }
+
+    private void openNearbyRestaurantDetail(int position) {
+        if (position < 0 || position >= nearbyRestaurantList.size()) {
+            Toast.makeText(this, "No nearby restaurant found", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        RestuarantDataItem restaurant = nearbyRestaurantList.get(position);
+        Intent intent = new Intent(DineInActivity.this, DineInRestaurantDetailActivity.class);
+        intent.putExtra("restaurant_name", restaurant.getRestTitle());
+        intent.putExtra("rest_id", restaurant.getRestId());
+        intent.putExtra("rest_img", restaurant.getRestImg());
+        intent.putExtra("rest_rating", restaurant.getRestRating());
+        intent.putExtra("rest_lats", restaurant.getRestLats());
+        intent.putExtra("rest_longs", restaurant.getRestLongs());
+        startActivity(intent);
+    }
+
+    private void updateWalkInCardsState() {
+        updateSingleWalkInCardState(cardRestaurant1, imgRestaurant1, txtRestaurantName1, 0);
+        updateSingleWalkInCardState(cardRestaurant2, imgRestaurant2, txtRestaurantName2, 1);
+        updateSingleWalkInCardState(cardRestaurant3, imgRestaurant3, txtRestaurantName3, 2);
+    }
+
+    private void updateSingleWalkInCardState(CardView card, ImageView imageView, TextView nameView, int index) {
+        if (card == null) {
+            return;
+        }
+
+        boolean isAvailable = index < nearbyRestaurantList.size();
+        if (!isAvailable) {
+            card.setVisibility(View.GONE);
+            return;
+        }
+
+        card.setVisibility(View.VISIBLE);
+        card.setEnabled(true);
+
+        RestuarantDataItem restaurant = nearbyRestaurantList.get(index);
+        if (nameView != null) {
+            String title = restaurant.getRestTitle();
+            nameView.setText(title != null && !title.trim().isEmpty() ? title : "Restaurant");
+        }
+
+        if (imageView != null) {
+            String imageUrl = restaurant.getRestImg();
+            if (imageUrl != null && !imageUrl.trim().isEmpty()) {
+                String fullUrl = imageUrl.startsWith("http") ? imageUrl : APIClient.baseUrl + "/" + imageUrl;
+                Glide.with(this)
+                        .load(fullUrl)
+                        .diskCacheStrategy(DiskCacheStrategy.ALL)
+                        .placeholder(R.drawable.restaurent_image)
+                        .error(R.drawable.restaurent_image)
+                        .into(imageView);
+            } else {
+                imageView.setImageResource(R.drawable.restaurent_image);
+            }
+        }
     }
     
     private void fetchDineInBanner() {

@@ -225,9 +225,15 @@ public interface UserService {
     @POST(APIClient.APPEND_URL + "save_token.php")
     Call<JsonObject> saveFcmToken(@Body RequestBody requestBody);
 
+    @POST(APIClient.APPEND_URL + "eapi/user_logout.php")
+    Call<JsonObject> userLogout(@Body RequestBody requestBody);
+
     @POST(APIClient.APPEND_URL + "e_user_refund_list.php")
     Call<JsonObject> getUserRefundList(@Body RequestBody requestBody);
 
     @HTTP(method = "DELETE", path = APIClient.APPEND_URL + "e_address_delete.php", hasBody = true)
     Call<JsonObject> deleteAddress(@Body RequestBody requestBody);
+
+    @GET("sapi/get_offer.php")
+    Call<JsonObject> getRestaurantOffer(@retrofit2.http.Query("rest_id") String restId);
 }

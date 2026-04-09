@@ -141,7 +141,7 @@ public class MyHelper extends SQLiteOpenHelper {
                 Log.d("MyHelper", "Qty: " + rModel.getQty());
                 contentValues.put(ICOL_5, rModel.getItemImg());
                 contentValues.put(ICOL_6, rModel.getCdesc());
-                contentValues.put(ICOL_7, rModel.getPrice());
+                contentValues.put(ICOL_7, rModel.getEffectivePrice());
                 contentValues.put(ICOL_8, rModel.getQty());
                 contentValues.put(ICOL_9, rModel.getIsCustomize());
                 contentValues.put(ICOL_10, rModel.getIsQuantity());
@@ -169,7 +169,7 @@ public class MyHelper extends SQLiteOpenHelper {
                     contentValues.put(ICOL_4, rModel.getTitle());
                     contentValues.put(ICOL_5, rModel.getItemImg());
                     contentValues.put(ICOL_6, rModel.getCdesc());
-                    contentValues.put(ICOL_7, rModel.getPrice());
+                    contentValues.put(ICOL_7, rModel.getEffectivePrice());
                     contentValues.put(ICOL_8, rModel.getQty());
                     contentValues.put(ICOL_9, rModel.getIsCustomize());
                     contentValues.put(ICOL_10, rModel.getIsQuantity());

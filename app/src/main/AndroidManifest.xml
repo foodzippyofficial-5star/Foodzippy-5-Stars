@@ -10,11 +10,14 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <application
         android:name=".MyApplication"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/logo"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:roundIcon="@drawable/logo"
         android:supportsRtl="true"
         android:theme="@style/Theme.Csfoodapp.NoActionBar"
         android:usesCleartextTraffic="true"
@@ -82,6 +85,12 @@
             android:name=".activity.DeliveryLocationActivity"
             android:exported="true" />
         <activity
+            android:name=".activity.RequestAddressShareActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.DeepLinkAddressActivity"
+            android:exported="true" />
+        <activity
             android:name=".activity.RestorentListActivity"
             android:exported="true" />
         <activity
@@ -114,6 +123,9 @@
         <activity            android:name=".activity.DriveThruMenuActivity"
             android:exported="true" />
         <activity            android:name=".activity.DineInActivity"
+            android:exported="true" />
+        <activity
+            android:name=".activity.DineInSearchActivity"
             android:exported="true" />
         <activity
             android:name=".activity.SearchRestaurantActivity"
@@ -223,6 +235,15 @@
             android:name=".map.OrderTrackerActivity"
             android:exported="true" />
         <activity
+            android:name=".activity.AgoraCallActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.Csfoodapp.AgoraCall" />
+        <activity
             android:name=".activity.ForgotActivity"
             android:exported="true" />
         <activity
@@ -252,6 +273,17 @@
                     android:pathPrefix="/location"
                     android:scheme="https" />
             </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="foodzippy-java-2025.web.app"
+                    android:pathPrefix="/location"
+                    android:scheme="https" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 
@@ -260,6 +292,17 @@
 
                 <data
                     android:host="zippy.truebasket.in"
+                    android:pathPrefix="/location"
+                    android:scheme="http" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="foodzippy-java-2025.web.app"
                     android:pathPrefix="/location"
                     android:scheme="http" />
             </intent-filter>
@@ -319,6 +362,16 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@mipmap/ic_launcher" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <receiver
             android:name="com.razorpay.RzpTokenReceiver"

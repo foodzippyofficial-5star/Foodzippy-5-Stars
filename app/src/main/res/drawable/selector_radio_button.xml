@@ -5,13 +5,13 @@
             <item>
                 <shape android:shape="oval">
                     <solid android:color="@android:color/transparent" />
-                    <stroke android:width="2dp" android:color="#1CA672" />
+                    <stroke android:width="2dp" android:color="@color/darkGreen" />
                     <size android:width="24dp" android:height="24dp" />
                 </shape>
             </item>
             <item android:left="6dp" android:top="6dp" android:right="6dp" android:bottom="6dp">
                 <shape android:shape="oval">
-                    <solid android:color="#1CA672" />
+                    <solid android:color="@color/darkGreen" />
                     <size android:width="12dp" android:height="12dp" />
                 </shape>
             </item>

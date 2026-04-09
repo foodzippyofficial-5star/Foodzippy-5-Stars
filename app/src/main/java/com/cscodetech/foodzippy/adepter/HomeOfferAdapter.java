@@ -53,21 +53,16 @@ public class HomeOfferAdapter extends RecyclerView.Adapter<HomeOfferAdapter.Offe
             holder.txtDiscount.setText(offer.getDiscountText());
         }
         
-        // Load offer image as background
+        // Use offer image as bottom icon (card background stays static like design)
         if (offer.getOfferImg() != null && !offer.getOfferImg().isEmpty()) {
             String imageUrl = APIClient.baseUrl + "/" + offer.getOfferImg();
-            
-            // Load background image
+
             Glide.with(context)
                     .load(imageUrl)
-                    .centerCrop()
-                    .into(holder.imgOfferBg);
-            
-            // Also load same image as icon at bottom
-            Glide.with(context)
-                    .load(imageUrl)
-                    .centerCrop()
+                .fitCenter()
                     .into(holder.imgOfferIcon);
+        } else {
+            holder.imgOfferIcon.setImageResource(R.drawable.ic_offer);
         }
         
         holder.itemView.setOnClickListener(v -> {
@@ -83,13 +78,11 @@ public class HomeOfferAdapter extends RecyclerView.Adapter<HomeOfferAdapter.Offe
     }
 
     static class OfferViewHolder extends RecyclerView.ViewHolder {
-        ImageView imgOfferBg;
         ImageView imgOfferIcon;
         TextView txtDiscount;
 
         public OfferViewHolder(@NonNull View itemView) {
             super(itemView);
-            imgOfferBg = itemView.findViewById(R.id.img_offer_bg);
             imgOfferIcon = itemView.findViewById(R.id.img_offer_icon);
             txtDiscount = itemView.findViewById(R.id.txt_discount);
         }

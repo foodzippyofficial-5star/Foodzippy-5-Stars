@@ -5,7 +5,7 @@
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryVariant">@color/colorPrimary</item>
         <item name="colorOnPrimary">@color/white</item>
-        <item name="fontFamily">@font/gilroybold</item>
+        <item name="fontFamily">@font/gilroyregular</item>
 
 
     </style>
@@ -18,12 +18,23 @@
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
-        <item name="fontFamily">@font/gilroybold</item>
+        <item name="fontFamily">@font/gilroyregular</item>
         <!-- ✅ Transparent status bar - no scrim/overlay -->
         <item name="android:statusBarColor" tools:targetApi="l">@android:color/transparent</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
         <!-- ✅ REMOVED windowTranslucentStatus - it causes brown/grey scrim overlay -->
         <item name="android:windowDrawsSystemBarBackgrounds" tools:targetApi="lollipop">true</item>
+    </style>
+
+    <style name="Theme.Csfoodapp.AgoraCall" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">#101827</item>
+        <item name="colorAccent">@color/colorAccent</item>
+        <item name="android:statusBarColor" tools:targetApi="l">#101827</item>
+        <item name="android:navigationBarColor" tools:targetApi="l">#101827</item>
+        <item name="android:windowBackground">#101827</item>
     </style>
 
     <style name="AppBottomSheetDialogTheme" parent="Theme.Design.Light.BottomSheetDialog">
@@ -32,7 +43,7 @@
 
     <style name="AppModalStyle" parent="Widget.Design.BottomSheet.Modal">
         <item name="android:background">@color/tranfarnt</item>
-        <item name="fontFamily">@font/gilroybold</item>
+        <item name="fontFamily">@font/gilroyregular</item>
 
     </style>
 
@@ -53,6 +64,18 @@
 
     <style name="BottomSheetModalStyle" parent="Widget.Design.BottomSheet.Modal">
         <item name="android:background">@android:color/transparent</item>
+    </style>
+
+    <style name="CheckoutTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+        <item name="android:windowBackground">@color/white</item>
+    </style>
+
+    <style name="TextAppearance.Regular" parent="TextAppearance.AppCompat.Body1">
+        <item name="android:fontFamily">@font/gilroyregular</item>
+        <item name="android:textStyle">normal</item>
     </style>
 
 </resources>

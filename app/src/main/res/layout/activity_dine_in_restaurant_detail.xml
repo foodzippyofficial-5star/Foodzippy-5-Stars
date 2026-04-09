@@ -34,7 +34,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:padding="16dp"
+                    android:paddingLeft="16dp"
+                    android:paddingRight="16dp"
+                    android:paddingTop="30dp"
                     android:gravity="center_vertical">
 
                     <ImageView
@@ -395,7 +397,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent">
 
-                <com.cscodetech.eatggy.views.MapWrapper
+                <com.cscodetech.foodzippy.views.MapWrapper
                     android:layout_width="match_parent"
                     android:layout_height="match_parent">
 
@@ -404,7 +406,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent" />
 
-                </com.cscodetech.eatggy.views.MapWrapper>
+                </com.cscodetech.foodzippy.views.MapWrapper>
             </FrameLayout>
         </androidx.cardview.widget.CardView>
 

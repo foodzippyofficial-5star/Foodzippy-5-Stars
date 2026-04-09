@@ -19,12 +19,14 @@ import android.widget.TextView;
 import android.widget.VideoView;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.cscodetech.foodzippy.R;
@@ -40,16 +42,20 @@ import com.cscodetech.foodzippy.activity.RestorentListActivity;
 import com.cscodetech.foodzippy.adepter.BannerAdp;
 import com.cscodetech.foodzippy.adepter.CategoryAdp;
 import com.cscodetech.foodzippy.adepter.CuisineAdp;
+import com.cscodetech.foodzippy.adepter.PendingOrderBottomAdapter;
 import com.cscodetech.foodzippy.adepter.PopularRestaurantsAdp;
 import com.cscodetech.foodzippy.adepter.RestaurantsAdp;
 import com.cscodetech.foodzippy.adepter.RestaurantWithProductsAdapter;
 import com.cscodetech.foodzippy.adepter.ZippyCafeAdapter;
+import com.cscodetech.foodzippy.adepter.ZippyTabProductsAdapter;
 import com.cscodetech.foodzippy.databinding.FragmentHomeBinding;
 import com.cscodetech.foodzippy.model.BannerItem;
 import com.cscodetech.foodzippy.model.Home;
 import com.cscodetech.foodzippy.model.MenuitemDataItem;
 import com.cscodetech.foodzippy.model.MyAddress;
 import com.cscodetech.foodzippy.model.OfferPopup;
+import com.cscodetech.foodzippy.model.Order;
+import com.cscodetech.foodzippy.model.OrderHistoryItem;
 import com.cscodetech.foodzippy.model.ProductDataItem;
 import com.cscodetech.foodzippy.model.Restorent;
 import com.cscodetech.foodzippy.model.RestuarantDataItem;
@@ -58,6 +64,7 @@ import com.cscodetech.foodzippy.model.User;
 import com.cscodetech.foodzippy.model.ZippyCafeItem; 
 import com.cscodetech.foodzippy.retrofit.APIClient;
 import com.cscodetech.foodzippy.retrofit.GetResult;
+import com.cscodetech.foodzippy.map.OrderTrackerActivity;
 import com.cscodetech.foodzippy.utiles.BannerHelper;
 import com.cscodetech.foodzippy.utiles.CustPrograssbar;
 import com.cscodetech.foodzippy.utiles.MyHelper;
@@ -67,15 +74,21 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
 import org.json.JSONObject;
+import org.json.JSONException;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import android.os.Handler;
 import android.os.Looper;
 
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
 import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchListener, BannerAdp.RecyclerTouchListener, RestaurantsAdp.RecyclerTouchListener, GetResult.MyListener, PopularRestaurantsAdp.RecyclerTouchListener, RestaurantWithProductsAdapter.RecyclerTouchListener, CuisineAdp.CuisineClickListener {
 
@@ -111,7 +124,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     // Search hint rotation
     private Handler hintHandler;
     private Runnable hintRunnable;
-    private String[] searchHints = new String[]{"Biryani", "Pizza", "Burger", "Cake", "Samosa"};
+    private String[] searchHints = new String[]{"restaurants near you", "top rated restaurants", "fast delivery restaurants"};
     private int hintIndex = 0;
     private static final int HINT_UPDATE_DELAY = 3000; // 3 seconds
     
@@ -122,7 +135,13 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     // Store original lists for tab filtering
     private List<RestuarantDataItem> allPopularRestaurants;
     private List<RestuarantDataItem> fastDeliveryRestaurants;
-    private boolean isTopRatedSelected = true;
+    private static final int TAB_TOP_RATED = 0;
+    private static final int TAB_FOOD_10_MINS = 1;
+    private static final int TAB_ZIPPY_CAFE = 2;
+    private static final int SORT_BY_RELEVANCE = 0;
+    private static final int SORT_BY_RATING = 1;
+    private static final int SORT_BY_DELIVERY_TIME = 2;
+    private int selectedHomeTab = TAB_TOP_RATED;
     
     // Cuisine selection
     private String selectedCatId = null;
@@ -139,6 +158,10 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     // Veg/Non-Veg filter
     private boolean isVegFilterEnabled = false;
     private List<RestuarantDataItem> allRestaurants = new ArrayList<>();
+    private boolean isOpenNowFilterEnabled = false;
+    private boolean isNinetyNineStoreFilterEnabled = false;
+    private boolean isOffersFilterEnabled = false;
+    private int allRestaurantSortMode = SORT_BY_RELEVANCE;
     
     // ImportantRestaurant (99 store) variables
     private RestuarantDataItem importantRestaurant;
@@ -147,6 +170,12 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     // ZippyCafe variables
     private RestuarantDataItem zippyCafeRestaurant;
     private List<MenuitemDataItem> zippyCafeMenuItems = new ArrayList<>();
+    private PagerSnapHelper zippyPagerSnapHelper;
+
+    // Pending orders tray variables
+    private final List<OrderHistoryItem> pendingOrderList = new ArrayList<>();
+    private PendingOrderBottomAdapter pendingOrderBottomAdapter;
+    private boolean isPendingOrdersExpanded = false;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -173,9 +202,13 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         
         // Setup cart view
         setupCartView();
+
+        // Setup pending orders tray
+        setupPendingOrdersTray();
         
         // Setup veg/non-veg toggle
         setupVegToggle();
+        setupAllRestaurantFilterChips();
         
         // Fetch and show offer popup from API only
         fetchOfferPopup();
@@ -184,6 +217,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         setupWindowInsets();
         
         getHome();
+        fetchPendingOrders();
 
         binding.txtAddress.setOnClickListener(v -> startActivity(new Intent(getActivity(), DeliveryLocationActivity.class)));
         
@@ -482,6 +516,21 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         }
     }
 
+    private void updateSearchHintsFromRestaurants(List<RestuarantDataItem> restaurants) {
+        if (restaurants == null || restaurants.isEmpty()) return;
+        List<String> names = new ArrayList<>();
+        for (RestuarantDataItem r : restaurants) {
+            String name = r.getRestTitle();
+            if (name != null && !name.trim().isEmpty()) {
+                names.add(name.trim());
+            }
+        }
+        if (!names.isEmpty()) {
+            searchHints = names.toArray(new String[0]);
+            hintIndex = 0;
+        }
+    }
+
     /**
      * Setup window insets to make banner extend behind status bar/notch
      * This prevents white gap at top by extending banner height instead of using padding
@@ -540,6 +589,26 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             binding.txtType.setVisibility(View.GONE);
             binding.txtAddress.setText("Select Address");
         }
+    }
+
+    public void refreshAddressFromSession() {
+        if (sessionManager == null || binding == null || !isAdded()) {
+            return;
+        }
+
+        myAddress = sessionManager.getAddress();
+        updateAddressUI();
+        getHome();
+    }
+
+    private void updateAllRestaurantsHeaderCount(int count) {
+        if (binding == null || binding.txtAllRestaurantsTitle == null) {
+            return;
+        }
+
+        int safeCount = Math.max(count, 0);
+        String baseTitle = getString(R.string.all_restaurants);
+        binding.txtAllRestaurantsTitle.setText(baseTitle + " (" + safeCount + ")");
     }
 
     private void getHome() {
@@ -650,12 +719,19 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     // Set All Restaurants Adapter with new design (horizontal products)
                     // Store original list for veg filter
                     allRestaurants = home.getResultData().getRestuarantData();
+                    updateSearchHintsFromRestaurants(allRestaurants);
                     restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), allRestaurants, this);
                     binding.recyclerRestorent.setAdapter(restaurantWithProductsAdapter);
                     
                     // Apply veg filter if enabled
                     if (isVegFilterEnabled) {
                         filterRestaurantsByVegType();
+                    } else {
+                        applyAllRestaurantFilters();
+                    }
+
+                    if (selectedHomeTab == TAB_ZIPPY_CAFE) {
+                        showZippyCafeProductsInMainSection();
                     }
 
                     // Note section removed from UI
@@ -717,6 +793,12 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                         // Apply veg filter if enabled
                         if (isVegFilterEnabled) {
                             filterRestaurantsByVegType();
+                        } else {
+                            applyAllRestaurantFilters();
+                        }
+
+                        if (selectedHomeTab == TAB_ZIPPY_CAFE) {
+                            showZippyCafeProductsInMainSection();
                         }
                         
                         Log.d(TAG, "Restaurants updated: " + allRestaurants.size() + " items");
@@ -725,6 +807,10 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                         allRestaurants = new ArrayList<>();
                         restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), allRestaurants, this);
                         binding.recyclerRestorent.setAdapter(restaurantWithProductsAdapter);
+                        applyAllRestaurantFilters();
+                        if (selectedHomeTab == TAB_ZIPPY_CAFE) {
+                            showZippyCafeProductsInMainSection();
+                        }
                         Log.d(TAG, "No restaurants found for selected category");
                     }
                 } else {
@@ -733,6 +819,10 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     allRestaurants = new ArrayList<>();
                     restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), allRestaurants, this);
                     binding.recyclerRestorent.setAdapter(restaurantWithProductsAdapter);
+                    applyAllRestaurantFilters();
+                    if (selectedHomeTab == TAB_ZIPPY_CAFE) {
+                        showZippyCafeProductsInMainSection();
+                    }
                 }
             } else if (callNo.equalsIgnoreCase("3")) {
                 // ImportantRestaurant menu API response
@@ -776,9 +866,15 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     
                     // Update Zippy Cafe section 2 with fetched data
                     setupZippyCafeSection2WithApiData();
+                    if (selectedHomeTab == TAB_ZIPPY_CAFE) {
+                        showZippyCafeProductsInMainSection();
+                    }
                 } else {
                     Log.d(TAG, "Failed to fetch ZippyCafe menu, using default data");
                     setupZippyCafeSection2();
+                    if (selectedHomeTab == TAB_ZIPPY_CAFE) {
+                        showZippyCafeProductsInMainSection();
+                    }
                 }
             }
         } catch (Exception e) {
@@ -900,18 +996,18 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         
         if (changeAddress && custPrograssbar != null && sessionManager != null) {
             changeAddress = false;
-            myAddress = sessionManager.getAddress();
-            updateAddressUI();
-            getHome();
+            refreshAddressFromSession();
         }
         
         // Update cart view when returning to fragment
         update();
+        fetchPendingOrders();
     }
 
     private void setupBackToTopButton() {
         // Initially hide the button
         binding.fabBackToTop.setVisibility(View.GONE);
+        refreshBackToTopPosition();
         
         // Add scroll listener to NestedScrollView
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -929,6 +1025,30 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         binding.fabBackToTop.setOnClickListener(v -> {
             binding.nestedScrollView.smoothScrollTo(0, 0);
         });
+    }
+
+    /**
+     * Keep Back to Top button above all bottom overlays (cart/pending tray/sheet).
+     */
+    private void refreshBackToTopPosition() {
+        if (binding == null || binding.fabBackToTop == null) {
+            return;
+        }
+
+        int targetMarginDp = 16;
+        boolean cartVisible = binding.lvlViewcart != null && binding.lvlViewcart.getVisibility() == View.VISIBLE;
+        boolean pendingVisible = binding.lvlPendingOrdersBar != null && binding.lvlPendingOrdersBar.getVisibility() == View.VISIBLE;
+
+        if (pendingVisible) {
+            // Pending bar sits at 14dp or 78dp from bottom with 60dp height.
+            int pendingBarTopDp = (cartVisible ? 78 : 14) + 60;
+            targetMarginDp = pendingBarTopDp + 12;
+        } else if (cartVisible) {
+            // View cart is 60dp height with 10dp bottom margin.
+            targetMarginDp = 10 + 60 + 12;
+        }
+
+        adjustBackToTopMargin(targetMarginDp);
     }
     
     /**
@@ -967,49 +1087,168 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     }
     
     private void setupTabs() {
-        // Top Rated tab click
-        binding.tabTopRated.setOnClickListener(v -> {
-            if (!isTopRatedSelected) {
-                isTopRatedSelected = true;
-                
-                // Animate tab selection
-                animateTabSelection(binding.tabTopRated, binding.tabFoodIn10Mins);
-                
-                // Update tab UI
-                binding.tabTopRated.setBackgroundResource(R.drawable.tab_selected_grey_bg);
-                binding.tabTopRated.setTextColor(Color.parseColor("#E23744"));
-                
-                binding.tabFoodIn10Mins.setBackgroundColor(Color.TRANSPARENT);
-                binding.tabFoodIn10Mins.setTextColor(Color.parseColor("#666666"));
-                
-                // Show all popular restaurants with fade animation
-                if (allPopularRestaurants != null && popularRestaurantsAdp != null) {
-                    animateRestaurantListChange(() -> popularRestaurantsAdp.updateList(allPopularRestaurants));
-                }
+        binding.tabTopRated.setOnClickListener(v -> selectHomeTab(TAB_TOP_RATED));
+        binding.tabFoodIn10Mins.setOnClickListener(v -> selectHomeTab(TAB_FOOD_10_MINS));
+        binding.tabZippyCafe.setOnClickListener(v -> selectHomeTab(TAB_ZIPPY_CAFE));
+        updateTabSelectionUI();
+    }
+
+    private void selectHomeTab(int tab) {
+        boolean isSameTab = selectedHomeTab == tab;
+
+        if (isSameTab && tab != TAB_ZIPPY_CAFE) {
+            return;
+        }
+
+        selectedHomeTab = tab;
+        updateTabSelectionUI();
+
+        if (selectedHomeTab == TAB_TOP_RATED) {
+            if (allPopularRestaurants != null && popularRestaurantsAdp != null) {
+                animateRestaurantListChange(() -> popularRestaurantsAdp.updateList(allPopularRestaurants));
             }
-        });
-        
-        // Food in 10 mins tab click
-        binding.tabFoodIn10Mins.setOnClickListener(v -> {
-            if (isTopRatedSelected) {
-                isTopRatedSelected = false;
-                
-                // Animate tab selection
-                animateTabSelection(binding.tabFoodIn10Mins, binding.tabTopRated);
-                
-                // Update tab UI
-                binding.tabFoodIn10Mins.setBackgroundResource(R.drawable.tab_selected_grey_bg);
-                binding.tabFoodIn10Mins.setTextColor(Color.parseColor("#E23744"));
-                
-                binding.tabTopRated.setBackgroundColor(Color.TRANSPARENT);
-                binding.tabTopRated.setTextColor(Color.parseColor("#666666"));
-                
-                // Show only restaurants with delivery time <= 10 mins with fade animation
-                if (fastDeliveryRestaurants != null && popularRestaurantsAdp != null) {
-                    animateRestaurantListChange(() -> popularRestaurantsAdp.updateList(fastDeliveryRestaurants));
-                }
+            showRestaurantsListInMainSection();
+        } else if (selectedHomeTab == TAB_FOOD_10_MINS) {
+            if (fastDeliveryRestaurants != null && popularRestaurantsAdp != null) {
+                animateRestaurantListChange(() -> popularRestaurantsAdp.updateList(fastDeliveryRestaurants));
             }
-        });
+            showRestaurantsListInMainSection();
+        } else {
+            if ((zippyCafeMenuItems == null || zippyCafeMenuItems.isEmpty())
+                    && zippyCafeRestaurant != null
+                    && zippyCafeRestaurant.getRestId() != null
+                    && !zippyCafeRestaurant.getRestId().isEmpty()) {
+                fetchZippyCafeMenu(zippyCafeRestaurant.getRestId());
+            }
+            showZippyCafeProductsInMainSection();
+        }
+    }
+
+    private void updateTabSelectionUI() {
+        if (binding == null) {
+            return;
+        }
+
+        styleTab(binding.tabTopRated, selectedHomeTab == TAB_TOP_RATED);
+        styleTab(binding.tabFoodIn10Mins, selectedHomeTab == TAB_FOOD_10_MINS);
+        styleTab(binding.tabZippyCafe, selectedHomeTab == TAB_ZIPPY_CAFE);
+    }
+
+    private void styleTab(TextView tabView, boolean selected) {
+        if (tabView == null) {
+            return;
+        }
+
+        if (selected) {
+            tabView.setBackgroundResource(R.drawable.tab_selected_grey_bg);
+            tabView.setTextColor(Color.parseColor("#E23744"));
+        } else {
+            tabView.setBackgroundColor(Color.TRANSPARENT);
+            tabView.setTextColor(Color.parseColor("#666666"));
+        }
+    }
+
+    private void showRestaurantsListInMainSection() {
+        if (binding == null || binding.recyclerPopular == null) {
+            return;
+        }
+
+        if (zippyPagerSnapHelper != null) {
+            zippyPagerSnapHelper.attachToRecyclerView(null);
+        }
+
+        RecyclerView.LayoutManager layoutManager = binding.recyclerPopular.getLayoutManager();
+        boolean needsHorizontal = !(layoutManager instanceof LinearLayoutManager)
+                || ((LinearLayoutManager) layoutManager).getOrientation() != LinearLayoutManager.HORIZONTAL;
+        if (needsHorizontal) {
+            binding.recyclerPopular.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.HORIZONTAL, false));
+        }
+
+        if (popularRestaurantsAdp != null) {
+            binding.recyclerPopular.setAdapter(popularRestaurantsAdp);
+            if (selectedHomeTab == TAB_FOOD_10_MINS && fastDeliveryRestaurants != null) {
+                popularRestaurantsAdp.updateList(fastDeliveryRestaurants);
+            } else if (allPopularRestaurants != null) {
+                popularRestaurantsAdp.updateList(allPopularRestaurants);
+            }
+        }
+    }
+
+    private void showZippyCafeProductsInMainSection() {
+        if (binding == null || binding.recyclerPopular == null || getActivity() == null) {
+            return;
+        }
+
+        List<MenuitemDataItem> source = zippyCafeMenuItems != null ? new ArrayList<>(zippyCafeMenuItems) : new ArrayList<>();
+
+        if (source.isEmpty() && zippyCafeRestaurant != null && zippyCafeRestaurant.getRestId() != null && !zippyCafeRestaurant.getRestId().isEmpty()) {
+            fetchZippyCafeMenu(zippyCafeRestaurant.getRestId());
+        }
+
+        if (source.isEmpty()) {
+            source = getFallbackZippyMenuItems();
+        }
+
+        if (source.isEmpty()) {
+            binding.recyclerPopular.setAdapter(null);
+            return;
+        }
+
+        binding.recyclerPopular.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.HORIZONTAL, false));
+
+        if (zippyPagerSnapHelper == null) {
+            zippyPagerSnapHelper = new PagerSnapHelper();
+        }
+        zippyPagerSnapHelper.attachToRecyclerView(binding.recyclerPopular);
+
+        String rid = zippyCafeRestaurant != null ? zippyCafeRestaurant.getRestId() : "0";
+        String title = zippyCafeRestaurant != null ? zippyCafeRestaurant.getRestTitle() : "ZippyCafe";
+        String address = zippyCafeRestaurant != null ? zippyCafeRestaurant.getRestFullAddress() : "";
+        String image = zippyCafeRestaurant != null ? zippyCafeRestaurant.getRestImg() : "";
+
+        ZippyTabProductsAdapter adapter = new ZippyTabProductsAdapter(
+                getActivity(),
+                source,
+                myHelper,
+                () -> {
+                    update();
+                    if (HomeActivity.getInstance() != null) {
+                        HomeActivity.getInstance().cartCounter();
+                    }
+                },
+                rid,
+                title,
+                address,
+                image
+        );
+            binding.recyclerPopular.setAdapter(adapter);
+    }
+
+    private List<MenuitemDataItem> getFallbackZippyMenuItems() {
+        List<MenuitemDataItem> fallback = new ArrayList<>();
+
+        MenuitemDataItem item1 = new MenuitemDataItem();
+        item1.setId("zippy_fallback_1");
+        item1.setTitle("Zippy Special Burger");
+        item1.setPrice(149);
+        item1.setItemImg("");
+        fallback.add(item1);
+
+        MenuitemDataItem item2 = new MenuitemDataItem();
+        item2.setId("zippy_fallback_2");
+        item2.setTitle("Zippy Cheese Pizza");
+        item2.setPrice(199);
+        item2.setItemImg("");
+        fallback.add(item2);
+
+        MenuitemDataItem item3 = new MenuitemDataItem();
+        item3.setId("zippy_fallback_3");
+        item3.setTitle("Zippy Cold Coffee");
+        item3.setPrice(99);
+        item3.setItemImg("");
+        fallback.add(item3);
+
+        return fallback;
     }
     
     /**
@@ -1162,6 +1401,231 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         // Initial update
         update();
     }
+
+    private void setupPendingOrdersTray() {
+        if (binding.recyclerPendingOrders != null) {
+            binding.recyclerPendingOrders.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.VERTICAL, false));
+            pendingOrderBottomAdapter = new PendingOrderBottomAdapter(getActivity(), pendingOrderList, order -> {
+                if (getActivity() == null || order == null) {
+                    return;
+                }
+                Intent intent = new Intent(getActivity(), OrderTrackerActivity.class);
+                intent.putExtra("oid", order.getOrderId());
+                startActivity(intent);
+            });
+            binding.recyclerPendingOrders.setAdapter(pendingOrderBottomAdapter);
+        }
+
+        if (binding.lvlPendingOrdersBar != null) {
+            binding.lvlPendingOrdersBar.setOnClickListener(v -> togglePendingOrdersSheet());
+        }
+    }
+
+    private void togglePendingOrdersSheet() {
+        if (binding == null || binding.cardPendingOrdersSheet == null) {
+            return;
+        }
+
+        if (isPendingOrdersExpanded) {
+            collapsePendingOrdersSheet();
+        } else {
+            expandPendingOrdersSheet();
+        }
+    }
+
+    private void expandPendingOrdersSheet() {
+        if (binding == null || binding.cardPendingOrdersSheet == null) {
+            return;
+        }
+        binding.cardPendingOrdersSheet.setVisibility(View.VISIBLE);
+        if (binding.fabBackToTop != null) {
+            binding.fabBackToTop.setVisibility(View.GONE);
+        }
+        binding.cardPendingOrdersSheet.setAlpha(0f);
+        binding.cardPendingOrdersSheet.setTranslationY(dpToPx(40));
+        binding.cardPendingOrdersSheet.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(220)
+                .start();
+        if (binding.imgPendingExpand != null) {
+            binding.imgPendingExpand.animate().rotation(180f).setDuration(220).start();
+        }
+        isPendingOrdersExpanded = true;
+    }
+
+    private void collapsePendingOrdersSheet() {
+        if (binding == null || binding.cardPendingOrdersSheet == null) {
+            return;
+        }
+        binding.cardPendingOrdersSheet.animate()
+                .alpha(0f)
+                .translationY(dpToPx(40))
+                .setDuration(180)
+                .withEndAction(() -> {
+                    if (binding != null && binding.cardPendingOrdersSheet != null) {
+                        binding.cardPendingOrdersSheet.setVisibility(View.GONE);
+                    }
+                })
+                .start();
+        if (binding.imgPendingExpand != null) {
+            binding.imgPendingExpand.animate().rotation(0f).setDuration(180).start();
+        }
+
+        if (binding.fabBackToTop != null && binding.nestedScrollView != null) {
+            int currentY = binding.nestedScrollView.getScrollY();
+            binding.fabBackToTop.setVisibility(currentY > 500 ? View.VISIBLE : View.GONE);
+        }
+        isPendingOrdersExpanded = false;
+    }
+
+    private void fetchPendingOrders() {
+        if (getActivity() == null || sessionManager == null) {
+            return;
+        }
+
+        User sessionUser = sessionManager.getUserDetails(SessionManager.user);
+        if (sessionUser == null || sessionUser.getId() == null || sessionUser.getId().isEmpty()) {
+            hidePendingOrdersUI();
+            return;
+        }
+
+        try {
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("uid", sessionUser.getId());
+            jsonObject.put("page", "1");
+
+            RequestBody requestBody = RequestBody.create(
+                    MediaType.parse("application/json; charset=utf-8"),
+                    jsonObject.toString());
+
+            Call<JsonObject> call = APIClient.getInterface().getOrderHistry(requestBody);
+            call.enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    if (!isAdded() || binding == null) {
+                        return;
+                    }
+
+                    if (response.isSuccessful() && response.body() != null) {
+                        Order order = new Gson().fromJson(response.body(), Order.class);
+                        List<OrderHistoryItem> filteredPending = filterPendingOrders(order);
+                        updatePendingOrdersUI(filteredPending);
+                    } else {
+                        hidePendingOrdersUI();
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                    if (!isAdded() || binding == null) {
+                        return;
+                    }
+                    Log.e(TAG, "Pending orders API failed: " + t.getMessage());
+                    hidePendingOrdersUI();
+                }
+            });
+        } catch (JSONException e) {
+            Log.e(TAG, "Pending orders request error: " + e.getMessage());
+            hidePendingOrdersUI();
+        }
+    }
+
+    private List<OrderHistoryItem> filterPendingOrders(Order order) {
+        List<OrderHistoryItem> list = new ArrayList<>();
+        if (order == null || order.getResult() == null || !order.getResult().equalsIgnoreCase("true") || order.getOrderHistory() == null) {
+            return list;
+        }
+
+        for (OrderHistoryItem item : order.getOrderHistory()) {
+            if (item != null && isPendingStatus(item.getOStatus())) {
+                list.add(item);
+            }
+        }
+        return list;
+    }
+
+    private boolean isPendingStatus(String status) {
+        if (status == null) {
+            return false;
+        }
+        String s = status.trim().toLowerCase();
+        return !(s.contains("complete")
+                || s.contains("completed")
+                || s.contains("deliver")
+                || s.contains("cancel")
+                || s.contains("reject"));
+    }
+
+    private void updatePendingOrdersUI(List<OrderHistoryItem> pendingOrders) {
+        if (binding == null || binding.lvlPendingOrdersBar == null || binding.txtPendingOrdersCount == null) {
+            return;
+        }
+
+        pendingOrderList.clear();
+        if (pendingOrders != null) {
+            pendingOrderList.addAll(pendingOrders);
+        }
+
+        if (pendingOrderBottomAdapter != null) {
+            pendingOrderBottomAdapter.notifyDataSetChanged();
+        }
+
+        if (pendingOrderList.isEmpty()) {
+            hidePendingOrdersUI();
+            return;
+        }
+
+        binding.lvlPendingOrdersBar.setVisibility(View.VISIBLE);
+        binding.txtPendingOrdersCount.setText(pendingOrderList.size() == 1 ? "1 order" : pendingOrderList.size() + " orders");
+
+        if (binding.txtPendingOrdersTitle != null) {
+            // Use a consistent, user-friendly label for the pending orders bar
+            binding.txtPendingOrdersTitle.setText("Pending Orders");
+        }
+
+        refreshBackToTopPosition();
+    }
+
+    private void hidePendingOrdersUI() {
+        if (binding == null) {
+            return;
+        }
+        pendingOrderList.clear();
+        if (pendingOrderBottomAdapter != null) {
+            pendingOrderBottomAdapter.notifyDataSetChanged();
+        }
+        if (binding.lvlPendingOrdersBar != null) {
+            binding.lvlPendingOrdersBar.setVisibility(View.GONE);
+        }
+        if (binding.cardPendingOrdersSheet != null) {
+            binding.cardPendingOrdersSheet.setVisibility(View.GONE);
+        }
+        if (binding.imgPendingExpand != null) {
+            binding.imgPendingExpand.setRotation(0f);
+        }
+        isPendingOrdersExpanded = false;
+        refreshBackToTopPosition();
+    }
+
+    private void updatePendingTrayMargins(boolean cartVisible) {
+        if (binding == null || binding.lvlPendingOrdersBar == null || binding.cardPendingOrdersSheet == null) {
+            return;
+        }
+
+        int barMargin = cartVisible ? 78 : 14;
+        int sheetMargin = cartVisible ? 138 : 74;
+
+        FrameLayout.LayoutParams barParams = (FrameLayout.LayoutParams) binding.lvlPendingOrdersBar.getLayoutParams();
+        barParams.bottomMargin = dpToPx(barMargin);
+        binding.lvlPendingOrdersBar.setLayoutParams(barParams);
+
+        FrameLayout.LayoutParams sheetParams = (FrameLayout.LayoutParams) binding.cardPendingOrdersSheet.getLayoutParams();
+        sheetParams.bottomMargin = dpToPx(sheetMargin);
+        binding.cardPendingOrdersSheet.setLayoutParams(sheetParams);
+
+        refreshBackToTopPosition();
+    }
     
     private void setupVegToggle() {
         if (binding.switchVeg != null) {
@@ -1171,31 +1635,280 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             });
         }
     }
-    
-    private void filterRestaurantsByVegType() {
-        if (allRestaurants == null || allRestaurants.isEmpty()) {
+
+    private void setupAllRestaurantFilterChips() {
+        if (binding == null) {
             return;
         }
-        
-        List<RestuarantDataItem> filteredList;
-        
-        if (isVegFilterEnabled) {
-            // Show only veg restaurants (rest_is_veg == 1)
-            filteredList = new ArrayList<>();
-            for (RestuarantDataItem restaurant : allRestaurants) {
-                if (restaurant.getRestIsVeg() == 1) {
-                    filteredList.add(restaurant);
-                }
-            }
+
+        if (binding.chipAllFilter != null) {
+            binding.chipAllFilter.setOnClickListener(v -> {
+                isOpenNowFilterEnabled = !isOpenNowFilterEnabled;
+                applyAllRestaurantFilters();
+                updateAllRestaurantFilterChipsUI();
+            });
+        }
+
+        if (binding.chipAllSort != null) {
+            binding.chipAllSort.setOnClickListener(this::showAllRestaurantSortMenu);
+        }
+
+        if (binding.chipAll99Store != null) {
+            binding.chipAll99Store.setOnClickListener(v -> {
+                isNinetyNineStoreFilterEnabled = !isNinetyNineStoreFilterEnabled;
+                applyAllRestaurantFilters();
+                updateAllRestaurantFilterChipsUI();
+            });
+        }
+
+        if (binding.chipAllOffers != null) {
+            binding.chipAllOffers.setOnClickListener(v -> {
+                isOffersFilterEnabled = !isOffersFilterEnabled;
+                applyAllRestaurantFilters();
+                updateAllRestaurantFilterChipsUI();
+            });
+        }
+
+        updateAllRestaurantFilterChipsUI();
+    }
+
+    private void updateAllRestaurantFilterChipsUI() {
+        if (binding == null) {
+            return;
+        }
+
+        if (binding.chipAllFilter != null) {
+            binding.chipAllFilter.setText(isOpenNowFilterEnabled ? "Filter: Open" : "Filter");
+            setFilterChipState(binding.chipAllFilter, isOpenNowFilterEnabled);
+        }
+
+        if (binding.chipAllSort != null) {
+            binding.chipAllSort.setText(getAllRestaurantSortChipText());
+            setFilterChipState(binding.chipAllSort, allRestaurantSortMode != SORT_BY_RELEVANCE);
+        }
+
+        if (binding.chipAll99Store != null) {
+            setFilterChipState(binding.chipAll99Store, isNinetyNineStoreFilterEnabled);
+        }
+
+        if (binding.chipAllOffers != null) {
+            setFilterChipState(binding.chipAllOffers, isOffersFilterEnabled);
+        }
+    }
+
+    private String getAllRestaurantSortChipText() {
+        if (allRestaurantSortMode == SORT_BY_RATING) {
+            return "Sort: Rating";
+        }
+        if (allRestaurantSortMode == SORT_BY_DELIVERY_TIME) {
+            return "Sort: Time";
+        }
+        return "Sort by";
+    }
+
+    private void setFilterChipState(TextView chip, boolean selected) {
+        if (chip == null) {
+            return;
+        }
+
+        if (selected) {
+            chip.setBackgroundResource(R.drawable.filter_chip_selected_bg);
+            chip.setTextColor(Color.parseColor("#1D2433"));
         } else {
-            // Show all restaurants
-            filteredList = new ArrayList<>(allRestaurants);
+            chip.setBackgroundResource(R.drawable.filter_chip_unselected_bg);
+            chip.setTextColor(Color.parseColor("#222222"));
         }
-        
-        // Update the adapter with filtered list
-        if (restaurantWithProductsAdapter != null) {
+    }
+
+    private void showAllRestaurantSortMenu(View anchor) {
+        if (getContext() == null || anchor == null) {
+            return;
+        }
+
+        PopupMenu popupMenu = new PopupMenu(getContext(), anchor);
+        popupMenu.getMenu().add(0, SORT_BY_RELEVANCE, 0, "Relevance");
+        popupMenu.getMenu().add(0, SORT_BY_RATING, 1, "Rating");
+        popupMenu.getMenu().add(0, SORT_BY_DELIVERY_TIME, 2, "Time");
+
+        popupMenu.setOnMenuItemClickListener(item -> {
+            allRestaurantSortMode = item.getItemId();
+            applyAllRestaurantFilters();
+            updateAllRestaurantFilterChipsUI();
+            return true;
+        });
+
+        popupMenu.show();
+    }
+
+    private void applyAllRestaurantFilters() {
+        if (restaurantWithProductsAdapter == null) {
+            return;
+        }
+
+        List<RestuarantDataItem> filteredList = new ArrayList<>();
+
+        if (allRestaurants != null) {
+            for (RestuarantDataItem restaurant : allRestaurants) {
+                if (restaurant == null) {
+                    continue;
+                }
+
+                if (isVegFilterEnabled && restaurant.getRestIsVeg() != 1) {
+                    continue;
+                }
+
+                if (isOpenNowFilterEnabled && restaurant.getRestIsopen() != 1) {
+                    continue;
+                }
+
+                if (isNinetyNineStoreFilterEnabled && !isNinetyNineStoreMatch(restaurant)) {
+                    continue;
+                }
+
+                if (isOffersFilterEnabled && !hasRestaurantOffer(restaurant)) {
+                    continue;
+                }
+
+                filteredList.add(restaurant);
+            }
+        }
+
+        applyAllRestaurantSort(filteredList);
+
+        animateAllRestaurantsListChange(() -> {
             restaurantWithProductsAdapter.updateList(filteredList);
+            updateAllRestaurantsHeaderCount(filteredList.size());
+        });
+    }
+
+    private void animateAllRestaurantsListChange(Runnable updateAction) {
+        if (binding == null || binding.recyclerRestorent == null) {
+            updateAction.run();
+            return;
         }
+
+        RecyclerView listView = binding.recyclerRestorent;
+        listView.animate().cancel();
+
+        if (listView.getVisibility() != View.VISIBLE || listView.getAlpha() < 0.01f) {
+            updateAction.run();
+            listView.setAlpha(1f);
+            listView.setTranslationY(0f);
+            return;
+        }
+
+        listView.animate()
+                .alpha(0f)
+                .translationY(dpToPx(6))
+                .setDuration(110)
+                .withEndAction(() -> {
+                    updateAction.run();
+                    listView.scheduleLayoutAnimation();
+                    listView.animate()
+                            .alpha(1f)
+                            .translationY(0f)
+                            .setDuration(180)
+                            .start();
+                })
+                .start();
+    }
+
+    private void applyAllRestaurantSort(List<RestuarantDataItem> list) {
+        if (list == null || list.size() < 2 || allRestaurantSortMode == SORT_BY_RELEVANCE) {
+            return;
+        }
+
+        if (allRestaurantSortMode == SORT_BY_RATING) {
+            Collections.sort(list, (a, b) -> Double.compare(parseRatingValue(b), parseRatingValue(a)));
+            return;
+        }
+
+        Collections.sort(list, Comparator.comparingInt(this::parseDeliveryMinutes));
+    }
+
+    private double parseRatingValue(RestuarantDataItem restaurant) {
+        if (restaurant == null || restaurant.getRestRating() == null) {
+            return 0;
+        }
+
+        try {
+            return Double.parseDouble(restaurant.getRestRating().trim());
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private int parseDeliveryMinutes(RestuarantDataItem restaurant) {
+        if (restaurant == null || restaurant.getRestDeliverytime() == null) {
+            return Integer.MAX_VALUE;
+        }
+
+        String raw = restaurant.getRestDeliverytime().trim();
+        if (raw.isEmpty()) {
+            return Integer.MAX_VALUE;
+        }
+
+        try {
+            String clean = raw.toLowerCase(Locale.US).replaceAll("[^0-9-]", "");
+            if (clean.isEmpty()) {
+                return Integer.MAX_VALUE;
+            }
+            String first = clean.split("-")[0];
+            return Integer.parseInt(first);
+        } catch (Exception e) {
+            return Integer.MAX_VALUE;
+        }
+    }
+
+    private boolean hasRestaurantOffer(RestuarantDataItem restaurant) {
+        if (restaurant == null) {
+            return false;
+        }
+
+        String title = restaurant.getCouTitle();
+        String subtitle = restaurant.getCouSubtitle();
+
+        return (title != null && !title.trim().isEmpty())
+                || (subtitle != null && !subtitle.trim().isEmpty());
+    }
+
+    private boolean isNinetyNineStoreMatch(RestuarantDataItem restaurant) {
+        if (restaurant == null) {
+            return false;
+        }
+
+        int minOrder = parseAmountToInt(restaurant.getRestMorder());
+        if (minOrder > 0 && minOrder <= 99) {
+            return true;
+        }
+
+        int costForTwo = parseAmountToInt(restaurant.getRestCostfortwo());
+        if (costForTwo > 0 && costForTwo <= 199) {
+            return true;
+        }
+
+        String offer = restaurant.getCouTitle();
+        return offer != null && offer.contains("99");
+    }
+
+    private int parseAmountToInt(String rawAmount) {
+        if (rawAmount == null) {
+            return -1;
+        }
+
+        try {
+            String clean = rawAmount.replaceAll("[^0-9]", "");
+            if (clean.isEmpty()) {
+                return -1;
+            }
+            return Integer.parseInt(clean);
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+    
+    private void filterRestaurantsByVegType() {
+        applyAllRestaurantFilters();
     }
     
     public void update() {
@@ -1213,8 +1926,10 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             List<MenuitemDataItem> itemList = myHelper.getCData();
             if (itemList == null || itemList.size() == 0) {
                 lvl_viewcart.setVisibility(View.GONE);
+                updatePendingTrayMargins(false);
             } else {
                 lvl_viewcart.setVisibility(View.VISIBLE);
+                updatePendingTrayMargins(true);
                 double total = 0;
                 double aprice;
                 for (MenuitemDataItem item : itemList) {
@@ -1292,11 +2007,10 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             View view = LayoutInflater.from(getActivity()).inflate(R.layout.bottom_sheet_cashback, null);
             bottomSheetDialog.setContentView(view);
             
-            // Load animated GIF using Glide
+            // Load lightweight local banner image
             android.widget.ImageView imgCashbackBanner = view.findViewById(R.id.img_cashback_banner);
             Glide.with(getActivity())
-                .asGif()
-                .load(R.drawable.cashback_banner_2)
+                .load(R.drawable.banner_offer)
                 .into(imgCashbackBanner);
             
             // Setup close button
@@ -1516,11 +2230,6 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             txtTime.setText("12 mins");
         }
         
-        // Set default price for two
-        if (binding.txtZippySubtitle != null) {
-            binding.txtZippySubtitle.setText("₹450 for two");
-        }
-        
         // Create sample data for ZippyCafe items
         List<ZippyCafeItem> zippyCafeItems = new ArrayList<>();
         
@@ -1662,13 +2371,6 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             txtTime.setText(importantRestaurant.getRestDeliverytime() + " mins");
         }
         
-        // Update price for two
-        if (binding.txtZippySubtitle != null) {
-            String priceText = sessionManager.getStringData(SessionManager.currency) + 
-                             importantRestaurant.getRestCostfortwo() + " for two";
-            binding.txtZippySubtitle.setText(priceText);
-        }
-        
         // Convert MenuitemDataItem to ZippyCafeItem (limit to 5-10 items for display)
         List<ZippyCafeItem> zippyCafeItems = new ArrayList<>();
         int itemCount = Math.min(importantRestaurantMenuItems.size(), 10); // Show max 10 items
@@ -1680,11 +2382,14 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             Log.d(TAG, "Menu Item " + i + ": " + menuItem.getTitle() + " | Image: " + menuItem.getItemImg());
             
             // Create ZippyCafeItem from MenuitemDataItem
+            String oldPrice1 = (menuItem.getOriginalPrice() != null && !menuItem.getOriginalPrice().isEmpty())
+                ? menuItem.getOriginalPrice()
+                : "";
             ZippyCafeItem zippyItem = new ZippyCafeItem(
                 menuItem.getId(),
                 menuItem.getTitle(),
                 menuItem.getItemImg(),
-                "", // oldPrice - not available in MenuitemDataItem, could calculate or leave empty
+                oldPrice1, // oldPrice (MRP / strikethrough price)
                 String.valueOf((int) menuItem.getPrice()), // newPrice
                 importantRestaurant.getRestRating() != null ? importantRestaurant.getRestRating() : "4.0", // rating from restaurant
                 "100+", // reviews - hardcoded as not available in menu item
@@ -1818,12 +2523,6 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             txtRating2.setText(zippyCafeRestaurant.getRestRating());
         }
         
-        // Update delivery time (if there's a TextView for it)
-        TextView txtTime2 = binding.getRoot().findViewById(R.id.txt_zippy_time_2);
-        if (txtTime2 != null) {
-            txtTime2.setText(zippyCafeRestaurant.getRestDeliverytime() + " mins");
-        }
-        
         // Update price for two (if there's a TextView for it)
         TextView txtSubtitle2 = binding.getRoot().findViewById(R.id.txt_zippy_subtitle_2);
         if (txtSubtitle2 != null) {
@@ -1840,11 +2539,14 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             MenuitemDataItem menuItem = zippyCafeMenuItems.get(i);
             
             // Create ZippyCafeItem from MenuitemDataItem
+            String oldPrice2 = (menuItem.getOriginalPrice() != null && !menuItem.getOriginalPrice().isEmpty())
+                ? menuItem.getOriginalPrice()
+                : "";
             ZippyCafeItem zippyItem = new ZippyCafeItem(
                 menuItem.getId(),
                 menuItem.getTitle(),
                 menuItem.getItemImg(),
-                "", // Original price
+                oldPrice2, // oldPrice (MRP / strikethrough price)
                 String.valueOf((int) menuItem.getPrice()), // Current price
                 zippyCafeRestaurant.getRestRating() != null ? zippyCafeRestaurant.getRestRating() : "4.0",
                 "100+", // Reviews count

@@ -5,6 +5,7 @@ import static com.cscodetech.foodzippy.utiles.SessionManager.coupon;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -57,13 +58,42 @@ public class Product {
         ImageView imageView = rootView.findViewById(R.id.imageView);
         ImageView imgTypevag = rootView.findViewById(R.id.img_typevag);
         TextView txtPrize = rootView.findViewById(R.id.txt_prize);
+        TextView txtFinalPrice = rootView.findViewById(R.id.txt_final_price);
         TextView txtTitle = rootView.findViewById(R.id.txt_title);
         TextView txtDesc = rootView.findViewById(R.id.txt_desc);
         LinearLayout lvlCart = rootView.findViewById(R.id.lvl_cart);
         TextView txtCustamize = rootView.findViewById(R.id.txt_custamize);
 
         Glide.with(context).load(APIClient.baseUrl + "/" + dataItem.getItemImg()).thumbnail(Glide.with(context).load(R.drawable.animationbg)).into(imageView);
-        txtPrize.setText(sessionManager.getStringData(SessionManager.currency) + dataItem.getPrice());
+
+        // Bind price with discount support
+        String currencySymbol = sessionManager.getStringData(SessionManager.currency);
+        double basePrice = dataItem.getPrice();
+
+        double finalPriceVal = 0;
+        try { finalPriceVal = Double.parseDouble(dataItem.getFinalPrice()); } catch (Exception ignored) {}
+
+        // Use explicit original_price if available, otherwise use base price
+        double originalPriceVal = basePrice;
+        try {
+            String rawOrig = dataItem.getOriginalPrice();
+            if (rawOrig != null && !rawOrig.trim().isEmpty()) {
+                originalPriceVal = Double.parseDouble(rawOrig.trim());
+            }
+        } catch (Exception ignored) {}
+
+        boolean hasDiscount = finalPriceVal > 0 && finalPriceVal < originalPriceVal;
+        if (hasDiscount) {
+            txtPrize.setText(currencySymbol + String.format(java.util.Locale.getDefault(), "%.0f", originalPriceVal));
+            txtPrize.setPaintFlags(txtPrize.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+            txtFinalPrice.setVisibility(View.VISIBLE);
+            txtFinalPrice.setText(currencySymbol + String.format(java.util.Locale.getDefault(), "%.0f", finalPriceVal));
+        } else {
+            txtPrize.setPaintFlags(txtPrize.getPaintFlags() & (~Paint.STRIKE_THRU_TEXT_FLAG));
+            txtPrize.setText(currencySymbol + String.format(java.util.Locale.getDefault(), "%.0f", basePrice));
+            txtFinalPrice.setVisibility(View.GONE);
+        }
+
         txtDesc.setText(dataItem.getCdesc());
         txtTitle.setText(dataItem.getTitle());
 

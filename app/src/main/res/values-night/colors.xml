@@ -16,7 +16,9 @@
 
 
     <color name="tranfarnt">#00D32A1E</color>
-    <color name="colorgreen">#61B047</color>
+    <color name="colorgreen">#098430</color>
+    <color name="green">#098430</color>
+    <color name="darkGreen">#098430</color>
     <color name="colorsky">#6C98D5</color>
 
 </resources>

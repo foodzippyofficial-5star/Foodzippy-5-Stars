@@ -8,8 +8,8 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.cscodetech.foodzippy.activity.DeliveryLocationActivity;
-import com.cscodetech.foodzippy.activity.MapActivity;
+import com.cscodetech.foodzippy.activity.DeepLinkAddressActivity;
+import com.cscodetech.foodzippy.activity.RequestAddressShareActivity;
 import com.cscodetech.foodzippy.fcm.FcmTokenHelper;
 import com.google.firebase.dynamiclinks.FirebaseDynamicLinks;
 import com.google.firebase.FirebaseApp;
@@ -100,9 +100,13 @@ public class MainActivity extends AppCompatActivity {
         String lngParam = resolvedDeepLink.getQueryParameter("lng");
         String addressParam = resolvedDeepLink.getQueryParameter("address");
         String modeParam = resolvedDeepLink.getQueryParameter("mode");
+        String fromParam = resolvedDeepLink.getQueryParameter("from");
 
         if (MODE_REQUEST_ADDRESS.equalsIgnoreCase(modeParam)) {
-            Intent locationIntent = new Intent(this, DeliveryLocationActivity.class);
+            Intent locationIntent = new Intent(this,RequestAddressShareActivity.class);
+            if (fromParam != null && !fromParam.trim().isEmpty()) {
+                locationIntent.putExtra("from_user_id", fromParam.trim());
+            }
             startActivity(locationIntent);
             finish();
             return;
@@ -122,13 +126,13 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (lat != null && lng != null) {
-            Intent mapIntent = new Intent(this, MapActivity.class);
-            mapIntent.putExtra("lat", lat);
-            mapIntent.putExtra("long", lng);
+            Intent deepLinkAddressIntent = new Intent(this, DeepLinkAddressActivity.class);
+            deepLinkAddressIntent.putExtra("lat", lat);
+            deepLinkAddressIntent.putExtra("long", lng);
             if (addressParam != null && !addressParam.trim().isEmpty()) {
-                mapIntent.putExtra("deep_link_address", addressParam.trim());
+                deepLinkAddressIntent.putExtra("deep_link_address", addressParam.trim());
             }
-            startActivity(mapIntent);
+            startActivity(deepLinkAddressIntent);
             finish();
         }
     }

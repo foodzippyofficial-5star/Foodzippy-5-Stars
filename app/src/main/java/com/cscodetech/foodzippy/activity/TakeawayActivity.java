@@ -3,8 +3,14 @@ package com.cscodetech.foodzippy.activity;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
+import android.view.animation.LayoutAnimationController;
+import android.view.animation.ScaleAnimation;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -42,7 +48,9 @@ public class TakeawayActivity extends AppCompatActivity {
     private boolean isNearbySelected = true;
     private boolean isOpenNowSelected = false;
     private boolean isFastPickupSelected = false;
+    private boolean isRatingSelected = false;
     private boolean isVegOnly = false;
+    private String searchQuery = "";
     private BannerHelper bannerHelper;
     private SessionManager sessionManager;
     private ServiceRestaurantAdapter restaurantAdapter;
@@ -67,7 +75,8 @@ public class TakeawayActivity extends AppCompatActivity {
         setupFilterChips();
         setupVegToggle();
         setupRecyclerView();
-        
+        setupSearch();
+
         // Fetch restaurant data from API
         fetchRestaurantData();
     }
@@ -75,6 +84,30 @@ public class TakeawayActivity extends AppCompatActivity {
     private void setupVegToggle() {
         binding.switchVeg.setOnCheckedChangeListener((buttonView, isChecked) -> {
             isVegOnly = isChecked;
+            filterRestaurants();
+        });
+    }
+
+    private void setupSearch() {
+        binding.edSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                searchQuery = s.toString().trim();
+                binding.imgClearSearch.setVisibility(searchQuery.isEmpty() ? View.GONE : View.VISIBLE);
+                filterRestaurants();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+
+        binding.imgClearSearch.setOnClickListener(v -> {
+            binding.edSearch.setText("");
+            searchQuery = "";
+            binding.imgClearSearch.setVisibility(View.GONE);
             filterRestaurants();
         });
     }
@@ -93,6 +126,11 @@ public class TakeawayActivity extends AppCompatActivity {
         binding.recyclerRestaurants.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerRestaurants.setAdapter(restaurantAdapter);
         binding.recyclerRestaurants.setNestedScrollingEnabled(false);
+
+        // Item entry animation
+        Animation fadeIn = AnimationUtils.loadAnimation(this, R.anim.fade_in);
+        LayoutAnimationController animController = new LayoutAnimationController(fadeIn, 0.15f);
+        binding.recyclerRestaurants.setLayoutAnimation(animController);
     }
     
     private void fetchRestaurantData() {
@@ -158,12 +196,7 @@ public class TakeawayActivity extends AppCompatActivity {
                                     allRestaurantList.addAll(home.getResultData().getRestuarantData());
                                     
                                     filterRestaurants();
-                                    
-                                    if (restaurantList.isEmpty()) {
-                                        binding.txtNoRestaurants.setVisibility(View.VISIBLE);
-                                    } else {
-                                        binding.txtNoRestaurants.setVisibility(View.GONE);
-                                    }
+                                    binding.recyclerRestaurants.scheduleLayoutAnimation();
                                 }
                             }
                         } catch (Exception e) {
@@ -213,20 +246,44 @@ public class TakeawayActivity extends AppCompatActivity {
     }
 
     private void setupFilterChips() {
+        updateChipStyle(binding.chipNearby, isNearbySelected); // initial selected state
+
         binding.chipNearby.setOnClickListener(v -> {
             isNearbySelected = !isNearbySelected;
             updateChipStyle(binding.chipNearby, isNearbySelected);
+            animateChip(binding.chipNearby);
+            filterRestaurants();
         });
 
         binding.chipOpenNow.setOnClickListener(v -> {
             isOpenNowSelected = !isOpenNowSelected;
             updateChipStyle(binding.chipOpenNow, isOpenNowSelected);
+            animateChip(binding.chipOpenNow);
+            filterRestaurants();
         });
 
         binding.chipFastPickup.setOnClickListener(v -> {
             isFastPickupSelected = !isFastPickupSelected;
             updateChipStyle(binding.chipFastPickup, isFastPickupSelected);
+            animateChip(binding.chipFastPickup);
+            filterRestaurants();
         });
+
+        binding.chipRating.setOnClickListener(v -> {
+            isRatingSelected = !isRatingSelected;
+            updateChipStyle(binding.chipRating, isRatingSelected);
+            animateChip(binding.chipRating);
+            filterRestaurants();
+        });
+    }
+
+    private void animateChip(View chip) {
+        ScaleAnimation scale = new ScaleAnimation(
+                0.9f, 1.0f, 0.9f, 1.0f,
+                Animation.RELATIVE_TO_SELF, 0.5f,
+                Animation.RELATIVE_TO_SELF, 0.5f);
+        scale.setDuration(150);
+        chip.startAnimation(scale);
     }
 
     private void updateChipStyle(TextView chip, boolean isSelected) {
@@ -241,29 +298,92 @@ public class TakeawayActivity extends AppCompatActivity {
     
     private void filterRestaurants() {
         restaurantList.clear();
-        
-        if (isVegOnly) {
-            // Filter only veg restaurants (restIsVeg == 1)
-            for (RestuarantDataItem restaurant : allRestaurantList) {
-                if (restaurant.getRestIsVeg() == 1) {
-                    restaurantList.add(restaurant);
+
+        for (RestuarantDataItem restaurant : allRestaurantList) {
+            // Search text filter
+            if (!searchQuery.isEmpty()) {
+                String name = restaurant.getRestTitle() != null ? restaurant.getRestTitle().toLowerCase() : "";
+                String address = restaurant.getRestFullAddress() != null ? restaurant.getRestFullAddress().toLowerCase() : "";
+                if (!name.contains(searchQuery.toLowerCase()) && !address.contains(searchQuery.toLowerCase())) {
+                    continue;
                 }
             }
-        } else {
-            // Show all restaurants
-            restaurantList.addAll(allRestaurantList);
+
+            // Veg filter
+            if (isVegOnly && restaurant.getRestIsVeg() != 1) {
+                continue;
+            }
+
+            // Open Now filter
+            if (isOpenNowSelected && restaurant.getRestIsopen() != 1) {
+                continue;
+            }
+
+            // Rating 4.0+ filter
+            if (isRatingSelected) {
+                try {
+                    double rating = Double.parseDouble(
+                            restaurant.getRestRating() != null ? restaurant.getRestRating().trim() : "0");
+                    if (rating < 4.0) continue;
+                } catch (NumberFormatException e) {
+                    continue;
+                }
+            }
+
+            // Fast Pickup filter — delivery time <= 20 mins
+            if (isFastPickupSelected && !isFastPickup(restaurant.getRestDeliverytime())) {
+                continue;
+            }
+
+            restaurantList.add(restaurant);
         }
-        
+
+        // Nearby: sort by distance ascending
+        if (isNearbySelected) {
+            restaurantList.sort((a, b) -> Double.compare(
+                    parseDistance(a.getRestDistance()),
+                    parseDistance(b.getRestDistance())));
+        }
+
         restaurantAdapter.notifyDataSetChanged();
-        
-        // Update visibility of no restaurants message
+        binding.recyclerRestaurants.scheduleLayoutAnimation();
+
         if (restaurantList.isEmpty()) {
             binding.txtNoRestaurants.setVisibility(View.VISIBLE);
-            binding.txtNoRestaurants.setText(isVegOnly ? 
-                "No vegetarian restaurants available" : 
-                "No restaurants available nearby");
+            if (!searchQuery.isEmpty()) {
+                binding.txtNoRestaurants.setText("No results for \"" + searchQuery + "\"");
+            } else if (isVegOnly) {
+                binding.txtNoRestaurants.setText("No vegetarian restaurants available");
+            } else {
+                binding.txtNoRestaurants.setText("No restaurants available nearby");
+            }
         } else {
             binding.txtNoRestaurants.setVisibility(View.GONE);
+        }
+    }
+
+    /** Returns true if the time string represents <= 20 minutes. */
+    private boolean isFastPickup(String timeStr) {
+        if (timeStr == null || timeStr.isEmpty()) return false;
+        try {
+            String cleaned = timeStr.replaceAll("[^0-9\\-]", "").trim();
+            if (cleaned.contains("-")) {
+                String[] parts = cleaned.split("-");
+                int max = Integer.parseInt(parts[parts.length - 1].trim());
+                return max <= 20;
+            }
+            return Integer.parseInt(cleaned) <= 20;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private double parseDistance(String distStr) {
+        if (distStr == null || distStr.isEmpty()) return Double.MAX_VALUE;
+        try {
+            return Double.parseDouble(distStr.replaceAll("[^0-9.]", "").trim());
+        } catch (Exception e) {
+            return Double.MAX_VALUE;
         }
     }
 }

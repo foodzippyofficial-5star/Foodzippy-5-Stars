@@ -74,10 +74,23 @@ public class ZippyCafeAdapter extends RecyclerView.Adapter<ZippyCafeAdapter.View
         // Food name
         holder.txtFoodName.setText(item.getFoodName());
 
-        // Prices
-        holder.txtOldPrice.setText("₹" + item.getOldPrice());
-        holder.txtOldPrice.setPaintFlags(holder.txtOldPrice.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-        holder.txtNewPrice.setText("₹" + item.getNewPrice());
+        // Prices — show discount (strikethrough old + yellow badge) only when old > new
+        String oldPriceStr = item.getOldPrice();
+        String newPriceStr = item.getNewPrice();
+        double oldPriceVal = 0, newPriceVal = 0;
+        try { oldPriceVal = Double.parseDouble(oldPriceStr); } catch (Exception ignored) {}
+        try { newPriceVal = Double.parseDouble(newPriceStr); } catch (Exception ignored) {}
+        boolean hasItemDiscount = oldPriceVal > 0 && newPriceVal > 0 && oldPriceVal > newPriceVal;
+        if (hasItemDiscount) {
+            holder.txtOldPrice.setVisibility(View.VISIBLE);
+            holder.txtOldPrice.setText("₹" + oldPriceStr);
+            holder.txtOldPrice.setPaintFlags(holder.txtOldPrice.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+            holder.txtNewPrice.setBackgroundResource(R.drawable.bg_price_badge_yellow);
+        } else {
+            holder.txtOldPrice.setVisibility(View.GONE);
+            holder.txtNewPrice.setBackgroundResource(0);
+        }
+        holder.txtNewPrice.setText("₹" + (newPriceVal > 0 ? newPriceStr : oldPriceStr));
 
         // Rating
         holder.txtRating.setText(item.getRating() + " (" + item.getReviews() + ")");

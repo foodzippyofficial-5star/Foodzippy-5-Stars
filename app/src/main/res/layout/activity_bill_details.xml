@@ -172,8 +172,8 @@
                             <!-- <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Redeemed 1₹ by paying bill via Food apply"
-                                android:textColor="#4CAF50"
+                                android:text="Redeemed 1â‚¹ by paying bill via Food apply"
+                                android:textColor="@color/darkGreen"
                                 android:textSize="10sp"
                                 android:layout_marginTop="2dp" /> -->
                         </LinearLayout>
@@ -182,7 +182,7 @@
                             android:id="@+id/txt_cover_charge"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="₹119"
+                            android:text="â‚¹119"
                             android:textColor="@android:color/black"
                             android:textSize="14sp" />
                     </LinearLayout>
@@ -227,7 +227,7 @@
                             android:id="@+id/txt_plan_amount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="₹1"
+                            android:text="â‚¹1"
                             android:textColor="@android:color/black"
                             android:textSize="14sp" />
                     </LinearLayout> -->
@@ -258,7 +258,7 @@
                             android:id="@+id/txt_total_amount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="₹26"
+                            android:text="â‚¹26"
                             android:textColor="@android:color/black"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -296,3 +296,4 @@
             android:padding="16dp" />
     </androidx.cardview.widget.CardView>
 </RelativeLayout>
+

@@ -350,9 +350,9 @@ public class DriveThruMenuActivity extends AppCompatActivity implements OnMapRea
         
         // Veg/Non-veg indicator
         if (menuItem.getIsVeg() != null && menuItem.getIsVeg().equals("1")) {
-            imgVegIndicator.setColorFilter(getResources().getColor(android.R.color.holo_green_dark));
+            imgVegIndicator.setColorFilter(getResources().getColor(R.color.darkGreen));
             txtVegStatus.setText("Veg");
-            txtVegStatus.setTextColor(getResources().getColor(android.R.color.holo_green_dark));
+            txtVegStatus.setTextColor(getResources().getColor(R.color.darkGreen));
         } else {
             imgVegIndicator.setColorFilter(getResources().getColor(android.R.color.holo_red_dark));
             txtVegStatus.setText("Non-Veg");

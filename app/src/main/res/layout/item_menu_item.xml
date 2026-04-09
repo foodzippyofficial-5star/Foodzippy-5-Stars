@@ -35,7 +35,7 @@
                 android:layout_margin="10dp"
                 android:padding="2dp"
                 android:src="@drawable/ic_veg_indicator"
-                android:tint="@android:color/holo_green_dark" />
+                android:tint="@color/darkGreen" />
         </RelativeLayout>
 
         <!-- Name and Price in Row Below Image -->
@@ -80,7 +80,7 @@
                 android:id="@+id/txt_menu_price"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="₹200"
+                android:text="â‚¹200"
                 android:textColor="#E23744"
                 android:textSize="16sp"
                 android:textStyle="bold"
@@ -88,3 +88,4 @@
         </LinearLayout>
     </LinearLayout>
 </androidx.cardview.widget.CardView>
+

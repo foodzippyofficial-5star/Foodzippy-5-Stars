@@ -3,6 +3,7 @@ package com.cscodetech.foodzippy.adepter;
 import static com.cscodetech.foodzippy.utiles.SessionManager.currency;
 
 import android.content.Context;
+import android.graphics.Paint;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -28,6 +29,7 @@ import com.cscodetech.foodzippy.utiles.SessionManager;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class ProductAdp extends RecyclerView.Adapter<ProductAdp.MyViewHolder> implements Filterable {
     private Context mContext;
@@ -94,7 +96,7 @@ public class ProductAdp extends RecyclerView.Adapter<ProductAdp.MyViewHolder> im
             holder.binding.lvlImage.setVisibility(View.GONE);
             holder.binding.rltImage.getLayoutParams().height = 130;
         }
-        holder.binding.txtPrize.setText(sessionManager.getStringData(currency) + dataItem.getPrice());
+        bindItemPrice(holder, dataItem);
         holder.binding.txtDesc.setText("" + dataItem.getCdesc());
 
         if (dataItem.getIsVeg() == 0) {
@@ -206,6 +208,65 @@ public class ProductAdp extends RecyclerView.Adapter<ProductAdp.MyViewHolder> im
 
     private void updateItemAtPosition(int position) {
         notifyItemChanged(position);
+    }
+
+    private void bindItemPrice(MyViewHolder holder, MenuitemDataItem dataItem) {
+        if (holder == null || dataItem == null) {
+            return;
+        }
+
+        String currencySymbol = sessionManager.getStringData(currency);
+        double basePrice = dataItem.getPrice();
+
+        // finalPrice from API field; fallback 0 so we can detect absence
+        double finalPrice = parseAmountOrDefault(dataItem.getFinalPrice(), 0d);
+
+        // originalPrice: prefer explicit field, fall back to basePrice
+        String rawOriginal = dataItem.getOriginalPrice();
+        double originalPrice = (rawOriginal != null && !rawOriginal.trim().isEmpty())
+                ? parseAmountOrDefault(rawOriginal, basePrice)
+                : basePrice;
+
+        // Discount exists when finalPrice is set AND is less than the displayed original
+        boolean hasDiscount = finalPrice > 0 && finalPrice < originalPrice;
+
+        if (hasDiscount) {
+            // Show original price with strikethrough
+            holder.binding.txtPrize.setText(formatPrice(currencySymbol, originalPrice));
+            holder.binding.txtPrize.setPaintFlags(
+                    holder.binding.txtPrize.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+            holder.binding.txtFinalPrice.setVisibility(View.VISIBLE);
+            holder.binding.txtFinalPrice.setText(formatPrice(currencySymbol, finalPrice));
+        } else {
+            holder.binding.txtPrize.setPaintFlags(
+                    holder.binding.txtPrize.getPaintFlags() & (~Paint.STRIKE_THRU_TEXT_FLAG));
+            holder.binding.txtPrize.setText(formatPrice(currencySymbol, basePrice));
+            holder.binding.txtFinalPrice.setVisibility(View.GONE);
+            holder.binding.txtFinalPrice.setText("");
+        }
+    }
+
+    private double parseAmountOrDefault(String raw, double fallback) {
+        if (raw == null) {
+            return fallback;
+        }
+
+        try {
+            String clean = raw.trim().replaceAll("[^0-9.]", "");
+            if (clean.isEmpty()) {
+                return fallback;
+            }
+            return Double.parseDouble(clean);
+        } catch (Exception e) {
+            return fallback;
+        }
+    }
+
+    private String formatPrice(String currencySymbol, double amount) {
+        if (Math.abs(amount - Math.rint(amount)) < 0.001d) {
+            return currencySymbol + String.format(Locale.US, "%d", (long) Math.rint(amount));
+        }
+        return currencySymbol + String.format(Locale.US, "%.2f", amount);
     }
 
     @Override

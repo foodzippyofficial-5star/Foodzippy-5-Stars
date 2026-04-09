@@ -35,7 +35,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingTop="8dp">
+                android:paddingTop="20dp">
 
                 <!-- Header Section -->
                 <LinearLayout
@@ -43,7 +43,7 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:paddingTop="8dp"
+                    android:paddingTop="20dp"
                     android:paddingBottom="8dp"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp">
@@ -91,6 +91,7 @@
 
                 <!-- Search Bar -->
                 <LinearLayout
+                    android:id="@+id/layout_search_bar"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/search_bg"
@@ -107,13 +108,24 @@
                         android:src="@drawable/ic_search"
                         android:tint="@color/gray" />
 
-                    <TextView
+                    <EditText
+                        android:id="@+id/edt_search_restaurants"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:layout_marginStart="12dp"
-                        android:text="Search for Location"
-                        android:textColor="@color/gray"
+                        android:background="@android:color/transparent"
+                        android:clickable="false"
+                        android:cursorVisible="false"
+                        android:focusable="false"
+                        android:focusableInTouchMode="false"
+                        android:hint="Search restaurants"
+                        android:imeOptions="actionSearch"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:padding="0dp"
+                        android:textColor="@color/black"
+                        android:textColorHint="@color/gray"
                         android:textSize="14sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -169,6 +181,7 @@
                             android:layout_height="120dp">
 
                             <ImageView
+                                android:id="@+id/img_restaurant_1"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:src="@drawable/restaurent_image"
@@ -193,6 +206,7 @@
                             android:padding="12dp">
 
                             <TextView
+                                android:id="@+id/txt_restaurant_name_1"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Dutch coffee House"
@@ -243,7 +257,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Pay Bill"
+                                android:text="Book Table"
                                 android:textColor="@color/white"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
@@ -276,6 +290,7 @@
                             android:layout_height="120dp">
 
                             <ImageView
+                                android:id="@+id/img_restaurant_2"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:src="@drawable/restaurent_image"
@@ -300,6 +315,7 @@
                             android:padding="12dp">
 
                             <TextView
+                                android:id="@+id/txt_restaurant_name_2"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Dutch coffee House"
@@ -382,6 +398,7 @@
                             android:layout_height="120dp">
 
                             <ImageView
+                                android:id="@+id/img_restaurant_3"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:src="@drawable/restaurent_image"
@@ -406,6 +423,7 @@
                             android:padding="12dp">
 
                             <TextView
+                                android:id="@+id/txt_restaurant_name_3"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Dutch coffee House"

@@ -180,7 +180,11 @@ public class ReorderFragment extends Fragment implements GetResult.MyListener {
                     allOrders.clear();
                     if (order.getOrderHistory() != null && !order.getOrderHistory().isEmpty()) {
                         Log.d(TAG, "Orders found: " + order.getOrderHistory().size());
-                        allOrders.addAll(order.getOrderHistory());
+                        for (OrderHistoryItem item : order.getOrderHistory()) {
+                            if (isCompletedOrder(item)) {
+                                allOrders.add(item);
+                            }
+                        }
                         filterOrders(edtSearch.getText().toString());
                     } else {
                         Log.d(TAG, "No orders found");
@@ -223,10 +227,17 @@ public class ReorderFragment extends Fragment implements GetResult.MyListener {
         List<OrderHistoryItem> candidates = new ArrayList<>();
 
         if (searchText == null || searchText.isEmpty()) {
-            candidates.addAll(allOrders);
+            for (OrderHistoryItem order : allOrders) {
+                if (isCompletedOrder(order)) {
+                    candidates.add(order);
+                }
+            }
         } else {
             String query = searchText.toLowerCase();
             for (OrderHistoryItem order : allOrders) {
+                if (!isCompletedOrder(order)) {
+                    continue;
+                }
                 if ((order.getRestName() != null && order.getRestName().toLowerCase().contains(query)) ||
                     (order.getOrderItems() != null && order.getOrderItems().toLowerCase().contains(query))) {
                     candidates.add(order);
@@ -260,6 +271,12 @@ public class ReorderFragment extends Fragment implements GetResult.MyListener {
         }
 
         adapter.notifyDataSetChanged();
+    }
+
+    private boolean isCompletedOrder(OrderHistoryItem order) {
+        return order != null
+                && order.getOStatus() != null
+                && "completed".equalsIgnoreCase(order.getOStatus().trim());
     }
 
     private void updateFilterSelectionUI() {

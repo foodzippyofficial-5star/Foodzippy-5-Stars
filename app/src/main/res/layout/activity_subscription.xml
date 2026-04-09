@@ -281,7 +281,7 @@
                             android:layout_marginTop="12dp"
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
-                            android:background="@drawable/rounded_white_bg"
+                            android:background="@drawable/rounded_white_bg_black_border"
                             android:padding="12dp"
                             android:visibility="gone">
                             
@@ -321,7 +321,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="Scheduled"
-                                    android:textColor="#1CA672"
+                                    android:textColor="@color/darkGreen"
                                     android:textSize="11sp" />
                             </LinearLayout>
                             
@@ -336,7 +336,7 @@
                             android:layout_marginTop="8dp"
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
-                            android:background="@drawable/rounded_white_bg"
+                            android:background="@drawable/rounded_white_bg_black_border"
                             android:padding="12dp"
                             android:visibility="gone">
                             
@@ -376,7 +376,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="Scheduled"
-                                    android:textColor="#1CA672"
+                                    android:textColor="@color/darkGreen"
                                     android:textSize="11sp" />
                             </LinearLayout>
                             
@@ -391,7 +391,7 @@
                             android:layout_marginTop="8dp"
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
-                            android:background="@drawable/rounded_white_bg"
+                            android:background="@drawable/rounded_white_bg_black_border"
                             android:padding="12dp"
                             android:visibility="gone">
                             
@@ -431,7 +431,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="Scheduled"
-                                    android:textColor="#1CA672"
+                                    android:textColor="@color/darkGreen"
                                     android:textSize="11sp" />
                             </LinearLayout>
                             
@@ -449,7 +449,7 @@
                             android:text="No meals scheduled for today"
                             android:textColor="#999999"
                             android:textSize="13sp"
-                            android:background="@drawable/rounded_white_bg"
+                            android:background="@drawable/rounded_white_bg_black_border"
                             android:visibility="gone" />
 
                         <!-- Date and Plan Info -->

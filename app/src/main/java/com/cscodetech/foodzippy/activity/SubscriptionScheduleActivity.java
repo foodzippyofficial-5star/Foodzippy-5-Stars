@@ -625,7 +625,7 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
                 GradientDrawable todayBg = new GradientDrawable();
                 todayBg.setShape(GradientDrawable.RECTANGLE);
                 todayBg.setCornerRadius(100);
-                todayBg.setColor(Color.parseColor("#4CAF50"));
+                todayBg.setColor(Color.parseColor("#098430"));
                 dateTab.setBackground(todayBg);
                 txtDayName.setTextColor(Color.WHITE);
                 txtDayNum.setTextColor(Color.WHITE);
@@ -670,7 +670,7 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
                 GradientDrawable todayBg = new GradientDrawable();
                 todayBg.setShape(GradientDrawable.RECTANGLE);
                 todayBg.setCornerRadius(100);
-                todayBg.setColor(Color.parseColor("#4CAF50"));
+                todayBg.setColor(Color.parseColor("#098430"));
                 selectedDateTabView.setBackground(todayBg);
             } else {
                 selectedDateTabView.setBackgroundResource(R.drawable.day_unselected_bg);
