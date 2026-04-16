@@ -25,8 +25,10 @@ import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.viewpager2.widget.ViewPager2;
@@ -114,6 +116,7 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
 
         // Make status bar transparent so dark header extends to notch
         setupEdgeToEdge();
+        setupViewCartResponsivePosition();
 
         myHelper = new MyHelper(this);
         custPrograssbar = new CustPrograssbar();
@@ -312,6 +315,46 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
     }
 
+    private void setupViewCartResponsivePosition() {
+        if (binding == null || binding.getRoot() == null || binding.lvlViewcart == null) {
+            return;
+        }
+
+        final int baseBottomMargin = dpToPx(10);
+        final int minSafeGap = dpToPx(12);
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, windowInsets) -> {
+            int navBarInset = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+            int imeInset = windowInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+            int bottomInset = Math.max(navBarInset, imeInset);
+
+            int smallScreenLift = isSmallScreenDevice() ? dpToPx(8) : 0;
+            int targetBottomMargin = baseBottomMargin + Math.max(bottomInset, minSafeGap) + smallScreenLift;
+
+            ViewGroup.LayoutParams rawParams = binding.lvlViewcart.getLayoutParams();
+            if (rawParams instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) rawParams;
+                if (params.bottomMargin != targetBottomMargin) {
+                    params.bottomMargin = targetBottomMargin;
+                    binding.lvlViewcart.setLayoutParams(params);
+                }
+            }
+            return windowInsets;
+        });
+
+        ViewCompat.requestApplyInsets(binding.getRoot());
+    }
+
+    private boolean isSmallScreenDevice() {
+        float screenHeightDp = getResources().getDisplayMetrics().heightPixels
+                / getResources().getDisplayMetrics().density;
+        return screenHeightDp < 680f;
+    }
+
+    private int dpToPx(int dp) {
+        return Math.round(dp * getResources().getDisplayMetrics().density);
+    }
+
     private void getRestorentFevrit(String rid) {
 
         custPrograssbar.prograssCreate(this);
@@ -364,20 +407,7 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
     }
 
     private void getRestorent(String rid) {
-        // Show GIF loader
-        try {
-            if (binding.shimmerRestorent != null) {
-                binding.shimmerRestorent.setVisibility(View.VISIBLE);
-                binding.lvlMenu.setVisibility(View.GONE); // Hide menu button
-                // Load animated GIF using Glide
-                Glide.with(this)
-                    .asGif()
-                    .load(R.drawable.comp_1)
-                    .into(binding.imgLoaderGif);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        showRestaurantLoading();
         JSONObject jsonObject = new JSONObject();
         try {
             String userId = (user != null && user.getId() != null) ? user.getId() : "0";
@@ -397,6 +427,44 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
         GetResult getResult = new GetResult();
         getResult.setMyListener(this);
         getResult.callForLogin(call, "1");
+    }
+
+    private void showRestaurantLoading() {
+        try {
+            if (binding.shimmerRestorent != null) {
+                binding.shimmerRestorent.setVisibility(View.VISIBLE);
+            }
+            if (binding.imgLoaderGif != null) {
+                Glide.with(this)
+                        .asGif()
+                        .load(R.drawable.comp_1)
+                        .into(binding.imgLoaderGif);
+            }
+
+            binding.appbar.setVisibility(View.GONE);
+            binding.nestedScrollView.setVisibility(View.GONE);
+            binding.lvlMenu.setVisibility(View.GONE);
+            binding.lvlViewcart.setVisibility(View.GONE);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void hideRestaurantLoading() {
+        try {
+            if (binding.imgLoaderGif != null) {
+                Glide.with(this).clear(binding.imgLoaderGif);
+            }
+            if (binding.shimmerRestorent != null) {
+                binding.shimmerRestorent.setVisibility(View.GONE);
+            }
+
+            binding.appbar.setVisibility(View.VISIBLE);
+            binding.nestedScrollView.setVisibility(View.VISIBLE);
+            binding.lvlMenu.setVisibility(View.VISIBLE);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     public void adepterUpdate() {
@@ -521,15 +589,7 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
     public void callback(JsonObject result, String callNo) {
         try {
             if (callNo.equalsIgnoreCase("1")) {
-                // Hide GIF loader
-                try {
-                    if (binding.shimmerRestorent != null) {
-                        binding.shimmerRestorent.setVisibility(View.GONE);
-                        binding.lvlMenu.setVisibility(View.VISIBLE); // Show menu button
-                    }
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
+                hideRestaurantLoading();
                 Gson gson = new Gson();
                 restorent = gson.fromJson(result.toString(), Restorent.class);
                 if (restorent.getResult().equalsIgnoreCase("true")) {

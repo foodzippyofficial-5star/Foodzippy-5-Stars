@@ -481,6 +481,10 @@ public class BookTableActivity extends AppCompatActivity implements TimeSlotAdap
             } catch (ParseException e) {
                 selectedDateDisplay = day;
             }
+
+            // Refresh slots so today's past times are disabled correctly.
+            generateTimeSlots();
+            updateProceedButtonState(false);
         });
 
         return card;
@@ -549,6 +553,9 @@ public class BookTableActivity extends AppCompatActivity implements TimeSlotAdap
                         offerText,
                         perGuestAmount
                 );
+
+                    // Disable slots that are behind current time when selected date is today.
+                    slot.setEnabled(!isTimeSlotInPastForToday(time24));
                 timeSlotList.add(slot);
 
                 // Add 30 minutes
@@ -569,6 +576,46 @@ public class BookTableActivity extends AppCompatActivity implements TimeSlotAdap
             recyclerTimeSlots.setVisibility(View.GONE);
             txtNoSlots.setVisibility(View.VISIBLE);
         }
+    }
+
+    private boolean isTimeSlotInPastForToday(String slotTime24) {
+        if (!isTodaySelectedDate()) {
+            return false;
+        }
+
+        try {
+            SimpleDateFormat timeFormat24 = new SimpleDateFormat("HH:mm:ss", Locale.ENGLISH);
+            Date slotTime = timeFormat24.parse(slotTime24);
+            if (slotTime == null) {
+                return false;
+            }
+
+            Calendar now = Calendar.getInstance();
+            Calendar slotCalendar = Calendar.getInstance();
+            slotCalendar.set(Calendar.YEAR, now.get(Calendar.YEAR));
+            slotCalendar.set(Calendar.MONTH, now.get(Calendar.MONTH));
+            slotCalendar.set(Calendar.DAY_OF_MONTH, now.get(Calendar.DAY_OF_MONTH));
+
+            Calendar parsedTime = Calendar.getInstance();
+            parsedTime.setTime(slotTime);
+            slotCalendar.set(Calendar.HOUR_OF_DAY, parsedTime.get(Calendar.HOUR_OF_DAY));
+            slotCalendar.set(Calendar.MINUTE, parsedTime.get(Calendar.MINUTE));
+            slotCalendar.set(Calendar.SECOND, parsedTime.get(Calendar.SECOND));
+            slotCalendar.set(Calendar.MILLISECOND, 0);
+
+            return slotCalendar.before(now);
+        } catch (Exception e) {
+            Log.e(TAG, "Unable to compare slot time: " + slotTime24 + " error=" + e.getMessage());
+            return false;
+        }
+    }
+
+    private boolean isTodaySelectedDate() {
+        if (selectedDate == null || selectedDate.trim().isEmpty()) {
+            return false;
+        }
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH).format(new Date());
+        return today.equals(selectedDate);
     }
 
     @Override

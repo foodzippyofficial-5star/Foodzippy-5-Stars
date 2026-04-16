@@ -49,15 +49,15 @@
 
             <TextView
                 android:id="@+id/txt_plus"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:layout_gravity="top|end"
                 android:layout_margin="8dp"
-                android:background="@drawable/button_tranfarent"
+                android:background="@drawable/bg_order_tracker_plus"
                 android:gravity="center"
                 android:text="+"
-                android:textColor="#22A16F"
-                android:textSize="24sp"
+                android:textColor="@android:color/white"
+                android:textSize="22sp"
                 android:textStyle="bold" />
         </FrameLayout>
     </androidx.cardview.widget.CardView>

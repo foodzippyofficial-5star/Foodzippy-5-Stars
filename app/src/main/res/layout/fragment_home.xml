@@ -637,7 +637,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text=" â­"
+                            android:text=" &#9733;"
                             android:textSize="14sp"
                             android:layout_marginStart="4dp" />
 
@@ -673,7 +673,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text=" â€¢ "
+                            android:text=" &#8226; "
                             android:textColor="#666666"
                             android:textSize="14sp" />
 
@@ -682,7 +682,7 @@
                             android:id="@+id/txt_zippy_subtitle_2"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="â‚¹350 for two"
+                            android:text="&#8377;350 for two"
                             android:textColor="#333333"
                             android:textSize="13sp" />
                     </LinearLayout>
@@ -950,6 +950,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
+                        android:visibility="gone"
                         android:background="@drawable/filter_chip_unselected_bg"
                         android:clickable="true"
                         android:focusable="true"

@@ -43,7 +43,8 @@
                     android:padding="10dp"
                     android:layout_margin="16dp"
                     android:layout_gravity="top|start"
-                    android:background="?attr/selectableItemBackgroundBorderless" />
+                    android:background="@drawable/bg_sbi_back_highlight"
+                    android:elevation="3dp" />
             </FrameLayout>
 
             <LinearLayout

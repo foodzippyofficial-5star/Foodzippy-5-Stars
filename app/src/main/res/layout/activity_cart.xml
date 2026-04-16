@@ -222,14 +222,14 @@
                     android:background="@drawable/roun_box"
                     android:orientation="vertical">
 
-                    <TextView
+                    <!-- <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:padding="12dp"
                         android:text="Add plus at ₹9"
                         android:textColor="#E23744"
                         android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold" /> -->
 
                     <View
                         android:layout_width="match_parent"
@@ -256,7 +256,8 @@
                         android:padding="12dp"
                         android:text="Cooking requests          Cutlery Needed"
                         android:textColor="@color/gray"
-                        android:textSize="11sp" />
+                        android:textSize="11sp"
+                        android:visibility="gone" />
 
                     <View
                         android:layout_width="match_parent"
@@ -334,13 +335,19 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/txt_savings_corner_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:background="@drawable/bg_savings_corner_highlight"
+                        android:paddingStart="10dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="6dp"
                         android:text="SAVINGS CORNER"
-                        android:textColor="@color/black"
+                        android:textColor="@color/colorPrimary"
                         android:textSize="13sp"
                         android:textStyle="bold"
-                        android:padding="5dp" />
+                        android:letterSpacing="0.04" />
 
                     <!-- Apply Coupon -->
                     <LinearLayout

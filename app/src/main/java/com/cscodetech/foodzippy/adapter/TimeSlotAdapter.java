@@ -7,6 +7,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -52,16 +53,38 @@ public class TimeSlotAdapter extends RecyclerView.Adapter<TimeSlotAdapter.TimeSl
             holder.txtOffer.setVisibility(View.GONE);
         }
 
-        // Update selection state
-        if (selectedPosition == position) {
+        // If selected slot becomes disabled, clear stale selection.
+        if (selectedPosition == position && !slot.isEnabled()) {
+            selectedPosition = -1;
+        }
+
+        // Update selection and enabled state styling
+        if (!slot.isEnabled()) {
+            holder.layoutTimeSlot.setBackgroundResource(R.drawable.time_slot_unselected_bg);
+            holder.layoutTimeSlot.setAlpha(0.45f);
+            holder.txtTime.setTextColor(Color.parseColor("#9E9E9E"));
+            holder.txtOffer.setTextColor(Color.parseColor("#BDBDBD"));
+            holder.itemView.setEnabled(false);
+        } else if (selectedPosition == position) {
             holder.layoutTimeSlot.setBackgroundResource(R.drawable.time_slot_selected_bg);
+            holder.layoutTimeSlot.setAlpha(1f);
             holder.txtTime.setTextColor(Color.parseColor("#E23744"));
+            holder.txtOffer.setTextColor(Color.parseColor("#1B5E20"));
+            holder.itemView.setEnabled(true);
         } else {
             holder.layoutTimeSlot.setBackgroundResource(R.drawable.time_slot_unselected_bg);
+            holder.layoutTimeSlot.setAlpha(1f);
             holder.txtTime.setTextColor(Color.parseColor("#333333"));
+            holder.txtOffer.setTextColor(Color.parseColor("#1B5E20"));
+            holder.itemView.setEnabled(true);
         }
 
         holder.itemView.setOnClickListener(v -> {
+            if (!slot.isEnabled()) {
+                Toast.makeText(context, "This time slot is not available now", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
             int previousSelected = selectedPosition;
             selectedPosition = holder.getAdapterPosition();
             
@@ -125,6 +148,7 @@ public class TimeSlotAdapter extends RecyclerView.Adapter<TimeSlotAdapter.TimeSl
         private String displayTime; // 12-hour format like "02:30 PM"
         private String offerText;
         private double perGuestAmount;
+        private boolean enabled = true;
 
         public TimeSlot(String time24, String displayTime, String offerText, double perGuestAmount) {
             this.time24 = time24;
@@ -147,6 +171,14 @@ public class TimeSlotAdapter extends RecyclerView.Adapter<TimeSlotAdapter.TimeSl
 
         public double getPerGuestAmount() {
             return perGuestAmount;
+        }
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
         }
     }
 }

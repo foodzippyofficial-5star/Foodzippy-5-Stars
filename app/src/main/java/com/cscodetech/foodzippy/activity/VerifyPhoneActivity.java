@@ -155,7 +155,7 @@ public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyLis
                 Log.d(TAG, "✓ onVerificationCompleted - Auto verified without OTP SMS");
                 runOnUiThread(() -> {
                     custPrograssbar.closePrograssBar();
-                    Toast.makeText(VerifyPhoneActivity.this, "Auto-verified! No OTP needed.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(VerifyPhoneActivity.this, "Successfully Login", Toast.LENGTH_SHORT).show();
                     
                     String code = credential.getSmsCode();
                     if (code != null) {
@@ -380,18 +380,16 @@ public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyLis
             Log.e("response", result.toString());
 
             if (callNo.equals("2")) {
-                isvarification = -1;
                 Gson gson = new Gson();
                 Login loginUser = gson.fromJson(result.toString(), Login.class);
-                Toast.makeText(this, loginUser.getResponseMsg(), Toast.LENGTH_LONG).show();
 
                 if (loginUser.getResult().equalsIgnoreCase("true")) {
-                    // User successfully created, navigate to login page
-                    Toast.makeText(this, "Account created successfully! Please login.", Toast.LENGTH_LONG).show();
-                    Intent intent = new Intent(this, LoginActivity.class);
-                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(intent);
-                    finish();
+                    // Registration successful — auto-login to go directly to GuestHomeActivity
+                    Toast.makeText(this, "Account created successfully!", Toast.LENGTH_SHORT).show();
+                    loginUser(); // triggers callNo "3" which navigates to GuestHomeActivity
+                } else {
+                    isvarification = -1;
+                    Toast.makeText(this, loginUser.getResponseMsg(), Toast.LENGTH_LONG).show();
                 }
             } else if (callNo.equals("3")) {
                 // Login flow response

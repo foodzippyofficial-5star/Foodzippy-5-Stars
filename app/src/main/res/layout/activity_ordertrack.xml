@@ -45,17 +45,22 @@
                 android:id="@+id/txt_orderid"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:background="@drawable/bg_order_id_highlight"
+                android:paddingLeft="12dp"
+                android:paddingTop="6dp"
+                android:paddingRight="12dp"
+                android:paddingBottom="6dp"
                 android:text="Order #12345"
-                android:textColor="@color/black"
-                android:textSize="16sp"
+                android:textColor="@android:color/white"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/txt_ordertime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="11:30 AM â€¢ 1 items"
+                android:layout_marginTop="6dp"
+                android:text="11:30 AM | 1 item"
                 android:textColor="@color/gray"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -214,10 +219,11 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="View item list"
-                    android:textColor="@color/gray"
-                    android:textSize="14sp"
+                    android:textColor="@color/colorPrimary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
                     android:drawableEnd="@drawable/ic_baseline_keyboard_arrow_right_24"
-                    android:drawableTint="@color/gray"
+                    android:drawableTint="@color/colorPrimary"
                     android:gravity="center_vertical"
                     android:clickable="true"
                     android:focusable="true" />
@@ -308,8 +314,8 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Restaurant Name"
-                            android:textColor="@color/black"
-                            android:textSize="14sp"
+                            android:textColor="@color/colorPrimary"
+                            android:textSize="15sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -662,13 +668,21 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/txt_tracker_bill_details"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_bill_details_highlight"
+                android:gravity="center_vertical"
+                android:paddingStart="10dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="6dp"
                 android:text="@string/bill_details"
-                android:textColor="@color/black1"
-                android:textSize="13sp" />
+                android:textColor="@color/colorPrimary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
 
             <LinearLayout
                 android:id="@+id/lvl_tracker_itemlist"

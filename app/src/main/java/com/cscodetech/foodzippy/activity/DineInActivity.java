@@ -56,7 +56,7 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
     private static final double MAX_NEARBY_DISTANCE_KM = 10.0;
     
     VideoView videoBanner;
-    ImageView imgBack, imgBanner;
+    ImageView imgBack, imgBanner, imgProfile;
     CardView cardRestaurant1, cardRestaurant2, cardRestaurant3;
     ImageView imgFav1, imgFav2, imgFav3;
     ImageView imgRestaurant1, imgRestaurant2, imgRestaurant3;
@@ -103,6 +103,7 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
         videoBanner = findViewById(R.id.video_banner);
         imgBanner = findViewById(R.id.img_banner);
         imgBack = findViewById(R.id.img_back);
+        imgProfile = findViewById(R.id.img_profile);
         cardRestaurant1 = findViewById(R.id.card_restaurant_1);
         cardRestaurant2 = findViewById(R.id.card_restaurant_2);
         cardRestaurant3 = findViewById(R.id.card_restaurant_3);
@@ -135,6 +136,13 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
 
         // Back button
         imgBack.setOnClickListener(v -> finish());
+
+        if (imgProfile != null) {
+            imgProfile.setOnClickListener(v -> {
+                Intent intent = new Intent(DineInActivity.this, ProfileActivity.class);
+                startActivity(intent);
+            });
+        }
 
         // Restaurant card click listeners
         setupRestaurantCards();

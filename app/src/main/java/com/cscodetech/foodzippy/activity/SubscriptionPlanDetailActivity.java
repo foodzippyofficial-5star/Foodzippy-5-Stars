@@ -2,12 +2,15 @@ package com.cscodetech.foodzippy.activity;
 
 import android.graphics.Color;
 import android.os.Bundle;
+import android.content.Intent;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
@@ -17,6 +20,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.cscodetech.foodzippy.R;
 import com.cscodetech.foodzippy.adapter.PlanDayItemAdapter;
+import com.cscodetech.foodzippy.model.MyAddress;
 import com.cscodetech.foodzippy.model.subscription.PlanItem;
 import com.cscodetech.foodzippy.model.subscription.SubscriptionPlan;
 import com.cscodetech.foodzippy.retrofit.APIClient;
@@ -31,6 +35,7 @@ import java.util.Map;
 public class SubscriptionPlanDetailActivity extends AppCompatActivity {
 
     private static final String TAG = "SubscriptionPlanDetail";
+    private static final String AUTO_LOCATION_PLACEHOLDER = "Detecting your location...";
 
     private ImageView imgBack, imgPlanBanner;
     private TextView txtDurationBadge, txtPlanTitle, txtPlanDescription;
@@ -118,7 +123,14 @@ public class SubscriptionPlanDetailActivity extends AppCompatActivity {
 
         imgBack.setOnClickListener(v -> finish());
 
-        btnBuySubscription.setOnClickListener(v -> showPaymentDialog());
+        btnBuySubscription.setOnClickListener(v -> {
+            if (!hasUsableSavedLocation()) {
+                Toast.makeText(this, "Please select your location first", Toast.LENGTH_SHORT).show();
+                startActivity(new Intent(this, DeliveryLocationActivity.class));
+                return;
+            }
+            showPaymentDialog();
+        });
     }
 
     private void setupRecyclerViews() {
@@ -288,6 +300,20 @@ public class SubscriptionPlanDetailActivity extends AppCompatActivity {
     private void showPaymentDialog() {
         // Show date picker first to select subscription start date
         showStartDatePicker();
+    }
+
+    private boolean hasUsableSavedLocation() {
+        MyAddress savedAddress = sessionManager.getAddress();
+        if (savedAddress == null) {
+            return false;
+        }
+
+        String addressText = savedAddress.getAddress() != null ? savedAddress.getAddress().trim() : "";
+        if (TextUtils.isEmpty(addressText) || AUTO_LOCATION_PLACEHOLDER.equalsIgnoreCase(addressText)) {
+            return false;
+        }
+
+        return !TextUtils.isEmpty(savedAddress.getLatMap()) && !TextUtils.isEmpty(savedAddress.getLongMap());
     }
     
     private void showStartDatePicker() {

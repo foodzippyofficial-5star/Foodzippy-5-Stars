@@ -69,6 +69,7 @@ import com.cscodetech.foodzippy.utiles.BannerHelper;
 import com.cscodetech.foodzippy.utiles.CustPrograssbar;
 import com.cscodetech.foodzippy.utiles.MyHelper;
 import com.cscodetech.foodzippy.utiles.SessionManager;
+import com.cscodetech.foodzippy.utiles.Utility;
 import com.foodzippy.customer.cart.CartManager;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -176,6 +177,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     private final List<OrderHistoryItem> pendingOrderList = new ArrayList<>();
     private PendingOrderBottomAdapter pendingOrderBottomAdapter;
     private boolean isPendingOrdersExpanded = false;
+    private boolean isPendingBarHiddenByScroll = false;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -246,16 +248,52 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         // Start rotating search hints
         startSearchHintRotation();
 
-        // Setup ZippyCafe section
-        setupZippyCafeSection();
-        
-        // Setup second Zippy Cafe section
-        setupZippyCafeSection2();
+        // Keep Zippy sections hidden until API data is available.
+        resetZippyCafeSectionsForLoading();
 
         // Setup More on Foodzippy section click handlers
         setupMoreOnFoodzippySection();
 
         return binding.getRoot();
+    }
+
+    private void resetZippyCafeSectionsForLoading() {
+        if (binding == null) {
+            return;
+        }
+
+        hidePrimaryZippySection();
+        hideSecondaryZippySection();
+    }
+
+    private void hidePrimaryZippySection() {
+        if (binding == null) {
+            return;
+        }
+
+        if (binding.zippyCafeSection != null) {
+            binding.zippyCafeSection.setVisibility(View.GONE);
+        }
+
+        if (binding.recyclerZippyCafe != null) {
+            binding.recyclerZippyCafe.setAdapter(null);
+        }
+    }
+
+    private void hideSecondaryZippySection() {
+        if (binding == null) {
+            return;
+        }
+
+        View zippySection2 = binding.getRoot().findViewById(R.id.zippy_cafe_section_2);
+        if (zippySection2 != null) {
+            zippySection2.setVisibility(View.GONE);
+        }
+
+        RecyclerView recyclerZippyCafe2 = binding.getRoot().findViewById(R.id.recycler_zippy_cafe_2);
+        if (recyclerZippyCafe2 != null) {
+            recyclerZippyCafe2.setAdapter(null);
+        }
     }
 
     private void setupRecyclerViews() {
@@ -325,10 +363,37 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     return;
                 }
                 Log.e(TAG, "Food Delivery Banner failed: " + error);
-                // Show banner container anyway (will show default background)
-                showBannerWithAnimation();
+                showStaticBannerFallback();
             }
         });
+    }
+
+    private void refreshTopHomeVisuals() {
+        fetchFoodDeliveryBanner();
+        fetchBannerSlider();
+        fetchHomeOffers();
+    }
+
+    private void showStaticBannerFallback() {
+        if (binding == null) {
+            return;
+        }
+
+        if (binding.videoBanner != null) {
+            try {
+                binding.videoBanner.stopPlayback();
+            } catch (Exception ignored) {
+                // Ignore and continue with static image fallback.
+            }
+            binding.videoBanner.setVisibility(View.GONE);
+        }
+
+        if (binding.imgBanner != null) {
+            binding.imgBanner.setImageResource(R.drawable.placeholder);
+            binding.imgBanner.setVisibility(View.VISIBLE);
+        }
+
+        showBannerWithAnimation();
     }
     
     /**
@@ -669,6 +734,10 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     binding.shimmerRestaurantsContainer.stopShimmer();
                     binding.shimmerRestaurantsContainer.setVisibility(View.GONE);
                 }
+                if (binding.recyclerRestorent != null) {
+                    binding.recyclerRestorent.setVisibility(View.VISIBLE);
+                }
+                showStaticBannerFallback();
                 return;
             }
 
@@ -684,6 +753,20 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             if (callNo.equalsIgnoreCase("1")) {
                 Log.d(TAG, "Processing home API response");
                 Home home = new Gson().fromJson(result.toString(), Home.class);
+                refreshTopHomeVisuals();
+
+                if (home == null || home.getResult() == null) {
+                    allPopularRestaurants = new ArrayList<>();
+                    fastDeliveryRestaurants = new ArrayList<>();
+                    allRestaurants = new ArrayList<>();
+                    syncTopSectionsWithLocationScope();
+                    restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), allRestaurants, this);
+                    binding.recyclerRestorent.setAdapter(restaurantWithProductsAdapter);
+                    applyAllRestaurantFilters();
+                    showStaticBannerFallback();
+                    return;
+                }
+
                 if (home.getResult().equalsIgnoreCase("true")) {
                     currentHomeData = home;
                     
@@ -696,15 +779,10 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
 
                     // Banner video is already set up in setupRecyclerViews()
 
-                    // Store and filter popular restaurants
+                    // Store source lists from API.
                     allPopularRestaurants = home.getResultData().getPopularRestuarant();
-                    filterFastDeliveryRestaurants();
-
-                    // Set Popular Restaurants Adapter with initial data (Top Rated)
-                    if (allPopularRestaurants != null && !allPopularRestaurants.isEmpty()) {
-                        popularRestaurantsAdp = new PopularRestaurantsAdp(getActivity(), allPopularRestaurants, this);
-                        binding.recyclerPopular.setAdapter(popularRestaurantsAdp);
-                    }
+                    allRestaurants = home.getResultData().getRestuarantData();
+                    syncTopSectionsWithLocationScope();
 
                     // Set Cuisines Adapter with click listener
                     try {
@@ -718,7 +796,6 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
 
                     // Set All Restaurants Adapter with new design (horizontal products)
                     // Store original list for veg filter
-                    allRestaurants = home.getResultData().getRestuarantData();
                     updateSearchHintsFromRestaurants(allRestaurants);
                     restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), allRestaurants, this);
                     binding.recyclerRestorent.setAdapter(restaurantWithProductsAdapter);
@@ -746,24 +823,15 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                         HomeActivity.getInstance().isDevlopermode();
                     }
                     
-                    // Fetch banner after home data loads (to avoid static listener conflict)
-                    fetchFoodDeliveryBanner();
-                    
-                    // Fetch banner slider
-                    fetchBannerSlider();
-                    
-                    // Fetch home offers
-                    fetchHomeOffers();
-                    
                     // Check if ImportantRestaurant exists and fetch its menu
                     if (home.getResultData().getImportantRestaurant() != null) {
                         importantRestaurant = home.getResultData().getImportantRestaurant();
                         Log.d(TAG, "ImportantRestaurant found: " + importantRestaurant.getRestTitle());
                         fetchImportantRestaurantMenu(importantRestaurant.getRestId());
                     } else {
-                        // No ImportantRestaurant from API, hide the section or use default data
-                        Log.d(TAG, "No ImportantRestaurant in API response, using default 99 store data");
-                        setupZippyCafeSection();
+                        // No ImportantRestaurant from API: keep section hidden
+                        Log.d(TAG, "No ImportantRestaurant in API response, hiding 99 store section");
+                        hidePrimaryZippySection();
                     }
                     
                     // Check if ZippyCafe exists and fetch its menu
@@ -772,10 +840,18 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                         Log.d(TAG, "ZippyCafe found: " + zippyCafeRestaurant.getRestTitle());
                         fetchZippyCafeMenu(zippyCafeRestaurant.getRestId());
                     } else {
-                        // No ZippyCafe from API, use default data
-                        Log.d(TAG, "No ZippyCafe in API response, using default Zippy Cafe data");
-                        setupZippyCafeSection2();
+                        // No ZippyCafe from API: keep section hidden
+                        Log.d(TAG, "No ZippyCafe in API response, hiding Zippy Cafe section");
+                        hideSecondaryZippySection();
                     }
+                } else {
+                    allPopularRestaurants = new ArrayList<>();
+                    fastDeliveryRestaurants = new ArrayList<>();
+                    allRestaurants = new ArrayList<>();
+                    syncTopSectionsWithLocationScope();
+                    restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), allRestaurants, this);
+                    binding.recyclerRestorent.setAdapter(restaurantWithProductsAdapter);
+                    applyAllRestaurantFilters();
                 }
             } else if (callNo.equalsIgnoreCase("2")) {
                 // Cuisine filtered API response - only update restaurants
@@ -787,6 +863,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     if (home.getResultData() != null && home.getResultData().getRestuarantData() != null) {
                         // Store original list for veg filter
                         allRestaurants = home.getResultData().getRestuarantData();
+                        syncTopSectionsWithLocationScope();
                         restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), allRestaurants, this);
                         binding.recyclerRestorent.setAdapter(restaurantWithProductsAdapter);
                         
@@ -805,6 +882,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     } else {
                         // No restaurants found for this category - show empty list
                         allRestaurants = new ArrayList<>();
+                        syncTopSectionsWithLocationScope();
                         restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), allRestaurants, this);
                         binding.recyclerRestorent.setAdapter(restaurantWithProductsAdapter);
                         applyAllRestaurantFilters();
@@ -817,6 +895,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     // API returned false - no restaurants available for this category
                     Log.d(TAG, "API returned false - no restaurants for selected category");
                     allRestaurants = new ArrayList<>();
+                    syncTopSectionsWithLocationScope();
                     restaurantWithProductsAdapter = new RestaurantWithProductsAdapter(getActivity(), allRestaurants, this);
                     binding.recyclerRestorent.setAdapter(restaurantWithProductsAdapter);
                     applyAllRestaurantFilters();
@@ -844,8 +923,8 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                     // Update 99 store section with fetched data
                     setupZippyCafeSectionWithApiData();
                 } else {
-                    Log.d(TAG, "Failed to fetch ImportantRestaurant menu, using default data");
-                    setupZippyCafeSection();
+                    Log.d(TAG, "Failed to fetch ImportantRestaurant menu, hiding section");
+                    hidePrimaryZippySection();
                 }
             } else if (callNo.equalsIgnoreCase("4")) {
                 // ZippyCafe menu API response
@@ -870,8 +949,8 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                         showZippyCafeProductsInMainSection();
                     }
                 } else {
-                    Log.d(TAG, "Failed to fetch ZippyCafe menu, using default data");
-                    setupZippyCafeSection2();
+                    Log.d(TAG, "Failed to fetch ZippyCafe menu, hiding section");
+                    hideSecondaryZippySection();
                     if (selectedHomeTab == TAB_ZIPPY_CAFE) {
                         showZippyCafeProductsInMainSection();
                     }
@@ -891,6 +970,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                 if (binding.recyclerRestorent != null) {
                     binding.recyclerRestorent.setVisibility(View.VISIBLE);
                 }
+                showStaticBannerFallback();
             }
         }
     }
@@ -1012,12 +1092,12 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         // Add scroll listener to NestedScrollView
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             binding.nestedScrollView.setOnScrollChangeListener((View.OnScrollChangeListener) (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
-                // Show button when scrolled more than 500 pixels
-                if (scrollY > 500) {
-                    binding.fabBackToTop.setVisibility(View.VISIBLE);
-                } else {
-                    binding.fabBackToTop.setVisibility(View.GONE);
-                }
+                // Keep the floating CTA visible only when the user has meaningfully scrolled.
+                boolean shouldShowBackToTop = scrollY > 500 && !isPendingOrdersExpanded;
+                setBackToTopVisibility(shouldShowBackToTop);
+
+                int scrollDelta = scrollY - oldScrollY;
+                handlePendingOrdersOnScroll(scrollY, scrollDelta);
             });
         }
         
@@ -1025,6 +1105,120 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         binding.fabBackToTop.setOnClickListener(v -> {
             binding.nestedScrollView.smoothScrollTo(0, 0);
         });
+    }
+
+    private void setBackToTopVisibility(boolean shouldShow) {
+        if (binding == null || binding.fabBackToTop == null) {
+            return;
+        }
+
+        if (shouldShow) {
+            if (binding.fabBackToTop.getVisibility() == View.VISIBLE) {
+                return;
+            }
+
+            binding.fabBackToTop.animate().cancel();
+            binding.fabBackToTop.setVisibility(View.VISIBLE);
+            binding.fabBackToTop.setAlpha(0f);
+            binding.fabBackToTop.setScaleX(0.92f);
+            binding.fabBackToTop.setScaleY(0.92f);
+            binding.fabBackToTop.animate()
+                    .alpha(1f)
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(180)
+                    .start();
+            refreshBackToTopPosition();
+            return;
+        }
+
+        if (binding.fabBackToTop.getVisibility() != View.VISIBLE) {
+            return;
+        }
+
+        binding.fabBackToTop.animate().cancel();
+        binding.fabBackToTop.animate()
+                .alpha(0f)
+                .scaleX(0.92f)
+                .scaleY(0.92f)
+                .setDuration(140)
+                .withEndAction(() -> {
+                    if (binding == null || binding.fabBackToTop == null) {
+                        return;
+                    }
+                    binding.fabBackToTop.setVisibility(View.GONE);
+                    binding.fabBackToTop.setAlpha(1f);
+                    binding.fabBackToTop.setScaleX(1f);
+                    binding.fabBackToTop.setScaleY(1f);
+                    refreshBackToTopPosition();
+                })
+                .start();
+    }
+
+    private void handlePendingOrdersOnScroll(int scrollY, int scrollDelta) {
+        if (binding == null || binding.lvlPendingOrdersBar == null || pendingOrderList.isEmpty()) {
+            return;
+        }
+
+        int thresholdPx = dpToPx(4);
+        if (scrollY < dpToPx(120)) {
+            showPendingOrdersBarOnScroll();
+            return;
+        }
+
+        if (scrollDelta > thresholdPx) {
+            hidePendingOrdersBarOnScroll();
+        } else if (scrollDelta < -thresholdPx) {
+            showPendingOrdersBarOnScroll();
+        }
+    }
+
+    private void hidePendingOrdersBarOnScroll() {
+        if (binding == null || binding.lvlPendingOrdersBar == null) {
+            return;
+        }
+        if (binding.lvlPendingOrdersBar.getVisibility() != View.VISIBLE || isPendingBarHiddenByScroll) {
+            return;
+        }
+
+        if (isPendingOrdersExpanded) {
+            collapsePendingOrdersSheet();
+        }
+
+        isPendingBarHiddenByScroll = true;
+        binding.lvlPendingOrdersBar.animate().cancel();
+        binding.lvlPendingOrdersBar.animate()
+                .translationY(binding.lvlPendingOrdersBar.getHeight() + dpToPx(24))
+                .alpha(0f)
+                .setDuration(180)
+                .withEndAction(() -> {
+                    if (binding != null && binding.lvlPendingOrdersBar != null) {
+                        binding.lvlPendingOrdersBar.setVisibility(View.INVISIBLE);
+                    }
+                    refreshBackToTopPosition();
+                })
+                .start();
+    }
+
+    private void showPendingOrdersBarOnScroll() {
+        if (binding == null || binding.lvlPendingOrdersBar == null || pendingOrderList.isEmpty()) {
+            return;
+        }
+        if (!isPendingBarHiddenByScroll) {
+            return;
+        }
+
+        isPendingBarHiddenByScroll = false;
+        binding.lvlPendingOrdersBar.animate().cancel();
+        binding.lvlPendingOrdersBar.setVisibility(View.VISIBLE);
+        binding.lvlPendingOrdersBar.setAlpha(0f);
+        binding.lvlPendingOrdersBar.setTranslationY(dpToPx(24));
+        binding.lvlPendingOrdersBar.animate()
+                .translationY(0f)
+                .alpha(1f)
+                .setDuration(220)
+                .withEndAction(this::refreshBackToTopPosition)
+                .start();
     }
 
     /**
@@ -1037,7 +1231,10 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
 
         int targetMarginDp = 16;
         boolean cartVisible = binding.lvlViewcart != null && binding.lvlViewcart.getVisibility() == View.VISIBLE;
-        boolean pendingVisible = binding.lvlPendingOrdersBar != null && binding.lvlPendingOrdersBar.getVisibility() == View.VISIBLE;
+        boolean pendingVisible = binding.lvlPendingOrdersBar != null
+                && binding.lvlPendingOrdersBar.getVisibility() == View.VISIBLE
+                && !isPendingBarHiddenByScroll;
+        boolean backToTopVisible = binding.fabBackToTop.getVisibility() == View.VISIBLE;
 
         if (pendingVisible) {
             // Pending bar sits at 14dp or 78dp from bottom with 60dp height.
@@ -1049,6 +1246,18 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         }
 
         adjustBackToTopMargin(targetMarginDp);
+
+        int bottomInsetDp = 12;
+        if (cartVisible) {
+            bottomInsetDp = Math.max(bottomInsetDp, 10 + 60 + 12);
+        }
+        if (pendingVisible) {
+            bottomInsetDp = Math.max(bottomInsetDp, (cartVisible ? 78 : 14) + 60 + 12);
+        }
+        if (backToTopVisible) {
+            bottomInsetDp = Math.max(bottomInsetDp, targetMarginDp + 48 + 8);
+        }
+        adjustRecyclerViewPadding(bottomInsetDp);
     }
     
     /**
@@ -1183,10 +1392,6 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
 
         if (source.isEmpty() && zippyCafeRestaurant != null && zippyCafeRestaurant.getRestId() != null && !zippyCafeRestaurant.getRestId().isEmpty()) {
             fetchZippyCafeMenu(zippyCafeRestaurant.getRestId());
-        }
-
-        if (source.isEmpty()) {
-            source = getFallbackZippyMenuItems();
         }
 
         if (source.isEmpty()) {
@@ -1330,6 +1535,101 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             }
         }
     }
+
+    private void syncTopSectionsWithLocationScope() {
+        allPopularRestaurants = getLocationScopedTopRestaurants(allPopularRestaurants, allRestaurants);
+        filterFastDeliveryRestaurants();
+        refreshPopularSectionAdapter();
+    }
+
+    private List<RestuarantDataItem> getLocationScopedTopRestaurants(List<RestuarantDataItem> sourceTopList,
+                                                                      List<RestuarantDataItem> sourceLocationList) {
+        List<RestuarantDataItem> scoped = new ArrayList<>();
+        if (sourceTopList == null || sourceTopList.isEmpty() || sourceLocationList == null || sourceLocationList.isEmpty()) {
+            return scoped;
+        }
+
+        List<String> allowedIds = new ArrayList<>();
+        List<String> allowedSignatures = new ArrayList<>();
+        for (RestuarantDataItem item : sourceLocationList) {
+            if (item == null) {
+                continue;
+            }
+
+            String id = normalizeValue(item.getRestId());
+            if (!id.isEmpty()) {
+                allowedIds.add(id);
+            }
+
+            String signature = buildRestaurantSignature(item);
+            if (!signature.isEmpty()) {
+                allowedSignatures.add(signature);
+            }
+        }
+
+        for (RestuarantDataItem item : sourceTopList) {
+            if (item == null) {
+                continue;
+            }
+
+            String id = normalizeValue(item.getRestId());
+            boolean idMatch = !id.isEmpty() && allowedIds.contains(id);
+
+            String signature = buildRestaurantSignature(item);
+            boolean signatureMatch = !signature.isEmpty() && allowedSignatures.contains(signature);
+
+            if (idMatch || signatureMatch) {
+                scoped.add(item);
+            }
+        }
+
+        return scoped;
+    }
+
+    private String buildRestaurantSignature(RestuarantDataItem item) {
+        if (item == null) {
+            return "";
+        }
+
+        String name = normalizeValue(item.getRestTitle());
+        String address = normalizeValue(item.getRestFullAddress());
+
+        if (name.isEmpty() && address.isEmpty()) {
+            return "";
+        }
+
+        return name + "|" + address;
+    }
+
+    private String normalizeValue(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        return raw.trim().toLowerCase(Locale.US);
+    }
+
+    private void refreshPopularSectionAdapter() {
+        if (binding == null || binding.recyclerPopular == null || getActivity() == null) {
+            return;
+        }
+
+        List<RestuarantDataItem> initialList = selectedHomeTab == TAB_FOOD_10_MINS
+                ? (fastDeliveryRestaurants != null ? fastDeliveryRestaurants : new ArrayList<>())
+                : (allPopularRestaurants != null ? allPopularRestaurants : new ArrayList<>());
+
+        if (popularRestaurantsAdp == null) {
+            popularRestaurantsAdp = new PopularRestaurantsAdp(getActivity(), initialList, this);
+            binding.recyclerPopular.setAdapter(popularRestaurantsAdp);
+            return;
+        }
+
+        if (selectedHomeTab == TAB_FOOD_10_MINS) {
+            popularRestaurantsAdp.updateList(fastDeliveryRestaurants != null ? fastDeliveryRestaurants : new ArrayList<>());
+        } else {
+            popularRestaurantsAdp.updateList(allPopularRestaurants != null ? allPopularRestaurants : new ArrayList<>());
+        }
+    }
+
     private void showBannerWithAnimation() {
         if (bannerContainer != null && getActivity() != null) {
             bannerContainer.setVisibility(View.VISIBLE);
@@ -1438,9 +1738,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             return;
         }
         binding.cardPendingOrdersSheet.setVisibility(View.VISIBLE);
-        if (binding.fabBackToTop != null) {
-            binding.fabBackToTop.setVisibility(View.GONE);
-        }
+        setBackToTopVisibility(false);
         binding.cardPendingOrdersSheet.setAlpha(0f);
         binding.cardPendingOrdersSheet.setTranslationY(dpToPx(40));
         binding.cardPendingOrdersSheet.animate()
@@ -1474,7 +1772,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
 
         if (binding.fabBackToTop != null && binding.nestedScrollView != null) {
             int currentY = binding.nestedScrollView.getScrollY();
-            binding.fabBackToTop.setVisibility(currentY > 500 ? View.VISIBLE : View.GONE);
+            setBackToTopVisibility(currentY > 500);
         }
         isPendingOrdersExpanded = false;
     }
@@ -1577,6 +1875,9 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         }
 
         binding.lvlPendingOrdersBar.setVisibility(View.VISIBLE);
+        binding.lvlPendingOrdersBar.setAlpha(1f);
+        binding.lvlPendingOrdersBar.setTranslationY(0f);
+        isPendingBarHiddenByScroll = false;
         binding.txtPendingOrdersCount.setText(pendingOrderList.size() == 1 ? "1 order" : pendingOrderList.size() + " orders");
 
         if (binding.txtPendingOrdersTitle != null) {
@@ -1597,6 +1898,8 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         }
         if (binding.lvlPendingOrdersBar != null) {
             binding.lvlPendingOrdersBar.setVisibility(View.GONE);
+            binding.lvlPendingOrdersBar.setAlpha(1f);
+            binding.lvlPendingOrdersBar.setTranslationY(0f);
         }
         if (binding.cardPendingOrdersSheet != null) {
             binding.cardPendingOrdersSheet.setVisibility(View.GONE);
@@ -1604,6 +1907,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         if (binding.imgPendingExpand != null) {
             binding.imgPendingExpand.setRotation(0f);
         }
+        isPendingBarHiddenByScroll = false;
         isPendingOrdersExpanded = false;
         refreshBackToTopPosition();
     }
@@ -1726,7 +2030,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         }
 
         PopupMenu popupMenu = new PopupMenu(getContext(), anchor);
-        popupMenu.getMenu().add(0, SORT_BY_RELEVANCE, 0, "Relevance");
+        popupMenu.getMenu().add(0, SORT_BY_RELEVANCE, 0, "Default");
         popupMenu.getMenu().add(0, SORT_BY_RATING, 1, "Rating");
         popupMenu.getMenu().add(0, SORT_BY_DELIVERY_TIME, 2, "Time");
 
@@ -2346,23 +2650,26 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     private void setupZippyCafeSectionWithApiData() {
         if (binding == null || binding.recyclerZippyCafe == null) return;
         if (importantRestaurant == null || importantRestaurantMenuItems.isEmpty()) {
-            // Fallback to default data if no API data
-            setupZippyCafeSection();
+            hidePrimaryZippySection();
             return;
+        }
+
+        if (binding.zippyCafeSection != null) {
+            binding.zippyCafeSection.setVisibility(View.VISIBLE);
         }
         
         Log.d(TAG, "Setting up 99 store section with " + importantRestaurantMenuItems.size() + " items from " + importantRestaurant.getRestTitle());
         
         // Show restaurant name in the section header
         if (binding.txtImportantRestaurantName != null) {
-            binding.txtImportantRestaurantName.setText(importantRestaurant.getRestTitle());
+            binding.txtImportantRestaurantName.setText(Utility.sanitizeDisplayText(importantRestaurant.getRestTitle()));
             binding.txtImportantRestaurantName.setVisibility(View.VISIBLE);
         }
         
         // Update rating
         TextView txtRating = binding.getRoot().findViewById(R.id.txt_zippy_rating);
         if (txtRating != null) {
-            txtRating.setText(importantRestaurant.getRestRating());
+            txtRating.setText(Utility.sanitizeDisplayText(importantRestaurant.getRestRating()));
         }
         
         // Update delivery time
@@ -2391,9 +2698,9 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                 menuItem.getItemImg(),
                 oldPrice1, // oldPrice (MRP / strikethrough price)
                 String.valueOf((int) menuItem.getPrice()), // newPrice
-                importantRestaurant.getRestRating() != null ? importantRestaurant.getRestRating() : "4.0", // rating from restaurant
+                Utility.sanitizeDisplayText(importantRestaurant.getRestRating() != null ? importantRestaurant.getRestRating() : "4.0"), // rating from restaurant
                 "100+", // reviews - hardcoded as not available in menu item
-                importantRestaurant.getRestTitle(),
+                Utility.sanitizeDisplayText(importantRestaurant.getRestTitle()),
                 importantRestaurant.getRestId(),
                 String.valueOf(menuItem.getIsVeg())
             );
@@ -2502,9 +2809,13 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     private void setupZippyCafeSection2WithApiData() {
         if (binding == null || binding.getRoot().findViewById(R.id.recycler_zippy_cafe_2) == null) return;
         if (zippyCafeRestaurant == null || zippyCafeMenuItems.isEmpty()) {
-            // Fallback to static data if no API data
-            setupZippyCafeSection2();
+            hideSecondaryZippySection();
             return;
+        }
+
+        View zippySection2 = binding.getRoot().findViewById(R.id.zippy_cafe_section_2);
+        if (zippySection2 != null) {
+            zippySection2.setVisibility(View.VISIBLE);
         }
         
         Log.d(TAG, "Setting up Zippy Cafe section 2 with " + zippyCafeMenuItems.size() + " items from " + zippyCafeRestaurant.getRestTitle());
@@ -2514,20 +2825,20 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         // Update restaurant name
         TextView txtZippyCafeName2 = binding.getRoot().findViewById(R.id.txt_zippy_cafe_name_2);
         if (txtZippyCafeName2 != null) {
-            txtZippyCafeName2.setText(zippyCafeRestaurant.getRestTitle());
+            txtZippyCafeName2.setText(Utility.sanitizeDisplayText(zippyCafeRestaurant.getRestTitle()));
         }
         
         // Update rating
         TextView txtRating2 = binding.getRoot().findViewById(R.id.txt_zippy_rating_2);
         if (txtRating2 != null) {
-            txtRating2.setText(zippyCafeRestaurant.getRestRating());
+            txtRating2.setText(Utility.sanitizeDisplayText(zippyCafeRestaurant.getRestRating()));
         }
         
         // Update price for two (if there's a TextView for it)
         TextView txtSubtitle2 = binding.getRoot().findViewById(R.id.txt_zippy_subtitle_2);
         if (txtSubtitle2 != null) {
-            String priceText = sessionManager.getStringData(SessionManager.currency) + 
-                             zippyCafeRestaurant.getRestCostfortwo() + " for two";
+            String priceText = sessionManager.getStringData(SessionManager.currency) +
+                    Utility.sanitizeDisplayText(zippyCafeRestaurant.getRestCostfortwo()) + " for two";
             txtSubtitle2.setText(priceText);
         }
         
@@ -2548,9 +2859,9 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                 menuItem.getItemImg(),
                 oldPrice2, // oldPrice (MRP / strikethrough price)
                 String.valueOf((int) menuItem.getPrice()), // Current price
-                zippyCafeRestaurant.getRestRating() != null ? zippyCafeRestaurant.getRestRating() : "4.0",
+                Utility.sanitizeDisplayText(zippyCafeRestaurant.getRestRating() != null ? zippyCafeRestaurant.getRestRating() : "4.0"),
                 "100+", // Reviews count
-                zippyCafeRestaurant.getRestTitle(),
+                Utility.sanitizeDisplayText(zippyCafeRestaurant.getRestTitle()),
                 zippyCafeRestaurant.getRestId(),
                 String.valueOf(menuItem.getIsVeg())
             );

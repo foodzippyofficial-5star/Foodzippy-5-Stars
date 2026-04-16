@@ -20,6 +20,7 @@ import com.cscodetech.foodzippy.model.MenuitemDataItem;
 import com.cscodetech.foodzippy.model.ZippyCafeItem;
 import com.cscodetech.foodzippy.retrofit.APIClient;
 import com.cscodetech.foodzippy.utiles.MyHelper;
+import com.cscodetech.foodzippy.utiles.Utility;
 import com.foodzippy.customer.cart.CartManager;
 
 import java.util.List;
@@ -72,7 +73,7 @@ public class ZippyCafeAdapter extends RecyclerView.Adapter<ZippyCafeAdapter.View
         CartManager cartManager = CartManager.getInstance();
 
         // Food name
-        holder.txtFoodName.setText(item.getFoodName());
+        holder.txtFoodName.setText(Utility.sanitizeDisplayText(item.getFoodName()));
 
         // Prices — show discount (strikethrough old + yellow badge) only when old > new
         String oldPriceStr = item.getOldPrice();
@@ -93,10 +94,10 @@ public class ZippyCafeAdapter extends RecyclerView.Adapter<ZippyCafeAdapter.View
         holder.txtNewPrice.setText("₹" + (newPriceVal > 0 ? newPriceStr : oldPriceStr));
 
         // Rating
-        holder.txtRating.setText(item.getRating() + " (" + item.getReviews() + ")");
+        holder.txtRating.setText(Utility.sanitizeDisplayText(item.getRating()) + " (" + Utility.sanitizeDisplayText(item.getReviews()) + ")");
 
         // Restaurant name
-        holder.txtRestaurantName.setText(item.getRestaurantName());
+        holder.txtRestaurantName.setText(Utility.sanitizeDisplayText(item.getRestaurantName()));
 
         // Veg/Non-veg indicator
         if (item.getIsVeg() != null && item.getIsVeg().equals("1")) {

@@ -29,6 +29,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
+import java.util.regex.Pattern;
 
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
@@ -123,6 +124,14 @@ public class OrderActivity extends BaseActivity implements GetResult.MyListener 
                     binding.txtPmethod.setText(orderDetail.getOrderInfo().getPMethodName());
                     binding.txtOrderid.setText(getString(R.string.orderid) + orderDetail.getOrderInfo().getOrderId());
 
+                    String orderTypeRaw = orderDetail.getOrderInfo().getOrderType();
+                    if (orderTypeRaw == null || orderTypeRaw.trim().isEmpty()) {
+                        binding.lvlOrdertype.setVisibility(View.GONE);
+                    } else {
+                        binding.lvlOrdertype.setVisibility(View.VISIBLE);
+                        binding.txtOrdertype.setText(formatOrderType(orderTypeRaw));
+                    }
+
                     if (orderDetail.getOrderInfo().getOStatus().equalsIgnoreCase("Completed")) {
                         binding.lvlCompletdate.setVisibility(View.VISIBLE);
                         binding.txtDeliveryboy.setText(orderDetail.getOrderInfo().getRiderName());
@@ -198,6 +207,45 @@ public class OrderActivity extends BaseActivity implements GetResult.MyListener 
             txtPrice.setText(sessionManager.getStringData(currency) + item.getItemTotal());
 
             lnrView.addView(view);
+        }
+    }
+
+    private String formatOrderType(String rawType) {
+        if (rawType == null) {
+            return "";
+        }
+
+        String normalized = rawType.trim().toLowerCase(Locale.US);
+        switch (normalized) {
+            case "delivery":
+                return "Delivery";
+            case "takeaway":
+                return "Takeaway";
+            case "drivethru":
+            case "drive_thru":
+            case "drive-thru":
+                return "Drive Thru";
+            case "dinein":
+            case "dine-in":
+            case "dine_in":
+                return "Dine In";
+            default:
+                String cleaned = rawType.trim().replace('-', ' ').replace('_', ' ');
+                String[] words = Pattern.compile("\\s+").split(cleaned);
+                StringBuilder builder = new StringBuilder();
+                for (String word : words) {
+                    if (word == null || word.isEmpty()) {
+                        continue;
+                    }
+                    if (builder.length() > 0) {
+                        builder.append(' ');
+                    }
+                    builder.append(word.substring(0, 1).toUpperCase(Locale.US));
+                    if (word.length() > 1) {
+                        builder.append(word.substring(1).toLowerCase(Locale.US));
+                    }
+                }
+                return builder.toString();
         }
     }
 

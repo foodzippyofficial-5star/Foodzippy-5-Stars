@@ -5,6 +5,7 @@ import static com.cscodetech.foodzippy.utiles.Utility.isvarification;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputFilter;
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.AdapterView;
@@ -43,6 +44,15 @@ public class CreateAcountActivity extends BaseActivity implements GetResult.MyLi
     String codeSelect;
     SessionManager sessionManager;
     CustPrograssbar custPrograssbar;
+    private final InputFilter alphaNumericNameFilter = (source, start, end, dest, dstart, dend) -> {
+        for (int i = start; i < end; i++) {
+            char ch = source.charAt(i);
+            if (!Character.isLetterOrDigit(ch) && ch != ' ') {
+                return "";
+            }
+        }
+        return null;
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,6 +61,7 @@ public class CreateAcountActivity extends BaseActivity implements GetResult.MyLi
         setContentView(binding.getRoot());
         custPrograssbar = new CustPrograssbar();
         sessionManager = new SessionManager(CreateAcountActivity.this);
+        binding.edName.setFilters(new InputFilter[]{alphaNumericNameFilter});
         getCode();
         
         // Back button click listener

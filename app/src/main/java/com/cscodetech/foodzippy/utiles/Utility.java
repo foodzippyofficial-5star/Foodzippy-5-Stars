@@ -24,6 +24,8 @@ import com.google.android.gms.location.LocationSettingsRequest;
 import com.google.android.gms.location.LocationSettingsResult;
 import com.google.android.gms.location.LocationSettingsStatusCodes;
 
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 public class Utility {
@@ -131,5 +133,37 @@ public class Utility {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    public static String sanitizeDisplayText(String input) {
+        if (input == null || input.isEmpty()) {
+            return input;
+        }
+
+        int originalScore = countMojibakeMarkers(input);
+        if (originalScore == 0) {
+            return input;
+        }
+
+        try {
+            String repaired = new String(input.getBytes(Charset.forName("windows-1252")), StandardCharsets.UTF_8);
+            if (countMojibakeMarkers(repaired) < originalScore) {
+                return repaired;
+            }
+        } catch (Exception ignored) {
+        }
+
+        return input;
+    }
+
+    private static int countMojibakeMarkers(String text) {
+        int score = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (ch == '\u00E2' || ch == '\u00C3' || ch == '\u00C2' || ch == '\u00F0' || ch == '\uFFFD') {
+                score++;
+            }
+        }
+        return score;
     }
 }

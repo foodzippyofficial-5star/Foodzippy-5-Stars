@@ -43,7 +43,7 @@
                 android:visibility="visible" />
         </FrameLayout>
 
-        <!-- Floating + Button â€” sits at image/white boundary -->
+        <!-- Floating + Button - sits at image/white boundary -->
         <androidx.cardview.widget.CardView
             android:id="@+id/btn_add"
             android:layout_width="34dp"
@@ -66,7 +66,7 @@
                 android:textStyle="bold" />
         </androidx.cardview.widget.CardView>
 
-        <!-- Quantity Counter â€” same boundary position, hidden by default -->
+        <!-- Quantity Counter - same boundary position, hidden by default -->
         <LinearLayout
             android:id="@+id/layout_quantity_counter"
             android:layout_width="wrap_content"
@@ -167,7 +167,7 @@
                     android:id="@+id/txt_old_price"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="â‚¹199"
+                    android:text="&#8377;199"
                     android:textColor="#999999"
                     android:textSize="11sp"
                     android:textStyle="normal"
@@ -183,7 +183,7 @@
                     android:paddingEnd="6dp"
                     android:paddingTop="2dp"
                     android:paddingBottom="2dp"
-                    android:text="â‚¹89"
+                    android:text="&#8377;89"
                     android:textColor="@color/black"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -200,7 +200,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="â˜…"
+                    android:text="&#9733;"
                     android:textColor="#FFB300"
                     android:textSize="12sp" />
 

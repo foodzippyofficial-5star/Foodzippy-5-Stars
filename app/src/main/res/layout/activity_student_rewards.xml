@@ -132,11 +132,14 @@
                         android:id="@+id/btn_get_otp"
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
+                        android:layout_marginTop="4dp"
+                        android:backgroundTint="@null"
+                        android:elevation="3dp"
                         android:text="Get OTP"
-                        android:textColor="#BDBDBD"
+                        android:textColor="@color/white"
                         android:textSize="16sp"
                         android:textStyle="bold"
-                        android:background="@drawable/bg_button_disabled"
+                        android:background="@drawable/bg_get_otp_red"
                         android:textAllCaps="false" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>

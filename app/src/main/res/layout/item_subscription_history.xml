@@ -66,7 +66,7 @@
                     android:id="@+id/txt_status_icon"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="âœ“"
+                    android:text="&#10003;"
                     android:textColor="@color/white"
                     android:textSize="12sp" />
 
@@ -187,14 +187,12 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:weightSum="2">
+                android:orientation="horizontal">
 
                 <!-- Amount Paid -->
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:orientation="vertical">
 
                     <TextView
@@ -208,7 +206,7 @@
                         android:id="@+id/txt_amount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="â‚¹749"
+                        android:text="&#8377;749"
                         android:textColor="@color/darkGreen"
                         android:textSize="16sp"
                         android:textStyle="bold"
@@ -218,10 +216,12 @@
 
                 <!-- Payment Method -->
                 <LinearLayout
+                    android:id="@+id/layout_payment_method"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:visibility="gone">
 
                     <TextView
                         android:layout_width="wrap_content"

@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="@color/white"
     android:fitsSystemWindows="false">
 
@@ -43,13 +42,18 @@
 
                 <ImageView
                     android:id="@+id/img_back"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@drawable/arrowright"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_gravity="top|start"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="104dp"
+                    android:background="@drawable/rounded_white_bg"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:padding="6dp"
                     android:rotation="180"
-                    android:tint="@color/black"
-                    android:layout_margin="16dp"
-                    android:layout_gravity="top|start" />
+                    android:src="@drawable/arrowright"
+                    android:tint="@color/black" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -390,9 +394,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="MY ORDERS"
-                android:textColor="#888888"
-                android:textSize="13sp"
+                android:textColor="#E23744"
+                android:textSize="14sp"
                 android:textStyle="bold"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp"
+                android:background="#FFF1F2"
                 android:layout_marginBottom="16dp" />
 
             <!-- Orders RecyclerView -->
@@ -431,28 +440,36 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:layout_marginTop="16dp"
-                android:paddingBottom="16dp">
+                android:paddingBottom="32dp">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Good food."
                     android:textColor="#E91E63"
                     android:textSize="28sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="20sp"
+                    app:autoSizeMaxTextSize="28sp"
+                    app:autoSizeStepGranularity="1sp" />
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Good mood."
+                    android:textColor="#FFC107"
                     android:textSize="28sp"
-                    android:textStyle="bold">
-                    <![CDATA[
-                    <font color="#E91E63">Good</font> <font color="#FFC107">mood.</font>
-                    ]]>
-                </TextView>
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="20sp"
+                    app:autoSizeMaxTextSize="28sp"
+                    app:autoSizeStepGranularity="1sp" />
             </LinearLayout>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-</LinearLayout>
+
+</FrameLayout>

@@ -2,7 +2,11 @@ package com.cscodetech.foodzippy.model.subscription;
 
 import com.google.gson.annotations.SerializedName;
 import java.io.Serializable;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class ActiveSubscription implements Serializable {
     
@@ -163,11 +167,118 @@ public class ActiveSubscription implements Serializable {
     }
 
     public int getDaysRemaining() {
-        return daysRemaining;
+        if (isInactiveStatus(status)) {
+            return 0;
+        }
+
+        Integer computed = computeDaysRemainingFromDates();
+        int apiValue = Math.max(0, daysRemaining);
+
+        if (computed == null) {
+            return apiValue;
+        }
+
+        // Prefer the larger value to avoid backend timezone/refresh undercount in UI.
+        return Math.max(apiValue, computed);
     }
 
     public void setDaysRemaining(int daysRemaining) {
         this.daysRemaining = daysRemaining;
+    }
+
+    private Integer computeDaysRemainingFromDates() {
+        Date end = parseFlexibleDate(endDate);
+        if (end == null) {
+            end = parseFlexibleDate(endDateFormatted);
+        }
+        if (end == null) {
+            return null;
+        }
+
+        Date start = parseFlexibleDate(startDate);
+        if (start == null) {
+            start = parseFlexibleDate(startDateFormatted);
+        }
+
+        Calendar todayCal = Calendar.getInstance();
+        clearTime(todayCal);
+
+        Calendar endCal = Calendar.getInstance();
+        endCal.setTime(end);
+        clearTime(endCal);
+
+        if (todayCal.after(endCal)) {
+            return 0;
+        }
+
+        Calendar effectiveStart = (Calendar) todayCal.clone();
+        if (start != null) {
+            Calendar startCal = Calendar.getInstance();
+            startCal.setTime(start);
+            clearTime(startCal);
+            if (todayCal.before(startCal)) {
+                effectiveStart = startCal;
+            }
+        }
+
+        long diffMs = endCal.getTimeInMillis() - effectiveStart.getTimeInMillis();
+        int inclusiveDays = (int) (diffMs / (24L * 60L * 60L * 1000L)) + 1;
+        return Math.max(0, inclusiveDays);
+    }
+
+    private Date parseFlexibleDate(String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return null;
+        }
+
+        String value = raw.trim();
+        String[] patterns = new String[]{
+                "yyyy-MM-dd",
+                "yyyy-MM-dd HH:mm:ss",
+                "yyyy-MM-dd'T'HH:mm:ss",
+                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                "dd MMM yyyy",
+                "MMM dd, yyyy",
+                "dd-MM-yyyy"
+        };
+
+        for (String pattern : patterns) {
+            try {
+                SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.ENGLISH);
+                format.setLenient(false);
+                Date parsed = format.parse(value);
+                if (parsed != null) {
+                    return parsed;
+                }
+            } catch (Exception ignored) {
+                // Try next pattern
+            }
+        }
+
+        return null;
+    }
+
+    private void clearTime(Calendar calendar) {
+        if (calendar == null) {
+            return;
+        }
+        calendar.set(Calendar.HOUR_OF_DAY, 0);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
+    }
+
+    private boolean isInactiveStatus(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return false;
+        }
+
+        String normalized = value.trim().toLowerCase();
+        return "completed".equals(normalized)
+                || "expired".equals(normalized)
+                || "cancelled".equals(normalized)
+                || "canceled".equals(normalized)
+                || "inactive".equals(normalized);
     }
 
     public String getAmount() {

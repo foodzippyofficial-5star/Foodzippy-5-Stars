@@ -301,6 +301,16 @@ public class DriveThruMenuActivity extends AppCompatActivity implements OnMapRea
             startActivity(browserIntent);
         }
     }
+
+    /**
+     * Allow only future time selection for drive-thru pickup.
+     */
+    private boolean isFutureTimeSelected(int hourOfDay, int minuteOfDay) {
+        Calendar now = Calendar.getInstance();
+        int currentTotalMinutes = (now.get(Calendar.HOUR_OF_DAY) * 60) + now.get(Calendar.MINUTE);
+        int selectedTotalMinutes = (hourOfDay * 60) + minuteOfDay;
+        return selectedTotalMinutes > currentTotalMinutes;
+    }
     
     /**
      * Show bottom sheet for adding item to cart with time selection
@@ -402,6 +412,15 @@ public class DriveThruMenuActivity extends AppCompatActivity implements OnMapRea
             
             TimePickerDialog timePickerDialog = new TimePickerDialog(this,
                     (view, hourOfDay, minuteOfDay) -> {
+                        if (!isFutureTimeSelected(hourOfDay, minuteOfDay)) {
+                            Toast.makeText(
+                                    this,
+                                    "Please select a time after current time",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+                            return;
+                        }
+
                         String time = String.format("%02d:%02d", hourOfDay, minuteOfDay);
                         selectedPickupTime = time;
                         txtCustomTime.setText("Pickup at: " + time);

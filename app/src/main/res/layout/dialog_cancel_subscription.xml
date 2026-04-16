@@ -70,7 +70,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:visibility="gone">
 
                 <RadioButton
                     android:id="@+id/radio_not_satisfied"
@@ -120,26 +121,32 @@
             </RadioGroup>
 
             <!-- Custom Reason Input -->
-            <com.google.android.material.textfield.TextInputLayout
+            <LinearLayout
                 android:id="@+id/layout_custom_reason"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:visibility="gone"
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+                android:visibility="visible"
+                android:orientation="vertical"
+                android:background="#F6F6F6"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp">
 
-                <com.google.android.material.textfield.TextInputEditText
+                <EditText
                     android:id="@+id/edt_custom_reason"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Tell us your reason..."
+                    android:hint="Write your cancellation reason"
+                    android:background="@android:color/transparent"
                     android:textColor="@color/black"
                     android:textSize="14sp"
                     android:inputType="textMultiLine"
                     android:minLines="2"
                     android:maxLines="4" />
 
-            </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
 
             <!-- Warning -->
             <TextView
@@ -172,12 +179,18 @@
                 <Button
                     android:id="@+id/btn_confirm_cancel"
                     android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:layout_marginStart="8dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="12dp"
+                    android:backgroundTint="@null"
+                    android:minWidth="148dp"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
                     android:text="Confirm Cancel"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
-                    android:background="@drawable/rounded_red_bg" />
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:background="@drawable/bg_confirm_cancel_button" />
 
             </LinearLayout>
 

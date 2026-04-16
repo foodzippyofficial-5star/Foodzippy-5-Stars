@@ -331,7 +331,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="ðŸ½ï¸ Today's Meals"
+                            android:text="Today's Meals"
                             android:textColor="#333333"
                             android:textSize="16sp"
                             android:textStyle="bold" />
@@ -363,7 +363,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="â˜•"
+                            android:text="&#9749;"
                             android:textSize="28sp" />
                         
                         <LinearLayout
@@ -376,7 +376,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Breakfast â€¢ 08:00 AM"
+                                android:text="Breakfast &#8226; 08:00 AM"
                                 android:textColor="#333333"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
@@ -429,7 +429,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="ðŸ½ï¸"
+                            android:text="&#9728;"
                             android:textSize="28sp" />
                         
                         <LinearLayout
@@ -450,7 +450,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Lunch â€¢ 01:00 PM"
+                                android:text="Lunch &#8226; 01:00 PM"
                                 android:textColor="#333333"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
@@ -502,7 +502,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="ðŸŒ™"
+                            android:text="&#9790;"
                             android:textSize="28sp" />
                         
                         <LinearLayout
@@ -515,7 +515,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Dinner â€¢ 08:00 PM"
+                                android:text="Dinner &#8226; 08:00 PM"
                                 android:textColor="#333333"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
@@ -606,7 +606,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="ðŸŒ… Tomorrow's Meals"
+                            android:text="Tomorrow's Meals"
                             android:textColor="#333333"
                             android:textSize="16sp"
                             android:textStyle="bold" />
@@ -635,7 +635,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="â˜•"
+                            android:text="&#9749;"
                             android:textSize="28sp" />
                         
                         <LinearLayout
@@ -648,7 +648,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Breakfast â€¢ 08:00 AM"
+                                android:text="Breakfast &#8226; 08:00 AM"
                                 android:textColor="#333333"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
@@ -700,7 +700,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="ðŸ½ï¸"
+                            android:text="&#9728;"
                             android:textSize="28sp" />
                         
                         <LinearLayout
@@ -713,7 +713,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Lunch â€¢ 01:00 PM"
+                                android:text="Lunch &#8226; 01:00 PM"
                                 android:textColor="#333333"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
@@ -765,7 +765,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="ðŸŒ™"
+                            android:text="&#9790;"
                             android:textSize="28sp" />
                         
                         <LinearLayout
@@ -778,7 +778,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Dinner â€¢ 08:00 PM"
+                                android:text="Dinner &#8226; 08:00 PM"
                                 android:textColor="#333333"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
@@ -837,7 +837,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
                 android:layout_marginHorizontal="16dp"
-                android:text="ðŸ“… Daily Schedule"
+                android:text="Daily Schedule"
                 android:textColor="#333333"
                 android:textSize="17sp"
                 android:textStyle="bold" />
@@ -915,7 +915,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="â˜• Breakfast â€¢ 08:00 AM"
+                    android:text="&#9749; Breakfast &#8226; 08:00 AM"
                     android:textColor="#333333"
                     android:textSize="15sp"
                     android:textStyle="bold"
@@ -973,7 +973,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
-                                android:text="â‚¹150"
+                                android:text="&#8377;150"
                                 android:textColor="#888888"
                                 android:textSize="13sp" />
                                 
@@ -1002,7 +1002,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="ðŸ½ï¸ Lunch â€¢ 01:00 PM"
+                    android:text="&#9728; Lunch &#8226; 01:00 PM"
                     android:textColor="#333333"
                     android:textSize="15sp"
                     android:textStyle="bold"
@@ -1060,7 +1060,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
-                                android:text="â‚¹150"
+                                android:text="&#8377;150"
                                 android:textColor="#888888"
                                 android:textSize="13sp" />
                                 
@@ -1089,7 +1089,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="ðŸŒ™ Dinner â€¢ 08:00 PM"
+                    android:text="&#9790; Dinner &#8226; 08:00 PM"
                     android:textColor="#333333"
                     android:textSize="15sp"
                     android:textStyle="bold"
@@ -1147,7 +1147,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
-                                android:text="â‚¹150"
+                                android:text="&#8377;150"
                                 android:textColor="#888888"
                                 android:textSize="13sp" />
                                 

@@ -67,6 +67,7 @@ import com.cscodetech.foodzippy.model.ProductDatum;
 import com.cscodetech.foodzippy.model.RESTData;
 import com.cscodetech.foodzippy.model.RestaurentDetailModel;
 import com.cscodetech.foodzippy.model.RestResponse;
+import com.cscodetech.foodzippy.model.RestuarantDataItem;
 import com.cscodetech.foodzippy.model.Tips;
 import com.cscodetech.foodzippy.model.User;
 import com.cscodetech.foodzippy.retrofit.APIClient;
@@ -97,6 +98,9 @@ import okhttp3.RequestBody;
 import retrofit2.Call;
 
 public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchListener, GetResult.MyListener {
+
+    private static final double MAX_DELIVERY_DISTANCE_KM = 12.0;
+    private static final String LOCATION_TOO_FAR_MESSAGE = "Location is too far for delivery";
 
     private ActivityCartBinding binding;
     private MyHelper myHelper;
@@ -144,6 +148,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
     private Dialog foodPopupDialog;
     private final android.os.Handler popupHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private Runnable showFoodPopupRunnable;
+    private boolean isLocationTooFarForDelivery = false;
 
     // Complete your meal variables
     private final List<MenuitemDataItem> allCompleteMealItems = new ArrayList<>();
@@ -212,7 +217,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         completeMealAdapter = new CompleteMealAdapter(filteredCompleteMealItems);
         binding.recyclerCompleteMeal.setAdapter(completeMealAdapter);
 
-        itemList = myHelper.getCData();
+        itemList = getSafeCartItems();
         adapter = new CartAdp(this, itemList);
         binding.recyclerCart.setItemAnimator(new DefaultItemAnimator());
         binding.recyclerCart.setAdapter(adapter);
@@ -230,15 +235,12 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
             Log.d("CartActivity", "First item title: " + itemList.get(0).getTitle());
             
             if (sessionManager.getIntData(istip) == 1) {
-                String[] separated = sessionManager.getStringData(tips).split(",");
-                tipsList = new ArrayList<>();
-                for (String price : separated) {
-                    Tips tips = new Tips();
-                    tips.setPrice(Integer.parseInt(price));
-                    tips.setSelect(false);
-                    tipsList.add(tips);
+                tipsList = buildTipsListSafely(sessionManager.getStringData(tips));
+                if (tipsList != null && !tipsList.isEmpty()) {
+                    binding.recyclerTips.setAdapter(new TipsAdp(this));
+                } else {
+                    binding.lvlDtipview.setVisibility(View.GONE);
                 }
-                binding.recyclerTips.setAdapter(new TipsAdp(this));
             } else {
                 binding.lvlDtipview.setVisibility(View.GONE);
             }
@@ -279,9 +281,20 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         });
         binding.txtChange.setOnClickListener(v -> getAddress());
         binding.txtProcess.setOnClickListener(v -> {
+            if (isLocationTooFarForDelivery) {
+                Toast.makeText(this, LOCATION_TOO_FAR_MESSAGE, Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (cart == null || cart.getRestuarantData() == null || cart.getRestuarantData().isEmpty()) {
+                Toast.makeText(this, "Cart details are loading, please try again", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
             // Bypassed delivery check - rest_is_deliver was returning 0
             // Original check: cart.getRestuarantData().get(0).getRestIsDeliver() == 1
-            if (Integer.parseInt(cart.getRestuarantData().get(0).getRestMorder()) <= itemtotal) {
+            double minimumOrderAmount = parseAmountSafely(cart.getRestuarantData().get(0).getRestMorder(), 0d);
+            if (minimumOrderAmount <= itemtotal) {
                 if (total == 0) {
                     paymentId = "5";
                     new AsyncTaskRunner().execute("0");
@@ -290,7 +303,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                     loadSavedPaymentMethod();
                     if (savedPaymentId != null && !savedPaymentId.isEmpty()) {
                         showSavedPaymentMethodUI();
-                    } else {
+                    } else { 
                         bottomPaymentList();
                     }
                 }
@@ -329,16 +342,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 sessionManager.setIntData(coupon, 0);
                 updateCartData();
             } else {
-                // Get amount from itemtotal or total
-                int temp = (int) Math.round(itemtotal > 0 ? itemtotal : total);
-                if (temp == 0 && !itemList.isEmpty()) {
-                    // Calculate manually if needed
-                    double manualTotal = 0;
-                    for (MenuitemDataItem item : itemList) {
-                        manualTotal += (item.getPrice() * item.getQty());
-                    }
-                    temp = (int) Math.round(manualTotal);
-                }
+                int temp = getCouponAmountFromCartTotal();
                 Log.d("CartActivity", "Opening coupon with amount: " + temp + ", rid: " + rid);
                 startActivity(new Intent(this, CoupunActivity.class).putExtra("rid", rid).putExtra("amount", temp));
             }
@@ -553,14 +557,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                     foodPopupDialog.dismiss();
                 }
 
-                int temp = (int) Math.round(itemtotal > 0 ? itemtotal : total);
-                if (temp == 0 && itemList != null && !itemList.isEmpty()) {
-                    double manualTotal = 0;
-                    for (MenuitemDataItem item : itemList) {
-                        manualTotal += (item.getPrice() * item.getQty());
-                    }
-                    temp = (int) Math.round(manualTotal);
-                }
+                int temp = getCouponAmountFromCartTotal();
                 startActivity(new Intent(this, CoupunActivity.class).putExtra("rid", rid).putExtra("amount", temp));
             });
 
@@ -605,6 +602,27 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 value,
                 getResources().getDisplayMetrics()
         );
+    }
+
+    private int getCouponAmountFromCartTotal() {
+        if (total > 0) {
+            return (int) Math.round(total);
+        }
+
+        if (itemtotal > 0) {
+            return (int) Math.round(itemtotal);
+        }
+
+        List<MenuitemDataItem> currentItems = getSafeCartItems();
+        if (currentItems == null || currentItems.isEmpty()) {
+            return 0;
+        }
+
+        double manualTotal = 0;
+        for (MenuitemDataItem item : currentItems) {
+            manualTotal += (item.getPrice() * item.getQty());
+        }
+        return (int) Math.round(manualTotal);
     }
 
     /**
@@ -845,6 +863,10 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         int minute = scheduleMinute > 0 ? scheduleMinute : cal.get(Calendar.MINUTE);
         
         TimePickerDialog timePickerDialog = new TimePickerDialog(this, (view, selectedHour, selectedMinute) -> {
+            if (!isValidScheduleTimeSelection(selectedHour, selectedMinute)) {
+                Toast.makeText(this, "Please select a time after current time", Toast.LENGTH_SHORT).show();
+                return;
+            }
             scheduleHour = selectedHour;
             scheduleMinute = selectedMinute;
             updateTimeDisplay();
@@ -892,11 +914,9 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
             Toast.makeText(this, "Please select both date and time", Toast.LENGTH_SHORT).show();
             return;
         }
-        
-        // Validate that selected time is in the future
-        Calendar selectedCal = Calendar.getInstance();
-        selectedCal.set(scheduleYear, scheduleMonth, scheduleDay, scheduleHour, scheduleMinute, 0);
-        if (selectedCal.before(Calendar.getInstance())) {
+
+        // Validate that selected schedule is strictly in the future.
+        if (!isSelectedScheduleInFuture()) {
             Toast.makeText(this, "Please select a future date and time", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -917,6 +937,42 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         
         Toast.makeText(this, "Order scheduled for " + scheduledDate + " at " + scheduledTime, Toast.LENGTH_SHORT).show();
         Log.d("CartActivity", "Order scheduled: " + scheduledDate + " " + scheduledTime);
+    }
+
+    private boolean isValidScheduleTimeSelection(int selectedHour, int selectedMinute) {
+        Calendar selectedCal = buildSelectedScheduleCalendar(selectedHour, selectedMinute);
+        if (selectedCal == null) {
+            return false;
+        }
+
+        Calendar now = Calendar.getInstance();
+        return selectedCal.after(now);
+    }
+
+    private boolean isSelectedScheduleInFuture() {
+        Calendar selectedCal = buildSelectedScheduleCalendar(scheduleHour, scheduleMinute);
+        if (selectedCal == null) {
+            return false;
+        }
+
+        Calendar now = Calendar.getInstance();
+        return selectedCal.after(now);
+    }
+
+    private Calendar buildSelectedScheduleCalendar(int hour, int minute) {
+        if (scheduleYear <= 0) {
+            return null;
+        }
+
+        Calendar selectedCal = Calendar.getInstance();
+        selectedCal.set(Calendar.YEAR, scheduleYear);
+        selectedCal.set(Calendar.MONTH, scheduleMonth);
+        selectedCal.set(Calendar.DAY_OF_MONTH, scheduleDay);
+        selectedCal.set(Calendar.HOUR_OF_DAY, hour);
+        selectedCal.set(Calendar.MINUTE, minute);
+        selectedCal.set(Calendar.SECOND, 0);
+        selectedCal.set(Calendar.MILLISECOND, 0);
+        return selectedCal;
     }
     
     private void cancelScheduleEdit() {
@@ -1260,8 +1316,54 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         }
     }
 
+    private List<MenuitemDataItem> getSafeCartItems() {
+        List<MenuitemDataItem> data = myHelper != null ? myHelper.getCData() : null;
+        return data != null ? data : new ArrayList<>();
+    }
+
+    private List<Tips> buildTipsListSafely(String rawTips) {
+        List<Tips> parsedTips = new ArrayList<>();
+        if (rawTips == null || rawTips.trim().isEmpty()) {
+            return parsedTips;
+        }
+
+        String[] separated = rawTips.split(",");
+        for (String price : separated) {
+            if (price == null || price.trim().isEmpty()) {
+                continue;
+            }
+            int tipPrice = (int) parseAmountSafely(price, -1d);
+            if (tipPrice < 0) {
+                continue;
+            }
+            Tips tip = new Tips();
+            tip.setPrice(tipPrice);
+            tip.setSelect(false);
+            parsedTips.add(tip);
+        }
+        return parsedTips;
+    }
+
+    private double parseAmountSafely(String rawValue, double fallback) {
+        if (rawValue == null || rawValue.trim().isEmpty()) {
+            return fallback;
+        }
+
+        String normalized = rawValue.trim().replaceAll("[^0-9.]", "");
+        if (normalized.isEmpty()) {
+            return fallback;
+        }
+
+        try {
+            double value = Double.parseDouble(normalized);
+            return (Double.isNaN(value) || Double.isInfinite(value)) ? fallback : value;
+        } catch (Exception e) {
+            return fallback;
+        }
+    }
+
     public void updateCount() {
-        itemList = myHelper.getCData();
+        itemList = getSafeCartItems();
         
         Log.d("CartActivity", "=== updateCount called ===");
         Log.d("CartActivity", "Items in cart: " + itemList.size());
@@ -1325,7 +1427,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         itemtotal = 0;
         double aprice = 0;
         double tipAmountForBilling = 0;
-        List<MenuitemDataItem> itemList = myHelper.getCData();
+        List<MenuitemDataItem> itemList = getSafeCartItems();
         
         boolean hasCartApiData = (cart != null && cart.getRestuarantData() != null && !cart.getRestuarantData().isEmpty());
         
@@ -1335,6 +1437,9 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         
         if (!itemList.isEmpty()) {
             showCartContentState();
+
+            isLocationTooFarForDelivery = hasCartApiData && !isPickupOrderType() && isSelectedLocationTooFar();
+            updateProceedButtonState();
 
             for (MenuitemDataItem item : itemList) {
                 aprice = 0;
@@ -1383,6 +1488,10 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 deliveryCharge = 0;
                 serviceCharge = 0;
             }
+
+            double membershipDiscount = calculateMembershipDiscount(itemtotal);
+            double couponDiscount = Math.max(0, sessionManager.getIntData(coupon));
+            double totalDiscount = membershipDiscount + couponDiscount;
             
             total = itemtotal + deliveryCharge;
             if (sessionManager.getIntData(coupon) != 0) {
@@ -1399,15 +1508,19 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 binding.txtScharge.setText(sessionManager.getStringData(currency) + serviceCharge);
             }
 
-            if (sessionManager.getIntData(coupon) == 0) {
+            if (totalDiscount <= 0) {
                 binding.lvlDiscount.setVisibility(View.GONE);
             } else {
                 binding.lvlDiscount.setVisibility(View.VISIBLE);
-                binding.txtDiscount.setText(sessionManager.getStringData(currency) + sessionManager.getIntData(coupon));
+                binding.txtDiscount.setText(sessionManager.getStringData(currency)
+                        + String.format(Locale.US, "%.2f", totalDiscount));
             }
 
             total += serviceCharge;
-            total -= sessionManager.getIntData(coupon);
+            total -= totalDiscount;
+            if (total < 0) {
+                total = 0;
+            }
             
             // Add selected tip amount to total
             if (selectedTipAmount > 0) {
@@ -1460,10 +1573,166 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
             binding.txtTopay.setText(sessionManager.getStringData(currency) + total);
             binding.txtTotal.setText(sessionManager.getStringData(currency) + total);
             
-            Log.d("CartActivity", "Bill updated - ItemTotal: " + itemtotal + ", Delivery: " + deliveryCharge + ", Service: " + serviceCharge + ", Total: " + total);
+            Log.d("CartActivity", "Bill updated - ItemTotal: " + itemtotal
+                    + ", Delivery: " + deliveryCharge
+                    + ", Service: " + serviceCharge
+                    + ", MembershipDiscount: " + membershipDiscount
+                    + ", CouponDiscount: " + couponDiscount
+                    + ", Total: " + total);
         } else {
+            isLocationTooFarForDelivery = false;
+            updateProceedButtonState();
             showEmptyCartState();
         }
+    }
+
+    private double calculateMembershipDiscount(double baseAmount) {
+        if (!hasMembership || membershipDiscountPercentage <= 0 || baseAmount <= 0) {
+            return 0;
+        }
+
+        if (minOrderAmount > 0 && baseAmount < minOrderAmount) {
+            return 0;
+        }
+
+        double computedDiscount = (baseAmount * membershipDiscountPercentage) / 100.0;
+        if (maxMembershipDiscount > 0) {
+            computedDiscount = Math.min(computedDiscount, maxMembershipDiscount);
+        }
+
+        if (Double.isNaN(computedDiscount) || Double.isInfinite(computedDiscount) || computedDiscount < 0) {
+            return 0;
+        }
+        return Math.min(computedDiscount, baseAmount);
+    }
+
+    private boolean getJsonBooleanFlexible(JsonObject object, String key, boolean fallback) {
+        try {
+            if (object == null || key == null || !object.has(key) || object.get(key).isJsonNull()) {
+                return fallback;
+            }
+
+            String raw = object.get(key).getAsString();
+            if (raw == null) {
+                return fallback;
+            }
+            String normalized = raw.trim().toLowerCase(Locale.ROOT);
+            if ("1".equals(normalized) || "true".equals(normalized) || "yes".equals(normalized)) {
+                return true;
+            }
+            if ("0".equals(normalized) || "false".equals(normalized) || "no".equals(normalized)) {
+                return false;
+            }
+            return fallback;
+        } catch (Exception e) {
+            return fallback;
+        }
+    }
+
+    private double getJsonDoubleFlexible(JsonObject object, String key, double fallback) {
+        try {
+            if (object == null || key == null || !object.has(key) || object.get(key).isJsonNull()) {
+                return fallback;
+            }
+            String raw = object.get(key).getAsString();
+            return parseAmountSafely(raw, fallback);
+        } catch (Exception e) {
+            return fallback;
+        }
+    }
+
+    private void updateProceedButtonState() {
+        if (binding == null || binding.txtProcess == null) {
+            return;
+        }
+
+        if (isLocationTooFarForDelivery) {
+            binding.txtProcess.setText(LOCATION_TOO_FAR_MESSAGE);
+            binding.txtProcess.setEnabled(false);
+            binding.txtProcess.setClickable(false);
+            binding.txtProcess.setBackgroundResource(R.drawable.bg_button_disabled);
+            binding.txtProcess.setTextColor(Color.parseColor("#444444"));
+            return;
+        }
+
+        binding.txtProcess.setText(getString(R.string.proceed_to_pay));
+        binding.txtProcess.setEnabled(true);
+        binding.txtProcess.setClickable(true);
+        binding.txtProcess.setBackgroundResource(R.drawable.rounded_botome_cart);
+        binding.txtProcess.setTextColor(getResources().getColor(R.color.white));
+    }
+
+    private boolean isSelectedLocationTooFar() {
+        if (cart == null || cart.getRestuarantData() == null || cart.getRestuarantData().isEmpty()) {
+            return false;
+        }
+
+        RestuarantDataItem restaurant = cart.getRestuarantData().get(0);
+
+        // Prefer API-calculated distance when available.
+        Double apiDistanceKm = parseDistanceKm(restaurant.getRestDistance());
+        if (apiDistanceKm != null) {
+            return apiDistanceKm > MAX_DELIVERY_DISTANCE_KM;
+        }
+
+        // Fallback to coordinate-based distance.
+        Double userLat = parseCoordinate(myAddress != null ? myAddress.getLatMap() : null);
+        Double userLng = parseCoordinate(myAddress != null ? myAddress.getLongMap() : null);
+        Double restLat = parseCoordinate(restaurant.getRestLats());
+        Double restLng = parseCoordinate(restaurant.getRestLongs());
+
+        if (userLat == null || userLng == null || restLat == null || restLng == null) {
+            return false;
+        }
+
+        double distanceKm = calculateDistanceKm(userLat, userLng, restLat, restLng);
+        return distanceKm > MAX_DELIVERY_DISTANCE_KM;
+    }
+
+    private Double parseDistanceKm(String rawDistance) {
+        if (rawDistance == null || rawDistance.trim().isEmpty()) {
+            return null;
+        }
+
+        String normalized = rawDistance.toLowerCase(Locale.US).trim();
+        String numeric = normalized.replaceAll("[^0-9.]", "");
+        if (numeric.isEmpty()) {
+            return null;
+        }
+
+        try {
+            double value = Double.parseDouble(numeric);
+            if (normalized.contains("m") && !normalized.contains("km")) {
+                return value / 1000d;
+            }
+            return value;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private Double parseCoordinate(String rawValue) {
+        if (rawValue == null || rawValue.trim().isEmpty()) {
+            return null;
+        }
+
+        try {
+            double value = Double.parseDouble(rawValue.trim());
+            return Double.isNaN(value) || Double.isInfinite(value) ? null : value;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private double calculateDistanceKm(double lat1, double lon1, double lat2, double lon2) {
+        final double earthRadiusKm = 6371.0;
+        double dLat = Math.toRadians(lat2 - lat1);
+        double dLon = Math.toRadians(lon2 - lon1);
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
+                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return earthRadiusKm * c;
     }
 
     @Override
@@ -1776,6 +2045,10 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
     public void callback(JsonObject result, String callNo) {
         try {
             custPrograssbar.closePrograssBar();
+            if (result == null) {
+                Log.e("CartActivity", "API callback returned null result for callNo: " + callNo);
+                return;
+            }
             if (callNo.equalsIgnoreCase("1")) {
                 Log.d("CartActivity", "Cart API Response: " + result.toString());
                 Gson gson = new Gson();
@@ -1920,16 +2193,19 @@ try {
                     Log.d("CartActivity", "Membership API Response: " + result.toString());
                     
                     if (result.has("ResponseCode") && result.get("ResponseCode").getAsString().equals("200")) {
-                        hasMembership = result.has("has_membership") && result.get("has_membership").getAsBoolean();
+                        hasMembership = getJsonBooleanFlexible(result, "has_membership", false);
                         
-                        if (hasMembership && result.has("membership_details")) {
+                        if (hasMembership && result.has("membership_details") && result.get("membership_details").isJsonObject()) {
                             JsonObject membershipDetails = result.getAsJsonObject("membership_details");
-                            freeDelivery = membershipDetails.has("free_delivery") && membershipDetails.get("free_delivery").getAsBoolean();
-                            minOrderAmount = membershipDetails.has("min_order_amount") ? membershipDetails.get("min_order_amount").getAsDouble() : 0;
-                            membershipDiscountPercentage = membershipDetails.has("discount_percentage") ? membershipDetails.get("discount_percentage").getAsDouble() : 0;
-                            maxMembershipDiscount = membershipDetails.has("max_discount") ? membershipDetails.get("max_discount").getAsDouble() : 0;
+                            freeDelivery = getJsonBooleanFlexible(membershipDetails, "free_delivery", false);
+                            minOrderAmount = getJsonDoubleFlexible(membershipDetails, "min_order_amount", 0);
+                            membershipDiscountPercentage = getJsonDoubleFlexible(membershipDetails, "discount_percentage", 0);
+                            maxMembershipDiscount = getJsonDoubleFlexible(membershipDetails, "max_discount", 0);
                             
-                            Log.d("CartActivity", "Membership active - Free delivery: " + freeDelivery + ", Min order: " + minOrderAmount);
+                            Log.d("CartActivity", "Membership active - Free delivery: " + freeDelivery
+                                    + ", Min order: " + minOrderAmount
+                                    + ", Discount%: " + membershipDiscountPercentage
+                                    + ", Max discount: " + maxMembershipDiscount);
                             
                             // Show Plus membership banner
                             binding.lvlPlusMembership.setVisibility(View.VISIBLE);
@@ -1947,6 +2223,11 @@ try {
                                 binding.txtPlusBenefits.setText(benefits.toString());
                             }
                         } else {
+                            hasMembership = false;
+                            freeDelivery = false;
+                            minOrderAmount = 0;
+                            membershipDiscountPercentage = 0;
+                            maxMembershipDiscount = 0;
                             Log.d("CartActivity", "No active membership found");
                             binding.lvlPlusMembership.setVisibility(View.GONE);
                         }

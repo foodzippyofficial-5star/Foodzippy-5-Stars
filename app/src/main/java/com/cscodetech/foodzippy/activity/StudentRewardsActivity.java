@@ -18,6 +18,8 @@ import com.google.gson.JsonObject;
 
 import org.json.JSONObject;
 
+import java.net.SocketTimeoutException;
+
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
 import retrofit2.Call;
@@ -27,6 +29,7 @@ import retrofit2.Response;
 public class StudentRewardsActivity extends AppCompatActivity {
 
     private static final String TAG = "StudentRewardsActivity";
+    private static final int MAX_OTP_RETRY = 1;
     private ImageView imgBack;
     private EditText etEmail;
     private Button btnGetOtp;
@@ -62,7 +65,7 @@ public class StudentRewardsActivity extends AppCompatActivity {
             } else if (!isValidEmail(email)) {
                 Toast.makeText(this, "Please enter a valid email address", Toast.LENGTH_SHORT).show();
             } else {
-                sendOtpToEmail(email);
+                sendOtpToEmail(email, 0);
             }
         });
     }
@@ -71,8 +74,9 @@ public class StudentRewardsActivity extends AppCompatActivity {
         return android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches();
     }
 
-    private void sendOtpToEmail(String email) {
+    private void sendOtpToEmail(String email, int attempt) {
         progressDialog.show();
+        btnGetOtp.setEnabled(false);
         
         try {
             JSONObject jsonObject = new JSONObject();
@@ -90,6 +94,7 @@ public class StudentRewardsActivity extends AppCompatActivity {
                 @Override
                 public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
                     progressDialog.dismiss();
+                    btnGetOtp.setEnabled(true);
                     
                     if (response.isSuccessful() && response.body() != null) {
                         JsonObject jsonResponse = response.body();
@@ -126,13 +131,26 @@ public class StudentRewardsActivity extends AppCompatActivity {
                 
                 @Override
                 public void onFailure(Call<JsonObject> call, Throwable t) {
-                    progressDialog.dismiss();
                     Log.e(TAG, "API Error: " + t.getMessage(), t);
-                    Toast.makeText(StudentRewardsActivity.this, "Network error. Please check your connection.", Toast.LENGTH_LONG).show();
+
+                    if (t instanceof SocketTimeoutException && attempt < MAX_OTP_RETRY) {
+                        Log.w(TAG, "Timeout occurred. Retrying OTP request once...");
+                        sendOtpToEmail(email, attempt + 1);
+                        return;
+                    }
+
+                    progressDialog.dismiss();
+                    btnGetOtp.setEnabled(true);
+
+                    String message = (t instanceof SocketTimeoutException)
+                            ? "Connection timed out. Please try again in a moment."
+                            : "Network error. Please check your connection.";
+                    Toast.makeText(StudentRewardsActivity.this, message, Toast.LENGTH_LONG).show();
                 }
             });
         } catch (Exception e) {
             progressDialog.dismiss();
+            btnGetOtp.setEnabled(true);
             Log.e(TAG, "Exception: " + e.getMessage(), e);
             Toast.makeText(this, "Error sending OTP. Please try again.", Toast.LENGTH_SHORT).show();
         }

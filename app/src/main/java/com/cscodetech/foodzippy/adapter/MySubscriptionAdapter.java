@@ -15,6 +15,7 @@ import com.bumptech.glide.Glide;
 import com.cscodetech.foodzippy.R;
 import com.cscodetech.foodzippy.model.subscription.ActiveSubscription;
 import com.cscodetech.foodzippy.retrofit.APIClient;
+import com.cscodetech.foodzippy.utiles.Utility;
 
 import java.util.List;
 
@@ -46,11 +47,11 @@ public class MySubscriptionAdapter extends RecyclerView.Adapter<MySubscriptionAd
         ActiveSubscription subscription = subscriptionList.get(position);
 
         // Plan title
-        holder.txtPlanTitle.setText(subscription.getPlanTitle());
+        holder.txtPlanTitle.setText(Utility.sanitizeDisplayText(subscription.getPlanTitle()));
 
         // Restaurant name
         if (subscription.getRestaurant() != null) {
-            holder.txtRestaurantName.setText(subscription.getRestaurant().getName());
+            holder.txtRestaurantName.setText(Utility.sanitizeDisplayText(subscription.getRestaurant().getName()));
             
             String imageUrl = subscription.getRestaurant().getImage();
             if (imageUrl != null && !imageUrl.isEmpty()) {

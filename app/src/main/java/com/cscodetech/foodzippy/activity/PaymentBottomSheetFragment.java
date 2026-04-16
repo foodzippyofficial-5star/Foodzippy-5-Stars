@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -25,6 +26,9 @@ import com.cscodetech.foodzippy.R;
 import com.cscodetech.foodzippy.model.Payment;
 import com.cscodetech.foodzippy.model.PaymentItem;
 import com.cscodetech.foodzippy.model.User;
+import com.cscodetech.foodzippy.model.MyAddress;
+import com.cscodetech.foodzippy.model.subscription.SubscriptionPlan;
+import com.cscodetech.foodzippy.model.subscription.SubscriptionPlansResponse;
 import com.cscodetech.foodzippy.retrofit.APIClient;
 import com.cscodetech.foodzippy.utiles.NotificationHelper;
 import com.cscodetech.foodzippy.utiles.SessionManager;
@@ -82,6 +86,7 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
     private String selectedPaymentTitle = "";
     private PaymentItem selectedPaymentItem = null;
     private List<PaymentItem> paymentMethodsList = new ArrayList<>();
+    private boolean isCheckingSubscriptionAvailability = false;
 
     // Activity result launcher for payment activities
     private ActivityResultLauncher<Intent> paymentLauncher;
@@ -365,6 +370,20 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
             return;
         }
 
+        if ("subscription".equalsIgnoreCase(type)) {
+            validateSubscriptionAvailabilityAndProceed();
+            return;
+        }
+
+        proceedWithSelectedPaymentMethod();
+    }
+
+    private void proceedWithSelectedPaymentMethod() {
+        if (selectedPaymentMethod.isEmpty()) {
+            Toast.makeText(requireContext(), "Please select a payment method", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         Log.d(TAG, "Processing payment with method: " + selectedPaymentTitle);
 
         // Handle different payment methods
@@ -399,6 +418,180 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
                 dismiss();
             }
         }
+    }
+
+    private void validateSubscriptionAvailabilityAndProceed() {
+        if (isCheckingSubscriptionAvailability) {
+            return;
+        }
+
+        String planId = itemId != null ? itemId.trim() : "";
+        if (TextUtils.isEmpty(planId)) {
+            Toast.makeText(requireContext(), "Subscription plan not found", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String restaurantId = restId;
+        if (TextUtils.isEmpty(restaurantId)) {
+            restaurantId = sessionManager.getStringData(SessionManager.restid);
+        }
+        if (TextUtils.isEmpty(restaurantId)) {
+            Toast.makeText(requireContext(), "Restaurant information is missing", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        MyAddress savedAddress = sessionManager.getAddress();
+        String lat = savedAddress != null ? safeTrim(savedAddress.getLatMap()) : "";
+        String lng = savedAddress != null ? safeTrim(savedAddress.getLongMap()) : "";
+
+        if (TextUtils.isEmpty(lat) || TextUtils.isEmpty(lng) || "0".equals(lat) || "0".equals(lng)
+                || "0.0".equals(lat) || "0.0".equals(lng)) {
+            Toast.makeText(requireContext(), "Please select your location first", Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(requireContext(), DeliveryLocationActivity.class));
+            return;
+        }
+
+        try {
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("rid", restaurantId);
+            jsonObject.put("lats", lat);
+            jsonObject.put("longs", lng);
+            jsonObject.put("fid", "0");
+            User user = sessionManager.getUserDetails(SessionManager.user);
+            String uid = (user != null && user.getId() != null) ? user.getId() : "0";
+            jsonObject.put("uid", uid);
+
+            RequestBody requestBody = RequestBody.create(
+                    MediaType.parse("application/json; charset=utf-8"),
+                    jsonObject.toString()
+            );
+
+            isCheckingSubscriptionAvailability = true;
+            btnProceed.setEnabled(false);
+
+            APIClient.getInterface().getRestorent(requestBody).enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    if (!response.isSuccessful() || response.body() == null) {
+                        isCheckingSubscriptionAvailability = false;
+                        btnProceed.setEnabled(true);
+                        Toast.makeText(requireContext(), "Unable to verify plan availability. Please try again.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    try {
+                        JsonObject restaurantBody = response.body();
+                        String restaurantResult = readJsonString(restaurantBody, "Result", "result");
+                        boolean isRestaurantAvailable = "true".equalsIgnoreCase(restaurantResult)
+                                || "1".equals(restaurantResult);
+
+                        if (!isRestaurantAvailable) {
+                            isCheckingSubscriptionAvailability = false;
+                            btnProceed.setEnabled(true);
+                            String message = readJsonString(restaurantBody, "ResponseMsg", "responseMsg", "message", "Message");
+                            if (TextUtils.isEmpty(message)) {
+                                message = "This Restaurent not in your area";
+                            }
+                            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+
+                        verifySubscriptionPlanAvailability(planId, requestBody);
+                    } catch (Exception e) {
+                        isCheckingSubscriptionAvailability = false;
+                        btnProceed.setEnabled(true);
+                        Log.e(TAG, "Subscription availability parse error: " + e.getMessage());
+                        Toast.makeText(requireContext(), "Unable to verify plan availability. Please try again.", Toast.LENGTH_SHORT).show();
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                    isCheckingSubscriptionAvailability = false;
+                    btnProceed.setEnabled(true);
+                    Log.e(TAG, "Subscription availability API failed: " + t.getMessage());
+                    Toast.makeText(requireContext(), "Unable to verify plan availability. Please try again.", Toast.LENGTH_SHORT).show();
+                }
+            });
+        } catch (Exception e) {
+            isCheckingSubscriptionAvailability = false;
+            btnProceed.setEnabled(true);
+            Log.e(TAG, "Failed to check subscription availability: " + e.getMessage());
+            Toast.makeText(requireContext(), "Unable to verify plan availability. Please try again.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void verifySubscriptionPlanAvailability(String planId, RequestBody requestBody) {
+        APIClient.getInterface().getSubscriptionPlans(requestBody).enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                isCheckingSubscriptionAvailability = false;
+                btnProceed.setEnabled(true);
+
+                if (!response.isSuccessful() || response.body() == null) {
+                    Toast.makeText(requireContext(), "Unable to verify plan availability. Please try again.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                try {
+                    SubscriptionPlansResponse plansResponse = new Gson().fromJson(
+                            response.body().toString(),
+                            SubscriptionPlansResponse.class
+                    );
+
+                    boolean isPlanAvailable = false;
+                    if (plansResponse != null
+                            && "true".equalsIgnoreCase(plansResponse.getResult())
+                            && plansResponse.getSubscriptionPlans() != null) {
+                        for (SubscriptionPlan subscriptionPlan : plansResponse.getSubscriptionPlans()) {
+                            if (subscriptionPlan != null && planId.equals(safeTrim(subscriptionPlan.getPlanId()))) {
+                                isPlanAvailable = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!isPlanAvailable) {
+                        Toast.makeText(requireContext(), "Subscription Plan is not available in your area", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    proceedWithSelectedPaymentMethod();
+                } catch (Exception e) {
+                    Log.e(TAG, "Plan availability parse error: " + e.getMessage());
+                    Toast.makeText(requireContext(), "Unable to verify plan availability. Please try again.", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<JsonObject> call, Throwable t) {
+                isCheckingSubscriptionAvailability = false;
+                btnProceed.setEnabled(true);
+                Log.e(TAG, "Plan availability API failed: " + t.getMessage());
+                Toast.makeText(requireContext(), "Unable to verify plan availability. Please try again.", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private String safeTrim(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    private String readJsonString(JsonObject body, String... keys) {
+        if (body == null || keys == null) {
+            return "";
+        }
+
+        for (String key : keys) {
+            if (TextUtils.isEmpty(key) || !body.has(key) || body.get(key).isJsonNull()) {
+                continue;
+            }
+            try {
+                return safeTrim(body.get(key).getAsString());
+            } catch (Exception ignored) {
+            }
+        }
+        return "";
     }
 
     private void openRazorpayPayment() {
@@ -465,10 +658,11 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
             if (user != null && user.getId() != null) {
                 userId = user.getId();
             }
+            MyAddress savedAddress = sessionManager.getAddress();
 
             JSONObject jsonObject = new JSONObject();
-            jsonObject.put("user_id", Integer.parseInt(userId));
-            jsonObject.put("plan_id", Integer.parseInt(itemId != null ? itemId : "0"));
+            jsonObject.put("user_id", parseIntSafe(userId, 0));
+            jsonObject.put("plan_id", parseIntSafe(itemId, 0));
             
             // Get rest_id
             String restaurantId = restId;
@@ -478,7 +672,18 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
             if (restaurantId == null || restaurantId.isEmpty()) {
                 restaurantId = "0";
             }
-            jsonObject.put("rest_id", Integer.parseInt(restaurantId));
+            jsonObject.put("rest_id", parseIntSafe(restaurantId, 0));
+
+            // Pass selected/saved delivery location context so backend validates the same area as pre-check.
+            if (savedAddress != null) {
+                jsonObject.put("address_id", parseIntSafe(savedAddress.getId(), 0));
+                jsonObject.put("lats", safeTrim(savedAddress.getLatMap()));
+                jsonObject.put("longs", safeTrim(savedAddress.getLongMap()));
+                jsonObject.put("atype", safeTrim(savedAddress.getType()));
+                jsonObject.put("hno", safeTrim(savedAddress.getHno()));
+                jsonObject.put("landmark", safeTrim(savedAddress.getLandmark()));
+                jsonObject.put("address", safeTrim(savedAddress.getAddress()));
+            }
             
             // Start date - mandatory for subscriptions (format: yyyy-MM-dd)
             if (startDate != null && !startDate.isEmpty()) {
@@ -585,5 +790,16 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
         
         builder.setCancelable(true);
         builder.show();
+    }
+
+    private int parseIntSafe(String value, int fallback) {
+        try {
+            if (TextUtils.isEmpty(value)) {
+                return fallback;
+            }
+            return Integer.parseInt(value.trim());
+        } catch (Exception ignored) {
+            return fallback;
+        }
     }
 }

@@ -3,8 +3,8 @@ package com.cscodetech.foodzippy.model.BuyPlusHistoryModel;
 import com.google.gson.annotations.SerializedName;
 
 public class MembershipHistory {
-    @SerializedName("membership_id")
-    private Long membershipID;
+    @SerializedName(value = "membership_id", alternate = {"membershipId", "membershipID", "mid", "id"})
+    private String membershipID;
     
     @SerializedName("plan_name")
     private String planName;
@@ -63,8 +63,8 @@ public class MembershipHistory {
     @SerializedName("purchased_at_formatted")
     private String purchasedAtFormatted;
 
-    public Long getMembershipID() { return membershipID; }
-    public void setMembershipID(Long value) { this.membershipID = value; }
+    public String getMembershipID() { return membershipID; }
+    public void setMembershipID(String value) { this.membershipID = value; }
 
     public String getPlanName() { return planName; }
     public void setPlanName(String value) { this.planName = value; }

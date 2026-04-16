@@ -95,13 +95,9 @@ public class CorporateRewardsActivity extends AppCompatActivity {
 
     private void updateButtonState(boolean isEnabled) {
         btnGetOtp.setEnabled(isEnabled);
-        if (isEnabled) {
-            btnGetOtp.setTextColor(ContextCompat.getColor(this, R.color.white));
-            btnGetOtp.setBackgroundResource(R.drawable.bg_button_enabled);
-        } else {
-            btnGetOtp.setTextColor(ContextCompat.getColor(this, android.R.color.darker_gray));
-            btnGetOtp.setBackgroundResource(R.drawable.bg_button_disabled);
-        }
+        btnGetOtp.setTextColor(ContextCompat.getColor(this, R.color.white));
+        btnGetOtp.setBackgroundResource(R.drawable.bg_get_otp_red);
+        btnGetOtp.setAlpha(isEnabled ? 1.0f : 0.85f);
     }
 
     private void sendOtpToEmail(String email) {

@@ -125,6 +125,9 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
     private String currentRestaurantAddress = "";
     private String currentRestaurantImage = "";
     private String currentOrderStatus = "";
+    private boolean isScheduledOrderFlow = false;
+    private boolean isWaitingForScheduledStart = false;
+    private long scheduledStartTimeMillis = -1L;
     private Double liveRiderLat;
     private Double liveRiderLng;
     private OkHttpClient socketClient;
@@ -911,6 +914,7 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
     }
 
     private void resetUiForLoading() {
+        clearScheduleEtaPlaceholderState();
         binding.txtOrderid.setText("");
         binding.txtOrdertime.setText("");
         binding.txtDeliveryStatus.setText("Loading order details...");
@@ -960,16 +964,19 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
                             && "true".equalsIgnoreCase(orderDetail.getResult())
                             && orderDetail.getOrderInfo() != null) {
 
+                        OrderInfo orderInfo = orderDetail.getOrderInfo();
+                        updateScheduleEtaPlaceholderState(orderInfo);
+
                         applyTrackerOrderDetails(orderDetail);
-                        applyOrderInfoStatusAndTimer(orderDetail.getOrderInfo());
-                        currentOrderStatus = orderDetail.getOrderInfo().getOStatus();
+                        applyOrderInfoStatusAndTimer(orderInfo);
+                        currentOrderStatus = orderInfo.getOStatus();
 
                         if (latestMapInfo != null && !isOrderCompleted) {
                             updateDeliveryStatus(latestMapInfo);
                         }
 
                         // Load restaurant image from OrderInfo
-                        String restImg = orderDetail.getOrderInfo().getRestImg();
+                        String restImg = orderInfo.getRestImg();
                         if (!isEmpty(restImg)) {
                             Glide.with(OrderTrackerActivity.this)
                                     .load(buildImageUrl(restImg))
@@ -978,7 +985,7 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
                                     .into(binding.imgRestorent);
                         }
 
-                        String ridFromOrder = orderDetail.getOrderInfo().getRid();
+                        String ridFromOrder = orderInfo.getRid();
                         if (!isEmpty(ridFromOrder)) {
                             currentRestaurantId = ridFromOrder;
                         }
@@ -986,30 +993,34 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
                         if (!isEmpty(currentRestaurantId)) {
                             fetchRestaurantProducts(currentRestaurantId);
                         } else {
-                            fetchRestaurantIdByName(orderDetail.getOrderInfo().getRestName());
+                            fetchRestaurantIdByName(orderInfo.getRestName());
                         }
 
-                        if (orderDetail.getOrderInfo().getIsScheduled() == 1) {
+                        if (orderInfo.getIsScheduled() == 1) {
                             startScheduleCountdown(
-                                    orderDetail.getOrderInfo().getScheduleDisplayDate(),
-                                    orderDetail.getOrderInfo().getScheduleDisplayTime(),
-                                    orderDetail.getOrderInfo().getScheduleDate(),
-                                    orderDetail.getOrderInfo().getScheduleTime()
+                                    orderInfo.getScheduleDisplayDate(),
+                                    orderInfo.getScheduleDisplayTime(),
+                                    orderInfo.getScheduleDate(),
+                                    orderInfo.getScheduleTime()
                             );
                         } else {
+                            clearScheduleEtaPlaceholderState();
                             hideScheduleCountdownViews();
                         }
                     } else {
+                        clearScheduleEtaPlaceholderState();
                         hideScheduleCountdownViews();
                     }
                 } catch (Exception e) {
                     Log.e("OrderTrackerActivity", "Unable to parse schedule info: " + e.getMessage());
+                    clearScheduleEtaPlaceholderState();
                     hideScheduleCountdownViews();
                 }
             }
 
             @Override
             public void onFailure(Call<JsonObject> call, Throwable t) {
+                clearScheduleEtaPlaceholderState();
                 hideScheduleCountdownViews();
             }
         });
@@ -1392,7 +1403,10 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
                     }
                     
                     // Calculate and display estimated time only for non-accepted orders
-                    if (!isOrderCompleted && !isAcceptedOrder()) {
+                    if (shouldUseScheduleEtaPlaceholder()) {
+                        stopDeliveryEtaCountdown();
+                        binding.txtEstimatedTime.setText("--");
+                    } else if (!isOrderCompleted && !isAcceptedOrder()) {
                         int estimatedMins = calculateEstimatedTime(mapinfo);
                         binding.txtEstimatedTime.setText(String.valueOf(estimatedMins));
                         requestAndApplyLiveEta(mapinfo, false);
@@ -1628,6 +1642,43 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         return !isEmpty(currentOrderStatus) && "on route".equalsIgnoreCase(currentOrderStatus.trim());
     }
 
+    private void updateScheduleEtaPlaceholderState(OrderInfo orderInfo) {
+        if (orderInfo == null || orderInfo.getIsScheduled() != 1) {
+            clearScheduleEtaPlaceholderState();
+            return;
+        }
+
+        isScheduledOrderFlow = true;
+        scheduledStartTimeMillis = parseScheduleDateTime(
+                orderInfo.getScheduleDisplayDate(),
+                orderInfo.getScheduleDisplayTime(),
+                orderInfo.getScheduleDate(),
+                orderInfo.getScheduleTime()
+        );
+
+        if (scheduledStartTimeMillis <= 0L) {
+            isWaitingForScheduledStart = false;
+            return;
+        }
+
+        long serverNowMillis = parseScheduleDateTime(null, null, orderInfo.getCurrentServerTime(), null);
+        if (serverNowMillis <= 0L) {
+            serverNowMillis = System.currentTimeMillis();
+        }
+
+        isWaitingForScheduledStart = serverNowMillis < scheduledStartTimeMillis;
+    }
+
+    private void clearScheduleEtaPlaceholderState() {
+        isScheduledOrderFlow = false;
+        isWaitingForScheduledStart = false;
+        scheduledStartTimeMillis = -1L;
+    }
+
+    private boolean shouldUseScheduleEtaPlaceholder() {
+        return isScheduledOrderFlow && isWaitingForScheduledStart && scheduledStartTimeMillis > 0L;
+    }
+
     private void updateDeliveryContactUi(int step) {
         boolean showFetchingLoader = (step == 2 && isProcessingOrder()) || isAcceptedOrder();
 
@@ -1846,6 +1897,8 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
             return;
         }
 
+        updateScheduleEtaPlaceholderState(orderInfo);
+
         String orderStatus = orderInfo.getOStatus();
         if (!isEmpty(orderStatus) && "completed".equalsIgnoreCase(orderStatus.trim())) {
             isOrderCompleted = true;
@@ -1868,6 +1921,12 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
             return;
         }
 
+        if (shouldUseScheduleEtaPlaceholder()) {
+            stopDeliveryEtaCountdown();
+            binding.txtEstimatedTime.setText("--");
+            return;
+        }
+
         startDeliveryEtaCountdown(
                 orderInfo.getOrderEndTime(),
                 orderInfo.getCurrentServerTime(),
@@ -1877,6 +1936,12 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
 
     private void startDeliveryEtaCountdown(String orderEndTime, String currentServerTime, String estimatedDeliveryTime) {
         if (isOrderCompleted) {
+            return;
+        }
+
+        if (shouldUseScheduleEtaPlaceholder()) {
+            stopDeliveryEtaCountdown();
+            binding.txtEstimatedTime.setText("--");
             return;
         }
 
@@ -1920,6 +1985,10 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
     }
 
     private void updateEtaBadge(long remainingMillis) {
+        if (shouldUseScheduleEtaPlaceholder()) {
+            binding.txtEstimatedTime.setText("--");
+            return;
+        }
         int remainingMinutes = (int) Math.ceil(Math.max(0L, remainingMillis) / 60000.0);
         binding.txtEstimatedTime.setText(String.valueOf(Math.max(0, remainingMinutes)));
     }
@@ -1977,26 +2046,40 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         stopScheduleCountdown();
         long targetTimeMillis = parseScheduleDateTime(displayDate, displayTime, rawDate, rawTime);
         if (targetTimeMillis <= 0L) {
+            isWaitingForScheduledStart = false;
             hideScheduleCountdownViews();
             return;
         }
 
+        isScheduledOrderFlow = true;
+        scheduledStartTimeMillis = targetTimeMillis;
+
         long remaining = targetTimeMillis - System.currentTimeMillis();
         if (remaining <= 0L) {
+            isWaitingForScheduledStart = false;
             showScheduleCountdown("Scheduled time reached");
             return;
         }
 
+        isWaitingForScheduledStart = true;
+
         scheduleCountDownTimer = new CountDownTimer(remaining, 1000L) {
             @Override
             public void onTick(long millisUntilFinished) {
+                isWaitingForScheduledStart = millisUntilFinished > 0L;
                 String value = "Starts in " + formatRemaining(millisUntilFinished);
                 showScheduleCountdown(value);
             }
 
             @Override
             public void onFinish() {
+                isWaitingForScheduledStart = false;
                 showScheduleCountdown("Scheduled time reached");
+                if (!isOrderCompleted && !isAcceptedOrder() && latestMapInfo != null) {
+                    int estimatedMins = calculateEstimatedTime(latestMapInfo);
+                    binding.txtEstimatedTime.setText(String.valueOf(estimatedMins));
+                    requestAndApplyLiveEta(latestMapInfo, true);
+                }
             }
         }.start();
     }
@@ -2207,7 +2290,10 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
     }
 
     private void requestAndApplyLiveEta(Mapinfo mapinfo, boolean force) {
-        if (mapinfo == null || isOrderCompleted || isAcceptedOrder()) {
+        if (mapinfo == null || isOrderCompleted || isAcceptedOrder() || shouldUseScheduleEtaPlaceholder()) {
+            if (shouldUseScheduleEtaPlaceholder()) {
+                binding.txtEstimatedTime.setText("--");
+            }
             return;
         }
 
@@ -2334,7 +2420,7 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
                         }
 
                         runOnUiThread(() -> {
-                            if (!isOrderCompleted && !isAcceptedOrder()) {
+                            if (!isOrderCompleted && !isAcceptedOrder() && !shouldUseScheduleEtaPlaceholder()) {
                                 binding.txtEstimatedTime.setText(String.valueOf(etaMinutes));
                             }
                         });

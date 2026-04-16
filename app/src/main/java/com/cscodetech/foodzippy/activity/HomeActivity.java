@@ -15,7 +15,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
-import android.view.MenuItem;
+import android.view.MenuItem; 
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -116,7 +116,6 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
         if (autoDetectLocation) {
             // Auto-detect and set current location without showing map
             autoDetectCurrentLocation();
-            binding.bottomNavigation.setSelectedItemId(R.id.menu_food);
         } else {
             // Normal flow - check GPS and show location selector if needed
             LocationManager manager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
@@ -132,9 +131,11 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
                 } else {
                     requestPermissions(new String[]{Manifest.permission.CALL_PHONE, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, REQUEST_CODE_APP_PERMISSIONS);
                 }
-                binding.bottomNavigation.setSelectedItemId(R.id.menu_food);
             }
         }
+
+        // Always load Food tab after app startup so HomeFragment API runs on restart as well.
+        binding.bottomNavigation.setSelectedItemId(R.id.menu_food);
 
         cartCounter();
         requestNotificationPermissionIfNeeded();

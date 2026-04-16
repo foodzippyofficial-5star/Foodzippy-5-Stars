@@ -225,6 +225,12 @@ public interface UserService {
     @POST(APIClient.APPEND_URL + "save_token.php")
     Call<JsonObject> saveFcmToken(@Body RequestBody requestBody);
 
+    @POST(APIClient.APPEND_URL + "e_chat_ws_token.php")
+    Call<JsonObject> getSupportChatWsToken(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_chat_history.php")
+    Call<JsonObject> getSupportChatHistory(@Body RequestBody requestBody);
+
     @POST(APIClient.APPEND_URL + "eapi/user_logout.php")
     Call<JsonObject> userLogout(@Body RequestBody requestBody);
 

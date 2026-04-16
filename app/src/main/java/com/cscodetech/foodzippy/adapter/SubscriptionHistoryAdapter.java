@@ -68,7 +68,13 @@ public class SubscriptionHistoryAdapter extends RecyclerView.Adapter<Subscriptio
         void bind(MembershipHistory history, int position) {
             // Set plan name and subtitle
             binding.txtPlanName.setText(history.getPlanName() != null ? history.getPlanName() : "foodZippy+");
-            binding.txtPlanSubtitle.setText(history.getPlanSubtitle() != null ? history.getPlanSubtitle() : "Premium Membership");
+            String planSubtitle = history.getPlanSubtitle() != null ? history.getPlanSubtitle().trim() : "Premium Membership";
+            if ("payment history".equalsIgnoreCase(planSubtitle)) {
+                binding.txtPlanSubtitle.setVisibility(View.GONE);
+            } else {
+                binding.txtPlanSubtitle.setVisibility(View.VISIBLE);
+                binding.txtPlanSubtitle.setText(planSubtitle);
+            }
 
             // Set gradient background based on API colors
             try {
@@ -150,14 +156,8 @@ public class SubscriptionHistoryAdapter extends RecyclerView.Adapter<Subscriptio
                 binding.btnCancel.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        int adapterPosition = ViewHolder.this.getAdapterPosition();
-                        if (adapterPosition == RecyclerView.NO_POSITION) {
-                            Log.w(TAG, "Cancel click ignored: invalid adapter position");
-                            return;
-                        }
-
-                        MembershipHistory selectedHistory = historyList.get(adapterPosition);
-                        Log.d(TAG, "Cancel button clicked! Position: " + adapterPosition + ", MembershipID: " + selectedHistory.getMembershipID());
+                        MembershipHistory selectedHistory = history;
+                        Log.d(TAG, "Cancel button clicked! Bound Position: " + position + ", MembershipID: " + selectedHistory.getMembershipID());
                         if (cancelClickListener != null) {
                             cancelClickListener.onCancelClick(selectedHistory);
                         } else {

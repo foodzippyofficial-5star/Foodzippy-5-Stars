@@ -5,14 +5,20 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.speech.RecognizerIntent;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 
@@ -47,6 +53,7 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
@@ -86,7 +93,7 @@ public class TakeawayDetailActivity extends AppCompatActivity implements OnMapRe
     private int isFavorite = 0; // 0 = not favorite, 1 = favorite
     
     // Filter state - fid: "0" = non-veg, "1" = veg
-    private String currentFid = "0";
+    private String currentSearchQuery = "";
     
     // Database helper for cart
     private MyHelper myHelper;
@@ -96,6 +103,7 @@ public class TakeawayDetailActivity extends AppCompatActivity implements OnMapRe
     
     // Bottom sheet dialog
     private BottomSheetDialog bottomSheetDialog;
+    private ActivityResultLauncher<Intent> voiceSearchLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -108,6 +116,7 @@ public class TakeawayDetailActivity extends AppCompatActivity implements OnMapRe
         
         getIntentData();
         setupUI();
+        setupSearchAndVoice();
         setupFilterChips();
         setupBottomActions();
         setupMap();
@@ -180,38 +189,188 @@ public class TakeawayDetailActivity extends AppCompatActivity implements OnMapRe
         binding.chipPureVeg.setOnClickListener(v -> {
             isPureVegSelected = !isPureVegSelected;
             updateChipStyle(binding.chipPureVeg, isPureVegSelected);
-            
-            // Update fid: "1" for veg, "0" for non-veg
-            currentFid = isPureVegSelected ? "1" : "0";
-            
-            // Reload data with new filter
-            fetchRestaurantDetails();
+            applyAllFilters();
         });
 
         binding.chipRatings.setOnClickListener(v -> {
             isRatingsSelected = !isRatingsSelected;
             updateChipStyle(binding.chipRatings, isRatingsSelected);
-            applyLocalFilters();
+            applyAllFilters();
         });
 
         binding.chipOffers.setOnClickListener(v -> {
             isOffersSelected = !isOffersSelected;
             updateChipStyle(binding.chipOffers, isOffersSelected);
-            applyLocalFilters();
+            applyAllFilters();
         });
 
         binding.chipBestSeller.setOnClickListener(v -> {
             isBestSellerSelected = !isBestSellerSelected;
             updateChipStyle(binding.chipBestSeller, isBestSellerSelected);
-            applyLocalFilters();
+            applyAllFilters();
         });
     }
-    
-    private void applyLocalFilters() {
-        if (!isRatingsSelected && !isOffersSelected && !isBestSellerSelected) {
+
+    private void setupSearchAndVoice() {
+        voiceSearchLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                        ArrayList<String> matches = result.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                        if (matches != null && !matches.isEmpty()) {
+                            String spokenText = matches.get(0) != null ? matches.get(0).trim() : "";
+                            binding.edtSearchMenu.setText(spokenText);
+                            binding.edtSearchMenu.setSelection(binding.edtSearchMenu.getText().length());
+                        }
+                    }
+                }
+        );
+
+        binding.edtSearchMenu.setOnEditorActionListener((v, actionId, event) ->
+                actionId == EditorInfo.IME_ACTION_SEARCH || actionId == EditorInfo.IME_ACTION_DONE);
+
+        binding.edtSearchMenu.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                // No-op
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                currentSearchQuery = s == null ? "" : s.toString().trim();
+                applyAllFilters();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                // No-op
+            }
+        });
+
+        binding.imgMicSearch.setOnClickListener(v -> startVoiceSearch());
+    }
+
+    private void startVoiceSearch() {
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault());
+        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak to search menu");
+
+        if (intent.resolveActivity(getPackageManager()) == null) {
+            Toast.makeText(this, "Voice search is not available on this device", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        voiceSearchLauncher.launch(intent);
+    }
+
+    private void applyAllFilters() {
+        if (allMenuItems.isEmpty()) {
             menuItemList.clear();
-            menuItemList.addAll(allMenuItems);
             menuItemAdapter.updateData(menuItemList);
+            updateMenuEmptyState();
+            return;
+        }
+
+        List<MenuitemDatum> filteredItems = new ArrayList<>();
+        final String query = currentSearchQuery.toLowerCase(Locale.getDefault());
+
+        double restRatingValue = parseDoubleSafe(restaurantRating, 0d);
+        boolean ratingGatePass = !isRatingsSelected || restRatingValue >= 4.0d;
+
+        if (ratingGatePass) {
+            for (MenuitemDatum item : allMenuItems) {
+                if (item == null) {
+                    continue;
+                }
+
+                if (isPureVegSelected && !"1".equals(item.getIsVeg())) {
+                    continue;
+                }
+
+                if (!matchesSearchFilter(item, query)) {
+                    continue;
+                }
+
+                if (isOffersSelected && !matchesOfferFilter(item)) {
+                    continue;
+                }
+
+                if (isBestSellerSelected && !matchesBestSellerFilter(item)) {
+                    continue;
+                }
+
+                filteredItems.add(item);
+            }
+        }
+
+        menuItemList.clear();
+        menuItemList.addAll(filteredItems);
+        menuItemAdapter.updateData(menuItemList);
+        updateMenuEmptyState();
+    }
+
+    private boolean matchesSearchFilter(MenuitemDatum item, String query) {
+        if (query == null || query.isEmpty()) {
+            return true;
+        }
+
+        String title = item.getTitle() == null ? "" : item.getTitle().toLowerCase(Locale.getDefault());
+        String description = item.getCdesc() == null ? "" : item.getCdesc().toLowerCase(Locale.getDefault());
+        return title.contains(query) || description.contains(query);
+    }
+
+    private boolean matchesOfferFilter(MenuitemDatum item) {
+        String combined = ((item.getTitle() == null ? "" : item.getTitle()) + " "
+                + (item.getCdesc() == null ? "" : item.getCdesc())).toLowerCase(Locale.getDefault());
+
+        return combined.contains("off")
+                || combined.contains("offer")
+                || combined.contains("discount")
+                || combined.contains("deal")
+                || combined.contains("flat")
+                || combined.contains("save")
+                || combined.contains("%");
+    }
+
+    private boolean matchesBestSellerFilter(MenuitemDatum item) {
+        String combined = ((item.getTitle() == null ? "" : item.getTitle()) + " "
+                + (item.getCdesc() == null ? "" : item.getCdesc())).toLowerCase(Locale.getDefault());
+
+        return combined.contains("best seller")
+                || combined.contains("bestseller")
+                || combined.contains("popular")
+                || combined.contains("recommended")
+                || combined.contains("signature")
+                || combined.contains("must try");
+    }
+
+    private double parseDoubleSafe(String value, double fallback) {
+        if (value == null || value.trim().isEmpty()) {
+            return fallback;
+        }
+        try {
+            return Double.parseDouble(value.trim());
+        } catch (Exception ignored) {
+            return fallback;
+        }
+    }
+
+    private void updateMenuEmptyState() {
+        boolean hasItems = menuItemList != null && !menuItemList.isEmpty();
+        binding.recyclerMenuItems.setVisibility(hasItems ? View.VISIBLE : View.GONE);
+        binding.txtNoMenuResults.setVisibility(hasItems ? View.GONE : View.VISIBLE);
+
+        if (hasItems) {
+            return;
+        }
+
+        if (currentSearchQuery != null && !currentSearchQuery.isEmpty()) {
+            binding.txtNoMenuResults.setText("No items found for '" + currentSearchQuery + "'");
+        } else if (isPureVegSelected || isRatingsSelected || isOffersSelected || isBestSellerSelected) {
+            binding.txtNoMenuResults.setText("No items match selected filters");
+        } else {
+            binding.txtNoMenuResults.setText("No menu items available");
         }
     }
 
@@ -270,6 +429,16 @@ public class TakeawayDetailActivity extends AppCompatActivity implements OnMapRe
                 }
             }
         }
+    }
+
+    /**
+     * Allow only future time selection for takeaway pickup.
+     */
+    private boolean isFutureTimeSelected(int hourOfDay, int minuteOfDay) {
+        Calendar now = Calendar.getInstance();
+        int currentTotalMinutes = (now.get(Calendar.HOUR_OF_DAY) * 60) + now.get(Calendar.MINUTE);
+        int selectedTotalMinutes = (hourOfDay * 60) + minuteOfDay;
+        return selectedTotalMinutes > currentTotalMinutes;
     }
 
     /**
@@ -426,6 +595,15 @@ public class TakeawayDetailActivity extends AppCompatActivity implements OnMapRe
             
             TimePickerDialog timePickerDialog = new TimePickerDialog(this,
                     (view, hourOfDay, minuteOfDay) -> {
+                        if (!isFutureTimeSelected(hourOfDay, minuteOfDay)) {
+                            Toast.makeText(
+                                    this,
+                                    "Please select a time after current time",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+                            return;
+                        }
+
                         String time = String.format("%02d:%02d", hourOfDay, minuteOfDay);
                         selectedPickupTime = time;
                         txtCustomTime.setText("Pickup at: " + time);
@@ -578,7 +756,7 @@ public class TakeawayDetailActivity extends AppCompatActivity implements OnMapRe
             jsonObject.put("rid", restaurantId);
             jsonObject.put("lats", lats);
             jsonObject.put("longs", longs);
-            jsonObject.put("fid", currentFid);
+            jsonObject.put("fid", "0");
             jsonObject.put("uid", uid);
             
             Log.d(TAG, "API Request: " + jsonObject.toString());
@@ -731,12 +909,11 @@ public class TakeawayDetailActivity extends AppCompatActivity implements OnMapRe
         }
         
         if (!allMenuItems.isEmpty()) {
-            menuItemList.addAll(allMenuItems);
-            menuItemAdapter.updateData(menuItemList);
-            binding.recyclerMenuItems.setVisibility(View.VISIBLE);
+            applyAllFilters();
         } else {
-            binding.recyclerMenuItems.setVisibility(View.GONE);
-            Toast.makeText(this, "No menu items available", Toast.LENGTH_SHORT).show();
+            menuItemList.clear();
+            menuItemAdapter.updateData(menuItemList);
+            updateMenuEmptyState();
         }
         
         // Update cart count

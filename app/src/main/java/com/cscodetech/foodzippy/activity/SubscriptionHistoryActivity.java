@@ -175,86 +175,60 @@ public class SubscriptionHistoryActivity extends AppCompatActivity implements Su
 
     @Override
     public void onCancelClick(MembershipHistory history) {
+        if (history == null) {
+            Toast.makeText(this, "Invalid subscription selected", Toast.LENGTH_SHORT).show();
+            return;
+        }
         Log.d(TAG, "onCancelClick called for membership: " + history.getMembershipID());
         showCancelDialog(history);
     }
 
     private void showCancelDialog(MembershipHistory history) {
         Log.d(TAG, "showCancelDialog called");
-        
-        Dialog dialog = new Dialog(this);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setCancelable(true);
-        
-        DialogCancelSubscriptionBinding dialogBinding = DialogCancelSubscriptionBinding.inflate(getLayoutInflater());
-        dialog.setContentView(dialogBinding.getRoot());
 
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            dialog.getWindow().setLayout(
-                    WindowManager.LayoutParams.MATCH_PARENT,
-                    WindowManager.LayoutParams.WRAP_CONTENT
-            );
-        }
+        try {
+            Dialog dialog = new Dialog(this);
+            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+            dialog.setCancelable(true);
 
-        // Handle radio button selection
-        dialogBinding.radioGroupReasons.setOnCheckedChangeListener((group, checkedId) -> {
-            if (checkedId == dialogBinding.radioOther.getId()) {
-                dialogBinding.layoutCustomReason.setVisibility(View.VISIBLE);
-            } else {
-                dialogBinding.layoutCustomReason.setVisibility(View.GONE);
-            }
-        });
+            DialogCancelSubscriptionBinding dialogBinding = DialogCancelSubscriptionBinding.inflate(getLayoutInflater());
+            dialog.setContentView(dialogBinding.getRoot());
 
-        // Keep Benefits button
-        dialogBinding.btnKeepSubscription.setOnClickListener(v -> dialog.dismiss());
-
-        // Keep first reason selected by default so confirm works in one tap.
-        dialogBinding.radioNotSatisfied.setChecked(true);
-
-        // Confirm Cancel button
-        dialogBinding.btnConfirmCancel.setOnClickListener(v -> {
-            String reason = getSelectedReason(dialogBinding);
-            if (reason.isEmpty()) {
-                Toast.makeText(this, "Please select a reason", Toast.LENGTH_SHORT).show();
-                return;
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                dialog.getWindow().setLayout(
+                        WindowManager.LayoutParams.MATCH_PARENT,
+                        WindowManager.LayoutParams.WRAP_CONTENT
+                );
             }
 
-            if (dialogBinding.radioOther.isChecked()) {
-                String customReason = dialogBinding.edtCustomReason.getText().toString().trim();
-                if (customReason.isEmpty()) {
-                    dialogBinding.layoutCustomReason.setError("Please enter your reason");
+            // Keep Benefits button
+            dialogBinding.btnKeepSubscription.setOnClickListener(v -> dialog.dismiss());
+
+            dialogBinding.layoutCustomReason.setVisibility(View.VISIBLE);
+            dialogBinding.edtCustomReason.setError(null);
+
+            // Confirm Cancel button
+            dialogBinding.btnConfirmCancel.setOnClickListener(v -> {
+                String reason = dialogBinding.edtCustomReason.getText() != null
+                        ? dialogBinding.edtCustomReason.getText().toString().trim()
+                        : "";
+
+                if (reason.isEmpty()) {
+                    dialogBinding.edtCustomReason.setError("Please enter your reason");
                     return;
                 }
-                reason = customReason;
-            }
+                dialogBinding.edtCustomReason.setError(null);
 
-            dialog.dismiss();
-            cancelMembership(history, reason);
-        });
+                dialog.dismiss();
+                cancelMembership(history, reason);
+            });
 
-        dialog.show();
-    }
-
-    private String getSelectedReason(DialogCancelSubscriptionBinding dialogBinding) {
-        int selectedId = dialogBinding.radioGroupReasons.getCheckedRadioButtonId();
-        if (selectedId == -1) {
-            return "";
+            dialog.show();
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to open cancel dialog", e);
+            Toast.makeText(this, "Unable to open cancel popup", Toast.LENGTH_SHORT).show();
         }
-
-        if (selectedId == dialogBinding.radioNotSatisfied.getId()) {
-            return "Not satisfied with benefits";
-        } else if (selectedId == dialogBinding.radioTooExpensive.getId()) {
-            return "Too expensive";
-        } else if (selectedId == dialogBinding.radioNotUsing.getId()) {
-            return "Not using the app anymore";
-        } else if (selectedId == dialogBinding.radioFoundAlternative.getId()) {
-            return "Found a better alternative";
-        } else if (selectedId == dialogBinding.radioOther.getId()) {
-            return "Other";
-        }
-
-        return "";
     }
 
     private void cancelMembership(MembershipHistory history, String reason) {
@@ -270,19 +244,17 @@ public class SubscriptionHistoryActivity extends AppCompatActivity implements Su
         try {
             JSONObject jsonObject = new JSONObject();
             String userId = user.getId() != null ? user.getId().trim() : "";
-            Long membershipId = history.getMembershipID();
+            String membershipId = history.getMembershipID();
 
-            if (userId.isEmpty() || membershipId == null) {
+            if (userId.isEmpty() || membershipId == null || membershipId.trim().isEmpty()) {
                 hideShimmer();
                 Toast.makeText(this, "Invalid subscription details", Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            // Send both legacy and new keys for backend compatibility.
+            // Send the exact payload expected by e_cancel_membership.php.
             jsonObject.put("user_id", userId);
-            jsonObject.put("uid", userId);
-            jsonObject.put("membership_id", String.valueOf(membershipId));
-            jsonObject.put("mid", String.valueOf(membershipId));
+            jsonObject.put("membership_id", membershipId.trim());
             jsonObject.put("reason", reason);
 
             Log.d(TAG, "Cancel Request: " + jsonObject.toString());
@@ -303,13 +275,15 @@ public class SubscriptionHistoryActivity extends AppCompatActivity implements Su
                     if (response.isSuccessful() && response.body() != null) {
                         try {
                             JsonObject responseObj = response.body();
-                            String responseCode = responseObj.has("ResponseCode") ? 
-                                    responseObj.get("ResponseCode").getAsString() : "0";
-                            String responseMsg = responseObj.has("ResponseMsg") ? 
-                                    responseObj.get("ResponseMsg").getAsString() : "Something went wrong";
+                            String responseCode = getJsonValue(responseObj,
+                                    "ResponseCode", "response_code", "responseCode", "Result", "result");
+                            String responseMsg = getJsonValue(responseObj,
+                                    "ResponseMsg", "response_msg", "responseMsg", "message");
+                            if (responseMsg.isEmpty()) {
+                                responseMsg = "Something went wrong";
+                            }
 
-                            // Check for both "200" and "1" as success codes
-                            if ("200".equals(responseCode) || "1".equals(responseCode)) {
+                            if (isSuccessResponse(responseCode, responseMsg)) {
                                 Toast.makeText(SubscriptionHistoryActivity.this, 
                                         "Subscription cancelled successfully", Toast.LENGTH_SHORT).show();
                                 
@@ -354,5 +328,31 @@ public class SubscriptionHistoryActivity extends AppCompatActivity implements Su
     protected void onPause() {
         super.onPause();
         binding.shimmerLayout.stopShimmer();
+    }
+
+    private String getJsonValue(JsonObject obj, String... keys) {
+        if (obj == null || keys == null) {
+            return "";
+        }
+        for (String key : keys) {
+            if (obj.has(key) && obj.get(key) != null && !obj.get(key).isJsonNull()) {
+                try {
+                    return obj.get(key).getAsString();
+                } catch (Exception ignored) {
+                    // Try next key when value type is unexpected.
+                }
+            }
+        }
+        return "";
+    }
+
+    private boolean isSuccessResponse(String code, String message) {
+        String normalizedCode = code != null ? code.trim().toLowerCase() : "";
+        String normalizedMessage = message != null ? message.trim().toLowerCase() : "";
+        return "200".equals(normalizedCode)
+                || "1".equals(normalizedCode)
+                || "true".equals(normalizedCode)
+                || "success".equals(normalizedCode)
+                || normalizedMessage.contains("success");
     }
 }

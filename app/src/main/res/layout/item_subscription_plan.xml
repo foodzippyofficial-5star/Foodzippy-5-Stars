@@ -67,7 +67,7 @@
                     android:layout_height="wrap_content"
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="6dp"
-                    android:text="âœ“ Subscribed"
+                    android:text="&#10003; Subscribed"
                     android:textColor="@android:color/white"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -107,7 +107,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Dal Makhani â€¢ Paneer â€¢ Rice +5 more"
+                android:text="Dal Makhani &#8226; Paneer &#8226; Rice +5 more"
                 android:textColor="#888888"
                 android:textSize="12sp"
                 android:maxLines="1"
@@ -135,7 +135,7 @@
                         android:id="@+id/txt_total_price"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="â‚¹2,499"
+                        android:text="&#8377;2,499"
                         android:textColor="#0C831F"
                         android:textSize="22sp"
                         android:textStyle="bold" />
@@ -144,7 +144,7 @@
                         android:id="@+id/txt_per_day_price"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="â‚¹357/day"
+                        android:text="&#8377;357/day"
                         android:textColor="#888888"
                         android:textSize="12sp" />
                 </LinearLayout>

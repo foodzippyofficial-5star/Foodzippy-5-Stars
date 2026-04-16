@@ -200,6 +200,7 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
             menuItems.add(new ProfileMenuItem(R.drawable.ic_star_rate, "Partner Rewards"));
             menuItems.add(new ProfileMenuItem(R.drawable.ic_info, "Allow restaurants to contact you"));
             menuItems.add(new ProfileMenuItem(R.drawable.ic_info, "FAQ"));
+            menuItems.add(new ProfileMenuItem(R.drawable.ic_info, "Help and Support"));
             
             // Setup adapter with click listener
             profileMenuAdapter = new ProfileMenuAdapter(menuItems, item -> {
@@ -234,6 +235,10 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
                 } else if (title.equalsIgnoreCase("FAQ")) {
                     Log.d(TAG, "Opening FaqActivity");
                     Intent intent = new Intent(ProfileActivity.this, FaqActivity.class);
+                    startActivity(intent);
+                } else if (title.equalsIgnoreCase("Help and Support")) {
+                    Log.d(TAG, "Opening HelpSupportChatActivity");
+                    Intent intent = new Intent(ProfileActivity.this, HelpSupportChatActivity.class);
                     startActivity(intent);
                 } else {
                     // Open Coming Soon screen for other features
@@ -329,9 +334,7 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
                         if (profileModel != null && profileModel.isSuccess()) {
                             UserDetails userDetails = profileModel.getUserDetails();
                             if (userDetails != null) {
-                                Log.d(TAG, "Profile loaded successfully - Name: " + userDetails.getName() 
-                                        + ", Mobile: " + userDetails.getMobile() 
-                                        + ", Email: " + userDetails.getEmail());
+                                Log.d(TAG, "Profile loaded successfully - Name: " + userDetails.getName()  + ", Mobile: " + userDetails.getMobile()  + ", Email: " + userDetails.getEmail());
                                 
                                 // Update UI with fresh data from API
                                 runOnUiThread(() -> {
