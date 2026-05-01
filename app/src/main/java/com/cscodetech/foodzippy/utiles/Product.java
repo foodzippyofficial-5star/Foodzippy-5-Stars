@@ -5,6 +5,7 @@ import static com.cscodetech.foodzippy.utiles.SessionManager.coupon;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.util.Log;
@@ -63,6 +64,10 @@ public class Product {
         TextView txtDesc = rootView.findViewById(R.id.txt_desc);
         LinearLayout lvlCart = rootView.findViewById(R.id.lvl_cart);
         TextView txtCustamize = rootView.findViewById(R.id.txt_custamize);
+        LinearLayout lvlViewCartBottomsheet = rootView.findViewById(R.id.lvl_view_cart_bottomsheet);
+        TextView txtItemBottomsheet = rootView.findViewById(R.id.txt_item_bottomsheet);
+        TextView txtTotalBottomsheet = rootView.findViewById(R.id.txt_total_bottomsheet);
+        TextView txtViewCartBottomsheet = rootView.findViewById(R.id.txt_view_cart_bottomsheet);
 
         Glide.with(context).load(APIClient.baseUrl + "/" + dataItem.getItemImg()).thumbnail(Glide.with(context).load(R.drawable.animationbg)).into(imageView);
 
@@ -118,15 +123,29 @@ public class Product {
                 callback.onItemAdded();
             }
         });
+
+        Runnable refreshViewCart = () -> updateBottomSheetViewCart(
+                context,
+                mBottomSheetDialog,
+                lvlViewCartBottomsheet,
+                txtItemBottomsheet,
+                txtTotalBottomsheet,
+                txtViewCartBottomsheet
+        );
+        refreshViewCart.run();
         
         lvlCart.setOnClickListener(v -> mBottomSheetDialog.cancel());
         mBottomSheetDialog.show();
-        setJoinPlayrList(lvlCart, dataItem, activity);
+        setJoinPlayrList(lvlCart, dataItem, activity, refreshViewCart);
 
     }
 
 
     public static void setJoinPlayrList(LinearLayout lnrView, MenuitemDataItem dataItem, Context mContext) {
+        setJoinPlayrList(lnrView, dataItem, mContext, null);
+    }
+
+    private static void setJoinPlayrList(LinearLayout lnrView, MenuitemDataItem dataItem, Context mContext, Runnable refreshViewCart) {
         lnrView.removeAllViews();
         SessionManager sessionManager = new SessionManager(mContext);
 
@@ -215,10 +234,12 @@ public class Product {
                 // HighProteinFragment not available
             }
 
+            runCartUpdater(refreshViewCart);
+
         });
         imgPlus.setOnClickListener(v -> {
             if (dataItem.getIsCustomize() == 1 && dataItem.getAddondata() != null) {
-                bottonRepeat(mContext, dataItem, lnrView);
+                bottonRepeat(mContext, dataItem, lnrView, refreshViewCart);
             } else {
                 // Normal item - increase quantity
                 count[0] = Integer.parseInt(txtcount.getText().toString());
@@ -266,6 +287,8 @@ public class Product {
                 } catch (Exception e) {
                     // HighProteinFragment not available
                 }
+
+                runCartUpdater(refreshViewCart);
             }
         });
         lvlAddcart.setOnClickListener(v -> {
@@ -288,6 +311,7 @@ public class Product {
                                 dialog.dismiss();
                                 helper.deleteCard();
                                 HomeActivity.getInstance().cartCounter();
+                                runCartUpdater(refreshViewCart);
                             })
                             .setNegativeButton("No", (dialog, which) -> dialog.dismiss())
                             .create();
@@ -296,7 +320,7 @@ public class Product {
 
 
                 } else {
-                    bottonCustamazlist(mContext, dataItem, lnrView);
+                    bottonCustamazlist(mContext, dataItem, lnrView, refreshViewCart);
                 }
 
             } else {
@@ -350,11 +374,109 @@ public class Product {
                 // HighProteinFragment not available
             }
 
+            runCartUpdater(refreshViewCart);
+
         });
         lnrView.addView(view);
+        runCartUpdater(refreshViewCart);
+    }
+
+    private static void runCartUpdater(Runnable refreshViewCart) {
+        if (refreshViewCart != null) {
+            refreshViewCart.run();
+        }
+    }
+
+    private static void updateBottomSheetViewCart(
+            Context context,
+            BottomSheetDialog bottomSheetDialog,
+            LinearLayout lvlViewCartBottomsheet,
+            TextView txtItemBottomsheet,
+            TextView txtTotalBottomsheet,
+            TextView txtViewCartBottomsheet
+    ) {
+        if (context == null || lvlViewCartBottomsheet == null) {
+            return;
+        }
+
+        MyHelper helper = new MyHelper(context);
+        List<MenuitemDataItem> itemList = helper.getCData();
+        if (itemList == null || itemList.isEmpty()) {
+            lvlViewCartBottomsheet.setVisibility(View.GONE);
+            return;
+        }
+
+        double total = 0;
+        int totalItems = 0;
+        for (MenuitemDataItem item : itemList) {
+            if (item == null || item.getQty() <= 0) {
+                continue;
+            }
+
+            double addonPrice = 0;
+            String addonRaw = item.getAddonPrice();
+            if (addonRaw != null && !addonRaw.trim().isEmpty() && !"null".equalsIgnoreCase(addonRaw.trim())) {
+                String[] prices = addonRaw.split(",");
+                for (String price : prices) {
+                    if (price == null || price.trim().isEmpty()) {
+                        continue;
+                    }
+                    try {
+                        addonPrice += Double.parseDouble(price.trim());
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
+
+            total += (item.getPrice() + addonPrice) * item.getQty();
+            totalItems += item.getQty();
+        }
+
+        if (totalItems <= 0) {
+            lvlViewCartBottomsheet.setVisibility(View.GONE);
+            return;
+        }
+
+        SessionManager sessionManager = new SessionManager(context);
+        String currencySymbol = sessionManager.getStringData(SessionManager.currency);
+        if (currencySymbol == null) {
+            currencySymbol = "";
+        }
+
+        if (txtItemBottomsheet != null) {
+            txtItemBottomsheet.setText(totalItems + " " + (totalItems == 1 ? "item" : "items"));
+        }
+        if (txtTotalBottomsheet != null) {
+            txtTotalBottomsheet.setText(currencySymbol + String.format(java.util.Locale.getDefault(), "%.0f", total));
+        }
+
+        View.OnClickListener openCartClick = v -> {
+            Intent intent = new Intent(context, CartActivity.class);
+            if (context instanceof Activity) {
+                int isPreorder = ((Activity) context).getIntent().getIntExtra("is_preorder", 0);
+                intent.putExtra("is_preorder", isPreorder);
+            } else {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            }
+
+            context.startActivity(intent);
+            if (bottomSheetDialog != null && bottomSheetDialog.isShowing()) {
+                bottomSheetDialog.dismiss();
+            }
+        };
+
+        lvlViewCartBottomsheet.setOnClickListener(openCartClick);
+        if (txtViewCartBottomsheet != null) {
+            txtViewCartBottomsheet.setOnClickListener(openCartClick);
+        }
+        lvlViewCartBottomsheet.setVisibility(View.VISIBLE);
     }
 
     public static void bottonRepeat(Context context, MenuitemDataItem dataItem, LinearLayout lvlCart) {
+        bottonRepeat(context, dataItem, lvlCart, null);
+    }
+
+    private static void bottonRepeat(Context context, MenuitemDataItem dataItem, LinearLayout lvlCart, Runnable refreshViewCart) {
         Activity activity = (Activity) context;
         BottomSheetDialog mBottomSheetDialog = new BottomSheetDialog(activity);
         View sheetView = activity.getLayoutInflater().inflate(R.layout.custmizanable_repeat, null);
@@ -365,7 +487,7 @@ public class Product {
 
         txtTitle.setText("" + dataItem.getTitle());
         txtChoose.setOnClickListener(v -> {
-            bottonCustamazlist(context, dataItem, lvlCart);
+            bottonCustamazlist(context, dataItem, lvlCart, refreshViewCart);
             mBottomSheetDialog.cancel();
 
         });
@@ -414,7 +536,8 @@ public class Product {
             }
             
             // Refresh the cart view to show updated count
-            setJoinPlayrList(lvlCart, dataItem, context);
+            setJoinPlayrList(lvlCart, dataItem, context, refreshViewCart);
+            runCartUpdater(refreshViewCart);
 
             mBottomSheetDialog.cancel();
         });
@@ -423,8 +546,99 @@ public class Product {
 
     }
 
+    private static boolean isRequiredSelection(String rawValue) {
+        if (rawValue == null) {
+            return false;
+        }
+
+        String normalized = rawValue.trim().toLowerCase(java.util.Locale.US);
+        return "1".equals(normalized)
+                || "true".equals(normalized)
+                || "yes".equals(normalized)
+                || "required".equals(normalized)
+                || "mandatory".equals(normalized);
+    }
+
+    private static boolean hasSelectedAddonItem(List<AddonItem> addonItems) {
+        if (addonItems == null || addonItems.isEmpty()) {
+            return false;
+        }
+
+        for (AddonItem item : addonItems) {
+            if (item != null && item.isSelect()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasSelectedSubAddonItem(List<AddonsubItem> addonItems) {
+        if (addonItems == null || addonItems.isEmpty()) {
+            return false;
+        }
+
+        for (AddonsubItem item : addonItems) {
+            if (item != null && item.isSelect()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String validateRequiredSelections(MenuitemDataItem dataItem) {
+        if (dataItem == null || dataItem.getAddondata() == null) {
+            return null;
+        }
+
+        for (Addondata addonGroup : dataItem.getAddondata()) {
+            if (addonGroup == null) {
+                continue;
+            }
+
+            if (isRequiredSelection(addonGroup.getAddonIsRequired())
+                    && !hasSelectedAddonItem(addonGroup.getAddonItemData())) {
+                String title = addonGroup.getTitle() != null ? addonGroup.getTitle().trim() : "required customization";
+                if (title.isEmpty()) {
+                    title = "required customization";
+                }
+                return "Please select one option in " + title;
+            }
+
+            if (addonGroup.getAddonItemData() == null) {
+                continue;
+            }
+
+            for (AddonItem addonItem : addonGroup.getAddonItemData()) {
+                if (addonItem == null || !addonItem.isSelect() || addonItem.getAddondata() == null) {
+                    continue;
+                }
+
+                for (Addonsubdata subAddonGroup : addonItem.getAddondata()) {
+                    if (subAddonGroup == null) {
+                        continue;
+                    }
+
+                    if (isRequiredSelection(subAddonGroup.getAddonIsRequired())
+                            && !hasSelectedSubAddonItem(subAddonGroup.getAddonItemData())) {
+                        String title = subAddonGroup.getTitle() != null ? subAddonGroup.getTitle().trim() : "required customization";
+                        if (title.isEmpty()) {
+                            title = "required customization";
+                        }
+                        return "Please select one option in " + title;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
 
     public static void bottonCustamazlist(Context context, MenuitemDataItem dataItem, LinearLayout lvlCart) {
+        bottonCustamazlist(context, dataItem, lvlCart, null);
+    }
+
+    private static void bottonCustamazlist(Context context, MenuitemDataItem dataItem, LinearLayout lvlCart, Runnable refreshViewCart) {
 
 
         Activity activity = (Activity) context;
@@ -508,23 +722,63 @@ public class Product {
         btnNextstep.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                btnNextstep.setVisibility(View.GONE);
-                btnAdditem.setVisibility(View.VISIBLE);
+                if (dataItem.getAddondata() == null || dataItem.getAddondata().isEmpty()) {
+                    android.widget.Toast.makeText(context, "Please select required customization", android.widget.Toast.LENGTH_SHORT).show();
+                    return;
+                }
 
+                Addondata firstAddonGroup = dataItem.getAddondata().get(0);
+                if (firstAddonGroup == null || firstAddonGroup.getAddonItemData() == null || firstAddonGroup.getAddonItemData().isEmpty()) {
+                    android.widget.Toast.makeText(context, "Please select required customization", android.widget.Toast.LENGTH_SHORT).show();
+                    return;
+                }
 
-                for (int j = 0; j < dataItem.getAddondata().get(0).getAddonItemData().size(); j++) {
-                    if (dataItem.getAddondata().get(0).getAddonItemData().get(j).isSelect()) {
-                        Log.e("J", "--> " + dataItem.getAddondata().get(0).getAddonItemData().get(j).getTitle());
-                        SubRecyclerViewAdapter recyclerViewAdapter1 = new
-                                SubRecyclerViewAdapter(dataItem.getAddondata().get(0).getAddonItemData().get(j).getAddondata(), context, lvl1, updateTotalPrice);
-                        packageRecyclerView.setAdapter(recyclerViewAdapter1);
+                if (isRequiredSelection(firstAddonGroup.getAddonIsRequired())
+                        && !hasSelectedAddonItem(firstAddonGroup.getAddonItemData())) {
+                    String title = firstAddonGroup.getTitle() != null ? firstAddonGroup.getTitle() : "required customization";
+                    android.widget.Toast.makeText(context, "Please select one option in " + title, android.widget.Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                AddonItem selectedParentItem = null;
+                for (int j = 0; j < firstAddonGroup.getAddonItemData().size(); j++) {
+                    AddonItem addonItem = firstAddonGroup.getAddonItemData().get(j);
+                    if (addonItem != null && addonItem.isSelect()) {
+                        selectedParentItem = addonItem;
+                        break;
                     }
                 }
 
+                if (selectedParentItem == null) {
+                    android.widget.Toast.makeText(context, "Please select one option to continue", android.widget.Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                // Some required-step items do not have a second sub-addon step.
+                // In that case, allow user to continue directly to Add Item.
+                if (selectedParentItem.getAddondata() == null || selectedParentItem.getAddondata().isEmpty()) {
+                    btnNextstep.setVisibility(View.GONE);
+                    btnAdditem.setVisibility(View.VISIBLE);
+                    return;
+                }
+
+                btnNextstep.setVisibility(View.GONE);
+                btnAdditem.setVisibility(View.VISIBLE);
+
+                Log.e("J", "--> " + selectedParentItem.getTitle());
+                SubRecyclerViewAdapter recyclerViewAdapter1 = new
+                        SubRecyclerViewAdapter(selectedParentItem.getAddondata(), context, lvl1, updateTotalPrice);
+                packageRecyclerView.setAdapter(recyclerViewAdapter1);
 
             }
         });
         btnAdditem.setOnClickListener(v -> {
+
+            String requiredValidationMessage = validateRequiredSelections(dataItem);
+            if (requiredValidationMessage != null) {
+                android.widget.Toast.makeText(context, requiredValidationMessage, android.widget.Toast.LENGTH_SHORT).show();
+                return;
+            }
 
             StringBuilder aid = new StringBuilder();
             StringBuilder title = new StringBuilder();
@@ -609,7 +863,8 @@ public class Product {
                 }
                 
                 // Refresh the cart view to show updated count
-                setJoinPlayrList(lvlCart, dataItem, context);
+                setJoinPlayrList(lvlCart, dataItem, context, refreshViewCart);
+                runCartUpdater(refreshViewCart);
                 
                 mBottomSheetDialog.cancel();
             }

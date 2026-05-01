@@ -36,6 +36,7 @@ public class SubscriptionPlanDetailActivity extends AppCompatActivity {
 
     private static final String TAG = "SubscriptionPlanDetail";
     private static final String AUTO_LOCATION_PLACEHOLDER = "Detecting your location...";
+    private static final String EXTRA_PURCHASE_BLOCKED = "is_purchase_blocked";
 
     private ImageView imgBack, imgPlanBanner;
     private TextView txtDurationBadge, txtPlanTitle, txtPlanDescription;
@@ -53,6 +54,7 @@ public class SubscriptionPlanDetailActivity extends AppCompatActivity {
     private String restaurantTitle = "";
     private String restaurantImg = "";
     private String restaurantId = "";
+    private boolean isPurchaseBlocked = false;
 
     private int selectedDay = 1;
     private TextView selectedDayView = null;
@@ -82,6 +84,7 @@ public class SubscriptionPlanDetailActivity extends AppCompatActivity {
             restaurantTitle = getIntent().getStringExtra("rest_title");
             restaurantImg = getIntent().getStringExtra("rest_img");
             restaurantId = getIntent().getStringExtra("rest_id");
+            isPurchaseBlocked = getIntent().getBooleanExtra(EXTRA_PURCHASE_BLOCKED, false);
 
             if (restaurantTitle == null) restaurantTitle = "";
             if (restaurantImg == null) restaurantImg = "";
@@ -123,7 +126,14 @@ public class SubscriptionPlanDetailActivity extends AppCompatActivity {
 
         imgBack.setOnClickListener(v -> finish());
 
+        updateBuyButtonState();
+
         btnBuySubscription.setOnClickListener(v -> {
+            if (isPurchaseBlocked) {
+                Toast.makeText(this, "You already have an active subscription. Buying is disabled right now.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
             if (!hasUsableSavedLocation()) {
                 Toast.makeText(this, "Please select your location first", Toast.LENGTH_SHORT).show();
                 startActivity(new Intent(this, DeliveryLocationActivity.class));
@@ -131,6 +141,20 @@ public class SubscriptionPlanDetailActivity extends AppCompatActivity {
             }
             showPaymentDialog();
         });
+    }
+
+    private void updateBuyButtonState() {
+        if (isPurchaseBlocked) {
+            btnBuySubscription.setEnabled(false);
+            btnBuySubscription.setClickable(false);
+            btnBuySubscription.setAlpha(0.55f);
+            btnBuySubscription.setCardBackgroundColor(Color.parseColor("#BDBDBD"));
+        } else {
+            btnBuySubscription.setEnabled(true);
+            btnBuySubscription.setClickable(true);
+            btnBuySubscription.setAlpha(1f);
+            btnBuySubscription.setCardBackgroundColor(Color.parseColor("#0C831F"));
+        }
     }
 
     private void setupRecyclerViews() {
@@ -198,7 +222,7 @@ public class SubscriptionPlanDetailActivity extends AppCompatActivity {
         txtBottomPrice.setText(currency + plan.getPlanTotalPrice());
 
         if (plan.getPlanPerDayPrice() != null) {
-            txtPerDayPrice.setText(currency + String.format("%.0f", plan.getPlanPerDayPrice()) + "/day");
+            txtPerDayPrice.setText(currency + String.format(Locale.US, "%.1f", plan.getPlanPerDayPrice()) + "/day");
         }
 
         txtTotalDays.setText(plan.getPlanDays());

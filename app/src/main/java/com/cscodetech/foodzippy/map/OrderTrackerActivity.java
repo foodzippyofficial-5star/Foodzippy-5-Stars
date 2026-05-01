@@ -28,6 +28,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.appbar.AppBarLayout;
 
 import com.bumptech.glide.Glide;
 import com.cscodetech.foodzippy.R;
@@ -72,6 +73,10 @@ import com.google.gson.JsonObject;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ServerValue;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.PlaybackException;
+import androidx.media3.common.Player;
+import androidx.media3.exoplayer.ExoPlayer;
 
 import org.json.JSONObject;
 
@@ -127,13 +132,18 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
     private String currentOrderStatus = "";
     private boolean isScheduledOrderFlow = false;
     private boolean isWaitingForScheduledStart = false;
+    private boolean hasResolvedScheduleState = false;
+    private boolean isLikelyPreorderFlow = false;
     private long scheduledStartTimeMillis = -1L;
+    private int lockedProcessingTimeMinutes = -1; // Lock time when status is "Processing" to prevent flickering
+    private long lockedProcessingTimeSystemMs = -1L; // System time when processing time was locked
     private Double liveRiderLat;
     private Double liveRiderLng;
     private OkHttpClient socketClient;
     private WebSocket orderWebSocket;
     private boolean socketManualClose = false;
     private int socketReconnectAttempt = 0;
+    private ExoPlayer preorderVideoPlayer;
     private Runnable reconnectRunnable;
     private Runnable acceptedOrderRefreshRunnable;
     private Runnable liveTrackingFallbackRefreshRunnable;
@@ -161,6 +171,10 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
     private static final String FALLBACK_LONG = "75.7873";
     private static final String AGORA_TOKEN_API_URL = "http://192.168.1.59:8080/web.foodzippy.co/generate_agora_token.php";
     private static final String DEFAULT_AGORA_APP_ID = "972d1793aade4ebe821f915d109e8c8c";
+    private static final int PREORDER_VIDEO_MAX_RETRY = 2;
+    private static final long PREORDER_VIDEO_RETRY_DELAY_MS = 450L;
+    private int preorderVideoRetryCount = 0;
+    private Runnable preorderVideoRetryRunnable;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -170,6 +184,7 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
 
         custPrograssbar = new CustPrograssbar();
         oID = getIntent().getStringExtra("oid");
+        isLikelyPreorderFlow = readPreorderHintFromIntent();
         sessionManager = new SessionManager(this);
         user = sessionManager.getUserDetails("");
         myAddress = sessionManager.getAddress();
@@ -185,6 +200,9 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
 
         setupOrderProductsRecycler();
         resetUiForLoading();
+        setupCollapsingHeaderBehavior();
+        setupPreorderWaitingVideo();
+        applyInitialMapSurfaceState();
 
         getOrdersTrack(false);
         getOrderScheduleInfo();
@@ -210,10 +228,7 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
     }
 
     private void initSocketComponents() {
-        socketClient = new OkHttpClient.Builder()
-                .pingInterval(20, TimeUnit.SECONDS)
-                .retryOnConnectionFailure(true)
-                .build();
+        socketClient = new OkHttpClient.Builder().pingInterval(20, TimeUnit.SECONDS).retryOnConnectionFailure(true).build();
         socketClientId = (user != null && !isEmpty(user.getId())) ? "user-" + user.getId().trim() : "user-anonymous";
         socketUrlCandidates.clear();
         socketUrlCandidates.addAll(buildSocketCandidates());
@@ -231,12 +246,11 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         if (binding == null || binding.mapContainer == null) return;
 
         binding.mapContainer.setOnTouchListener((v, event) -> {
-            // Get parent NestedScrollView and disable/enable scrolling based on touch state
+            // Disable parent scrolling while map is being touched.
             boolean shouldScroll = event.getAction() == android.view.MotionEvent.ACTION_UP 
                     || event.getAction() == android.view.MotionEvent.ACTION_CANCEL;
 
-            // Disable parent NestedScrollView scrolling while map is being touched
-            v.getParent().requestDisallowInterceptTouchEvent(!shouldScroll);
+            binding.getRoot().requestDisallowInterceptTouchEvent(!shouldScroll);
 
             return false; // Let the event propagate to the map
         });
@@ -244,6 +258,305 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         // Also attach listener on actual map view because fragment view can consume gestures
         // before container intercept logic kicks in.
         binding.mapContainer.post(this::attachMapViewTouchInterceptor);
+    }
+
+    private void setupCollapsingHeaderBehavior() {
+        if (binding == null || binding.trackerAppbar == null) {
+            return;
+        }
+
+        binding.trackerAppbar.addOnOffsetChangedListener(new AppBarLayout.OnOffsetChangedListener() {
+            @Override
+            public void onOffsetChanged(AppBarLayout appBarLayout, int verticalOffset) {
+                int totalRange = appBarLayout.getTotalScrollRange();
+                if (totalRange <= 0) {
+                    return;
+                }
+
+                boolean isCollapsed = Math.abs(verticalOffset) >= (totalRange - dpToPx(12));
+                binding.txtOrdertime.setVisibility(isCollapsed ? View.GONE : View.VISIBLE);
+            }
+        });
+    }
+
+    private void setupPreorderWaitingVideo() {
+        if (binding == null || binding.videoPreorderWaiting == null) {
+            return;
+        }
+
+        // Create ExoPlayer if not already created
+        if (preorderVideoPlayer == null) {
+            preorderVideoPlayer = new ExoPlayer.Builder(this).build();
+            preorderVideoPlayer.setRepeatMode(Player.REPEAT_MODE_ALL);
+            preorderVideoPlayer.setVolume(0f);
+            binding.videoPreorderWaiting.setPlayer(preorderVideoPlayer);
+
+            // Listen for player state changes
+            preorderVideoPlayer.addListener(new Player.Listener() {
+                @Override
+                public void onPlaybackStateChanged(int playbackState) {
+                    if (playbackState == Player.STATE_READY) {
+                        preorderVideoRetryCount = 0;
+                        if (binding.videoPreorderWaiting.getVisibility() == View.VISIBLE
+                                && !preorderVideoPlayer.isPlaying()) {
+                            preorderVideoPlayer.play();
+                        }
+                    }
+                }
+
+                @Override
+                public void onPlayerError(PlaybackException error) {
+                    Log.e("OrderTrackerActivity", "Preorder video play failed", error);
+                    schedulePreorderVideoRetry();
+                }
+            });
+        }
+    }
+
+    private void schedulePreorderVideoRetry() {
+        if (binding == null || binding.videoPreorderWaiting == null || preorderVideoPlayer == null) {
+            return;
+        }
+
+        cancelPreorderVideoRetry();
+
+        if (preorderVideoRetryCount >= PREORDER_VIDEO_MAX_RETRY) {
+            Log.e("OrderTrackerActivity", "Preorder video retry exhausted, hiding video");
+            hidePreorderWaitingVideo();
+            return;
+        }
+
+        preorderVideoRetryCount++;
+        preorderVideoRetryRunnable = () -> {
+            if (binding == null || binding.videoPreorderWaiting == null || preorderVideoPlayer == null) {
+                return;
+            }
+
+            try {
+                String videoUri = "android.resource://" + getPackageName() + "/" + R.raw.ads_video;
+                MediaItem mediaItem = MediaItem.fromUri(Uri.parse(videoUri));
+                preorderVideoPlayer.setMediaItem(mediaItem);
+                preorderVideoPlayer.prepare();
+                if (binding.videoPreorderWaiting.getVisibility() != View.VISIBLE) {
+                    binding.videoPreorderWaiting.setVisibility(View.VISIBLE);
+                }
+                preorderVideoPlayer.play();
+            } catch (Exception e) {
+                Log.e("OrderTrackerActivity", "Preorder video retry failed", e);
+                hidePreorderWaitingVideo();
+            }
+        };
+
+        socketHandler.postDelayed(preorderVideoRetryRunnable, PREORDER_VIDEO_RETRY_DELAY_MS);
+    }
+
+    private void cancelPreorderVideoRetry() {
+        if (preorderVideoRetryRunnable != null) {
+            socketHandler.removeCallbacks(preorderVideoRetryRunnable);
+            preorderVideoRetryRunnable = null;
+        }
+    }
+
+    private boolean readPreorderHintFromIntent() {
+        Intent intent = getIntent();
+        if (intent == null) {
+            return false;
+        }
+
+        int preorderInt = intent.getIntExtra("is_preorder", 0);
+        int scheduledInt = intent.getIntExtra("is_scheduled", 0);
+        boolean preorderBool = intent.getBooleanExtra("is_preorder", false);
+        boolean scheduledBool = intent.getBooleanExtra("is_scheduled", false);
+
+        return preorderInt == 1 || scheduledInt == 1 || preorderBool || scheduledBool;
+    }
+
+    private void applyInitialMapSurfaceState() {
+        if (isLikelyPreorderFlow) {
+            showPreorderWaitingVideo();
+        } else {
+            hidePreorderWaitingVideo(false);
+        }
+    }
+
+    private void syncMapSurfaceWithScheduleState() {
+        if (isOrderCompleted) {
+            showCompletedMapImage();
+            pendingMapInfo = null;
+            return;
+        }
+
+        hideCompletedMapImage();
+
+        if (!hasResolvedScheduleState) {
+            if (isLikelyPreorderFlow) {
+                showPreorderWaitingVideo();
+            } else {
+                hidePreorderWaitingVideo(false);
+            }
+            return;
+        }
+
+        if (shouldUseScheduleEtaPlaceholder()) {
+            showPreorderWaitingVideo();
+            return;
+        }
+
+        // Show video when order status is accepted
+        if (isAcceptedOrder()) {
+            showPreorderWaitingVideo();
+            return;
+        }
+
+        hidePreorderWaitingVideo(true);
+
+        if (mMap != null && pendingMapInfo != null) {
+            handleMapMarkers(pendingMapInfo, pendingMapInfo.getOrderStep());
+            pendingMapInfo = null;
+        }
+    }
+
+    private void showPreorderWaitingVideo() {
+        if (binding == null || binding.videoPreorderWaiting == null || preorderVideoPlayer == null) {
+            return;
+        }
+
+        try {
+            cancelPreorderVideoRetry();
+            String videoUri = "android.resource://" + getPackageName() + "/" + R.raw.ads_video;
+            Object taggedUri = binding.videoPreorderWaiting.getTag();
+            if (!(taggedUri instanceof String) || !videoUri.equals(taggedUri)) {
+                MediaItem mediaItem = MediaItem.fromUri(Uri.parse(videoUri));
+                preorderVideoPlayer.setMediaItem(mediaItem);
+                preorderVideoPlayer.prepare();
+                binding.videoPreorderWaiting.setTag(videoUri);
+            }
+
+            binding.videoPreorderWaiting.setVisibility(View.VISIBLE);
+            binding.videoPreorderWaiting.requestFocus();
+
+            setMapFragmentVisibility(false);
+
+            if (binding.imgMapPreview != null) {
+                binding.imgMapPreview.setVisibility(View.GONE);
+            }
+            if (binding.btnOpenMapPreview != null) {
+                binding.btnOpenMapPreview.setVisibility(View.GONE);
+            }
+
+            if (!preorderVideoPlayer.isPlaying()) {
+                preorderVideoPlayer.play();
+            }
+        } catch (Exception e) {
+            Log.e("OrderTrackerActivity", "Unable to show preorder video", e);
+            hidePreorderWaitingVideo();
+        }
+    }
+
+    private void hidePreorderWaitingVideo() {
+        hidePreorderWaitingVideo(true);
+    }
+
+    private void hidePreorderWaitingVideo(boolean showMap) {
+        if (binding == null || binding.videoPreorderWaiting == null) {
+            return;
+        }
+
+        cancelPreorderVideoRetry();
+
+        try {
+            if (preorderVideoPlayer != null && preorderVideoPlayer.isPlaying()) {
+                preorderVideoPlayer.pause();
+            }
+            binding.videoPreorderWaiting.setVisibility(View.GONE);
+        } catch (Exception e) {
+            Log.e("OrderTrackerActivity", "Unable to hide preorder video", e);
+        }
+
+        setMapFragmentVisibility(showMap);
+    }
+
+    private void setMapFragmentVisibility(boolean showMap) {
+        SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager().findFragmentById(R.id.map);
+        if (mapFragment != null && mapFragment.getView() != null) {
+            mapFragment.getView().setVisibility(showMap ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void showCompletedMapImage() {
+        if (binding == null) {
+            return;
+        }
+
+        hidePreorderWaitingVideo(false);
+        setMapFragmentVisibility(false);
+
+        if (binding.imgMapPreview != null) {
+            binding.imgMapPreview.setImageResource(R.drawable.mannn);
+            binding.imgMapPreview.setVisibility(View.VISIBLE);
+        }
+
+        if (binding.btnOpenMapPreview != null) {
+            binding.btnOpenMapPreview.setVisibility(View.GONE);
+        }
+
+        // Show checkmark in time badge instead of time
+        updateOrderCompletedBadge();
+    }
+
+    private void updateOrderCompletedBadge() {
+        if (binding == null) {
+            return;
+        }
+
+        // Hide time display and show checkmark
+        if (binding.txtEstimatedTime != null) {
+            binding.txtEstimatedTime.setVisibility(View.GONE);
+        }
+        if (binding.txtEstimatedTimeLabel != null) {
+            binding.txtEstimatedTimeLabel.setVisibility(View.GONE);
+        }
+        if (binding.imgOrderCompletedTick != null) {
+            binding.imgOrderCompletedTick.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void hideCompletedMapImage() {
+        if (binding == null || binding.imgMapPreview == null) {
+            return;
+        }
+        binding.imgMapPreview.setVisibility(View.GONE);
+    }
+
+    private void pausePreorderWaitingVideo() {
+        if (preorderVideoPlayer == null) {
+            return;
+        }
+
+        try {
+            if (preorderVideoPlayer.isPlaying()) {
+                preorderVideoPlayer.pause();
+            }
+        } catch (Exception e) {
+            Log.e("OrderTrackerActivity", "Unable to pause preorder video", e);
+        }
+    }
+
+    private void stopPreorderWaitingVideo() {
+        cancelPreorderVideoRetry();
+
+        try {
+            if (preorderVideoPlayer != null) {
+                preorderVideoPlayer.stop();
+                preorderVideoPlayer.clearMediaItems();
+            }
+        } catch (Exception e) {
+            Log.e("OrderTrackerActivity", "Unable to stop preorder video", e);
+        }
+    }
+
+    private int dpToPx(int dp) {
+        return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 
     private void attachMapViewTouchInterceptor() {
@@ -940,6 +1253,7 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
     }
 
     private void getOrderScheduleInfo() {
+        hasResolvedScheduleState = false;
         JSONObject jsonObject = new JSONObject();
         try {
             jsonObject.put("orderid", oID);
@@ -954,7 +1268,10 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
             @Override
             public void onResponse(Call<JsonObject> call, retrofit2.Response<JsonObject> response) {
                 if (!response.isSuccessful() || response.body() == null) {
+                    clearScheduleEtaPlaceholderState();
                     hideScheduleCountdownViews();
+                    hasResolvedScheduleState = true;
+                    syncMapSurfaceWithScheduleState();
                     return;
                 }
 
@@ -965,6 +1282,9 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
                             && orderDetail.getOrderInfo() != null) {
 
                         OrderInfo orderInfo = orderDetail.getOrderInfo();
+            isLikelyPreorderFlow = isLikelyPreorderFlow
+                || orderInfo.getIsPreorder() == 1
+                || orderInfo.getIsScheduled() == 1;
                         updateScheduleEtaPlaceholderState(orderInfo);
 
                         applyTrackerOrderDetails(orderDetail);
@@ -1007,14 +1327,21 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
                             clearScheduleEtaPlaceholderState();
                             hideScheduleCountdownViews();
                         }
+
+                        hasResolvedScheduleState = true;
+                        syncMapSurfaceWithScheduleState();
                     } else {
                         clearScheduleEtaPlaceholderState();
                         hideScheduleCountdownViews();
+                        hasResolvedScheduleState = true;
+                        syncMapSurfaceWithScheduleState();
                     }
                 } catch (Exception e) {
                     Log.e("OrderTrackerActivity", "Unable to parse schedule info: " + e.getMessage());
                     clearScheduleEtaPlaceholderState();
                     hideScheduleCountdownViews();
+                    hasResolvedScheduleState = true;
+                    syncMapSurfaceWithScheduleState();
                 }
             }
 
@@ -1022,6 +1349,8 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
             public void onFailure(Call<JsonObject> call, Throwable t) {
                 clearScheduleEtaPlaceholderState();
                 hideScheduleCountdownViews();
+                hasResolvedScheduleState = true;
+                syncMapSurfaceWithScheduleState();
             }
         });
     }
@@ -1387,9 +1716,15 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
                         binding.txtDeliveryboy.setVisibility(View.GONE);
                     }
 
-                    // Set order header info
-                    binding.txtOrderid.setText("Order #" + mapinfo.getOrderid());
-                    binding.txtOrdertime.setText(mapinfo.getArriveTime() + " • " + "Items");
+                    // Set top header as restaurant name and order id/meta
+                    String headerRestaurantName = firstNonEmpty(mapinfo.getRestName(), "Restaurant");
+                    String orderId = safe(mapinfo.getOrderid()).trim();
+                    String headerMeta = isEmpty(orderId) ? "Order details" : "Order #" + orderId;
+                    if (!isEmpty(mapinfo.getArriveTime())) {
+                        headerMeta = headerMeta + " • " + mapinfo.getArriveTime();
+                    }
+                    binding.txtOrderid.setText(headerRestaurantName);
+                    binding.txtOrdertime.setText(headerMeta);
                     
                     // Set restaurant info
                     binding.txtRtitle.setText(mapinfo.getRestName());
@@ -1426,11 +1761,19 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
                                 .into(binding.imgRestorent);
                     }
 
-                    int step = mapinfo.getOrderStep();
-                    if (mMap != null) {
-                        handleMapMarkers(mapinfo, step);
+                    syncMapSurfaceWithScheduleState();
+
+                    if (isOrderCompleted) {
+                        pendingMapInfo = null;
                     } else {
-                        pendingMapInfo = mapinfo;
+                        int step = mapinfo.getOrderStep();
+                        if (shouldUseScheduleEtaPlaceholder()) {
+                            pendingMapInfo = mapinfo;
+                        } else if (mMap != null) {
+                            handleMapMarkers(mapinfo, step);
+                        } else {
+                            pendingMapInfo = mapinfo;
+                        }
                     }
                 }
             } else if (callNo.equalsIgnoreCase("2")) {
@@ -1492,7 +1835,6 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         // Show restaurant card, hide delivery partner contact
         binding.lvlRestorent.setVisibility(View.VISIBLE);
         binding.txtDmobile.setVisibility(View.GONE);
-        binding.imgDelivery.setImageResource(R.drawable.ic_list_items);
         
         if (mMap != null && marker != null) {
             animateMarkerToGB(marker, new LatLng(mapinfo.getRestLats(), mapinfo.getRestLongs()), new LatLngInterpolator.Spherical());
@@ -1532,13 +1874,6 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
             }
         }
 
-        if (!isProcessingOrder()) {
-            Glide.with(this)
-                .load(buildImageUrl(mapinfo.getRiderImg()))
-                .placeholder(R.drawable.ic_list_items)
-                .error(R.drawable.ic_list_items)
-                    .circleCrop().into(binding.imgDelivery);
-        }
     }
 
     private void handleRiderAndCustomer(Mapinfo mapinfo) {
@@ -1552,9 +1887,6 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
             binding.txtDstatus.setText("updating location..");
             requestAndApplyLiveEta(mapinfo, true);
         }
-
-        Glide.with(this)
-                .load(buildImageUrl(mapinfo.getRiderImg())).placeholder(R.drawable.ic_list_items).error(R.drawable.ic_list_items).circleCrop().into(binding.imgDelivery);
 
         if (mMap != null) {
             double riderLat = getEffectiveRiderLat(mapinfo);
@@ -1649,6 +1981,7 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         }
 
         isScheduledOrderFlow = true;
+        isLikelyPreorderFlow = true;
         scheduledStartTimeMillis = parseScheduleDateTime(
                 orderInfo.getScheduleDisplayDate(),
                 orderInfo.getScheduleDisplayTime(),
@@ -1657,7 +1990,11 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         );
 
         if (scheduledStartTimeMillis <= 0L) {
-            isWaitingForScheduledStart = false;
+            String normalizedStatus = safe(orderInfo.getOStatus()).toLowerCase(Locale.US);
+            boolean alreadyRunning = normalizedStatus.contains("on route")
+                    || normalizedStatus.contains("completed")
+                    || normalizedStatus.contains("delivered");
+            isWaitingForScheduledStart = !alreadyRunning;
             return;
         }
 
@@ -1676,24 +2013,26 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
     }
 
     private boolean shouldUseScheduleEtaPlaceholder() {
-        return isScheduledOrderFlow && isWaitingForScheduledStart && scheduledStartTimeMillis > 0L;
+        return isScheduledOrderFlow && isWaitingForScheduledStart;
     }
 
     private void updateDeliveryContactUi(int step) {
-        boolean showFetchingLoader = (step == 2 && isProcessingOrder()) || isAcceptedOrder();
+        // Show loader only when status is "accepted", not when "processing"
+        boolean showFetchingLoader = isAcceptedOrder();
 
         if (showFetchingLoader) {
             binding.txtDmobile.setVisibility(View.GONE);
-            binding.imgDelivery.setVisibility(View.GONE);
             binding.progressFetchingRider.setVisibility(View.VISIBLE);
             return;
         }
 
         binding.progressFetchingRider.setVisibility(View.GONE);
-        if (step == 2 || step == 3) {
-            binding.txtDmobile.setVisibility(View.VISIBLE);
-            binding.imgDelivery.setVisibility(View.VISIBLE);
-        }
+        boolean showCallOption = step == 3
+                && !isOrderCompleted
+                && !isProcessingOrder()
+                && !isAcceptedOrder()
+                && !shouldUseScheduleEtaPlaceholder();
+        binding.txtDmobile.setVisibility(showCallOption ? View.VISIBLE : View.GONE);
     }
 
     @Override
@@ -1710,7 +2049,8 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
             }
         });
         attachMapViewTouchInterceptor();
-        if (pendingMapInfo != null) {
+        syncMapSurfaceWithScheduleState();
+        if (pendingMapInfo != null && hasResolvedScheduleState && !shouldUseScheduleEtaPlaceholder() && !isOrderCompleted) {
             handleMapMarkers(pendingMapInfo, pendingMapInfo.getOrderStep());
             pendingMapInfo = null;
         }
@@ -1718,11 +2058,26 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
 
     private void showInAppMap() {
         try {
+            if (isOrderCompleted) {
+                showCompletedMapImage();
+                return;
+            }
+
             if (binding.imgMapPreview != null) {
                 binding.imgMapPreview.setVisibility(View.GONE);
             }
             if (binding.btnOpenMapPreview != null) {
                 binding.btnOpenMapPreview.setVisibility(View.GONE);
+            }
+
+            if (!hasResolvedScheduleState) {
+                syncMapSurfaceWithScheduleState();
+                return;
+            }
+
+            if (shouldUseScheduleEtaPlaceholder()) {
+                syncMapSurfaceWithScheduleState();
+                return;
             }
 
             SupportMapFragment mapFragment =
@@ -1865,27 +2220,56 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
     
     /**
      * Calculate estimated delivery time in minutes
+     * When order is "Processing", lock the time to prevent flickering on refresh
      */
     private int calculateEstimatedTime(Mapinfo mapinfo) {
         try {
+            int step = mapinfo.getOrderStep();
+            
+            // If Processing status with locked time, return countdown from lock point
+            if (isProcessingOrder() && step == 2) {
+                if (lockedProcessingTimeMinutes > 0 && lockedProcessingTimeSystemMs > 0) {
+                    // Calculate elapsed seconds since lock
+                    long elapsedMs = System.currentTimeMillis() - lockedProcessingTimeSystemMs;
+                    long elapsedSeconds = elapsedMs / 1000;
+                    
+                    // Calculate remaining time (locked time - elapsed seconds/60, minimum 1)
+                    int remainingMinutes = Math.max(1, lockedProcessingTimeMinutes - (int)(elapsedSeconds / 60));
+                    return remainingMinutes;
+                }
+            } else {
+                // Clear lock when status changes from Processing
+                lockedProcessingTimeMinutes = -1;
+                lockedProcessingTimeSystemMs = -1L;
+            }
+            
             int arriveSeconds = mapinfo.getOrderArriveSeconds();
+            int calculatedMinutes;
             
             if (arriveSeconds > 0) {
                 // Convert seconds to minutes and round up
-                int minutes = (int) Math.ceil(arriveSeconds / 60.0);
+                calculatedMinutes = (int) Math.ceil(arriveSeconds / 60.0);
                 
                 // Ensure minimum 1 minute, maximum 60 minutes for display
-                return Math.max(1, Math.min(minutes, 60));
+                calculatedMinutes = Math.max(1, Math.min(calculatedMinutes, 60));
             } else {
                 // Default estimated time based on order step
-                int step = mapinfo.getOrderStep();
                 switch (step) {
-                    case 1: return 30; // Preparing
-                    case 2: return 15; // Picked up
-                    case 3: return 5;  // Out for delivery
-                    default: return 20;
+                    case 1: calculatedMinutes = 30; break; // Preparing
+                    case 2: calculatedMinutes = 15; break; // Picked up / Processing
+                    case 3: calculatedMinutes = 5; break;  // Out for delivery
+                    default: calculatedMinutes = 20;
                 }
             }
+            
+            // Lock the time when entering Processing status for the first time
+            if (isProcessingOrder() && step == 2 && lockedProcessingTimeMinutes < 0) {
+                lockedProcessingTimeMinutes = calculatedMinutes;
+                lockedProcessingTimeSystemMs = System.currentTimeMillis();
+                Log.d("OrderTracker", "LOCKED PROCESSING TIME: " + calculatedMinutes + " minutes");
+            }
+            
+            return calculatedMinutes;
         } catch (Exception e) {
             Log.e("OrderTrackerActivity", "Error calculating estimated time: " + e.getMessage());
             return 15; // Default 15 minutes
@@ -2007,11 +2391,17 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
 
     private void renderCompletedState() {
         stopDeliveryEtaCountdown();
+        // Clear locked time when order completes
+        lockedProcessingTimeMinutes = -1;
+        lockedProcessingTimeSystemMs = -1L;
         binding.txtDeliveryStatus.setText("Order Completed");
         binding.txtDstatus.setText("Your order has been completed successfully");
         binding.txtEstimatedTime.setText("0");
+        binding.txtDmobile.setVisibility(View.GONE);
+        binding.progressFetchingRider.setVisibility(View.GONE);
         binding.txtCanceloreder.setVisibility(View.GONE);
         binding.pb.setVisibility(View.GONE);
+        showCompletedMapImage();
     }
 
     private boolean looksCompletedFromMapInfo(Mapinfo mapinfo) {
@@ -2046,8 +2436,9 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         stopScheduleCountdown();
         long targetTimeMillis = parseScheduleDateTime(displayDate, displayTime, rawDate, rawTime);
         if (targetTimeMillis <= 0L) {
-            isWaitingForScheduledStart = false;
+            // Keep fallback waiting state from updateScheduleEtaPlaceholderState when parsing fails.
             hideScheduleCountdownViews();
+            syncMapSurfaceWithScheduleState();
             return;
         }
 
@@ -2058,10 +2449,12 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         if (remaining <= 0L) {
             isWaitingForScheduledStart = false;
             showScheduleCountdown("Scheduled time reached");
+            syncMapSurfaceWithScheduleState();
             return;
         }
 
         isWaitingForScheduledStart = true;
+        syncMapSurfaceWithScheduleState();
 
         scheduleCountDownTimer = new CountDownTimer(remaining, 1000L) {
             @Override
@@ -2075,6 +2468,7 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
             public void onFinish() {
                 isWaitingForScheduledStart = false;
                 showScheduleCountdown("Scheduled time reached");
+                syncMapSurfaceWithScheduleState();
                 if (!isOrderCompleted && !isAcceptedOrder() && latestMapInfo != null) {
                     int estimatedMins = calculateEstimatedTime(latestMapInfo);
                     binding.txtEstimatedTime.setText(String.valueOf(estimatedMins));
@@ -2129,12 +2523,21 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         if (!isEmpty(rawDate)) {
             candidates.add(rawDate.trim());
         }
+        if (!isEmpty(rawTime)) {
+            candidates.add(rawTime.trim());
+        }
 
         String[] patterns = new String[] {
                 "EEE, d MMM yyyy hh:mm a",
                 "EEE, d MMM yy hh:mm a",
                 "d MMM yyyy hh:mm a",
                 "d MMM yy hh:mm a",
+                "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+                "yyyy-MM-dd'T'HH:mm:ssXXX",
+                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss",
+                "yyyy-MM-dd'T'HH:mm",
                 "yyyy-MM-dd HH:mm:ss",
                 "yyyy-MM-dd HH:mm",
                 "yyyy-MM-dd hh:mm a",
@@ -2149,6 +2552,20 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         for (String candidate : candidates) {
             if (isEmpty(candidate)) continue;
             String cleaned = stripOrdinalSuffix(candidate);
+
+            if (cleaned.matches("^\\d{10,13}$")) {
+                try {
+                    long epoch = Long.parseLong(cleaned);
+                    if (cleaned.length() == 10) {
+                        epoch = epoch * 1000L;
+                    }
+                    if (epoch > 0L) {
+                        return epoch;
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+
             for (String pattern : patterns) {
                 try {
                     SimpleDateFormat sdf = new SimpleDateFormat(pattern, Locale.ENGLISH);
@@ -2261,6 +2678,12 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         if (socketClient != null) {
             socketClient.dispatcher().executorService().shutdown();
         }
+        stopPreorderWaitingVideo();
+        // Release ExoPlayer resources
+        if (preorderVideoPlayer != null) {
+            preorderVideoPlayer.release();
+            preorderVideoPlayer = null;
+        }
         stopAcceptedOrderAutoRefresh();
         stopLiveTrackingFallbackRefresh();
         stopPeriodicMapInfoRefresh();
@@ -2278,6 +2701,7 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         if (isAcceptedOrder()) {
             startAcceptedOrderAutoRefresh();
         }
+        syncMapSurfaceWithScheduleState();
     }
 
     @Override
@@ -2285,6 +2709,7 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         stopAcceptedOrderAutoRefresh();
         stopLiveTrackingFallbackRefresh();
         stopPeriodicMapInfoRefresh();
+        pausePreorderWaitingVideo();
         disconnectOrderSocket();
         super.onStop();
     }

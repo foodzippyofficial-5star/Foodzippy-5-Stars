@@ -270,7 +270,7 @@
                     android:inputType="text"
                     android:maxLines="1"
                     android:singleLine="true"
-                    android:textColor="@color/gray"
+                    android:textColor="@color/black"
                     android:textColorHint="@color/gray"
                     android:textSize="14sp" />
 

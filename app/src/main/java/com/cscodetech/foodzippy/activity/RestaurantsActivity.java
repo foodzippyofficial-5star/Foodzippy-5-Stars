@@ -143,7 +143,10 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
 
         update();
 
-        binding.txtViewcart.setOnClickListener(v -> startActivity(new Intent(this, CartActivity.class).putExtra("is_preorder", isPreorderFromIntent)));
+        View.OnClickListener openCartClickListener = v ->
+            startActivity(new Intent(this, CartActivity.class).putExtra("is_preorder", isPreorderFromIntent));
+        binding.lvlViewcart.setOnClickListener(openCartClickListener);
+        binding.txtViewcart.setOnClickListener(openCartClickListener);
         binding.imgSearch.setOnClickListener(v ->  startActivity(new Intent(RestaurantsActivity.this, SearchProductActivity.class).putExtra("rid", rID)));
         binding.imgBack.setOnClickListener(v -> finish());
         binding.txtMenu.setOnClickListener(v -> setPopUpWindow(binding.txtMenu));
@@ -355,6 +358,40 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
         return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 
+    private void updatePreorderHeaderLayout(boolean showPreorder) {
+        if (binding == null) {
+            return;
+        }
+
+        if (binding.imgPreorder != null) {
+            binding.imgPreorder.setVisibility(showPreorder ? View.VISIBLE : View.GONE);
+        }
+
+        if (binding.lvlRestInfoContent != null) {
+            int topPadding = dpToPx(showPreorder ? 56 : 16);
+            if (binding.lvlRestInfoContent.getPaddingTop() != topPadding) {
+                binding.lvlRestInfoContent.setPaddingRelative(
+                        binding.lvlRestInfoContent.getPaddingStart(),
+                        topPadding,
+                        binding.lvlRestInfoContent.getPaddingEnd(),
+                        binding.lvlRestInfoContent.getPaddingBottom()
+                );
+            }
+        }
+
+        if (binding.crdRestInfo != null) {
+            ViewGroup.LayoutParams rawParams = binding.crdRestInfo.getLayoutParams();
+            if (rawParams instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) rawParams;
+                int targetTopMargin = dpToPx(showPreorder ? 24 : 0);
+                if (params.topMargin != targetTopMargin) {
+                    params.topMargin = targetTopMargin;
+                    binding.crdRestInfo.setLayoutParams(params);
+                }
+            }
+        }
+    }
+
     private void getRestorentFevrit(String rid) {
 
         custPrograssbar.prograssCreate(this);
@@ -561,6 +598,9 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
         List<MenuitemDataItem> itemList = myHelper.getCData();
         if (itemList.size() == 0) {
             binding.lvlViewcart.setVisibility(View.GONE);
+            // Keep product cards in sync with cart state so stale "+/- qty" is not shown
+            // when View Cart is hidden after order placement/clear-cart.
+            adepterUpdate();
         } else {
             binding.lvlViewcart.setVisibility(View.VISIBLE);
             double total = 0;
@@ -583,6 +623,14 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
             binding.txtTotal.setText(sessionManager.getStringData(SessionManager.currency) + total);
             binding.txtItem.setText(itemList.size() + " " + getString(R.string.item) + " ");
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Re-sync cart bar and all product cells when coming back from cart/order flow.
+        update();
+        adepterUpdate();
     }
 
     @Override
@@ -706,9 +754,11 @@ public class RestaurantsActivity extends AppCompatActivity implements ProductMai
                         binding.imgFavrit.setImageResource(R.drawable.ic_favorite);
                     }
 
-                    if (restuarantDataItem.getIsPreorder() == 1 || isPreorderFromIntent == 1) {
+                    boolean shouldShowPreorder = restuarantDataItem.getIsPreorder() == 1 || isPreorderFromIntent == 1;
+                    updatePreorderHeaderLayout(shouldShowPreorder);
+
+                    if (shouldShowPreorder) {
                         // Pre-order restaurant: show badge, allow ordering, show "Pre Order" label
-                        binding.imgPreorder.setVisibility(View.VISIBLE);
                         if (restuarantDataItem.getRestIsopen() == 0) {
                             binding.txtTime.setText("Pre Order");
                             binding.txtTime.setTextColor(getResources().getColor(R.color.orange));

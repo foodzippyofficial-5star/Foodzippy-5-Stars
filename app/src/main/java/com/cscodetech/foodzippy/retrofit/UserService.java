@@ -177,6 +177,9 @@ public interface UserService {
     @POST(APIClient.APPEND_URL + "e_dine_book_table.php")
     Call<JsonObject> bookDineTable(@Body RequestBody requestBody);
 
+    @POST(APIClient.APPEND_URL + "e_user_dine_bookings.php")
+    Call<ResponseBody> getUserDineBookingsRaw(@Body RequestBody requestBody);
+
     @POST(APIClient.APPEND_URL + "e_home_banners.php")
     Call<JsonObject> getGuestHomeBanners(@Body RequestBody requestBody);
 

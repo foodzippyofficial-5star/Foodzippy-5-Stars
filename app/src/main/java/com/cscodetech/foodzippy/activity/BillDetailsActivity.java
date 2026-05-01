@@ -10,6 +10,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -26,6 +27,8 @@ import com.google.gson.JsonObject;
 
 import org.json.JSONObject;
 
+import java.util.Locale;
+
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
 import retrofit2.Call;
@@ -35,10 +38,13 @@ import retrofit2.Response;
 public class BillDetailsActivity extends AppCompatActivity {
 
     private static final String TAG = "BillDetailsActivity";
+    private static final double PLUS_DINEIN_DISCOUNT_PERCENT = 30.0;
 
     private TextView txtRestaurantName, txtLocation;
     private TextView txtRestaurantDetailName, txtRestaurantTiming;
     private TextView txtCoverCharge, txtCoverChargeLabel, txtTotalAmount;
+    private LinearLayout lvlPlusMembershipStatus;
+    private TextView txtPlusMembershipSubtitle, txtPlusMembershipSavings;
     private TextView btnProceedToPay;
     private ImageView imgBack;
 
@@ -55,6 +61,8 @@ public class BillDetailsActivity extends AppCompatActivity {
     private SessionManager sessionManager;
     private String bookingId = "";
     private String specialRequest = "";
+    private boolean hasActivePlusMembership = false;
+    private boolean isMembershipCheckInProgress = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -86,6 +94,7 @@ public class BillDetailsActivity extends AppCompatActivity {
         loadDataFromIntent();
         setupClickListeners();
         calculateBill();
+        checkUserMembershipForDineInDiscount();
     }
 
     private void initViews() {
@@ -98,6 +107,9 @@ public class BillDetailsActivity extends AppCompatActivity {
         txtCoverCharge = findViewById(R.id.txt_cover_charge);
         txtCoverChargeLabel = findViewById(R.id.txt_cover_charge_label);
         txtTotalAmount = findViewById(R.id.txt_total_amount);
+        lvlPlusMembershipStatus = findViewById(R.id.lvl_plus_membership_status);
+        txtPlusMembershipSubtitle = findViewById(R.id.txt_plus_membership_subtitle);
+        txtPlusMembershipSavings = findViewById(R.id.txt_plus_membership_savings);
         
         btnProceedToPay = findViewById(R.id.btn_proceed_to_pay);
     }
@@ -147,37 +159,178 @@ public class BillDetailsActivity extends AppCompatActivity {
         imgBack.setOnClickListener(v -> finish());
 
         btnProceedToPay.setOnClickListener(v -> {
+            if (isMembershipCheckInProgress) {
+                Toast.makeText(this, "Please wait, checking Plus benefits...", Toast.LENGTH_SHORT).show();
+                return;
+            }
             // Show dialog to get special request, then book table
             showSpecialRequestDialog();
         });
     }
 
     private void calculateBill() {
-        // Use per_guest_amount from API if available, otherwise use default
-        double coverChargePerPerson = perGuestAmount > 0 ? perGuestAmount : 119;
-        double coverCharge = coverChargePerPerson * numberOfGuests;
-        
-        // Plus plan discount
-        double planAmount = 1;
-        
-        // Calculate discount (example: 15% off)
-        double discount = coverCharge * 0.15;
-        
-        // Total to pay
-        double finalTotal = coverCharge + planAmount - discount;
-        
-        // Update UI
-        txtCoverCharge.setText("₹" + String.format("%.0f", coverCharge));
-        txtCoverChargeLabel.setText("Cover Charges for " + numberOfGuests);
-        txtTotalAmount.setText("₹" + String.format("%.0f", finalTotal));
+        double coverCharge = getBaseCoverCharge();
+        double discount = calculateDiscountAmount(coverCharge);
+        double finalTotal = Math.max(0, coverCharge - discount);
+
+        String label = "Cover Charges for " + numberOfGuests;
+
+        txtCoverCharge.setText(formatCurrency(coverCharge));
+        txtCoverChargeLabel.setText(label);
+        txtTotalAmount.setText(formatCurrency(finalTotal));
+        updatePlusMembershipStatusUi(discount);
     }
 
     private double calculateTotal() {
+        double coverCharge = getBaseCoverCharge();
+        double discount = calculateDiscountAmount(coverCharge);
+        return Math.max(0, coverCharge - discount);
+    }
+
+    private double getBaseCoverCharge() {
+        if (totalAmount > 0) {
+            return totalAmount;
+        }
         double coverChargePerPerson = perGuestAmount > 0 ? perGuestAmount : 119;
-        double coverCharge = coverChargePerPerson * numberOfGuests;
-        double planAmount = 1;
-        double discount = coverCharge * 0.15;
-        return coverCharge + planAmount - discount;
+        return Math.max(0, coverChargePerPerson * numberOfGuests);
+    }
+
+    private double calculateDiscountAmount(double baseAmount) {
+        if (!hasActivePlusMembership) {
+            return 0;
+        }
+        return (baseAmount * PLUS_DINEIN_DISCOUNT_PERCENT) / 100.0;
+    }
+
+    private String formatCurrency(double amount) {
+        return "₹" + String.format(Locale.US, "%.0f", Math.max(0, amount));
+    }
+
+    private void updatePlusMembershipStatusUi(double discountAmount) {
+        if (lvlPlusMembershipStatus == null || txtPlusMembershipSubtitle == null || txtPlusMembershipSavings == null) {
+            return;
+        }
+
+        if (isMembershipCheckInProgress) {
+            lvlPlusMembershipStatus.setVisibility(View.VISIBLE);
+            txtPlusMembershipSubtitle.setText("Checking Plus membership benefits...");
+            txtPlusMembershipSavings.setVisibility(View.GONE);
+            return;
+        }
+
+        if (hasActivePlusMembership && discountAmount > 0) {
+            lvlPlusMembershipStatus.setVisibility(View.VISIBLE);
+            txtPlusMembershipSubtitle.setText("30% OFF on Dine-In cover charges");
+            txtPlusMembershipSavings.setVisibility(View.VISIBLE);
+            txtPlusMembershipSavings.setText("You saved " + formatCurrency(discountAmount) + " on this booking");
+        } else {
+            lvlPlusMembershipStatus.setVisibility(View.GONE);
+            txtPlusMembershipSavings.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void checkUserMembershipForDineInDiscount() {
+        try {
+            User user = sessionManager.getUserDetails(SessionManager.user);
+            if (user == null || user.getId() == null || user.getId().trim().isEmpty()) {
+                hasActivePlusMembership = false;
+                isMembershipCheckInProgress = false;
+                calculateBill();
+                return;
+            }
+
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("user_id", user.getId());
+
+            RequestBody requestBody = RequestBody.create(
+                    MediaType.parse("application/json; charset=utf-8"),
+                    jsonObject.toString()
+            );
+
+            isMembershipCheckInProgress = true;
+            calculateBill();
+
+            APIClient.getInterface().checkUserMembership(requestBody).enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    isMembershipCheckInProgress = false;
+
+                    boolean membershipActive = false;
+                    if (response.isSuccessful() && response.body() != null) {
+                        JsonObject result = response.body();
+                        boolean success = isMembershipResponseSuccess(result);
+                        if (success) {
+                            membershipActive = getJsonBooleanFlexible(result, "has_membership", false);
+                            if (!membershipActive && result.has("membership_details")
+                                    && result.get("membership_details") != null
+                                    && result.get("membership_details").isJsonObject()) {
+                                JsonObject membershipDetails = result.getAsJsonObject("membership_details");
+                                String status = membershipDetails.has("status") && !membershipDetails.get("status").isJsonNull()
+                                        ? membershipDetails.get("status").getAsString()
+                                        : "";
+                                membershipActive = "active".equalsIgnoreCase(status);
+                            }
+                        }
+                    }
+
+                    hasActivePlusMembership = membershipActive;
+                    calculateBill();
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                    Log.e(TAG, "Membership check failed: " + t.getMessage());
+                    isMembershipCheckInProgress = false;
+                    hasActivePlusMembership = false;
+                    calculateBill();
+                }
+            });
+        } catch (Exception e) {
+            Log.e(TAG, "Unable to check membership: " + e.getMessage());
+            isMembershipCheckInProgress = false;
+            hasActivePlusMembership = false;
+            calculateBill();
+        }
+    }
+
+    private boolean isMembershipResponseSuccess(JsonObject result) {
+        if (result == null) {
+            return false;
+        }
+        try {
+            String responseCode = result.has("ResponseCode") && !result.get("ResponseCode").isJsonNull()
+                    ? result.get("ResponseCode").getAsString() : "";
+            String responseResult = result.has("Result") && !result.get("Result").isJsonNull()
+                    ? result.get("Result").getAsString() : "";
+            return "200".equals(responseCode)
+                    || "1".equals(responseCode)
+                    || "true".equalsIgnoreCase(responseResult);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private boolean getJsonBooleanFlexible(JsonObject object, String key, boolean fallback) {
+        try {
+            if (object == null || key == null || !object.has(key) || object.get(key).isJsonNull()) {
+                return fallback;
+            }
+
+            String raw = object.get(key).getAsString();
+            if (raw == null) {
+                return fallback;
+            }
+            String normalized = raw.trim().toLowerCase(Locale.US);
+            if ("1".equals(normalized) || "true".equals(normalized) || "yes".equals(normalized)) {
+                return true;
+            }
+            if ("0".equals(normalized) || "false".equals(normalized) || "no".equals(normalized)) {
+                return false;
+            }
+            return fallback;
+        } catch (Exception e) {
+            return fallback;
+        }
     }
 
     private void showSpecialRequestDialog() {

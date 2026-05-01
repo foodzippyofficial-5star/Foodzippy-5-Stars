@@ -2,7 +2,6 @@ package com.cscodetech.foodzippy.activity;
 
 import android.content.Intent;
 import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Gravity;
@@ -70,7 +69,6 @@ public class BookTableActivity extends AppCompatActivity implements TimeSlotAdap
     private double dinnerPerGuestAmount = 0;
 
     private int advanceBookingDays = 30;
-    private String offerText = "20% off"; // Default offer text
 
     private List<TextView> guestButtons = new ArrayList<>();
     private List<View> dateCards = new ArrayList<>();
@@ -428,35 +426,8 @@ public class BookTableActivity extends AppCompatActivity implements TimeSlotAdap
         txtDayOfWeek.setGravity(Gravity.CENTER);
         txtDayOfWeek.setTag("dayOfWeek");
 
-        // Offer badge
-        TextView txtOffer = new TextView(this);
-        txtOffer.setText(offerText);
-        txtOffer.setTextSize(10);
-        txtOffer.setTextColor(Color.WHITE);
-        txtOffer.setGravity(Gravity.CENTER);
-        txtOffer.setPadding(
-                (int) (8 * getResources().getDisplayMetrics().density),
-                (int) (2 * getResources().getDisplayMetrics().density),
-                (int) (8 * getResources().getDisplayMetrics().density),
-                (int) (2 * getResources().getDisplayMetrics().density)
-        );
-        
-        GradientDrawable offerBg = new GradientDrawable();
-        offerBg.setColor(Color.parseColor("#1B5E20"));
-        offerBg.setCornerRadius(10 * getResources().getDisplayMetrics().density);
-        txtOffer.setBackground(offerBg);
-        txtOffer.setTag("offer");
-
-        LinearLayout.LayoutParams offerParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        offerParams.topMargin = (int) (6 * getResources().getDisplayMetrics().density);
-        txtOffer.setLayoutParams(offerParams);
-
         card.addView(txtDay);
         card.addView(txtDayOfWeek);
-        card.addView(txtOffer);
 
         updateDateCardStyle(card, txtDay, txtDayOfWeek, isSelected);
 
@@ -550,7 +521,6 @@ public class BookTableActivity extends AppCompatActivity implements TimeSlotAdap
                 TimeSlotAdapter.TimeSlot slot = new TimeSlotAdapter.TimeSlot(
                         time24,
                         time12,
-                        offerText,
                         perGuestAmount
                 );
 

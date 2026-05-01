@@ -79,12 +79,15 @@ public class ReorderFragment extends Fragment implements GetResult.MyListener {
         });
         recyclerReorder.setAdapter(adapter);
         
-        // Back button
-        view.findViewById(R.id.img_back).setOnClickListener(v -> {
-            if (getActivity() != null) {
-                getActivity().onBackPressed();
-            }
-        });
+        // Back button is optional in this layout.
+        View backButton = view.findViewById(R.id.img_back);
+        if (backButton != null) {
+            backButton.setOnClickListener(v -> {
+                if (getActivity() != null) {
+                    getActivity().onBackPressed();
+                }
+            });
+        }
         
         // Filter tabs
         cardPrice149300 = view.findViewById(R.id.card_price_149_300);

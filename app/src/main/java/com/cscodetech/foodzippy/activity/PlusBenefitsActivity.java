@@ -36,6 +36,7 @@ import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -447,6 +448,23 @@ public class PlusBenefitsActivity extends AppCompatActivity {
                             for (int i = 0; i < paymentArray.size(); i++) {
                                 JsonObject paymentObj = paymentArray.get(i).getAsJsonObject();
                                 PaymentItem item = new Gson().fromJson(paymentObj, PaymentItem.class);
+
+                                // Show only enabled online methods for Plus purchase.
+                                if (item == null) {
+                                    continue;
+                                }
+
+                                String status = item.getmStatus();
+                                boolean isEnabled = status == null || "1".equals(status.trim());
+                                if (!isEnabled) {
+                                    continue;
+                                }
+
+                                if (isDeliveryPaymentMethod(item.getmTitle(), item.getSubtitle())) {
+                                    Log.d(TAG, "Skipping delivery payment method for Plus: " + item.getmTitle());
+                                    continue;
+                                }
+
                                 paymentList.add(item);
                             }
                             
@@ -495,7 +513,7 @@ public class PlusBenefitsActivity extends AppCompatActivity {
      */
     private void showPaymentOptions() {
         if (paymentList == null || paymentList.isEmpty()) {
-            Toast.makeText(this, "No payment methods available", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "No online payment methods available", Toast.LENGTH_SHORT).show();
             return;
         }
         
@@ -590,8 +608,7 @@ public class PlusBenefitsActivity extends AppCompatActivity {
                 intent.putExtra("type", "plus_membership");
                 startActivityForResult(intent, 100);
                 
-            } else if (paymentTitle.toLowerCase().contains("cash") || 
-                       paymentTitle.toLowerCase().contains("cod")) {
+            } else if (isDeliveryPaymentMethod(paymentTitle, paymentItem != null ? paymentItem.getSubtitle() : "")) {
                 Toast.makeText(this, "COD not available for Plus membership", Toast.LENGTH_SHORT).show();
                 
             } else {
@@ -603,6 +620,24 @@ public class PlusBenefitsActivity extends AppCompatActivity {
             e.printStackTrace();
             Toast.makeText(this, "Error processing payment", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private boolean isDeliveryPaymentMethod(String title, String subtitle) {
+        String normalizedTitle = title != null ? title.trim().toLowerCase(Locale.US) : "";
+        String normalizedSubtitle = subtitle != null ? subtitle.trim().toLowerCase(Locale.US) : "";
+        String combined = (normalizedTitle + " " + normalizedSubtitle).trim();
+
+        if (combined.contains("cod") || combined.contains("cash on delivery")) {
+            return true;
+        }
+
+        if (combined.contains("cash/upi on delivery") || combined.contains("cash / upi on delivery")) {
+            return true;
+        }
+
+        boolean hasDeliveryPhrase = combined.contains("on delivery") || combined.contains("pay on delivery");
+        boolean hasCashOrUpi = combined.contains("cash") || combined.contains("upi");
+        return hasDeliveryPhrase && hasCashOrUpi;
     }
     
     @Override

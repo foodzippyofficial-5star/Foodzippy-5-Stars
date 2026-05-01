@@ -43,6 +43,7 @@ import com.cscodetech.foodzippy.fcm.FcmTokenSyncManager;
 import com.cscodetech.foodzippy.fragment.AccountFragment;
 import com.cscodetech.foodzippy.fragment.HomeFragment;
 import com.cscodetech.foodzippy.model.Address;
+import com.cscodetech.foodzippy.model.Home;
 import com.cscodetech.foodzippy.model.MyAddress;
 import com.cscodetech.foodzippy.model.User;
 import com.cscodetech.foodzippy.retrofit.APIClient;
@@ -71,12 +72,15 @@ import java.util.Locale;
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
 import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class HomeActivity extends BaseActivity implements BottomNavigationView.OnNavigationItemSelectedListener, GetResult.MyListener {
 
     private static final int REQUEST_CODE_APP_PERMISSIONS = 101;
     private static final int REQUEST_CODE_AUTO_LOCATION = 102;
     private static final String AUTO_LOCATION_PLACEHOLDER = "Detecting your location...";
+    private static final String KEY_LOCATION_SYNC_UID = "guest_home_location_sync_uid";
 
     private ActivityHomeBinding binding;
     SessionManager sessionManager;
@@ -85,6 +89,7 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
     View cartBadge;
     CustPrograssbar custPrograssbar;
     User user;
+    private String pendingAutoSaveUserId = "";
 
     public static HomeActivity getInstance() {
         return homeActivity;
@@ -136,10 +141,12 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
 
         // Always load Food tab after app startup so HomeFragment API runs on restart as well.
         binding.bottomNavigation.setSelectedItemId(R.id.menu_food);
+        binding.bottomNavigation.post(this::ensureFoodFragmentLoaded);
 
         cartCounter();
         requestNotificationPermissionIfNeeded();
         syncFcmTokenFromHome();
+        autoSaveCurrentLocationForDelivery();
     }
 
     private void requestNotificationPermissionIfNeeded() {
@@ -173,6 +180,239 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
                 Log.w("HomeActivity", "FCM token fetch failed on home", exception);
             }
         });
+    }
+
+    private void autoSaveCurrentLocationForDelivery() {
+        if (!sessionManager.getBooleanData(login)) {
+            return;
+        }
+
+        String userId = user != null && user.getId() != null ? user.getId().trim() : "";
+        if (TextUtils.isEmpty(userId)) {
+            return;
+        }
+
+        if (userId.equals(sessionManager.getStringData(KEY_LOCATION_SYNC_UID))) {
+            return;
+        }
+
+        fetchAddressListBeforeAutoSave(userId);
+    }
+
+    private void fetchAddressListBeforeAutoSave(String userId) {
+        try {
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("uid", userId);
+
+            RequestBody bodyRequest = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
+            APIClient.getInterface().addressList(bodyRequest).enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                    if (!response.isSuccessful() || response.body() == null) {
+                        queueOrRunAutoSaveWithCurrentLocation(userId);
+                        return;
+                    }
+
+                    try {
+                        Address addressResponse = new Gson().fromJson(response.body().toString(), Address.class);
+                        List<MyAddress> addressList = addressResponse != null ? addressResponse.getAddressList() : null;
+
+                        if (addressList != null && !addressList.isEmpty()) {
+                            ensureSessionAddress(addressList.get(0));
+                            markLocationSyncComplete(userId);
+                            return;
+                        }
+                    } catch (Exception parseException) {
+                        Log.w("HomeActivity", "Address list parse failed", parseException);
+                    }
+
+                    queueOrRunAutoSaveWithCurrentLocation(userId);
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable throwable) {
+                    Log.w("HomeActivity", "Address list fetch failed", throwable);
+                    queueOrRunAutoSaveWithCurrentLocation(userId);
+                }
+            });
+        } catch (Exception e) {
+            Log.e("HomeActivity", "Unable to check address list before auto-save", e);
+        }
+    }
+
+    private void ensureSessionAddress(MyAddress firstAddress) {
+        if (firstAddress == null) {
+            return;
+        }
+
+        MyAddress currentSessionAddress = sessionManager.getAddress();
+        if (currentSessionAddress == null
+                || TextUtils.isEmpty(currentSessionAddress.getAddress())
+                || TextUtils.isEmpty(currentSessionAddress.getLatMap())
+                || TextUtils.isEmpty(currentSessionAddress.getLongMap())) {
+            sessionManager.setAddress(firstAddress);
+        }
+    }
+
+    private void queueOrRunAutoSaveWithCurrentLocation(String userId) {
+        if (TextUtils.isEmpty(userId)) {
+            return;
+        }
+
+        if (hasLocationPermission()) {
+            fetchCurrentLocationAndSave(userId);
+        } else {
+            pendingAutoSaveUserId = userId;
+        }
+    }
+
+    private boolean hasLocationPermission() {
+        return ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void fetchCurrentLocationAndSave(String userId) {
+        if (TextUtils.isEmpty(userId) || !hasLocationPermission()) {
+            return;
+        }
+
+        try {
+            FusedLocationProviderClient fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+            fusedLocationClient.getLastLocation()
+                    .addOnSuccessListener(this, location -> {
+                        if (location == null) {
+                            Log.w("HomeActivity", "Auto-save skipped: location unavailable");
+                            return;
+                        }
+                        saveCurrentLocationToDeliveryAddress(userId, location);
+                    })
+                    .addOnFailureListener(e -> Log.w("HomeActivity", "Auto-save location fetch failed", e));
+        } catch (Exception e) {
+            Log.e("HomeActivity", "Unable to fetch current location for auto-save", e);
+        }
+    }
+
+    private void saveCurrentLocationToDeliveryAddress(String userId, Location location) {
+        String addressText = "Current Location";
+        String apartmentText = "Auto Saved";
+
+        try {
+            Geocoder geocoder = new Geocoder(this, Locale.getDefault());
+            List<android.location.Address> addresses = geocoder.getFromLocation(
+                    location.getLatitude(),
+                    location.getLongitude(),
+                    1);
+
+            if (addresses != null && !addresses.isEmpty()) {
+                android.location.Address geocoderAddress = addresses.get(0);
+                addressText = buildAddressText(geocoderAddress);
+                apartmentText = firstNonEmpty(
+                        geocoderAddress.getSubLocality(),
+                        geocoderAddress.getLocality(),
+                        geocoderAddress.getAdminArea(),
+                        "Auto Saved");
+            }
+        } catch (Exception geocoderError) {
+            Log.w("HomeActivity", "Reverse geocoding failed for auto-save", geocoderError);
+        }
+
+        postAutoSavedAddress(userId, location, addressText, apartmentText);
+    }
+
+    private void postAutoSavedAddress(String userId, Location location, String addressText, String apartmentText) {
+        try {
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("uid", userId);
+            jsonObject.put("address", addressText);
+            jsonObject.put("houseno", "Current Location");
+            jsonObject.put("apartment", apartmentText);
+            jsonObject.put("type", "Home");
+            jsonObject.put("lat_map", location.getLatitude());
+            jsonObject.put("long_map", location.getLongitude());
+            jsonObject.put("aid", "0");
+
+            RequestBody bodyRequest = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
+            APIClient.getInterface().addressAdd(bodyRequest).enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(@NonNull Call<JsonObject> call, @NonNull Response<JsonObject> response) {
+                    if (!response.isSuccessful() || response.body() == null) {
+                        Log.w("HomeActivity", "Auto-save address API failed with code: " + response.code());
+                        return;
+                    }
+
+                    try {
+                        Home saveResponse = new Gson().fromJson(response.body().toString(), Home.class);
+                        if (saveResponse != null && "true".equalsIgnoreCase(saveResponse.getResult())) {
+                            MyAddress savedAddress = new MyAddress();
+                            savedAddress.setType("Current Location");
+                            savedAddress.setHno("Current Location");
+                            savedAddress.setLandmark(apartmentText);
+                            savedAddress.setAddress(addressText);
+                            savedAddress.setLatMap(String.valueOf(location.getLatitude()));
+                            savedAddress.setLongMap(String.valueOf(location.getLongitude()));
+                            sessionManager.setAddress(savedAddress);
+                            markLocationSyncComplete(userId);
+                            notifyAddressUpdated();
+                        }
+                    } catch (Exception parseException) {
+                        Log.w("HomeActivity", "Auto-save response parse failed", parseException);
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<JsonObject> call, @NonNull Throwable throwable) {
+                    Log.w("HomeActivity", "Auto-save address request failed", throwable);
+                }
+            });
+        } catch (Exception e) {
+            Log.e("HomeActivity", "Unable to post auto-saved location address", e);
+        }
+    }
+
+    private void markLocationSyncComplete(String userId) {
+        sessionManager.setStringData(KEY_LOCATION_SYNC_UID, userId);
+    }
+
+    private String buildAddressText(android.location.Address address) {
+        if (address == null) {
+            return "Current Location";
+        }
+
+        String line0 = address.getAddressLine(0);
+        if (!TextUtils.isEmpty(line0)) {
+            return line0.trim();
+        }
+
+        StringBuilder builder = new StringBuilder();
+        appendAddressPart(builder, address.getSubLocality());
+        appendAddressPart(builder, address.getLocality());
+        appendAddressPart(builder, address.getAdminArea());
+        return builder.length() > 0 ? builder.toString() : "Current Location";
+    }
+
+    private void appendAddressPart(StringBuilder builder, String part) {
+        if (TextUtils.isEmpty(part)) {
+            return;
+        }
+
+        if (builder.length() > 0) {
+            builder.append(", ");
+        }
+        builder.append(part.trim());
+    }
+
+    private String firstNonEmpty(String... values) {
+        if (values == null) {
+            return "";
+        }
+
+        for (String value : values) {
+            if (!TextUtils.isEmpty(value)) {
+                return value.trim();
+            }
+        }
+
+        return "";
     }
 
     /**
@@ -235,7 +475,6 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
         } else {
             cartBadge.setVisibility(View.GONE);
         }
-
     }
 
     public void callFragment(Fragment fragmentClass) {
@@ -598,6 +837,22 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
             runOnUiThread(homeFragment::refreshAddressFromSession);
         }
     }
+
+    private void ensureFoodFragmentLoaded() {
+        Fragment currentFragment = getSupportFragmentManager().findFragmentById(R.id.fragment_frame);
+        if (currentFragment != null) {
+            return;
+        }
+
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragment_frame, new HomeFragment())
+                .commitAllowingStateLoss();
+
+        if (binding != null && binding.bottomNavigation != null) {
+            binding.bottomNavigation.getMenu().findItem(R.id.menu_food).setChecked(true);
+        }
+    }
     
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
@@ -612,6 +867,14 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
             } else if (!hasUsableSavedAddress()) {
                 setDefaultLocation();
             }
+        }
+
+        if ((requestCode == REQUEST_CODE_APP_PERMISSIONS || requestCode == REQUEST_CODE_AUTO_LOCATION)
+                && hasLocationPermission()
+                && !TextUtils.isEmpty(pendingAutoSaveUserId)) {
+            String userId = pendingAutoSaveUserId;
+            pendingAutoSaveUserId = "";
+            fetchCurrentLocationAndSave(userId);
         }
     }
 }

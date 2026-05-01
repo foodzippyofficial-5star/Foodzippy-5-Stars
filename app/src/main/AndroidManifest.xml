@@ -129,6 +129,9 @@
         <activity            android:name=".activity.DineInActivity"
             android:exported="true" />
         <activity
+            android:name=".activity.DineInPastBookingsActivity"
+            android:exported="true" />
+        <activity
             android:name=".activity.DineInSearchActivity"
             android:exported="true" />
         <activity

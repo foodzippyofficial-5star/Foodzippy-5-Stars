@@ -44,14 +44,6 @@ public class TimeSlotAdapter extends RecyclerView.Adapter<TimeSlotAdapter.TimeSl
     public void onBindViewHolder(@NonNull TimeSlotViewHolder holder, int position) {
         TimeSlot slot = timeSlots.get(position);
         holder.txtTime.setText(slot.getDisplayTime());
-        
-        // Show offer text if available
-        if (slot.getOfferText() != null && !slot.getOfferText().isEmpty()) {
-            holder.txtOffer.setText(slot.getOfferText());
-            holder.txtOffer.setVisibility(View.VISIBLE);
-        } else {
-            holder.txtOffer.setVisibility(View.GONE);
-        }
 
         // If selected slot becomes disabled, clear stale selection.
         if (selectedPosition == position && !slot.isEnabled()) {
@@ -63,19 +55,16 @@ public class TimeSlotAdapter extends RecyclerView.Adapter<TimeSlotAdapter.TimeSl
             holder.layoutTimeSlot.setBackgroundResource(R.drawable.time_slot_unselected_bg);
             holder.layoutTimeSlot.setAlpha(0.45f);
             holder.txtTime.setTextColor(Color.parseColor("#9E9E9E"));
-            holder.txtOffer.setTextColor(Color.parseColor("#BDBDBD"));
             holder.itemView.setEnabled(false);
         } else if (selectedPosition == position) {
             holder.layoutTimeSlot.setBackgroundResource(R.drawable.time_slot_selected_bg);
             holder.layoutTimeSlot.setAlpha(1f);
             holder.txtTime.setTextColor(Color.parseColor("#E23744"));
-            holder.txtOffer.setTextColor(Color.parseColor("#1B5E20"));
             holder.itemView.setEnabled(true);
         } else {
             holder.layoutTimeSlot.setBackgroundResource(R.drawable.time_slot_unselected_bg);
             holder.layoutTimeSlot.setAlpha(1f);
             holder.txtTime.setTextColor(Color.parseColor("#333333"));
-            holder.txtOffer.setTextColor(Color.parseColor("#1B5E20"));
             holder.itemView.setEnabled(true);
         }
 
@@ -132,13 +121,11 @@ public class TimeSlotAdapter extends RecyclerView.Adapter<TimeSlotAdapter.TimeSl
     public static class TimeSlotViewHolder extends RecyclerView.ViewHolder {
         LinearLayout layoutTimeSlot;
         TextView txtTime;
-        TextView txtOffer;
 
         public TimeSlotViewHolder(@NonNull View itemView) {
             super(itemView);
             layoutTimeSlot = itemView.findViewById(R.id.layout_time_slot);
             txtTime = itemView.findViewById(R.id.txt_time);
-            txtOffer = itemView.findViewById(R.id.txt_offer);
         }
     }
 
@@ -146,14 +133,12 @@ public class TimeSlotAdapter extends RecyclerView.Adapter<TimeSlotAdapter.TimeSl
     public static class TimeSlot {
         private String time24; // 24-hour format like "14:30:00"
         private String displayTime; // 12-hour format like "02:30 PM"
-        private String offerText;
         private double perGuestAmount;
         private boolean enabled = true;
 
-        public TimeSlot(String time24, String displayTime, String offerText, double perGuestAmount) {
+        public TimeSlot(String time24, String displayTime, double perGuestAmount) {
             this.time24 = time24;
             this.displayTime = displayTime;
-            this.offerText = offerText;
             this.perGuestAmount = perGuestAmount;
         }
 
@@ -163,10 +148,6 @@ public class TimeSlotAdapter extends RecyclerView.Adapter<TimeSlotAdapter.TimeSl
 
         public String getDisplayTime() {
             return displayTime;
-        }
-
-        public String getOfferText() {
-            return offerText;
         }
 
         public double getPerGuestAmount() {

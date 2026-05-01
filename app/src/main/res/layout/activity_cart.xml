@@ -119,7 +119,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Free delivery • Extra discounts"
-                            android:textColor="@color/gray"
+                            android:textColor="@color/black"
                             android:textSize="11sp"
                             android:layout_marginTop="2dp" />
                     </LinearLayout>
@@ -249,15 +249,61 @@
                         android:layout_margin="10dp"
                         android:background="@color/colorgrey" />
 
-                    <!-- Cooking Requests -->
-                    <TextView
+                    <LinearLayout
+                        android:id="@+id/lvl_cart_request_options"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:padding="12dp"
-                        android:text="Cooking requests          Cutlery Needed"
-                        android:textColor="@color/gray"
-                        android:textSize="11sp"
-                        android:visibility="gone" />
+                        android:layout_marginStart="10dp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginEnd="10dp"
+                        android:layout_marginBottom="8dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/txt_cooking_requests_label"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_button_outline_gray"
+                            android:gravity="center"
+                            android:text="Cooking requests"
+                            android:textColor="@color/black1"
+                            android:textSize="14sp" />
+
+                        <LinearLayout
+                            android:id="@+id/lvl_cutlery_needed"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_button_outline_gray"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp">
+
+                            <CheckBox
+                                android:id="@+id/chk_cutlery_needed"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:button="@null"
+                                android:background="@drawable/selector_checkbox_tick"
+                                android:clickable="false"
+                                android:focusable="false" />
+
+                            <TextView
+                                android:id="@+id/txt_cutlery_needed"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:text="Cutlery Needed"
+                                android:textColor="@color/black1"
+                                android:textSize="14sp" />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
@@ -390,7 +436,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="Check for TOP Offers just for you! FAQ"
-                                    android:textColor="@color/gray"
+                                    android:textColor="@color/black"
                                     android:textSize="10sp"
                                     android:layout_marginTop="2dp" />
                             </LinearLayout>
@@ -518,44 +564,61 @@
                         <TextView
                             android:id="@+id/tab_delivery_type"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="40dp"
                             android:layout_weight="1"
-                            android:text="Delivery Type"
-                            android:textColor="@color/black"
-                            android:textSize="13sp"
+                            android:layout_marginEnd="4dp"
+                            android:text="@string/cart_tab_delivery_type"
+                            android:textColor="@color/colorPrimaryclick"
+                            android:textSize="12sp"
                             android:textStyle="bold"
-                            android:background="@color/white"
-                            android:padding="8dp"
+                            android:gravity="center"
+                            android:background="@drawable/bg_cart_tab_selected"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:includeFontPadding="false"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
                             android:clickable="true"
                             android:focusable="true" />
 
                         <TextView
                             android:id="@+id/tab_tip"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="40dp"
                             android:layout_weight="1"
-                            android:text="Tip"
-                            android:textColor="@color/gray"
-                            android:textSize="13sp"
+                            android:layout_marginStart="2dp"
+                            android:layout_marginEnd="2dp"
+                            android:text="@string/cart_tab_tip"
+                            android:textColor="@color/black1"
+                            android:textSize="12sp"
                             android:gravity="center"
-                            android:padding="8dp"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:includeFontPadding="false"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
                             android:clickable="true"
                             android:focusable="true"
-                            android:background="?android:attr/selectableItemBackground" />
+                            android:background="@drawable/bg_cart_tab_unselected" />
 
                         <TextView
                             android:id="@+id/tab_pre_order"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="40dp"
                             android:layout_weight="1"
-                            android:text="Schedule Order"
-                            android:textColor="@color/gray"
-                            android:textSize="13sp"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/cart_tab_flash_order"
+                            android:textColor="@color/black1"
+                            android:textSize="12sp"
                             android:gravity="center"
-                            android:padding="8dp"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:includeFontPadding="false"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
                             android:clickable="true"
                             android:focusable="true"
-                            android:background="?android:attr/selectableItemBackground" />
+                            android:background="@drawable/bg_cart_tab_unselected" />
                     </LinearLayout>
 
                     <View
@@ -584,9 +647,10 @@
                                 android:id="@+id/txt_order_type"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="10-15 mins Delivery\non your flash Order"
+                                android:text="@string/cart_delivery_type_default_text"
                                 android:textColor="#E23744"
-                                android:textSize="12sp"
+                                android:textSize="13sp"
+                                android:lineSpacingExtra="2dp"
                                 android:textStyle="bold" />
                         </LinearLayout>
 
@@ -602,16 +666,17 @@
                                 android:id="@+id/txt_selected_tip"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="No tip added yet. Tap to add tip for delivery partner."
-                                android:textColor="@color/gray"
-                                android:textSize="11sp"
+                                android:text="@string/cart_tip_default_message"
+                                android:textColor="@color/black"
+                                android:textSize="12sp"
+                                android:lineSpacingExtra="2dp"
                                 android:paddingBottom="8dp" />
 
                             <TextView
                                 android:id="@+id/btn_add_tip_tab"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Add Tip"
+                                android:text="@string/cart_tip_add"
                                 android:textColor="#E23744"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
@@ -652,7 +717,7 @@
                                     android:id="@+id/txt_schedule_status"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Your order is scheduled!"
+                                    android:text="@string/cart_schedule_status"
                                     android:textColor="@color/colorgreen"
                                     android:textSize="14sp"
                                     android:textStyle="bold" />
@@ -662,9 +727,10 @@
                                 android:id="@+id/txt_schedule_info"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Schedule your order for later delivery. Select date and time below."
-                                android:textColor="@color/gray"
-                                android:textSize="11sp"
+                                android:text="@string/cart_schedule_default_message"
+                                android:textColor="@color/black"
+                                android:textSize="12sp"
+                                android:lineSpacingExtra="2dp"
                                 android:paddingBottom="8dp" />
 
                             <!-- Change delivery date or time link -->
@@ -672,7 +738,7 @@
                                 android:id="@+id/txt_change_schedule"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Change delivery date or time"
+                                android:text="@string/cart_schedule_change"
                                 android:textColor="@color/colorPrimary"
                                 android:textSize="12sp"
                                 android:paddingBottom="10dp"
@@ -708,7 +774,7 @@
                                         android:layout_width="0dp"
                                         android:layout_height="wrap_content"
                                         android:layout_weight="1"
-                                        android:text="Select Date"
+                                        android:text="@string/cart_schedule_select_date"
                                         android:textColor="@color/black"
                                         android:textSize="12sp" />
 
@@ -738,7 +804,7 @@
                                         android:layout_width="0dp"
                                         android:layout_height="wrap_content"
                                         android:layout_weight="1"
-                                        android:text="Select Time"
+                                        android:text="@string/cart_schedule_select_time"
                                         android:textColor="@color/black"
                                         android:textSize="12sp" />
 
@@ -794,7 +860,7 @@
                                 android:id="@+id/btn_schedule_order"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Schedule Order"
+                                android:text="@string/cart_schedule_button"
                                 android:textColor="#E23744"
                                 android:textSize="12sp"
                                 android:textStyle="bold"
@@ -1003,23 +1069,45 @@
                             android:layout_height="wrap_content"
                             android:layout_marginLeft="8dp"
                             android:layout_marginRight="10dp"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true"
                             android:padding="3dp">
 
-                            <TextView
-                                style="@style/Font"
-                                android:layout_width="match_parent"
+                            <LinearLayout
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="@string/taxes_and_charges"
-                                android:textColor="@color/colorsky" />
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:id="@+id/txt_tax_label"
+                                        style="@style/Font"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/gst_other_charges"
+                                        android:textColor="@color/black1"
+                                        android:textStyle="bold" />
+
+                                    <View
+                                        android:layout_width="match_parent"
+                                        android:layout_height="2dp"
+                                        android:layout_marginTop="3dp"
+                                        android:background="@drawable/dotted_underline_dark" />
+                                </LinearLayout>
+                            </LinearLayout>
 
                             <TextView
                                 android:id="@+id/txt_tax"
                                 style="@style/Font"
-                                android:layout_width="match_parent"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
-
                                 android:gravity="center|end"
                                 android:text="" />
                         </LinearLayout>

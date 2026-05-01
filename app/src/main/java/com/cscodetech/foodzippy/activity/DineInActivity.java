@@ -1,7 +1,6 @@
 package com.cscodetech.foodzippy.activity;
 
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -24,7 +23,9 @@ import com.cscodetech.foodzippy.adepter.BannerAdp;
 import com.cscodetech.foodzippy.adepter.FacilityAdapter;
 import com.cscodetech.foodzippy.adepter.PopularBrandAdapter;
 import com.cscodetech.foodzippy.adepter.ServiceRestaurantAdapter;
+import com.cscodetech.foodzippy.adapter.DineBookingAdapter;
 import com.cscodetech.foodzippy.model.BannerItem;
+import com.cscodetech.foodzippy.model.DineBookingItem;
 import com.cscodetech.foodzippy.model.Facility;
 import com.cscodetech.foodzippy.model.FacilityResponse;
 import com.cscodetech.foodzippy.model.Home;
@@ -36,7 +37,10 @@ import com.cscodetech.foodzippy.utiles.BannerHelper;
 import com.cscodetech.foodzippy.utiles.SessionManager;
 import com.facebook.shimmer.ShimmerFrameLayout;
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
 
 import org.json.JSONObject;
@@ -46,6 +50,7 @@ import java.util.List;
 
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -93,6 +98,14 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
     private FacilityAdapter facilityAdapter;
     private List<Facility> facilityList = new ArrayList<>();
 
+    // Dine booking preview
+    private RecyclerView recyclerDineBookings;
+    private TextView txtNoDineBookings;
+    private TextView txtViewAllPastBookings;
+    private DineBookingAdapter dineBookingAdapter;
+    private final List<DineBookingItem> upcomingBookingList = new ArrayList<>();
+    private final List<DineBookingItem> pastBookingList = new ArrayList<>();
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -129,6 +142,9 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
         txtNoPopularBrands = findViewById(R.id.txt_no_popular_brands);
         edtSearchRestaurants = findViewById(R.id.edt_search_restaurants);
         layoutSearchBar = findViewById(R.id.layout_search_bar);
+        recyclerDineBookings = findViewById(R.id.recycler_dine_bookings);
+        txtNoDineBookings = findViewById(R.id.txt_no_dine_bookings);
+        txtViewAllPastBookings = findViewById(R.id.txt_view_all_past_bookings);
 
         // Initialize banner helper and fetch banner from API
         bannerHelper = new BannerHelper(this);
@@ -153,9 +169,11 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
         setupSpotlightBannersRecyclerView();
         setupPopularBrandsRecyclerView();
         setupSearchBarNavigation();
+        setupDineBookingsRecyclerView();
         fetchRestaurantData();
         fetchFacilities();
         fetchSpotlightBanners();
+        fetchUserDineBookings();
     }
 
     private void setupSearchBarNavigation() {
@@ -174,6 +192,235 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
         if (edtSearchRestaurants != null) {
             edtSearchRestaurants.setOnClickListener(openSearchScreen);
         }
+    }
+
+    private void setupDineBookingsRecyclerView() {
+        if (recyclerDineBookings == null) {
+            return;
+        }
+
+        dineBookingAdapter = new DineBookingAdapter(this, upcomingBookingList, this::openDineBookingRestaurant);
+        recyclerDineBookings.setLayoutManager(new LinearLayoutManager(this));
+        recyclerDineBookings.setAdapter(dineBookingAdapter);
+        recyclerDineBookings.setNestedScrollingEnabled(false);
+
+        if (txtViewAllPastBookings != null) {
+            txtViewAllPastBookings.setOnClickListener(v -> openPastBookingsScreen());
+        }
+    }
+
+    private void fetchUserDineBookings() {
+        if (recyclerDineBookings == null || txtNoDineBookings == null) {
+            return;
+        }
+
+        String uid = getCurrentUserId();
+        if (uid.isEmpty() || "0".equals(uid)) {
+            upcomingBookingList.clear();
+            pastBookingList.clear();
+            if (dineBookingAdapter != null) {
+                dineBookingAdapter.updateData(new ArrayList<>(upcomingBookingList));
+            }
+            txtNoDineBookings.setVisibility(View.VISIBLE);
+            txtNoDineBookings.setText("Login to view your dine-in bookings");
+            recyclerDineBookings.setVisibility(View.GONE);
+            if (txtViewAllPastBookings != null) {
+                txtViewAllPastBookings.setVisibility(View.GONE);
+            }
+            return;
+        }
+
+        txtNoDineBookings.setVisibility(View.VISIBLE);
+        txtNoDineBookings.setText("Loading your bookings...");
+        recyclerDineBookings.setVisibility(View.GONE);
+
+        try {
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("uid", uid);
+
+            RequestBody requestBody = RequestBody.create(
+                    MediaType.parse("application/json; charset=utf-8"),
+                    jsonObject.toString()
+            );
+
+            APIClient.getInterface().getUserDineBookingsRaw(requestBody).enqueue(new Callback<ResponseBody>() {
+                @Override
+                public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
+                    if (!response.isSuccessful() || response.body() == null) {
+                        showDineBookingError("Failed to load bookings");
+                        return;
+                    }
+
+                    try {
+                        String payload = response.body().string();
+                        String cleanedJson = extractJsonObject(payload);
+                        if (cleanedJson.isEmpty()) {
+                            showDineBookingError("Unable to parse booking response");
+                            return;
+                        }
+
+                        JsonObject responseObj = JsonParser.parseString(cleanedJson).getAsJsonObject();
+                        if (!isDineBookingSuccess(responseObj)) {
+                            upcomingBookingList.clear();
+                            pastBookingList.clear();
+                            String message = getJsonString(responseObj, "ResponseMsg");
+                            showDineBookingError(message.isEmpty() ? "No bookings found" : message);
+                            return;
+                        }
+
+                        List<DineBookingItem> parsedUpcoming = parseBookingList(responseObj, "UpcomingBookings");
+                        List<DineBookingItem> parsedPast = parseBookingList(responseObj, "PastBookings");
+
+                        if (parsedUpcoming.isEmpty()) {
+                            List<DineBookingItem> allBookings = parseBookingList(responseObj, "AllBookings");
+                            for (DineBookingItem bookingItem : allBookings) {
+                                if (bookingItem != null && bookingItem.isUpcoming()) {
+                                    parsedUpcoming.add(bookingItem);
+                                }
+                            }
+                        }
+
+                        upcomingBookingList.clear();
+                        upcomingBookingList.addAll(parsedUpcoming);
+
+                        pastBookingList.clear();
+                        pastBookingList.addAll(parsedPast);
+
+                        updateDineBookingsUiState();
+                    } catch (Exception e) {
+                        Log.e(TAG, "Unable to parse dine bookings: " + e.getMessage(), e);
+                        showDineBookingError("Unable to parse booking response");
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<ResponseBody> call, Throwable t) {
+                    Log.e(TAG, "Dine booking API failed: " + t.getMessage(), t);
+                    showDineBookingError("Failed to load bookings");
+                }
+            });
+        } catch (Exception e) {
+            Log.e(TAG, "Unable to create dine booking request: " + e.getMessage(), e);
+            showDineBookingError("Failed to load bookings");
+        }
+    }
+
+    private void updateDineBookingsUiState() {
+        if (dineBookingAdapter != null) {
+            dineBookingAdapter.updateData(new ArrayList<>(upcomingBookingList));
+        }
+
+        if (upcomingBookingList.isEmpty()) {
+            recyclerDineBookings.setVisibility(View.GONE);
+            txtNoDineBookings.setVisibility(View.VISIBLE);
+            txtNoDineBookings.setText("No upcoming dine-in bookings");
+        } else {
+            recyclerDineBookings.setVisibility(View.VISIBLE);
+            txtNoDineBookings.setVisibility(View.GONE);
+        }
+
+        if (txtViewAllPastBookings != null) {
+            txtViewAllPastBookings.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void showDineBookingError(String message) {
+        if (recyclerDineBookings != null) {
+            recyclerDineBookings.setVisibility(View.GONE);
+        }
+        if (txtNoDineBookings != null) {
+            txtNoDineBookings.setVisibility(View.VISIBLE);
+            txtNoDineBookings.setText(message);
+        }
+        if (txtViewAllPastBookings != null) {
+            txtViewAllPastBookings.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private String extractJsonObject(String payload) {
+        if (payload == null) {
+            return "";
+        }
+
+        String trimmed = payload.trim();
+        int firstBrace = trimmed.indexOf('{');
+        int lastBrace = trimmed.lastIndexOf('}');
+
+        if (firstBrace >= 0 && lastBrace > firstBrace) {
+            return trimmed.substring(firstBrace, lastBrace + 1);
+        }
+
+        return "";
+    }
+
+    private List<DineBookingItem> parseBookingList(JsonObject root, String key) {
+        List<DineBookingItem> parsed = new ArrayList<>();
+        if (root == null || key == null || !root.has(key) || !root.get(key).isJsonArray()) {
+            return parsed;
+        }
+
+        JsonArray bookings = root.getAsJsonArray(key);
+        for (JsonElement element : bookings) {
+            if (element != null && element.isJsonObject()) {
+                parsed.add(DineBookingItem.fromJson(element.getAsJsonObject()));
+            }
+        }
+
+        return parsed;
+    }
+
+    private boolean isDineBookingSuccess(JsonObject responseObject) {
+        String responseCode = getJsonString(responseObject, "ResponseCode");
+        String result = getJsonString(responseObject, "Result");
+        return "200".equals(responseCode)
+                || "1".equals(responseCode)
+                || "true".equalsIgnoreCase(result);
+    }
+
+    private String getJsonString(JsonObject object, String key) {
+        if (object == null || key == null || !object.has(key) || object.get(key).isJsonNull()) {
+            return "";
+        }
+        try {
+            return object.get(key).getAsString().trim();
+        } catch (Exception ignored) {
+            return "";
+        }
+    }
+
+    private void openPastBookingsScreen() {
+        Intent intent = new Intent(this, DineInPastBookingsActivity.class);
+        intent.putExtra(
+                DineInPastBookingsActivity.EXTRA_PAST_BOOKINGS_JSON,
+                new Gson().toJson(pastBookingList, new TypeToken<List<DineBookingItem>>() {
+                }.getType())
+        );
+        startActivity(intent);
+    }
+
+    private void openDineBookingRestaurant(DineBookingItem bookingItem) {
+        if (bookingItem == null || bookingItem.getRestaurantId() == null || bookingItem.getRestaurantId().trim().isEmpty()) {
+            Toast.makeText(this, "Restaurant details not available", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Intent intent = new Intent(DineInActivity.this, DineInRestaurantDetailActivity.class);
+        intent.putExtra("restaurant_name", bookingItem.getRestaurantName());
+        intent.putExtra("rest_id", bookingItem.getRestaurantId());
+        intent.putExtra("rest_img", bookingItem.getRestaurantImage());
+        startActivity(intent);
+    }
+
+    private String getCurrentUserId() {
+        try {
+            if (sessionManager.getUserDetails(SessionManager.user) != null) {
+                String userId = sessionManager.getUserDetails(SessionManager.user).getId();
+                return userId != null ? userId.trim() : "";
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Unable to read user id: " + e.getMessage());
+        }
+        return "";
     }
     
     private void setupPopularBrandsRecyclerView() {
@@ -766,6 +1013,7 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
         if (videoBanner != null && !videoBanner.isPlaying()) {
             videoBanner.start();
         }
+        fetchUserDineBookings();
     }
 
     @Override

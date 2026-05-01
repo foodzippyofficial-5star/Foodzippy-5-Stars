@@ -83,6 +83,9 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
         // Restaurant Name
         holder.txtTitle.setText(restaurant.getRestTitle());
 
+        // Location
+        holder.txtLocation.setText(buildLocationText(restaurant));
+
         // Rating
         holder.txtStar.setText(restaurant.getRestRating());
 
@@ -406,6 +409,7 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView txtTitle;
+        TextView txtLocation;
         TextView txtStar;
         TextView txtReviews;
         TextView txtTime;
@@ -424,6 +428,7 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             txtTitle = itemView.findViewById(R.id.txt_title);
+            txtLocation = itemView.findViewById(R.id.txt_location);
             txtStar = itemView.findViewById(R.id.txt_star);
             txtReviews = itemView.findViewById(R.id.txt_reviews);
             txtTime = itemView.findViewById(R.id.txt_time);
@@ -435,5 +440,36 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
             imgFavorite = itemView.findViewById(R.id.img_favorite);
             imgRestaurant = itemView.findViewById(R.id.img_restorent);
         }
+    }
+
+    private String buildLocationText(RestuarantDataItem restaurant) {
+        if (restaurant == null) {
+            return "";
+        }
+
+        String address = restaurant.getRestFullAddress();
+        if (TextUtils.isEmpty(address)) {
+            address = restaurant.getRestLandmark();
+        }
+
+        if (TextUtils.isEmpty(address)) {
+            address = "";
+        }
+
+        String distance = restaurant.getRestDistance();
+        if (TextUtils.isEmpty(distance)) {
+            return address;
+        }
+
+        String distanceText = distance.trim();
+        if (!distanceText.toLowerCase().endsWith("km")) {
+            distanceText = distanceText + " km";
+        }
+
+        if (TextUtils.isEmpty(address)) {
+            return distanceText;
+        }
+
+        return address.trim() + " • " + distanceText;
     }
 }

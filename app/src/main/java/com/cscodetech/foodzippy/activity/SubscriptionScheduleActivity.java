@@ -66,6 +66,8 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
     private static final String TAG = "SubscriptionSchedule";
     private static final long AUTO_SCROLL_DELAY = 3500;
     private static final String SUBSCRIPTION_SCHEDULE_PAGE_TYPE = "page1";
+    private static final int HEADER_REVEAL_SCROLL_PX = 60;
+    private static final int HEADER_FULL_ALPHA_SCROLL_PX = 200;
 
     // Banner slider components
     private RecyclerView recyclerBanners;
@@ -250,16 +252,39 @@ public class SubscriptionScheduleActivity extends AppCompatActivity implements D
     
     private void setupScrollListener() {
         if (nestedScrollContent == null || rootLayout == null) return;
+
+        updateHeaderByScroll(0);
         
         nestedScrollContent.setOnScrollChangeListener((View.OnScrollChangeListener) (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
-            // Show/hide header title based on scroll
-            if (scrollY > 200 && txtHeaderTitle != null) {
-                txtHeaderTitle.setVisibility(View.VISIBLE);
-                txtHeaderTitle.setAlpha(Math.min(scrollY / 300.0f, 1.0f));
-            } else if (txtHeaderTitle != null) {
-                txtHeaderTitle.setVisibility(View.GONE);
-            }
+            updateHeaderByScroll(scrollY);
         });
+    }
+
+    private void updateHeaderByScroll(int scrollY) {
+        if (headerLayout == null || txtHeaderTitle == null || txtOrderId == null) {
+            return;
+        }
+
+        if (scrollY <= HEADER_REVEAL_SCROLL_PX) {
+            headerLayout.setBackgroundColor(Color.TRANSPARENT);
+            txtHeaderTitle.setAlpha(0f);
+            txtOrderId.setAlpha(0f);
+            txtHeaderTitle.setVisibility(View.INVISIBLE);
+            txtOrderId.setVisibility(View.INVISIBLE);
+            return;
+        }
+
+        float progress = (float) (scrollY - HEADER_REVEAL_SCROLL_PX)
+                / (HEADER_FULL_ALPHA_SCROLL_PX - HEADER_REVEAL_SCROLL_PX);
+        progress = Math.max(0f, Math.min(progress, 1f));
+
+        int headerAlpha = (int) (progress * 235);
+        headerLayout.setBackgroundColor(Color.argb(headerAlpha, 255, 255, 255));
+
+        txtHeaderTitle.setVisibility(View.VISIBLE);
+        txtOrderId.setVisibility(View.VISIBLE);
+        txtHeaderTitle.setAlpha(progress);
+        txtOrderId.setAlpha(progress);
     }
     
     private void fetchSubscriptionDetails() {

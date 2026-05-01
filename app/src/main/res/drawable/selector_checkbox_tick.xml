@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="@android:color/white" />
+                    <stroke android:width="2dp" android:color="@color/darkGreen" />
+                    <corners android:radius="4dp" />
+                    <size android:width="20dp" android:height="20dp" />
+                </shape>
+            </item>
+            <item
+                android:drawable="@drawable/ic_check_green"
+                android:gravity="center" />
+        </layer-list>
+    </item>
+
+    <item android:state_checked="false">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/white" />
+            <stroke android:width="2dp" android:color="#CCCCCC" />
+            <corners android:radius="4dp" />
+            <size android:width="20dp" android:height="20dp" />
+        </shape>
+    </item>
+</selector>

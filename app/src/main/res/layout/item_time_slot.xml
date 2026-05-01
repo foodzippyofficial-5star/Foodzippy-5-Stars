@@ -18,13 +18,4 @@
         android:textColor="@android:color/black"
         android:textSize="13sp"
         android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/txt_offer"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="20% off"
-        android:textColor="#1B5E20"
-        android:textSize="11sp"
-        android:layout_marginTop="4dp" />
 </LinearLayout>

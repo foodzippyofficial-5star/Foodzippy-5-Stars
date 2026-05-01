@@ -147,6 +147,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     // Cuisine selection
     private String selectedCatId = null;
     private Home currentHomeData = null;
+    private boolean isHomeRequestInProgress = false;
     
     // Cart UI elements
     private LinearLayout lvl_viewcart;
@@ -217,6 +218,9 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         
         // Setup window insets for banner to extend into status bar
         setupWindowInsets();
+
+        // Render a safe banner immediately so first-open/restart never shows a blank grey hero area.
+        showStaticBannerFallback();
         
         getHome();
         fetchPendingOrders();
@@ -682,6 +686,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     
     private void getHomeWithCategory(String catId) {
         Log.d(TAG, "Starting getHome API call with catId: " + catId);
+        isHomeRequestInProgress = true;
         
         // Show shimmer for restaurants and hide recyclerview
         if (binding.shimmerRestaurantsContainer != null) {
@@ -725,6 +730,10 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         try {
             Log.d(TAG, "Callback received for callNo: " + callNo);
             custPrograssbar.closePrograssBar();
+
+            if ("1".equalsIgnoreCase(callNo) || "2".equalsIgnoreCase(callNo)) {
+                isHomeRequestInProgress = false;
+            }
 
             // Guard: fragment may have been destroyed before response arrived
             if (binding == null) return;
@@ -960,6 +969,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             Log.e(TAG, "Error in callback: " + e.getMessage());
             e.printStackTrace();
             custPrograssbar.closePrograssBar();
+            isHomeRequestInProgress = false;
 
             // Stop shimmer on error - binding null check prevents crash if fragment is destroyed
             if (binding != null) {
@@ -1064,6 +1074,15 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     @Override
     public void onResume() {
         super.onResume();
+
+        if (binding != null
+                && binding.imgBanner != null
+                && binding.videoBanner != null
+                && binding.imgBanner.getVisibility() != View.VISIBLE
+                && binding.videoBanner.getVisibility() != View.VISIBLE) {
+            showStaticBannerFallback();
+        }
+
         // Resume video playback when fragment becomes visible
         if (videoBanner != null && !videoBanner.isPlaying()) {
             videoBanner.start();
@@ -1077,6 +1096,8 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         if (changeAddress && custPrograssbar != null && sessionManager != null) {
             changeAddress = false;
             refreshAddressFromSession();
+        } else if (currentHomeData == null && !isHomeRequestInProgress && selectedCatId == null) {
+            getHome();
         }
         
         // Update cart view when returning to fragment

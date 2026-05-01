@@ -31,9 +31,7 @@ public class APIClient {
                 OkHttpClient client = new OkHttpClient.Builder()
                         .addInterceptor(interceptor)
                         .retryOnConnectionFailure(true)
-                        .connectTimeout(30, TimeUnit.SECONDS)
-                        .readTimeout(45, TimeUnit.SECONDS)
-                        .writeTimeout(45, TimeUnit.SECONDS).callTimeout(60, TimeUnit.SECONDS).build();
+                        .connectTimeout(30, TimeUnit.SECONDS).readTimeout(45, TimeUnit.SECONDS).writeTimeout(45, TimeUnit.SECONDS).callTimeout(60, TimeUnit.SECONDS).build();
 
                 // Create Gson with lenient parsing to handle malformed JSON.
                 Gson gson = new GsonBuilder().setLenient().create();

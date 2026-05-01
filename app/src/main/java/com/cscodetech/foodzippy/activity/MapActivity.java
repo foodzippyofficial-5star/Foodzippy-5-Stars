@@ -35,6 +35,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
@@ -86,6 +87,7 @@ import retrofit2.Call;
 public class MapActivity extends BaseActivity implements OnMapReadyCallback, LocationListener, GetResult.MyListener {
     private ActivityMapBinding binding;
     private static final String TAG = "MapActivity";
+    public static final String EXTRA_REQUIRE_SUGGESTION_SELECTION = "require_suggestion_selection";
 
 
 
@@ -122,6 +124,10 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
     private final List<AutocompletePrediction> predictionItems = new ArrayList<>();
     private String pendingSuggestionQuery = "";
     private boolean suppressAddressWatcher = false;
+    private boolean requireSuggestionSelection = false;
+    private boolean isSuggestionAddressSelected = false;
+    private boolean isSuggestionPlaceLoading = false;
+    private LatLng selectedSuggestionLatLng = null;
     boolean isZooming = false;
 
     @Override
@@ -178,11 +184,19 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
                 newuser = getIntent().getStringExtra("newuser");
                 aid = getIntent().getStringExtra("aid");
                 atype = getIntent().getStringExtra("atype");
-                atype = getIntent().getStringExtra("atype");
                 deepLinkAddress = getIntent().getStringExtra("deep_link_address");
+                requireSuggestionSelection = getIntent().getBooleanExtra(EXTRA_REQUIRE_SUGGESTION_SELECTION, false);
 
                 mLatitude = getIntent().getDoubleExtra("lat", 0);
                 mLongitude = getIntent().getDoubleExtra("long", 0);
+
+                if (hno == null) hno = "";
+                if (landmark == null) landmark = "";
+                if (userid == null) userid = "0";
+                if (newuser == null) newuser = "user";
+                if (aid == null) aid = "0";
+                if (deepLinkAddress == null) deepLinkAddress = "";
+                if (TextUtils.isEmpty(atype)) atype = "Home";
 
             }
         }
@@ -207,6 +221,9 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
 
         binding.btnLocation.setOnClickListener(v -> {
             if (sessionManager.getBooleanData(login) && newAddress == 1) {
+                if (!validateAddressSelectionBeforeSave()) {
+                    return;
+                }
                 bottonAddressadd();
             } else {
                 LatLng latLng = mMap.getCameraPosition().target;
@@ -270,6 +287,7 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
                 }
 
                 String query = s != null ? s.toString().trim() : "";
+                clearSelectedSuggestion();
                 if (query.length() < 1) {
                     clearAddressSuggestions();
                     return;
@@ -326,11 +344,14 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
             return;
         }
 
+        isSuggestionPlaceLoading = true;
+
         List<Place.Field> placeFields = Arrays.asList(Place.Field.LAT_LNG, Place.Field.ADDRESS, Place.Field.NAME);
         FetchPlaceRequest request = FetchPlaceRequest.builder(placeId, placeFields).build();
 
         placesClient.fetchPlace(request)
                 .addOnSuccessListener(response -> {
+                    isSuggestionPlaceLoading = false;
                     Place place = response.getPlace();
                     if (place.getAddress() != null) {
                         setAddressTextProgrammatically(place.getAddress());
@@ -343,14 +364,22 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
 
                     LatLng latLng = place.getLatLng();
                     if (latLng != null && mMap != null) {
+                        selectedSuggestionLatLng = latLng;
+                        isSuggestionAddressSelected = true;
                         mLatitude = latLng.latitude;
                         mLongitude = latLng.longitude;
                         mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(latLng, 16f));
+                    } else {
+                        clearSelectedSuggestion();
                     }
 
                     binding.btnLocation.setVisibility(View.VISIBLE);
                 })
-                .addOnFailureListener(error -> Log.w(TAG, "Failed to fetch selected place", error));
+                .addOnFailureListener(error -> {
+                    isSuggestionPlaceLoading = false;
+                    clearSelectedSuggestion();
+                    Log.w(TAG, "Failed to fetch selected place", error);
+                });
     }
 
     private void clearAddressSuggestions() {
@@ -368,6 +397,48 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
             binding.txtAddress.setSelection(binding.txtAddress.getText().length());
         }
         suppressAddressWatcher = false;
+    }
+
+    private void clearSelectedSuggestion() {
+        isSuggestionAddressSelected = false;
+        selectedSuggestionLatLng = null;
+    }
+
+    private boolean validateAddressSelectionBeforeSave() {
+        if (!requireSuggestionSelection) {
+            return true;
+        }
+
+        if (isSuggestionPlaceLoading) {
+            Toast.makeText(this, "Please wait while location details are loading", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+
+        if (!isSuggestionAddressSelected || selectedSuggestionLatLng == null) {
+            Toast.makeText(this, "Please select an address from suggestions", Toast.LENGTH_SHORT).show();
+            if (binding.txtAddress != null) {
+                binding.txtAddress.requestFocus();
+                if (binding.txtAddress instanceof AutoCompleteTextView) {
+                    ((AutoCompleteTextView) binding.txtAddress).showDropDown();
+                }
+            }
+            return false;
+        }
+
+        return true;
+    }
+
+    @Nullable
+    private LatLng resolveLatLngForSave() {
+        if (requireSuggestionSelection && isSuggestionAddressSelected && selectedSuggestionLatLng != null) {
+            return selectedSuggestionLatLng;
+        }
+
+        if (mMap == null || mMap.getCameraPosition() == null) {
+            return null;
+        }
+
+        return mMap.getCameraPosition().target;
     }
 
     private void configureAddressInputMode() {
@@ -525,7 +596,6 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
 
 
     public void bottonAddressadd() {
-        LatLng latLng = mMap.getCameraPosition().target;
         BottomSheetDialog mBottomSheetDialog = new BottomSheetDialog(this);
         View rootView = getLayoutInflater().inflate(R.layout.address_add, null);
         mBottomSheetDialog.setContentView(rootView);
@@ -540,15 +610,20 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
         TextView txtAther = rootView.findViewById(R.id.txt_ather);
         TextView btnLocation = rootView.findViewById(R.id.btn_location);
 
-        binding.txtSociety.setText(this.binding.txtSociety.getText().toString());
+        txtSociety.setText(this.binding.txtSociety.getText().toString());
         txtFullaadress.setText(this.binding.txtAddress.getText().toString());
+        edFlat.setText(hno != null ? hno : "");
+        edAparment.setText(landmark != null ? landmark : "");
 
-        if (atype.equalsIgnoreCase("Home")) {
+        String selectedType = TextUtils.isEmpty(atype) ? "Home" : atype;
+        if (selectedType.equalsIgnoreCase("Home")) {
             txtHome.performClick();
-        } else if (atype.equalsIgnoreCase("Office")) {
+        } else if (selectedType.equalsIgnoreCase("Office")) {
             txtOffice.performClick();
-        } else if (atype.equalsIgnoreCase("Other")) {
-            txtOffice.performClick();
+        } else if (selectedType.equalsIgnoreCase("Other")) {
+            txtAther.performClick();
+        } else {
+            txtHome.performClick();
         }
 
         txtHome.setOnClickListener(v -> {
@@ -584,6 +659,11 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
         btnLocation.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                if (user == null || TextUtils.isEmpty(user.getId())) {
+                    Toast.makeText(MapActivity.this, "Please login to save address", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
                 if (TextUtils.isEmpty(edFlat.getText().toString())) {
                     edFlat.setError(getString(R.string.ehouse));
                     return;
@@ -591,6 +671,17 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
 
                 if (TextUtils.isEmpty(edAparment.getText().toString())) {
                     edAparment.setError(getString(R.string.eapartment));
+                    return;
+                }
+
+                LatLng latLng = resolveLatLngForSave();
+                if (latLng == null || (latLng.latitude == 0.0 && latLng.longitude == 0.0)) {
+                    Toast.makeText(MapActivity.this, "Location not ready yet. Please try again.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                if (!Utility.internetChack()) {
+                    Toast.makeText(MapActivity.this, "Please Check Your Internet Connection", Toast.LENGTH_SHORT).show();
                     return;
                 }
 
@@ -608,7 +699,10 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
                     jsonObject.put("aid", aid);
 
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    custPrograssbar.closePrograssBar();
+                    Log.e(TAG, "Unable to build address payload", e);
+                    Toast.makeText(MapActivity.this, "Unable to save address", Toast.LENGTH_SHORT).show();
+                    return;
                 }
                 RequestBody bodyRequest = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
                 Call<JsonObject> call = APIClient.getInterface().addressAdd(bodyRequest);
@@ -627,18 +721,30 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
 
     @Override
     public void callback(JsonObject result, String callNo) {
+        custPrograssbar.closePrograssBar();
 
         try {
             if (callNo.equalsIgnoreCase("1")) {
+                if (result == null) {
+                    Toast.makeText(this, "Unable to save address. Please check your internet.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
                 Gson gson = new Gson();
                 Home home = gson.fromJson(result.toString(), Home.class);
-                if (home.getResult().equalsIgnoreCase("true")) {
+                if (home != null && home.getResult() != null && home.getResult().equalsIgnoreCase("true")) {
 
                     finish();
+                } else {
+                    String message = (home != null && !TextUtils.isEmpty(home.getResponseMsg()))
+                            ? home.getResponseMsg()
+                            : "Unable to save address";
+                    Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
                 }
             }
         } catch (Exception e) {
-            Log.e("Erro",""+e.getMessage());
+            Log.e(TAG, "Address save callback failed", e);
+            Toast.makeText(this, "Unable to save address", Toast.LENGTH_SHORT).show();
         }
     }
 

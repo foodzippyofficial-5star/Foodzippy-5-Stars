@@ -107,7 +107,7 @@ public class DeliveryLocationActivity extends BaseActivity implements GetResult.
         binding.lvlCurrentlocation.setOnClickListener(v ->
                 startActivity(new Intent(DeliveryLocationActivity.this, MapActivity.class)));
 
-        // Add New Address → directly open map with editable address + suggestions
+        // Add New Address -> suggestions are optional; map swipe/pin selection is also valid.
         binding.lvlAddAddress.setOnClickListener(v -> openMapForNewAddress(""));
 
         // Request Address → WhatsApp / share chooser
@@ -194,6 +194,7 @@ public class DeliveryLocationActivity extends BaseActivity implements GetResult.
     private void openMapForNewAddress(String manualLocation) {
         newAddress = 1;
         Intent mapIntent = new Intent(DeliveryLocationActivity.this, MapActivity.class);
+        mapIntent.putExtra(MapActivity.EXTRA_REQUIRE_SUGGESTION_SELECTION, false);
         if (!TextUtils.isEmpty(manualLocation)) {
             mapIntent.putExtra("deep_link_address", manualLocation);
         }

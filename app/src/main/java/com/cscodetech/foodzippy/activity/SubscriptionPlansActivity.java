@@ -41,6 +41,7 @@ import retrofit2.Response;
 public class SubscriptionPlansActivity extends AppCompatActivity implements SubscriptionPlanAdapter.OnPlanClickListener {
 
     private static final String TAG = "SubscriptionPlans";
+    private static final String EXTRA_PURCHASE_BLOCKED = "is_purchase_blocked";
 
     private ImageView imgBack, imgRestaurant;
     private TextView txtRestaurantName, txtRestaurantAddress;
@@ -245,13 +246,16 @@ public class SubscriptionPlansActivity extends AppCompatActivity implements Subs
                                     planList.clear();
                                     planList.addAll(plansResponse.getSubscriptionPlans());
                                     
-                                    // Mark plans as subscribed if user already has them
+                                    // Mark only the currently subscribed plan(s).
                                     for (SubscriptionPlan plan : planList) {
-                                        if (hasActiveSubscription || subscribedPlanIds.contains(plan.getPlanId())) {
+                                        if (subscribedPlanIds.contains(plan.getPlanId())) {
                                             plan.setSubscribed(true);
                                             Log.d(TAG, "Plan " + plan.getPlanId() + " marked as subscribed");
                                         }
                                     }
+
+                                    // Keep plans visible, but disable purchases when an active subscription exists.
+                                    planAdapter.setPurchaseBlocked(hasActiveSubscription);
                                     
                                     planAdapter.notifyDataSetChanged();
 
@@ -299,23 +303,13 @@ public class SubscriptionPlansActivity extends AppCompatActivity implements Subs
 
     @Override
     public void onPlanClick(SubscriptionPlan plan) {
-        if (hasActiveSubscription) {
-            Toast.makeText(this, "You already have an active subscription. You cannot buy another plan right now.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        // Don't navigate if already subscribed
-        if (plan.isSubscribed()) {
-            Toast.makeText(this, "You have already subscribed to this plan", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        
-        // Open plan detail activity
+        // Always allow users to view plan details.
         Intent intent = new Intent(this, SubscriptionPlanDetailActivity.class);
         intent.putExtra("plan", plan);
         intent.putExtra("rest_title", restaurantTitle);
         intent.putExtra("rest_img", restaurantImg);
         intent.putExtra("rest_id", restaurantId);
+        intent.putExtra(EXTRA_PURCHASE_BLOCKED, hasActiveSubscription);
         startActivity(intent);
     }
 

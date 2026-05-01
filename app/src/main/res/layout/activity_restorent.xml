@@ -87,6 +87,7 @@
                     android:layout_marginEnd="16dp">
 
                 <androidx.cardview.widget.CardView
+                    android:id="@+id/crd_rest_info"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="24dp"
@@ -95,10 +96,14 @@
                     app:cardElevation="4dp">
 
                     <LinearLayout
+                        android:id="@+id/lvl_rest_info_content"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="16dp">
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:paddingTop="56dp"
+                        android:paddingBottom="16dp">
 
                         <!-- Pure Veg Badge -->
                         <LinearLayout
@@ -243,9 +248,12 @@
                     <!-- Pre Order Badge: overlaps the black/white boundary -->
                     <ImageView
                         android:id="@+id/img_preorder"
-                        android:layout_width="160dp"
-                        android:layout_height="80dp"
+                        android:layout_width="228dp"
+                        android:layout_height="86dp"
                         android:layout_gravity="top|center_horizontal"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_preorder_banner"
+                        android:clipToOutline="true"
                         android:src="@drawable/pre_order"
                         android:scaleType="fitCenter"
                         android:elevation="6dp"

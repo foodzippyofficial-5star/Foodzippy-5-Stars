@@ -14,7 +14,7 @@
         android:layout_gravity="center_horizontal"
         android:src="@drawable/ic_check"
         android:tint="@color/colorPrimary"
-        android:background="@drawable/box1"
+        android:background="@drawable/bg_payment_confirmation_icon"
         android:padding="18dp"
         android:layout_marginBottom="16dp" />
 
@@ -34,7 +34,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="You can continue with your last payment method or choose a different one"
-        android:textColor="@color/gray"
+        android:textColor="@color/black1"
         android:textSize="13sp"
         android:gravity="center"
         android:paddingBottom="20dp" />
@@ -44,7 +44,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:cardCornerRadius="12dp"
-        app:cardElevation="3dp"
+        app:cardElevation="0dp"
         android:layout_marginBottom="20dp"
         app:cardBackgroundColor="@color/white">
 
@@ -54,7 +54,7 @@
             android:orientation="horizontal"
             android:padding="18dp"
             android:gravity="center_vertical"
-            android:background="@drawable/box1">
+            android:background="@drawable/bg_payment_confirmation_card">
 
             <ImageView
                 android:layout_width="50dp"
@@ -63,7 +63,7 @@
                 android:tint="@color/darkGreen"
                 android:layout_marginEnd="16dp"
                 android:padding="10dp"
-                android:background="@drawable/box1" />
+                android:background="@drawable/bg_payment_confirmation_icon" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -75,7 +75,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Your Payment Method"
-                    android:textColor="@color/gray"
+                    android:textColor="@color/colorPrimaryclick"
                     android:textSize="11sp"
                     android:paddingBottom="4dp" />
 
@@ -112,11 +112,11 @@
             android:layout_weight="1"
             android:layout_marginEnd="8dp"
             android:text="Choose Different"
-            android:textColor="@color/gray"
+            android:textColor="@color/black1"
             android:textSize="15sp"
             android:textStyle="bold"
             android:gravity="center"
-            android:background="@drawable/box1"
+            android:background="@drawable/bg_payment_confirmation_cancel"
             android:clickable="true"
             android:focusable="true" />
 

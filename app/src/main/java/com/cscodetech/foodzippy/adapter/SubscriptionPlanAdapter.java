@@ -1,6 +1,7 @@
 package com.cscodetech.foodzippy.adapter;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -26,6 +27,7 @@ public class SubscriptionPlanAdapter extends RecyclerView.Adapter<SubscriptionPl
     private List<SubscriptionPlan> planList;
     private OnPlanClickListener listener;
     private String currency = "₹";
+    private boolean purchaseBlocked = false;
 
     public interface OnPlanClickListener {
         void onPlanClick(SubscriptionPlan plan);
@@ -43,6 +45,10 @@ public class SubscriptionPlanAdapter extends RecyclerView.Adapter<SubscriptionPl
         if (cur != null && !cur.isEmpty()) {
             this.currency = cur;
         }
+    }
+
+    public void setPurchaseBlocked(boolean purchaseBlocked) {
+        this.purchaseBlocked = purchaseBlocked;
     }
 
     @NonNull
@@ -98,13 +104,25 @@ public class SubscriptionPlanAdapter extends RecyclerView.Adapter<SubscriptionPl
             holder.txtMealsPreview.setVisibility(View.GONE);
         }
         
-        // Show subscribed badge and disable buy button if already subscribed
+        // Show subscribed badge for currently subscribed plan.
         if (plan.isSubscribed()) {
             holder.cardSubscribedBadge.setVisibility(View.VISIBLE);
             holder.btnBuy.setVisibility(View.GONE);
         } else {
             holder.cardSubscribedBadge.setVisibility(View.GONE);
             holder.btnBuy.setVisibility(View.VISIBLE);
+
+            if (purchaseBlocked) {
+                holder.btnBuy.setEnabled(false);
+                holder.btnBuy.setClickable(false);
+                holder.btnBuy.setAlpha(0.55f);
+                holder.btnBuy.setCardBackgroundColor(Color.parseColor("#BDBDBD"));
+            } else {
+                holder.btnBuy.setEnabled(true);
+                holder.btnBuy.setClickable(true);
+                holder.btnBuy.setAlpha(1f);
+                holder.btnBuy.setCardBackgroundColor(Color.parseColor("#0C831F"));
+            }
         }
 
         // Click listeners

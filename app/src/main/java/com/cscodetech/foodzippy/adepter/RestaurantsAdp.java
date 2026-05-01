@@ -87,7 +87,7 @@ public class RestaurantsAdp extends RecyclerView.Adapter<RestaurantsAdp.MyViewHo
         holder.binding.txtStar.setText(item.getRestRating());
         holder.binding.txtSdesc.setText(item.getRestSdesc());
 
-        holder.binding.txtLocation.setText(item.getRestFullAddress() + " | " + item.getRestDistance());
+        holder.binding.txtLocation.setText(buildLocationText(item));
         holder.binding.txtTime.setText(item.getRestDeliverytime() + " " + mContext.getResources().getString(R.string.mins));
         holder.binding.txtPrice.setText(sessionManager.getStringData(currency) + " " + item.getRestCostfortwo() + " " + mContext.getResources().getString(R.string.fortwo));
 
@@ -124,6 +124,36 @@ public class RestaurantsAdp extends RecyclerView.Adapter<RestaurantsAdp.MyViewHo
             holder.binding.lvlOfferdata.setVisibility(View.GONE);
             holder.binding.txtOffertitle.setVisibility(View.GONE);
         }
+    }
+
+    private String buildLocationText(RestuarantDataItem item) {
+        if (item == null) {
+            return "";
+        }
+
+        String address = item.getRestFullAddress();
+        if (address == null || address.trim().isEmpty()) {
+            address = item.getRestLandmark();
+        }
+
+        String distance = item.getRestDistance();
+
+        StringBuilder locationText = new StringBuilder();
+        if (address != null && !address.trim().isEmpty()) {
+            locationText.append(address.trim());
+        }
+
+        if (distance != null && !distance.trim().isEmpty()) {
+            if (locationText.length() > 0) {
+                locationText.append(" • ");
+            }
+            locationText.append(distance.trim());
+            if (!distance.trim().toLowerCase().endsWith("km")) {
+                locationText.append(" km");
+            }
+        }
+
+        return locationText.toString();
     }
 
     private void updateFavoriteIcon(ImageView imgFavorite, int isFavourite) {
