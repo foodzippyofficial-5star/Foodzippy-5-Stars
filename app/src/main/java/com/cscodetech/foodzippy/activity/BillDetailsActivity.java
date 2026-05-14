@@ -398,6 +398,9 @@ public class BillDetailsActivity extends AppCompatActivity {
                 customerEmail = customerPhone.isEmpty() ? "" : customerPhone + "@customer.com";
             }
 
+            double coverCharge = getBaseCoverCharge();
+            double discountAmount = calculateDiscountAmount(coverCharge);
+
             JSONObject jsonObject = new JSONObject();
             jsonObject.put("uid", userId);
             jsonObject.put("rest_id", restaurantId != null ? restaurantId : "0");
@@ -408,6 +411,7 @@ public class BillDetailsActivity extends AppCompatActivity {
             jsonObject.put("customer_name", customerName);
             jsonObject.put("customer_phone", customerPhone);
             jsonObject.put("customer_email", customerEmail);
+            jsonObject.put("discount", discountAmount);
             jsonObject.put("special_request", specialRequest);
             jsonObject.put("transaction_id", transactionId);
 

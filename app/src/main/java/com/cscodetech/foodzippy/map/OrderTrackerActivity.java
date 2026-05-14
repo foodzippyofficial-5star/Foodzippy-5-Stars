@@ -6,6 +6,7 @@ import static java.lang.Math.*;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
@@ -36,6 +37,7 @@ import com.google.android.material.appbar.AppBarLayout;
 import com.bumptech.glide.Glide;
 import com.cscodetech.foodzippy.R;
 import com.cscodetech.foodzippy.activity.AgoraCallActivity;
+import com.cscodetech.foodzippy.activity.OrderSupportActivity;
 import com.cscodetech.foodzippy.call.RealtimeCallManager;
 import com.cscodetech.foodzippy.call.VoiceCallPayload;
 import com.cscodetech.foodzippy.activity.OrderActivity;
@@ -70,6 +72,7 @@ import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.Polyline;
 import com.google.android.gms.maps.model.PolylineOptions;
+import com.google.android.gms.maps.model.RoundCap;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -198,7 +201,7 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         if (mapFragment != null) mapFragment.getMapAsync(this);
 
         binding.btnOpenMapPreview.setOnClickListener(v -> showInAppMap());
-        binding.txtTrackerViewOnMap.setOnClickListener(v -> showInAppMap());
+        binding.btnOrderSupport.setOnClickListener(v -> openOrderSupport());
 
         // Fix: Disable NestedScrollView scrolling when interacting with map
         setupMapTouchListener();
@@ -812,18 +815,15 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         if (latestMapInfo.getOrderStep() < 3) {
             return;
         }
-        if (latestMapInfo.getCustAddressLat() == 0d && latestMapInfo.getCustAddressLong() == 0d) {
+        double custLat = latestMapInfo.getCustAddressLat();
+        double custLng = latestMapInfo.getCustAddressLong();
+        if (custLat == 0d && custLng == 0d) {
             return;
         }
-
-        long now = System.currentTimeMillis();
-        if (now - lastRouteRefreshAtMs < LIVE_ROUTE_REFRESH_INTERVAL_MS) {
-            return;
-        }
-        lastRouteRefreshAtMs = now;
-
-        LatLng customer = new LatLng(latestMapInfo.getCustAddressLat(), latestMapInfo.getCustAddressLong());
-        new FetchURL(this).execute(getUrl(riderPosition, customer, "driving"), "driving");
+        // Draw a straight-line placeholder immediately so the line moves with the rider
+        drawOrUpdatePolyline(riderPosition, new LatLng(custLat, custLng));
+        // Refresh the actual road route via Routes API (throttled internally at 10s)
+        requestAndApplyLiveEta(latestMapInfo, false);
     }
 
     private void scheduleSocketReconnect() {
@@ -1901,6 +1901,7 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
             mMap.clear();
             marker = null;
             riderMarker = null;
+            currentPolyline = null;
         }
 
         switch (step) {
@@ -1980,13 +1981,15 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
             place1 = new MarkerOptions().position(new LatLng(riderLat, riderLng)).title(mapinfo.getRiderName()).icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_map_pin_deliveryboy));
             place2 = new MarkerOptions().position(new LatLng(mapinfo.getCustAddressLat(), mapinfo.getCustAddressLong())).title(mapinfo.getCustAddressType()).icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_map_pin_current));
 
-            new FetchURL(this).execute(getUrl(placePath.getPosition(), place2.getPosition(), "driving"), "driving");
-
             LatLng coordinate = new LatLng(riderLat, riderLng);
             mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(coordinate, 17));
             riderMarker = mMap.addMarker(place1);
             mMap.addMarker(place2);
             riderMarker.showInfoWindow();
+            // Draw a direct line immediately as a placeholder; the Routes API call at the
+            // top of handleRiderAndCustomer will replace it with the actual road route.
+            drawOrUpdatePolyline(new LatLng(riderLat, riderLng),
+                    new LatLng(mapinfo.getCustAddressLat(), mapinfo.getCustAddressLong()));
         }
     }
 
@@ -2181,6 +2184,14 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         }
     }
 
+    private void openOrderSupport() {
+        Intent intent = new Intent(this, OrderSupportActivity.class);
+        intent.putExtra("orderId", oID);
+        intent.putExtra("restaurantName", currentRestaurantName);
+        intent.putExtra("deliveryStatus", currentOrderStatus);
+        startActivity(intent);
+    }
+
     public static void animateMarkerToGB(final Marker marker, final LatLng finalPosition, final LatLngInterpolator latLngInterpolator) {
         final LatLng startPosition = marker.getPosition();
         final Handler handler = new Handler();
@@ -2205,9 +2216,32 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
 
     @Override
     public void onTaskDone(Object... values) {
-        if (currentPolyline != null)
+        if (mMap == null) return;
+        if (currentPolyline != null) {
             currentPolyline.remove();
-        currentPolyline = mMap.addPolyline((PolylineOptions) values[0]);
+            currentPolyline = null;
+        }
+        PolylineOptions routeOptions = (PolylineOptions) values[0];
+        routeOptions.width(12f)
+                .color(Color.parseColor("#4285F4"))
+                .startCap(new RoundCap())
+                .endCap(new RoundCap());
+        currentPolyline = mMap.addPolyline(routeOptions);
+    }
+
+    private void drawOrUpdatePolyline(LatLng rider, LatLng customer) {
+        if (mMap == null || rider == null || customer == null) return;
+        if (currentPolyline != null) {
+            currentPolyline.remove();
+            currentPolyline = null;
+        }
+        currentPolyline = mMap.addPolyline(new PolylineOptions()
+                .add(rider, customer)
+                .width(12f)
+                .color(Color.parseColor("#4285F4"))
+                .geodesic(true)
+                .startCap(new RoundCap())
+                .endCap(new RoundCap()));
     }
 
     public interface LatLngInterpolator {
@@ -2924,6 +2958,13 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
 
                     try {
                         JsonObject responseJson = new Gson().fromJson(responseBody, JsonObject.class);
+
+                        // Draw the actual road-based route polyline from the API response
+                        String encodedPolyline = extractEncodedPolyline(responseJson);
+                        if (!isEmpty(encodedPolyline)) {
+                            drawRouteFromEncodedPolyline(encodedPolyline);
+                        }
+
                         int etaMinutes = extractEtaMinutes(responseJson);
                         if (etaMinutes < 0) {
                             return;
@@ -2943,6 +2984,61 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
             routesApiCallInFlight = false;
             Log.e("OrderTrackerActivity", "Routes request build failed: " + e.getMessage());
         }
+    }
+
+    private String extractEncodedPolyline(JsonObject responseJson) {
+        if (responseJson == null || !responseJson.has("routes")) return null;
+        JsonArray routes = responseJson.getAsJsonArray("routes");
+        if (routes == null || routes.size() == 0) return null;
+        JsonObject routeObj = routes.get(0).getAsJsonObject();
+        if (!routeObj.has("polyline")) return null;
+        JsonObject polylineObj = routeObj.getAsJsonObject("polyline");
+        if (!polylineObj.has("encodedPolyline")) return null;
+        return polylineObj.get("encodedPolyline").getAsString();
+    }
+
+    private List<LatLng> decodeEncodedPolyline(String encoded) {
+        List<LatLng> poly = new ArrayList<>();
+        int index = 0, len = encoded.length();
+        int lat = 0, lng = 0;
+        while (index < len) {
+            int b, shift = 0, result = 0;
+            do {
+                b = encoded.charAt(index++) - 63;
+                result |= (b & 0x1f) << shift;
+                shift += 5;
+            } while (b >= 0x20);
+            lat += ((result & 1) != 0 ? ~(result >> 1) : (result >> 1));
+            shift = 0;
+            result = 0;
+            do {
+                b = encoded.charAt(index++) - 63;
+                result |= (b & 0x1f) << shift;
+                shift += 5;
+            } while (b >= 0x20);
+            lng += ((result & 1) != 0 ? ~(result >> 1) : (result >> 1));
+            poly.add(new LatLng(lat / 1E5, lng / 1E5));
+        }
+        return poly;
+    }
+
+    private void drawRouteFromEncodedPolyline(String encodedPolyline) {
+        if (isEmpty(encodedPolyline)) return;
+        List<LatLng> points = decodeEncodedPolyline(encodedPolyline);
+        if (points.isEmpty()) return;
+        runOnUiThread(() -> {
+            if (mMap == null) return;
+            if (currentPolyline != null) {
+                currentPolyline.remove();
+                currentPolyline = null;
+            }
+            currentPolyline = mMap.addPolyline(new PolylineOptions()
+                    .addAll(points)
+                    .width(12f)
+                    .color(Color.parseColor("#4285F4"))
+                    .startCap(new RoundCap())
+                    .endCap(new RoundCap()));
+        });
     }
 
     private int extractEtaMinutes(JsonObject responseJson) {

@@ -261,4 +261,7 @@ public interface UserService {
 
     @GET("sapi/get_offer.php")
     Call<JsonObject> getRestaurantOffer(@retrofit2.http.Query("rest_id") String restId);
+
+    @POST(APIClient.APPEND_URL + "e_order_support.php")
+    Call<JsonObject> submitOrderSupport(@Body RequestBody requestBody);
 }
