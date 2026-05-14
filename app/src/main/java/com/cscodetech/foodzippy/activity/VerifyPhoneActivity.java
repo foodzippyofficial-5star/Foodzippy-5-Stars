@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
@@ -59,6 +60,9 @@ public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyLis
     private String mVerificationId;
     private PhoneAuthProvider.ForceResendingToken mResendToken;
     private PhoneAuthProvider.OnVerificationStateChangedCallbacks mCallbacks;
+    private boolean isAutoVerifying = false;
+    private String pendingAutoCode;
+    private boolean isAutoFilling = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -123,12 +127,7 @@ public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyLis
 
         binding.btnSend.setOnClickListener(view -> {
             if (validation()) {
-                String code = binding.edOtp1.getText().toString()
-                        + binding.edOtp2.getText().toString()
-                        + binding.edOtp3.getText().toString()
-                        + binding.edOtp4.getText().toString()
-                        + binding.edOtp5.getText().toString()
-                        + binding.edOtp6.getText().toString();
+                String code = getEnteredOtp();
                 verifyCode(code);
             }
         });
@@ -154,6 +153,7 @@ public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyLis
                 // This means Firebase verified the number automatically WITHOUT sending SMS
                 Log.d(TAG, "✓ onVerificationCompleted - Auto verified without OTP SMS");
                 runOnUiThread(() -> {
+                    isAutoVerifying = true;
                     custPrograssbar.closePrograssBar();
                     Toast.makeText(VerifyPhoneActivity.this, "Successfully Login", Toast.LENGTH_SHORT).show();
                     
@@ -162,19 +162,14 @@ public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyLis
                         Log.d(TAG, "SMS Code received: " + code);
                         // Auto-fill OTP fields
                         if (code.length() == 6) {
-                            binding.edOtp1.setText(String.valueOf(code.charAt(0)));
-                            binding.edOtp2.setText(String.valueOf(code.charAt(1)));
-                            binding.edOtp3.setText(String.valueOf(code.charAt(2)));
-                            binding.edOtp4.setText(String.valueOf(code.charAt(3)));
-                            binding.edOtp5.setText(String.valueOf(code.charAt(4)));
-                            binding.edOtp6.setText(String.valueOf(code.charAt(5)));
+                            fillOtpFields(code);
                         }
                     } else {
                         Log.d(TAG, "No SMS code - Instant verification");
                     }
                     
                     // Sign in with credential
-                    signInWithPhoneAuthCredential(credential);
+                    signInWithPhoneAuthCredential(credential, true);
                 });
             }
 
@@ -184,6 +179,7 @@ public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyLis
                 Log.e(TAG, "Error class: " + e.getClass().getSimpleName());
                 e.printStackTrace();
                 runOnUiThread(() -> {
+                    isAutoVerifying = false;
                     custPrograssbar.closePrograssBar();
                     Toast.makeText(VerifyPhoneActivity.this, "Verification Failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
@@ -198,6 +194,13 @@ public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyLis
                     // Save verification ID and resending token
                     mVerificationId = verificationId;
                     mResendToken = token;
+
+                    if (!TextUtils.isEmpty(pendingAutoCode)) {
+                        String codeToVerify = pendingAutoCode;
+                        pendingAutoCode = null;
+                        isAutoVerifying = true;
+                        verifyCode(codeToVerify, true);
+                    }
                     
                     Toast.makeText(VerifyPhoneActivity.this, "OTP Sent! Check your SMS", Toast.LENGTH_SHORT).show();
                 });
@@ -241,18 +244,96 @@ public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyLis
         PhoneAuthProvider.verifyPhoneNumber(options);
     }
 
-    private void verifyCode(String code) {
+    private String getEnteredOtp() {
+        return binding.edOtp1.getText().toString()
+                + binding.edOtp2.getText().toString()
+                + binding.edOtp3.getText().toString()
+                + binding.edOtp4.getText().toString()
+                + binding.edOtp5.getText().toString()
+                + binding.edOtp6.getText().toString();
+    }
+
+    private boolean isOtpComplete() {
+        return binding.edOtp1.getText().length() == 1
+                && binding.edOtp2.getText().length() == 1
+                && binding.edOtp3.getText().length() == 1
+                && binding.edOtp4.getText().length() == 1
+                && binding.edOtp5.getText().length() == 1
+                && binding.edOtp6.getText().length() == 1;
+    }
+
+    private void handleOtpPaste(String rawValue) {
+        String digits = rawValue.replaceAll("\\D", "");
+        if (digits.length() >= 6) {
+            fillOtpFields(digits.substring(0, 6));
+        }
+    }
+
+    private void fillOtpFields(String otp) {
+        if (TextUtils.isEmpty(otp) || otp.length() < 6) {
+            return;
+        }
+
+        isAutoFilling = true;
+        binding.edOtp1.setText(String.valueOf(otp.charAt(0)));
+        binding.edOtp2.setText(String.valueOf(otp.charAt(1)));
+        binding.edOtp3.setText(String.valueOf(otp.charAt(2)));
+        binding.edOtp4.setText(String.valueOf(otp.charAt(3)));
+        binding.edOtp5.setText(String.valueOf(otp.charAt(4)));
+        binding.edOtp6.setText(String.valueOf(otp.charAt(5)));
+        binding.edOtp6.requestFocus();
+        isAutoFilling = false;
+
+        checkAndAutoVerifyOtp();
+    }
+
+    private void checkAndAutoVerifyOtp() {
+        if (isAutoVerifying || !isOtpComplete()) {
+            return;
+        }
+
+        String code = getEnteredOtp();
+        if (TextUtils.isEmpty(code) || code.length() != 6) {
+            return;
+        }
+
         if (mVerificationId == null) {
-            Toast.makeText(this, "Please wait for OTP to be sent", Toast.LENGTH_SHORT).show();
+            pendingAutoCode = code;
+            return;
+        }
+
+        isAutoVerifying = true;
+        verifyCode(code, true);
+    }
+
+    private void verifyCode(String code) {
+        verifyCode(code, false);
+    }
+
+    private void verifyCode(String code, boolean isAuto) {
+        if (mVerificationId == null) {
+            if (!isAuto) {
+                Toast.makeText(this, "Please wait for OTP to be sent", Toast.LENGTH_SHORT).show();
+            } else {
+                pendingAutoCode = code;
+            }
             return;
         }
         
+        if (isAuto) {
+            isAutoVerifying = true;
+        }
+
         custPrograssbar.prograssCreate(this);
         PhoneAuthCredential credential = PhoneAuthProvider.getCredential(mVerificationId, code);
-        signInWithPhoneAuthCredential(credential);
+        signInWithPhoneAuthCredential(credential, isAuto);
     }
 
     private void signInWithPhoneAuthCredential(PhoneAuthCredential credential) {
+        signInWithPhoneAuthCredential(credential, false);
+    }
+
+    private void signInWithPhoneAuthCredential(PhoneAuthCredential credential, boolean isAuto) {
         mAuth.signInWithCredential(credential)
                 .addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {
                     @Override
@@ -297,6 +378,10 @@ public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyLis
                                 Toast.makeText(VerifyPhoneActivity.this, "Verification failed: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
                             }
                         }
+
+                        if (isAuto) {
+                            isAutoVerifying = false;
+                        }
                     }
                 });
     }
@@ -305,9 +390,19 @@ public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyLis
         current.addTextChangedListener(new TextWatcher() {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                if (count == 1) {
+                if (isAutoFilling) {
+                    return;
+                }
+
+                String value = s.toString();
+                if (value.length() > 1) {
+                    handleOtpPaste(value);
+                    return;
+                }
+
+                if (value.length() == 1) {
                     next.requestFocus();
-                } else if (count == 0 && next != current) {
+                } else if (value.length() == 0 && next != current) {
                     current.requestFocus();
                 }
             }
@@ -315,7 +410,11 @@ public class VerifyPhoneActivity extends BaseActivity implements GetResult.MyLis
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override
-            public void afterTextChanged(Editable s) {}
+            public void afterTextChanged(Editable s) {
+                if (!isAutoFilling) {
+                    checkAndAutoVerifyOtp();
+                }
+            }
         });
     }
 

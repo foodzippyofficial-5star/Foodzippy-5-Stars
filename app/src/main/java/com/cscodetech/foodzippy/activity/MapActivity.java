@@ -130,6 +130,11 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
     private LatLng selectedSuggestionLatLng = null;
     boolean isZooming = false;
 
+    private AutoCompleteTextView topSearchInput;
+    private ArrayAdapter<String> topSearchAdapter;
+    private final List<AutocompletePrediction> topSearchPredictions = new ArrayList<>();
+    private String topSearchPendingQuery = "";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -208,7 +213,12 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
             currentLongitude = savedInstanceState.getDouble("currentLongitude");
         }
 
+        if (newAddress == 1) {
+            requireSuggestionSelection = true;
+        }
+
         configureAddressInputMode();
+        configureTopSearchBar();
 
         binding.txtChange.setOnClickListener(v -> finish());
 
@@ -296,6 +306,73 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
                 requestAddressSuggestions(query);
             }
         });
+    }
+
+    private void setupTopSearchBar() {
+        topSearchInput = binding.searchLocationInput;
+        if (topSearchInput == null || placesClient == null) return;
+
+        topSearchAdapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, new ArrayList<>());
+        topSearchInput.setThreshold(1);
+        topSearchInput.setAdapter(topSearchAdapter);
+
+        topSearchInput.setOnItemClickListener((parent, view, position, id) -> {
+            if (position < 0 || position >= topSearchPredictions.size()) return;
+            AutocompletePrediction prediction = topSearchPredictions.get(position);
+            topSearchInput.setText(prediction.getFullText(null).toString());
+            topSearchInput.dismissDropDown();
+            topSearchInput.clearFocus();
+            fetchSelectedPlaceAndMoveMap(prediction.getPlaceId());
+        });
+
+        topSearchInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                String query = s != null ? s.toString().trim() : "";
+                clearSelectedSuggestion();
+                if (query.length() < 1) {
+                    topSearchPredictions.clear();
+                    if (topSearchAdapter != null) {
+                        topSearchAdapter.clear();
+                        topSearchAdapter.notifyDataSetChanged();
+                    }
+                    return;
+                }
+                requestTopSearchSuggestions(query);
+            }
+        });
+    }
+
+    private void requestTopSearchSuggestions(String query) {
+        if (placesClient == null || TextUtils.isEmpty(query)) return;
+        topSearchPendingQuery = query;
+
+        FindAutocompletePredictionsRequest request = FindAutocompletePredictionsRequest.builder()
+                .setQuery(query)
+                .build();
+
+        placesClient.findAutocompletePredictions(request)
+                .addOnSuccessListener(response -> {
+                    if (!TextUtils.equals(topSearchPendingQuery, query)) return;
+                    topSearchPredictions.clear();
+                    List<String> displayValues = new ArrayList<>();
+                    for (AutocompletePrediction prediction : response.getAutocompletePredictions()) {
+                        topSearchPredictions.add(prediction);
+                        displayValues.add(prediction.getFullText(null).toString());
+                    }
+                    if (topSearchAdapter != null) {
+                        topSearchAdapter.clear();
+                        topSearchAdapter.addAll(displayValues);
+                        topSearchAdapter.notifyDataSetChanged();
+                    }
+                    if (!displayValues.isEmpty() && topSearchInput.hasFocus()) {
+                        topSearchInput.showDropDown();
+                    }
+                })
+                .addOnFailureListener(error -> Log.w(TAG, "Top search suggestions failed", error));
     }
 
     private void requestAddressSuggestions(String query) {
@@ -415,12 +492,9 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
         }
 
         if (!isSuggestionAddressSelected || selectedSuggestionLatLng == null) {
-            Toast.makeText(this, "Please select an address from suggestions", Toast.LENGTH_SHORT).show();
-            if (binding.txtAddress != null) {
-                binding.txtAddress.requestFocus();
-                if (binding.txtAddress instanceof AutoCompleteTextView) {
-                    ((AutoCompleteTextView) binding.txtAddress).showDropDown();
-                }
+            Toast.makeText(this, "Please search and select a location from the search bar", Toast.LENGTH_SHORT).show();
+            if (topSearchInput != null) {
+                topSearchInput.requestFocus();
             }
             return false;
         }
@@ -441,6 +515,12 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
         return mMap.getCameraPosition().target;
     }
 
+    private boolean isLatLngValid(LatLng latLng) {
+        return latLng != null
+                && latLng.latitude != 0.0
+                && latLng.longitude != 0.0;
+    }
+
     private void configureAddressInputMode() {
         boolean allowManualAddressInput = (newAddress == 1) || !TextUtils.isEmpty(deepLinkAddress);
 
@@ -453,6 +533,16 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
 
         if (!allowManualAddressInput) {
             clearAddressSuggestions();
+        }
+    }
+
+    private void configureTopSearchBar() {
+        boolean showTopSearchBar = newAddress == 1;
+        if (binding.topSearchBar != null) {
+            binding.topSearchBar.setVisibility(showTopSearchBar ? View.VISIBLE : View.GONE);
+        }
+        if (showTopSearchBar) {
+            setupTopSearchBar();
         }
     }
 
@@ -675,7 +765,7 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
                 }
 
                 LatLng latLng = resolveLatLngForSave();
-                if (latLng == null || (latLng.latitude == 0.0 && latLng.longitude == 0.0)) {
+                if (!isLatLngValid(latLng)) {
                     Toast.makeText(MapActivity.this, "Location not ready yet. Please try again.", Toast.LENGTH_SHORT).show();
                     return;
                 }

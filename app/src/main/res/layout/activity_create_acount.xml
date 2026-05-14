@@ -145,8 +145,10 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:background="@android:color/transparent"
+                    android:autofillHints="phone"
                     android:hint="Mobile Number"
                     android:inputType="phone"
+                    android:importantForAutofill="yes"
                     android:paddingStart="15dp"
                     android:paddingEnd="15dp"
                     android:textColor="@color/black"
@@ -158,40 +160,6 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="15dp" />
-
-            <!-- Password Input -->
-            <EditText
-                android:id="@+id/ed_password"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:background="@drawable/box"
-                android:hint="Password"
-                android:inputType="textPassword"
-                android:paddingStart="15dp"
-                android:paddingEnd="15dp"
-                android:textColor="@color/black"
-                android:textColorHint="#999999"
-                android:textSize="15sp"
-                android:fontFamily="@font/gilroyregular" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="15dp" />
-
-            <!-- Referral Code Input -->
-            <EditText
-                android:id="@+id/ed_refercode"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:background="@drawable/box"
-                android:hint="Referral Code ( Optional )"
-                android:inputType="text"
-                android:paddingStart="15dp"
-                android:paddingEnd="15dp"
-                android:textColor="@color/black"
-                android:textColorHint="#999999"
-                android:textSize="15sp"
-                android:fontFamily="@font/gilroyregular" />
 
             <View
                 android:layout_width="match_parent"

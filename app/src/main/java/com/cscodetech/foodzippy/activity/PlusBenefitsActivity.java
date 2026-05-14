@@ -101,10 +101,6 @@ public class PlusBenefitsActivity extends AppCompatActivity {
             }
         });
         
-        // Redeem coupon button
-        binding.btnRedeemNow.setOnClickListener(v -> {
-            showCouponDialog();
-        });
     }
     
     /**
@@ -311,14 +307,27 @@ public class PlusBenefitsActivity extends AppCompatActivity {
                 binding.txtBuyDuration.setText("for " + selectedPlan.getDurationMonths() + " months (and save " + currency + selectedPlan.getSavings() + "!)");
             }
             
-            // Update prebook offer
+            // Update prebook offer (resolve IDs at runtime because those views may be removed)
             PrebookOffer prebookOffer = selectedPlan.getPrebookOffer();
             if (prebookOffer != null) {
-                if (prebookOffer.getTitle() != null) {
-                    binding.txtPrebookTitle.setText(prebookOffer.getTitle());
+                int idPrebookTitle = getResources().getIdentifier("txt_prebook_title", "id", getPackageName());
+                int idPrebookDiscount = getResources().getIdentifier("txt_prebook_discount", "id", getPackageName());
+
+                TextView txtPrebookTitle = null;
+                TextView txtPrebookDiscount = null;
+
+                if (idPrebookTitle != 0) {
+                    txtPrebookTitle = binding.getRoot().findViewById(idPrebookTitle);
                 }
-                if (prebookOffer.getDiscount() != null) {
-                    binding.txtPrebookDiscount.setText("Up to " + prebookOffer.getDiscount() + "% OFF");
+                if (idPrebookDiscount != 0) {
+                    txtPrebookDiscount = binding.getRoot().findViewById(idPrebookDiscount);
+                }
+
+                if (prebookOffer.getTitle() != null && txtPrebookTitle != null) {
+                    txtPrebookTitle.setText(prebookOffer.getTitle());
+                }
+                if (prebookOffer.getDiscount() != null && txtPrebookDiscount != null) {
+                    txtPrebookDiscount.setText("Up to " + prebookOffer.getDiscount() + "% OFF");
                 }
             }
             

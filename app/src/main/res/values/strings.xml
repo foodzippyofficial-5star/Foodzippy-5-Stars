@@ -82,6 +82,9 @@
     <string name="gst_on_delivery_fee">GST on Delivery fee</string>
     <string name="wallet_amount">Wallet Amount</string>
     <string name="to_pay">To Pay</string>
+    <string name="total_paid">Total Paid</string>
+    <string name="payment_method">Payment Method</string>
+    <string name="paid_using">Paid using %1$s</string>
     <string name="good_food_is_always_cooking">GOOD FOOD IS ALWAYS COOKING</string>
     <string name="yourcart">Your cart is empty.\nAdd something from the menu</string>
     <string name="browse_restaurants">BROWSE RESTAURANTS</string>
@@ -115,6 +118,8 @@
     <string name="delivery_location">Set your delivery location</string>
     <string name="this_help_us_deliver">This help us deliver your order from the doorstep</string>
     <string name="set_location">Set location</string>
+    <string name="delivery_details">Delivery Details</string>
+    <string name="view_on_map">View on map</string>
     <string name="enter_new_password">Enter New Password?</string>
     <string name="submit">Submit</string>
     <string name="coupon_code">Coupon Code</string>
@@ -135,6 +140,7 @@
     <string name="item_total">Item Total</string>
     <string name="delivery_tips">Delivery Tips</string>
     <string name="tax_and_charge">Tax and Charge</string>
+    <string name="surcharge">Surcharge</string>
     <string name="call">Call</string>
     <string name="cancel_order">Cancel Order</string>
     <string name="rate_your_order">Rate Your Order</string>

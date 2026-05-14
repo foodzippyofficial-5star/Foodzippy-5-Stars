@@ -16,6 +16,8 @@ import android.view.animation.DecelerateInterpolator;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -95,16 +97,11 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
         // Delivery Time
         holder.txtTime.setText(restaurant.getRestDeliverytime() + " " + context.getString(R.string.mins));
 
-        // Offer/Price info
-        if (restaurant.getCouTitle() != null && !restaurant.getCouTitle().isEmpty()) {
-            holder.lvlOfferdata.setVisibility(View.VISIBLE);
-            holder.txtOffertitle.setText(restaurant.getCouTitle());
-        } else {
-            // Show starting price
-            String currencySymbol = sessionManager.getStringData(currency);
-            holder.txtOffertitle.setText("Items at " + currencySymbol + " " + restaurant.getRestCostfortwo());
-            holder.lvlOfferdata.setVisibility(View.VISIBLE);
+        if (holder.txtOffertitle != null) {
+            holder.txtOffertitle.setVisibility(View.GONE);
         }
+
+        bindDiscountBadges(holder, restaurant);
 
         // Restaurant Image slider from API fields: rest_img, rest_img1, rest_img2, rest_img3
         stopImageSlider(holder);
@@ -414,7 +411,9 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
         TextView txtReviews;
         TextView txtTime;
         TextView txtOffertitle;
+        TextView txtDiscountBottom;
         LinearLayout lvlOfferdata;
+        LinearLayout lvlDiscountBottom;
         LinearLayout btnViewItems;
         RecyclerView recyclerProducts;
         TextView txtAdTag;
@@ -434,11 +433,74 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
             txtTime = itemView.findViewById(R.id.txt_time);
             txtOffertitle = itemView.findViewById(R.id.txt_offertitle);
             lvlOfferdata = itemView.findViewById(R.id.lvl_offerdata);
+            lvlDiscountBottom = itemView.findViewById(R.id.lvl_discount_bottom);
+            txtDiscountBottom = itemView.findViewById(R.id.txt_discount_bottom);
             btnViewItems = itemView.findViewById(R.id.btn_view_items);
             recyclerProducts = itemView.findViewById(R.id.recycler_products);
             txtAdTag = itemView.findViewById(R.id.txt_ad_tag);
             imgFavorite = itemView.findViewById(R.id.img_favorite);
             imgRestaurant = itemView.findViewById(R.id.img_restorent);
+        }
+    }
+
+    private void bindDiscountBadges(ViewHolder holder, RestuarantDataItem restaurant) {
+        String discountText = getDiscountPercentText(restaurant);
+        if (TextUtils.isEmpty(discountText)) {
+            if (holder.lvlDiscountBottom != null) {
+                holder.lvlDiscountBottom.setVisibility(View.GONE);
+            }
+            if (holder.lvlOfferdata != null) {
+                holder.lvlOfferdata.setVisibility(View.GONE);
+            }
+            return;
+        }
+
+        if (holder.txtDiscountBottom != null) {
+            holder.txtDiscountBottom.setText(discountText);
+        }
+        if (holder.lvlDiscountBottom != null) {
+            holder.lvlDiscountBottom.setVisibility(View.VISIBLE);
+        }
+        if (holder.lvlOfferdata != null) {
+            holder.lvlOfferdata.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private String getDiscountPercentText(RestuarantDataItem restaurant) {
+        if (restaurant == null) {
+            return null;
+        }
+
+        String[] candidates = new String[]{restaurant.getCouTitle(), restaurant.getCouSubtitle()};
+        for (String raw : candidates) {
+            String percentValue = extractPercentValue(raw);
+            if (!TextUtils.isEmpty(percentValue)) {
+                return percentValue + "% off";
+            }
+        }
+
+        return null;
+    }
+
+    private String extractPercentValue(String raw) {
+        if (raw == null) {
+            return null;
+        }
+
+        Matcher matcher = Pattern.compile("(\\d{1,3})\\s*%")
+            .matcher(raw);
+        if (!matcher.find()) {
+            return null;
+        }
+
+        try {
+            int percent = Integer.parseInt(matcher.group(1));
+            if (percent <= 0) {
+                return null;
+            }
+            return String.valueOf(percent);
+        } catch (Exception e) {
+            return null;
         }
     }
 

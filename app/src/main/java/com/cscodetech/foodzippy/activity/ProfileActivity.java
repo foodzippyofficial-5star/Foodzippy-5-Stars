@@ -201,6 +201,7 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
             menuItems.add(new ProfileMenuItem(R.drawable.ic_info, "Allow restaurants to contact you"));
             menuItems.add(new ProfileMenuItem(R.drawable.ic_info, "FAQ"));
             menuItems.add(new ProfileMenuItem(R.drawable.ic_info, "Help and Support"));
+            menuItems.add(new ProfileMenuItem(R.drawable.ic_refer_earn_a, "Refer a Friend"));
             
             // Setup adapter with click listener
             profileMenuAdapter = new ProfileMenuAdapter(menuItems, item -> {
@@ -239,6 +240,10 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
                 } else if (title.equalsIgnoreCase("Help and Support")) {
                     Log.d(TAG, "Opening HelpSupportChatActivity");
                     Intent intent = new Intent(ProfileActivity.this, HelpSupportChatActivity.class);
+                    startActivity(intent);
+                } else if (title.equalsIgnoreCase("Refer a Friend") || title.equalsIgnoreCase("Referral")) {
+                    Log.d(TAG, "Opening ReferlActivity");
+                    Intent intent = new Intent(ProfileActivity.this, ReferlActivity.class);
                     startActivity(intent);
                 } else {
                     // Open Coming Soon screen for other features

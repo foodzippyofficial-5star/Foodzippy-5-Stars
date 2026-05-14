@@ -19,7 +19,7 @@
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
+            android:layout_height="72dp"
             app:popupTheme="@style/ThemeOverlay.AppCompat.Light">
 
             <ImageView
@@ -39,7 +39,6 @@
                 android:textStyle="bold" />
 
         </androidx.appcompat.widget.Toolbar>
-
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -55,8 +54,8 @@
             android:layout_height="match_parent"
             android:layout_gravity="fill_vertical"
             android:background="@color/graybg"
-            android:fillViewport="true"
-            app:layout_behavior="@string/appbar_scrolling_view_behavior">
+              android:fillViewport="true"
+              app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
             <LinearLayout
                 android:id="@+id/lvl_main"
@@ -119,7 +118,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Free delivery • Extra discounts"
-                            android:textColor="@color/black"
+                            android:textColor="#00875A"
                             android:textSize="11sp"
                             android:layout_marginTop="2dp" />
                     </LinearLayout>
@@ -131,8 +130,11 @@
                         android:textColor="#00875A"
                         android:textSize="12sp"
                         android:textStyle="bold"
-                        android:background="#D0F4E8"
-                        android:padding="6dp"
+                        android:background="@drawable/bg_active_badge"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp"
                         android:layout_marginStart="8dp" />
                 </LinearLayout>
 
@@ -234,6 +236,7 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
+                        android:layout_margin="10dp"
                         android:background="@color/colorgrey" />
 
                     <androidx.recyclerview.widget.RecyclerView
@@ -243,94 +246,347 @@
                         android:padding="5dp"
                         android:visibility="visible" />
 
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_margin="10dp"
-                        android:background="@color/colorgrey" />
-
                     <LinearLayout
-                        android:id="@+id/lvl_cart_request_options"
+                        android:id="@+id/lvl_cart_notes"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
                         android:layout_marginTop="8dp"
                         android:layout_marginEnd="10dp"
                         android:layout_marginBottom="8dp"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/txt_cooking_requests_label"
-                            android:layout_width="0dp"
-                            android:layout_height="44dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/bg_button_outline_gray"
-                            android:gravity="center"
-                            android:text="Cooking requests"
-                            android:textColor="@color/black1"
-                            android:textSize="14sp" />
+                        android:orientation="vertical">
 
                         <LinearLayout
-                            android:id="@+id/lvl_cutlery_needed"
-                            android:layout_width="0dp"
-                            android:layout_height="44dp"
-                            android:layout_marginStart="10dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/bg_button_outline_gray"
+                            android:id="@+id/lvl_cart_request_options"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/txt_cooking_requests_label"
+                                android:layout_width="0dp"
+                                android:layout_height="40dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_button_outline_gray"
+                                android:drawableStart="@drawable/ic_additionnot"
+                                android:drawableTint="#E11D48"
+                                android:drawablePadding="8dp"
+                                android:gravity="center"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="12dp"
+                                android:text="Cooking requests"
+                                android:textColor="#111827"
+                                android:textSize="12sp" />
+
+                            <LinearLayout
+                                android:id="@+id/lvl_cutlery_needed"
+                                android:layout_width="0dp"
+                                android:layout_height="40dp"
+                                android:layout_marginStart="10dp"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_button_outline_gray"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center_vertical"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="12dp">
+
+                                <CheckBox
+                                    android:id="@+id/chk_cutlery_needed"
+                                    android:layout_width="18dp"
+                                    android:layout_height="18dp"
+                                    android:button="@null"
+                                    android:background="@drawable/selector_checkbox_tick"
+                                    android:clickable="false"
+                                    android:focusable="false"
+                                    android:visibility="gone" />
+
+                                <ImageView
+                                    android:layout_width="18dp"
+                                    android:layout_height="18dp"
+                                    android:src="@drawable/ic_restaurant"
+                                    android:tint="#16A34A" />
+
+                                <TextView
+                                    android:id="@+id/txt_cutlery_needed"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="8dp"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:text="Cutlery Needed"
+                                    android:textColor="#111827"
+                                    android:textSize="12sp" />
+
+                            </LinearLayout>
+
+                        </LinearLayout>
+
+                        <androidx.cardview.widget.CardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            app:cardCornerRadius="16dp"
+                            app:cardElevation="2dp"
+                            app:cardUseCompatPadding="true"
+                            app:cardBackgroundColor="@android:color/white">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <ImageView
+                                        android:layout_width="20dp"
+                                        android:layout_height="20dp"
+                                        android:src="@drawable/ic_additionnot"
+                                        android:tint="#F59E0B" />
+
+                                    <LinearLayout
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="8dp"
+                                        android:layout_weight="1"
+                                        android:orientation="vertical">
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="Additional Note"
+                                            android:textColor="#111827"
+                                            android:textSize="13sp"
+                                            android:textStyle="bold" />
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="2dp"
+                                            android:text="Any special instructions for the restaurant"
+                                            android:textColor="#6B7280"
+                                            android:textSize="11sp" />
+                                    </LinearLayout>
+                                </LinearLayout>
+
+                                <EditText
+                                    android:id="@+id/ed_note"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="10dp"
+                                    android:background="@drawable/rounded_border_bg"
+                                    android:gravity="top|start"
+                                    android:hint="E.g. No onions, extra spicy, less oil..."
+                                    android:inputType="textMultiLine"
+                                    android:maxLines="4"
+                                    android:minHeight="80dp"
+                                    android:padding="12dp"
+                                    android:textSize="13sp" />
+
+                                <TextView
+                                    android:id="@+id/txt_additional_note_count"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:gravity="end"
+                                    android:text="0/120"
+                                    android:textColor="#9CA3AF"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
+
+                        <androidx.cardview.widget.CardView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            app:cardCornerRadius="16dp"
+                            app:cardElevation="2dp"
+                            app:cardUseCompatPadding="true"
+                            app:cardBackgroundColor="@android:color/white">
+
+                            <LinearLayout
+                                android:id="@+id/lvl_delivery_message"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:padding="12dp">
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <ImageView
+                                        android:layout_width="20dp"
+                                        android:layout_height="20dp"
+                                        android:src="@drawable/food_delivery" />
+
+                                    <LinearLayout
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="8dp"
+                                        android:layout_weight="1"
+                                        android:orientation="vertical">
+
+                                        <TextView
+                                            android:id="@+id/txt_delivery_message_heading"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:text="Message for delivery boy"
+                                            android:textColor="#111827"
+                                            android:textSize="13sp"
+                                            android:textStyle="bold" />
+
+                                        <TextView
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginTop="2dp"
+                                            android:text="Add delivery instructions or location details"
+                                            android:textColor="#6B7280"
+                                            android:textSize="11sp" />
+                                    </LinearLayout>
+                                </LinearLayout>
+
+                                <EditText
+                                    android:id="@+id/ed_delivery_note"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="10dp"
+                                    android:background="@drawable/rounded_border_bg"
+                                    android:gravity="top|start"
+                                    android:hint="E.g. Call me when you arrive, come to gate 2..."
+                                    android:inputType="textMultiLine"
+                                    android:maxLines="4"
+                                    android:minHeight="80dp"
+                                    android:padding="12dp"
+                                    android:textSize="13sp" />
+
+                                <TextView
+                                    android:id="@+id/txt_delivery_note_count"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:gravity="end"
+                                    android:text="0/120"
+                                    android:textColor="#9CA3AF"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
+                        </androidx.cardview.widget.CardView>
+
+                        <LinearLayout
+                            android:id="@+id/lvl_avoid_doorbell"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:background="@drawable/rounded_border_bg"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center_vertical"
-                            android:paddingStart="12dp"
-                            android:paddingEnd="12dp">
+                            android:orientation="horizontal"
+                            android:padding="12dp">
 
                             <CheckBox
-                                android:id="@+id/chk_cutlery_needed"
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
+                                android:id="@+id/chk_avoid_doorbell"
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
                                 android:button="@null"
                                 android:background="@drawable/selector_checkbox_tick"
                                 android:clickable="false"
                                 android:focusable="false" />
 
-                            <TextView
-                                android:id="@+id/txt_cutlery_needed"
-                                android:layout_width="wrap_content"
+                            <LinearLayout
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:text="Cutlery Needed"
-                                android:textColor="@color/black1"
-                                android:textSize="14sp" />
+                                android:layout_marginStart="10dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
 
+                                <TextView
+                                    android:id="@+id/txt_avoid_doorbell"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Avoid doorbell"
+                                    android:textColor="#111827"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="Please don't ring the doorbell"
+                                    android:textColor="#6B7280"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:src="@drawable/ic_additionnot"
+                                android:tint="#9CA3AF" />
                         </LinearLayout>
 
-                    </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:background="@color/colorgrey" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:padding="10dp">
-
-                        <ImageView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:src="@drawable/ic_additionnot" />
-
-                        <EditText
-                            android:id="@+id/ed_note"
+                        <!-- <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginLeft="5dp"
-                            android:background="@null"
-                            android:hint="@string/addition_note"
-                            android:textSize="14dp" />
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/bg_wallet_card"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="12dp">
+
+                            <ImageView
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:src="@drawable/ic_check_green" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="We never share these notes with the delivery partner"
+                                    android:textColor="#166534"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/txt_delivery_message_note"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="Your instructions are only visible to the restaurant"
+                                    android:textColor="#4B5563"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
+                        </LinearLayout> -->
                     </LinearLayout>
                 </LinearLayout>
+
+                <!-- Cart banner above Complete Your Meal -->
+                <ImageView
+                    android:id="@+id/img_cart_banner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="4dp"
+                    android:adjustViewBounds="true"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/foodzippy_cart_banner"
+                    android:contentDescription="Cart banner" />
 
                 <!-- COMPLETE YOUR MEAL -->
                 <LinearLayout
@@ -455,52 +711,56 @@
                             android:layout_marginTop="12dp"
                             android:layout_marginBottom="12dp" />
 
-                        <!-- Don't miss out on savings -->
-                        <!-- <LinearLayout
-                            android:layout_width="match_parent"
+                    </LinearLayout>
+
+                    <!-- Redeem Cashback Row -->
+                    <LinearLayout
+                        android:id="@+id/lvl_redeem_cashback"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/roun_box"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="12dp"
+                        android:layout_marginTop="8dp">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/ic_wallet_cart" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <ImageView
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:src="@drawable/ic_offer_all" />
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:layout_marginStart="10dp"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Don't miss out on savings"
-                                    android:textColor="@color/black"
-                                    android:textSize="12sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Get max of ₹75. 3 months >"
-                                    android:textColor="@color/gray"
-                                    android:textSize="10sp"
-                                    android:layout_marginTop="2dp" />
-                            </LinearLayout>
+                            android:layout_weight="1"
+                            android:layout_marginStart="10dp"
+                            android:orientation="vertical">
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="ADD"
-                                android:textColor="@color/colorPrimary"
-                                android:textSize="12sp"
-                                android:textStyle="bold"
-                                android:background="?android:attr/selectableItemBackground"
-                                android:padding="8dp" />
-                        </LinearLayout> -->
+                                android:text="Redeem Cashback"
+                                android:textColor="@color/black"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/txt_cashback_status"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Tap to check &amp; redeem your cashback"
+                                android:textColor="#00875A"
+                                android:textSize="10sp"
+                                android:layout_marginTop="2dp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:id="@+id/img_cashback_arrow"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:src="@drawable/ic_coupon_arrow" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -573,6 +833,8 @@
                             android:textStyle="bold"
                             android:gravity="center"
                             android:background="@drawable/bg_cart_tab_selected"
+                            android:drawableStart="@drawable/ic_tab_delivery"
+                            android:drawablePadding="4dp"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:includeFontPadding="false"
@@ -592,14 +854,16 @@
                             android:textColor="@color/black1"
                             android:textSize="12sp"
                             android:gravity="center"
+                            android:background="@drawable/bg_cart_tab_unselected"
+                            android:drawableStart="@drawable/ic_tab_heart"
+                            android:drawablePadding="4dp"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:includeFontPadding="false"
                             android:paddingStart="10dp"
                             android:paddingEnd="10dp"
                             android:clickable="true"
-                            android:focusable="true"
-                            android:background="@drawable/bg_cart_tab_unselected" />
+                            android:focusable="true" />
 
                         <TextView
                             android:id="@+id/tab_pre_order"
@@ -611,14 +875,16 @@
                             android:textColor="@color/black1"
                             android:textSize="12sp"
                             android:gravity="center"
+                            android:background="@drawable/bg_cart_tab_unselected"
+                            android:drawableStart="@drawable/ic_tab_calendar"
+                            android:drawablePadding="4dp"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:includeFontPadding="false"
                             android:paddingStart="8dp"
                             android:paddingEnd="8dp"
                             android:clickable="true"
-                            android:focusable="true"
-                            android:background="@drawable/bg_cart_tab_unselected" />
+                            android:focusable="true" />
                     </LinearLayout>
 
                     <View
@@ -896,41 +1162,96 @@
                     android:orientation="vertical"
                     android:visibility="gone">
 
-
-                    <LinearLayout
+                    <androidx.cardview.widget.CardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_margin="8dp"
-                        android:background="@drawable/roun_box"
-                        android:gravity="center|left"
-                        android:padding="10dp">
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="2dp"
+                        app:cardUseCompatPadding="true"
+                        app:cardBackgroundColor="@android:color/transparent">
 
-                        <ImageView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:padding="8dp"
-                            android:scaleType="fitXY"
-                            android:src="@drawable/ic_wallet_cart" />
-
-                        <TextView
-                            android:id="@+id/txt_walletname"
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginLeft="5dp"
-                            android:layout_weight="1"
-                            android:padding="5dp"
-                            android:text="Wallet"
+                            android:background="@drawable/bg_wallet_card"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="12dp">
 
-                            android:textSize="16dp"
-                            android:textStyle="bold" />
+                            <com.google.android.material.card.MaterialCardView
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                app:cardCornerRadius="20dp"
+                                app:cardElevation="0dp"
+                                app:cardUseCompatPadding="false"
+                                app:cardBackgroundColor="#E9F7F1"
+                                app:strokeColor="#D3E8DD"
+                                app:strokeWidth="1dp">
 
-                        <CheckBox
-                            android:id="@+id/ch_wallet"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:button="@null"
-                            android:drawableRight="?android:attr/listChoiceIndicatorMultiple" />
-                    </LinearLayout>
+                                <ImageView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:scaleType="centerCrop"
+                                    android:src="@drawable/logo" />
+                            </com.google.android.material.card.MaterialCardView>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <ImageView
+                                    android:id="@+id/img_wallet_logo"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="26dp"
+                                    android:adjustViewBounds="true"
+                                    android:contentDescription="Foodzippy Money"
+                                    android:scaleType="fitCenter"
+                                    android:src="@drawable/foodzippy_money"
+                                    android:visibility="gone" />
+
+                                <TextView
+                                    android:id="@+id/txt_walletname"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Foodzippy Money"
+                                    android:textColor="#111827"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold"
+                                    android:visibility="visible" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="Use your balance &amp; save more"
+                                    android:textColor="#6B7280"
+                                    android:textSize="11sp"
+                                    android:layout_marginTop="2dp" />
+
+                            </LinearLayout>
+
+                            <CheckBox
+                                android:id="@+id/ch_wallet"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_wallet_toggle_selector"
+                                android:button="@null"
+                                android:drawableEnd="@drawable/selector_checkbox_tick"
+                                android:drawablePadding="6dp"
+                                android:includeFontPadding="false"
+                                android:paddingStart="10dp"
+                                android:paddingTop="6dp"
+                                android:paddingEnd="8dp"
+                                android:paddingBottom="6dp"
+                                android:text="₹0"
+                                android:textColor="#1F2937"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </androidx.cardview.widget.CardView>
 
 
                 </LinearLayout>
@@ -942,14 +1263,27 @@
                     android:layout_margin="8dp"
                     android:orientation="vertical">
 
-                    <TextView
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center|start"
-                        android:padding="10dp"
-                        android:text="@string/bill_details"
-                        android:textColor="@color/black"
-                        android:textStyle="bold" />
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:padding="10dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_bill_list_green"
+                            android:layout_marginEnd="8dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/bill_details"
+                            android:textColor="@color/black"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -1112,6 +1446,53 @@
                                 android:text="" />
                         </LinearLayout>
 
+                        <!-- Cashback Redeemed row -->
+                        <LinearLayout
+                            android:id="@+id/lvl_cashback_row"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="8dp"
+                            android:layout_marginRight="10dp"
+                            android:padding="3dp"
+                            android:visibility="gone">
+
+                            <TextView
+                                style="@style/Font"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Cashback Redeemed"
+                                android:textColor="#4CAF50" />
+
+                            <TextView
+                                android:id="@+id/txt_cashback_redeem_amount"
+                                style="@style/Font"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center|end"
+                                android:textColor="#4CAF50" />
+                        </LinearLayout>
+
+                        <!-- Dashed separator above dynamic surcharges -->
+                        <View
+                            android:id="@+id/view_surcharge_divider"
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginStart="8dp"
+                            android:layout_marginEnd="10dp"
+                            android:layout_marginTop="6dp"
+                            android:layout_marginBottom="6dp"
+                            android:background="@drawable/dotted"
+                            android:visibility="gone" />
+
+                        <!-- Surcharge rows injected dynamically from API -->
+                        <LinearLayout
+                            android:id="@+id/lvl_surcharge_container"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+
                         <LinearLayout
                             android:id="@+id/lvl_tip"
                             android:layout_width="match_parent"
@@ -1168,29 +1549,34 @@
 
 
                         <LinearLayout
-
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginLeft="8dp"
-                            android:layout_marginRight="10dp"
-                            android:padding="3dp">
+                            android:layout_marginTop="6dp"
+                            android:background="#EAF7F2"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="12dp"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp">
 
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="@string/to_pay"
-                                android:textColor="@color/black" />
+                                android:textColor="#00875A"
+                                android:textStyle="bold"
+                                android:textSize="13sp" />
 
                             <TextView
                                 android:id="@+id/txt_topay"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-
                                 android:gravity="center|end"
                                 android:text=""
-                                android:textColor="@color/black" />
+                                android:textColor="#00875A"
+                                android:textStyle="bold"
+                                android:textSize="13sp" />
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
@@ -1273,7 +1659,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="8dp"+
                 android:orientation="vertical">
 
                 <TextView
@@ -1331,8 +1717,7 @@
                     android:layout_height="wrap_content"
                     android:maxLines="3"
                     android:text="surat"
-                    android:textSize="12dp"
-                    android:textStyle="bold" />
+                    android:textSize="12dp" />
             </LinearLayout>
 
             <View
@@ -1344,10 +1729,15 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:padding="5dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="6dp"
                 android:text="@string/change"
                 android:textColor="@color/colorPrimary"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                android:textSize="12sp"
+                android:background="@drawable/bg_change_button" />
 
             <View
                 android:layout_width="10dp"
@@ -1356,15 +1746,14 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-
-                android:gravity="center|start"
+                android:gravity="center_vertical|start"
                 android:orientation="vertical"
                 android:padding="10dp">
 
@@ -1389,18 +1778,21 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:gravity="center|top"
-                android:padding="15dp" >
+                android:gravity="center"
+                android:paddingStart="8dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp">
 
                 <TextView
                     android:id="@+id/txt_process"
-                    android:layout_width="150dp"
-                    android:layout_height="44dp"
-                    android:layout_marginBottom="20dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
                     android:gravity="center"
                     android:background="@drawable/rounded_botome_cart"
                     android:text="@string/proceed_to_pay"
                     android:textColor="@color/white"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
@@ -1445,7 +1837,6 @@
                     android:maxLines="3"
                     android:text="@string/login_create"
                     android:textSize="12dp"
-
                     android:textStyle="bold" />
             </LinearLayout>
 

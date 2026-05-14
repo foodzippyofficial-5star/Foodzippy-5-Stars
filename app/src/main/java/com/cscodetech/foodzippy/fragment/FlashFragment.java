@@ -9,6 +9,8 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -125,6 +127,16 @@ public class FlashFragment extends Fragment implements GetResult.MyListener, Cui
         recyclerBannerSlider = view.findViewById(R.id.recycler_banner_slider);
         txtNoRestaurants = view.findViewById(R.id.txt_no_flash_restaurants);
         shimmerFlashContainer = view.findViewById(R.id.shimmer_flash_container);
+
+        View popupOverlay = view.findViewById(R.id.flash_popup_overlay);
+        ImageView popupImage = view.findViewById(R.id.img_flash_popup);
+        if (popupOverlay != null && popupImage != null) {
+            popupOverlay.setVisibility(View.VISIBLE);
+            Animation popupAnim = AnimationUtils.loadAnimation(getContext(), R.anim.popup_zoom_in);
+            popupImage.startAnimation(popupAnim);
+            popupOverlay.setOnClickListener(v -> popupOverlay.setVisibility(View.GONE));
+            popupImage.setOnClickListener(v -> popupOverlay.setVisibility(View.GONE));
+        }
         
         // Setup RecyclerViews
         if (recyclerFlashRestaurants != null) {

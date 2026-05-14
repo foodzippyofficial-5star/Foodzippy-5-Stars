@@ -7,7 +7,8 @@
     android:layout_marginTop="8dp"
     android:layout_marginBottom="8dp"
     app:cardCornerRadius="12dp"
-    app:cardElevation="0.2dp"
+    app:cardElevation="0dp"
+    android:stateListAnimator="@null"
     app:cardBackgroundColor="#F8F8F8"
     app:strokeColor="#CCCCCC"
     app:strokeWidth="1.5dp">

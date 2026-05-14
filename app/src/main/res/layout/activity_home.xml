@@ -21,6 +21,13 @@
         android:layout_alignParentBottom="true"
         android:background="@color/white"
         android:backgroundTint="@color/white"
+        app:itemHorizontalTranslationEnabled="false"
+        app:itemIconSize="22dp"
+        app:itemPaddingTop="4dp"
+        app:itemPaddingBottom="4dp"
+        app:itemTextAppearanceActive="@style/TextAppearance.BottomNav"
+        app:itemTextAppearanceInactive="@style/TextAppearance.BottomNav"
+        app:itemBackground="@drawable/bottom_nav_item_background"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/menu" />
 

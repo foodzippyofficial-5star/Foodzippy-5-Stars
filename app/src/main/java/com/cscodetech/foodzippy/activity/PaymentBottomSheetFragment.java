@@ -1,8 +1,11 @@
 package com.cscodetech.foodzippy.activity;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.Dialog;
+import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
@@ -21,6 +24,10 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.cardview.widget.CardView;
+import androidx.core.app.ActivityCompat;
+
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
 
 import com.cscodetech.foodzippy.R;
 import com.cscodetech.foodzippy.model.Payment;
@@ -87,6 +94,11 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
     private PaymentItem selectedPaymentItem = null;
     private List<PaymentItem> paymentMethodsList = new ArrayList<>();
     private boolean isCheckingSubscriptionAvailability = false;
+    private boolean isResolvingLocation = false;
+
+    // Resolved delivery location (selected address OR current GPS fallback)
+    private String resolvedLat = "";
+    private String resolvedLng = "";
 
     // Activity result launcher for payment activities
     private ActivityResultLauncher<Intent> paymentLauncher;
@@ -371,11 +383,81 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
         }
 
         if ("subscription".equalsIgnoreCase(type)) {
-            validateSubscriptionAvailabilityAndProceed();
+            resolveLocationThenValidate();
             return;
         }
 
         proceedWithSelectedPaymentMethod();
+    }
+
+    private void resolveLocationThenValidate() {
+        if (isCheckingSubscriptionAvailability || isResolvingLocation) return;
+
+        MyAddress savedAddress = sessionManager.getAddress();
+        String lat = savedAddress != null ? safeTrim(savedAddress.getLatMap()) : "";
+        String lng = savedAddress != null ? safeTrim(savedAddress.getLongMap()) : "";
+
+        if (!TextUtils.isEmpty(lat) && !TextUtils.isEmpty(lng)
+                && !"0".equals(lat) && !"0".equals(lng)
+                && !"0.0".equals(lat) && !"0.0".equals(lng)) {
+            resolvedLat = lat;
+            resolvedLng = lng;
+            validateSubscriptionAvailabilityAndProceed();
+        } else {
+            fetchCurrentLocationAndValidate();
+        }
+    }
+
+    private void fetchCurrentLocationAndValidate() {
+        isResolvingLocation = true;
+        btnProceed.setEnabled(false);
+
+        try {
+            Context ctx = requireContext();
+            boolean hasFine = ActivityCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION)
+                    == PackageManager.PERMISSION_GRANTED;
+            boolean hasCoarse = ActivityCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_COARSE_LOCATION)
+                    == PackageManager.PERMISSION_GRANTED;
+
+            if (!hasFine && !hasCoarse) {
+                resolvedLat = "26.9124";
+                resolvedLng = "75.7873";
+                isResolvingLocation = false;
+                btnProceed.setEnabled(true);
+                validateSubscriptionAvailabilityAndProceed();
+                return;
+            }
+
+            FusedLocationProviderClient fusedClient = LocationServices.getFusedLocationProviderClient(ctx);
+            fusedClient.getLastLocation()
+                    .addOnSuccessListener(location -> {
+                        if (location != null) {
+                            resolvedLat = String.valueOf(location.getLatitude());
+                            resolvedLng = String.valueOf(location.getLongitude());
+                        } else {
+                            resolvedLat = "26.9124";
+                            resolvedLng = "75.7873";
+                        }
+                        isResolvingLocation = false;
+                        btnProceed.setEnabled(true);
+                        validateSubscriptionAvailabilityAndProceed();
+                    })
+                    .addOnFailureListener(e -> {
+                        Log.w(TAG, "GPS fetch failed, using default: " + e.getMessage());
+                        resolvedLat = "26.9124";
+                        resolvedLng = "75.7873";
+                        isResolvingLocation = false;
+                        btnProceed.setEnabled(true);
+                        validateSubscriptionAvailabilityAndProceed();
+                    });
+        } catch (Exception e) {
+            Log.e(TAG, "Error fetching GPS: " + e.getMessage());
+            resolvedLat = "26.9124";
+            resolvedLng = "75.7873";
+            isResolvingLocation = false;
+            btnProceed.setEnabled(true);
+            validateSubscriptionAvailabilityAndProceed();
+        }
     }
 
     private void proceedWithSelectedPaymentMethod() {
@@ -440,16 +522,9 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
             return;
         }
 
-        MyAddress savedAddress = sessionManager.getAddress();
-        String lat = savedAddress != null ? safeTrim(savedAddress.getLatMap()) : "";
-        String lng = savedAddress != null ? safeTrim(savedAddress.getLongMap()) : "";
-
-        if (TextUtils.isEmpty(lat) || TextUtils.isEmpty(lng) || "0".equals(lat) || "0".equals(lng)
-                || "0.0".equals(lat) || "0.0".equals(lng)) {
-            Toast.makeText(requireContext(), "Please select your location first", Toast.LENGTH_SHORT).show();
-            startActivity(new Intent(requireContext(), DeliveryLocationActivity.class));
-            return;
-        }
+        // Use the location already resolved by resolveLocationThenValidate()
+        String lat = resolvedLat;
+        String lng = resolvedLng;
 
         try {
             JSONObject jsonObject = new JSONObject();
@@ -674,16 +749,25 @@ public class PaymentBottomSheetFragment extends BottomSheetDialogFragment {
             }
             jsonObject.put("rest_id", parseIntSafe(restaurantId, 0));
 
-            // Pass selected/saved delivery location context so backend validates the same area as pre-check.
+            // Use the resolved location (selected address OR GPS fallback from resolveLocationThenValidate)
+            String orderLat = !TextUtils.isEmpty(resolvedLat) ? resolvedLat : "26.9124";
+            String orderLng = !TextUtils.isEmpty(resolvedLng) ? resolvedLng : "75.7873";
+            jsonObject.put("delivery_lats", orderLat);
+            jsonObject.put("delivery_longs", orderLng);
+
+            // Build full delivery address string from session address components
+            String deliveryAddress = "";
             if (savedAddress != null) {
-                jsonObject.put("address_id", parseIntSafe(savedAddress.getId(), 0));
-                jsonObject.put("lats", safeTrim(savedAddress.getLatMap()));
-                jsonObject.put("longs", safeTrim(savedAddress.getLongMap()));
-                jsonObject.put("atype", safeTrim(savedAddress.getType()));
-                jsonObject.put("hno", safeTrim(savedAddress.getHno()));
-                jsonObject.put("landmark", safeTrim(savedAddress.getLandmark()));
-                jsonObject.put("address", safeTrim(savedAddress.getAddress()));
+                StringBuilder sb = new StringBuilder();
+                String hno = safeTrim(savedAddress.getHno());
+                String landmark = safeTrim(savedAddress.getLandmark());
+                String address = safeTrim(savedAddress.getAddress());
+                if (!hno.isEmpty()) sb.append(hno);
+                if (!landmark.isEmpty()) { if (sb.length() > 0) sb.append(", "); sb.append(landmark); }
+                if (!address.isEmpty()) { if (sb.length() > 0) sb.append(", "); sb.append(address); }
+                deliveryAddress = sb.toString();
             }
+            jsonObject.put("delivery_address", deliveryAddress);
             
             // Start date - mandatory for subscriptions (format: yyyy-MM-dd)
             if (startDate != null && !startDate.isEmpty()) {

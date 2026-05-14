@@ -45,43 +45,6 @@
             android:contentDescription="Share Location" /> -->
     </LinearLayout>
 
-    <!-- Search bar -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/white"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="12dp"
-        android:paddingTop="6dp">
-
-        <LinearLayout
-            android:id="@+id/lvl_search"
-            android:layout_width="match_parent"
-            android:layout_height="46dp"
-            android:background="@drawable/rpunded_serchbox"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp">
-
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:src="@drawable/ic_search"
-                android:layout_marginEnd="8dp" />
-
-            <TextView
-                android:id="@+id/txt_search_hint"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Search an area or address"
-                android:textColor="@color/colorgrey"
-                android:textSize="14sp" />
-
-        </LinearLayout>
-    </LinearLayout>
-
     <!-- Three action tiles -->
     <LinearLayout
         android:layout_width="match_parent"

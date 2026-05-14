@@ -14,12 +14,15 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.animation.Interpolator;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 
@@ -48,6 +51,7 @@ import com.cscodetech.foodzippy.model.ProductDataItem;
 import com.cscodetech.foodzippy.model.RetorentList;
 import com.cscodetech.foodzippy.model.Restorent;
 import com.cscodetech.foodzippy.model.RestResponse;
+import com.cscodetech.foodzippy.model.Surcharge;
 import com.cscodetech.foodzippy.model.User;
 import com.cscodetech.foodzippy.retrofit.APIClient;
 import com.cscodetech.foodzippy.retrofit.GetResult;
@@ -194,6 +198,7 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         if (mapFragment != null) mapFragment.getMapAsync(this);
 
         binding.btnOpenMapPreview.setOnClickListener(v -> showInAppMap());
+        binding.txtTrackerViewOnMap.setOnClickListener(v -> showInAppMap());
 
         // Fix: Disable NestedScrollView scrolling when interacting with map
         setupMapTouchListener();
@@ -1243,6 +1248,7 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
 
     private void resetTrackerOrderDetailsUi() {
         binding.cardTrackerOrderDetails.setVisibility(View.GONE);
+        binding.cardTrackerPaymentMethod.setVisibility(View.GONE);
         binding.lvlTrackerCompletdate.setVisibility(View.GONE);
         binding.lvlTrackerDeliverytips.setVisibility(View.GONE);
         binding.lvlTrackerStorecharge.setVisibility(View.GONE);
@@ -1250,6 +1256,10 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         binding.lvlTrackerDiscount.setVisibility(View.GONE);
         binding.lvlTrackerWallet.setVisibility(View.GONE);
         binding.lvlTrackerItemlist.removeAllViews();
+        binding.lvlTrackerSurchargeContainer.removeAllViews();
+        binding.viewTrackerSurchargeDivider.setVisibility(View.GONE);
+        binding.lvlTrackerSurchargeContainer.setVisibility(View.GONE);
+        binding.txtTrackerTotalPaidAmount.setText("");
     }
 
     private void getOrderScheduleInfo() {
@@ -1277,14 +1287,9 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
 
                 try {
                     OrderDetail orderDetail = new Gson().fromJson(response.body(), OrderDetail.class);
-                    if (orderDetail != null
-                            && "true".equalsIgnoreCase(orderDetail.getResult())
-                            && orderDetail.getOrderInfo() != null) {
-
-                        OrderInfo orderInfo = orderDetail.getOrderInfo();
-            isLikelyPreorderFlow = isLikelyPreorderFlow
-                || orderInfo.getIsPreorder() == 1
-                || orderInfo.getIsScheduled() == 1;
+                    if (orderDetail != null && "true".equalsIgnoreCase(orderDetail.getResult()) && orderDetail.getOrderInfo() != null) {
+                      OrderInfo orderInfo = orderDetail.getOrderInfo();
+                      isLikelyPreorderFlow = isLikelyPreorderFlow || orderInfo.getIsPreorder() == 1 || orderInfo.getIsScheduled() == 1;
                         updateScheduleEtaPlaceholderState(orderInfo);
 
                         applyTrackerOrderDetails(orderDetail);
@@ -1299,10 +1304,7 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
                         String restImg = orderInfo.getRestImg();
                         if (!isEmpty(restImg)) {
                             Glide.with(OrderTrackerActivity.this)
-                                    .load(buildImageUrl(restImg))
-                                    .placeholder(R.drawable.restaurent_image)
-                                    .error(R.drawable.restaurent_image)
-                                    .into(binding.imgRestorent);
+                                    .load(buildImageUrl(restImg)).placeholder(R.drawable.restaurent_image).error(R.drawable.restaurent_image).into(binding.imgRestorent);
                         }
 
                         String ridFromOrder = orderInfo.getRid();
@@ -1393,11 +1395,19 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
         bindOptionalAmount(binding.lvlTrackerDeliverytips, binding.txtTrackerDtips, orderInfo.getRiderTip(), currencySymbol, "");
         bindOptionalAmount(binding.lvlTrackerStorecharge, binding.txtTrackerStorecharge, orderInfo.getRestCharge(), currencySymbol, "+");
         bindOptionalAmount(binding.lvlTrackerTaxandcharge, binding.txtTrackerTaxcharge, orderInfo.getTax(), currencySymbol, "+");
+        bindSurchargeList(orderInfo.getSurchargeList(), orderInfo.getTotalSurcharge(), currencySymbol);
         bindOptionalAmount(binding.lvlTrackerDiscount, binding.txtTrackerDiscount, orderInfo.getCouAmt(), currencySymbol, "-");
         bindOptionalAmount(binding.lvlTrackerWallet, binding.txtTrackerWallet, orderInfo.getWallAmt(), currencySymbol, "-");
 
         String paymentMethod = safe(orderInfo.getPMethodName());
-        binding.txtTrackerPmethod.setText(isEmpty(paymentMethod) ? getString(R.string.to_pay) : paymentMethod);
+        binding.txtTrackerTotalPaidAmount.setText(currencySymbol + valueOrZero(orderInfo.getOrderTotal()));
+        if (!isEmpty(paymentMethod)) {
+            binding.txtTrackerPmethod.setText(getString(R.string.paid_using, paymentMethod));
+            binding.cardTrackerPaymentMethod.setVisibility(View.VISIBLE);
+        } else {
+            binding.txtTrackerPmethod.setText("");
+            binding.cardTrackerPaymentMethod.setVisibility(View.GONE);
+        }
         binding.txtTrackerTopay.setText(currencySymbol + valueOrZero(orderInfo.getOrderTotal()));
     }
 
@@ -1409,6 +1419,81 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
 
         container.setVisibility(View.VISIBLE);
         valueView.setText(sign + currencySymbol + amount.trim());
+    }
+
+    private void bindSurchargeList(List<Surcharge> surchargeList, String totalSurcharge, String currencySymbol) {
+        binding.lvlTrackerSurchargeContainer.removeAllViews();
+        binding.viewTrackerSurchargeDivider.setVisibility(View.GONE);
+        binding.lvlTrackerSurchargeContainer.setVisibility(View.GONE);
+
+        boolean hasRows = false;
+        float density = getResources().getDisplayMetrics().density;
+        int px8 = (int) (8 * density);
+        int px10 = (int) (10 * density);
+        int px3 = (int) (3 * density);
+
+        if (surchargeList != null && !surchargeList.isEmpty()) {
+            for (Surcharge surcharge : surchargeList) {
+                if (surcharge == null) {
+                    continue;
+                }
+                String amount = surcharge.getAmount();
+                if (isEmpty(amount)) {
+                    continue;
+                }
+                String title = safe(surcharge.getTitle());
+                addSurchargeRow(title, amount, currencySymbol, px8, px3, px10);
+                hasRows = true;
+            }
+        }
+
+        if (!hasRows && !isZeroAmount(totalSurcharge)) {
+            addSurchargeRow(getString(R.string.surcharge), totalSurcharge, currencySymbol, px8, px3, px10);
+            hasRows = true;
+        }
+
+        if (hasRows) {
+            binding.viewTrackerSurchargeDivider.setVisibility(View.VISIBLE);
+            binding.lvlTrackerSurchargeContainer.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void addSurchargeRow(String title, String amount, String currencySymbol, int paddingStart, int paddingTop, int paddingEnd) {
+        LinearLayout row = new LinearLayout(this);
+        row.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(paddingStart, paddingTop, paddingEnd, paddingTop);
+
+        TextView titleView = new TextView(this);
+        titleView.setLayoutParams(new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        titleView.setText(isEmpty(title) ? getString(R.string.surcharge) : title);
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        titleView.setTextColor(ContextCompat.getColor(this, R.color.black1));
+
+        TextView amountView = new TextView(this);
+        amountView.setLayoutParams(new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        amountView.setText(formatCurrencyAmount(currencySymbol, amount));
+        amountView.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        amountView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        amountView.setTextColor(ContextCompat.getColor(this, R.color.black1));
+
+        row.addView(titleView);
+        row.addView(amountView);
+        binding.lvlTrackerSurchargeContainer.addView(row);
+    }
+
+    private String formatCurrencyAmount(String currencySymbol, String amount) {
+        String normalized = valueOrZero(amount);
+        try {
+            double value = Double.parseDouble(normalized);
+            return currencySymbol + String.format(Locale.US, "%.2f", value);
+        } catch (Exception ignored) {
+            return currencySymbol + normalized;
+        }
     }
 
     private boolean isZeroAmount(String value) {

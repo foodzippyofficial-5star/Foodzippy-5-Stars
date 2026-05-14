@@ -10,7 +10,8 @@
         android:layout_height="wrap_content"
         android:layout_margin="5dp"
         app:cardCornerRadius="12dp"
-        app:cardElevation="2dp">
+        app:cardElevation="0dp"
+        android:stateListAnimator="@null">
 
         <LinearLayout
             android:id="@+id/lvl_itmeclik"
@@ -170,7 +171,8 @@
                         android:layout_centerVertical="true"
                         app:cardBackgroundColor="@android:color/white"
                         app:cardCornerRadius="6dp"
-                        app:cardElevation="2dp">
+                        app:cardElevation="0dp"
+                        android:stateListAnimator="@null">
 
                         <TextView
                             android:layout_width="wrap_content"

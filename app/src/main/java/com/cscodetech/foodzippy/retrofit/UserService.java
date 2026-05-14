@@ -12,6 +12,7 @@ import retrofit2.http.FormUrlEncoded;
 import retrofit2.http.GET;
 import retrofit2.http.HTTP;
 import retrofit2.http.POST;
+import retrofit2.http.Query;
 
 public interface UserService {
 
@@ -106,7 +107,7 @@ public interface UserService {
     Call<JsonObject> orderCancel(@Body RequestBody object);
 
     @POST(APIClient.APPEND_URL + "e_profile_edit.php")
-    Call<JsonObject> updateProfile(@Body RequestBody object);
+    Call<JsonObject> updateProfile(@Body RequestBody  object);
 
     @POST(APIClient.APPEND_URL + "e_wallet_activate.php")
     Call<JsonObject> walletActivate(@Body RequestBody object);
@@ -122,6 +123,18 @@ public interface UserService {
 
     @POST(APIClient.APPEND_URL + "e_getdata.php")
     Call<JsonObject> getRefercode(@Body RequestBody object);
+
+    @GET(APIClient.APPEND_URL + "e_referral_code.php")
+    Call<JsonObject> getReferralCode(@Query("uid") String uid);
+
+    @POST(APIClient.APPEND_URL + "e_referral_code.php")
+    Call<JsonObject> generateReferralCode(@Body RequestBody requestBody);
+
+    @POST("eapi/e_apply_referral.php")
+    Call<JsonObject> applyReferral(@Body RequestBody requestBody);
+
+    @POST(APIClient.APPEND_URL + "e_cashback_redeem.php")
+    Call<JsonObject> redeemCashback(@Body RequestBody requestBody);
 
     @POST(APIClient.APPEND_URL + "send_otp.php")
     Call<JsonObject> send_otp(@Body RequestBody requestBody);
@@ -212,6 +225,9 @@ public interface UserService {
 
     @GET(APIClient.APPEND_URL + "e_subscription_banners.php")
     Call<JsonObject> getSubscriptionBanners();
+    
+    @GET(APIClient.APPEND_URL + "e_cashback_banner.php")
+    Call<JsonObject> getCashbackBanners();
 
     @POST(APIClient.APPEND_URL + "e_subscription_banners.php")
     Call<JsonObject> getSubscriptionBanners(@Body RequestBody requestBody);

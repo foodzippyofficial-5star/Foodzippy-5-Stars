@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -28,17 +29,23 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.viewpager2.widget.ViewPager2;
+import com.cscodetech.foodzippy.adapter.BannerSliderAdapter;
+import com.cscodetech.foodzippy.adapter.CashbackBannerSliderAdapter;
 
 import com.cscodetech.foodzippy.R;
 import com.bumptech.glide.Glide;
 import com.facebook.shimmer.ShimmerFrameLayout;
 import com.cscodetech.foodzippy.activity.CartActivity;
+import com.cscodetech.foodzippy.activity.CorporateRewardsActivity;
 import com.cscodetech.foodzippy.activity.DeliveryLocationActivity;
 import com.cscodetech.foodzippy.activity.HomeActivity;
 import com.cscodetech.foodzippy.activity.OffersActivity;
+import com.cscodetech.foodzippy.activity.PlusBenefitsActivity;
 import com.cscodetech.foodzippy.activity.ProfileActivity;
 import com.cscodetech.foodzippy.activity.RestaurantsActivity;
 import com.cscodetech.foodzippy.activity.RestorentListActivity;
+import com.cscodetech.foodzippy.activity.StudentRewardsActivity;
 import com.cscodetech.foodzippy.adepter.BannerAdp;
 import com.cscodetech.foodzippy.adepter.CategoryAdp;
 import com.cscodetech.foodzippy.adepter.CuisineAdp;
@@ -51,6 +58,7 @@ import com.cscodetech.foodzippy.adepter.ZippyTabProductsAdapter;
 import com.cscodetech.foodzippy.databinding.FragmentHomeBinding;
 import com.cscodetech.foodzippy.model.BannerItem;
 import com.cscodetech.foodzippy.model.Home;
+import com.cscodetech.foodzippy.model.CashbackBannerResponse;
 import com.cscodetech.foodzippy.model.MenuitemDataItem;
 import com.cscodetech.foodzippy.model.MyAddress;
 import com.cscodetech.foodzippy.model.OfferPopup;
@@ -108,12 +116,28 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     private FrameLayout bannerContainer;
     private BannerHelper bannerHelper;
     private static final String TAG = "HomeFragment";
-    
+
     // Home offers variables
     private RecyclerView recyclerHomeOffers;
     private com.cscodetech.foodzippy.adepter.HomeOfferAdapter homeOfferAdapter;
     private List<com.cscodetech.foodzippy.model.HomeOffer> homeOfferList = new ArrayList<>();
-    
+
+    // ViewPager2 Banner Slider variables
+    private ViewPager2 bannerSliderPager;
+    private BannerSliderAdapter bannerSliderAdapter;
+    private List<Integer> staticBannerList = new ArrayList<>();
+    private List<Integer> zippyCafeBannerList = new ArrayList<>();
+    private Handler autoScrollHandler;
+    private Runnable autoScrollRunnable;
+    private static final int AUTO_SCROLL_DELAY = 4000; // 4 seconds
+
+    // More on Foodzippy banner slider variables
+    private ViewPager2 moreBannerSliderPager;
+    private CashbackBannerSliderAdapter moreBannerSliderAdapter;
+    private List<CashbackBannerResponse.CashbackBannerItem> moreBannerList = new ArrayList<>();
+    private Handler moreAutoScrollHandler;
+    private Runnable moreAutoScrollRunnable;
+
     // Banner slider variables
     private BannerAdp bannerAdp;
     private List<BannerItem> bannerList = new ArrayList<>();
@@ -219,15 +243,27 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         // Setup window insets for banner to extend into status bar
         setupWindowInsets();
 
+        // Setup banner slider with static banners
+        setupBannerSlider();
+
+        // Setup the banner slider above More on Foodzippy
+        setupMoreBannerSlider();
+        fetchCashbackBanners();
+
         // Render a safe banner immediately so first-open/restart never shows a blank grey hero area.
         showStaticBannerFallback();
-        
+
         getHome();
         fetchPendingOrders();
 
         binding.txtAddress.setOnClickListener(v -> startActivity(new Intent(getActivity(), DeliveryLocationActivity.class)));
         
         binding.imgProfile.setOnClickListener(v -> startActivity(new Intent(getActivity(), ProfileActivity.class)));
+
+        if (binding.imgBuyPlus != null) {
+            binding.imgBuyPlus.setOnClickListener(v ->
+                startActivity(new Intent(getActivity(), PlusBenefitsActivity.class)));
+        }
 
         // Search bar and container click to open SearchActivity
         View.OnClickListener searchClickListener = v -> {
@@ -643,7 +679,178 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         return (int) (dp * getResources().getDisplayMetrics().density);
     }
 
-    
+    private void setupBannerSlider() {
+        bannerSliderPager = binding.getRoot().findViewById(R.id.banner_slider_pager);
+
+        if (bannerSliderPager == null) {
+            Log.e(TAG, "banner_slider_pager not found in layout");
+            return;
+        }
+
+        // Add static banners
+        staticBannerList.clear();
+        // staticBannerList.add(R.drawable.flat_banner);
+        staticBannerList.add(R.drawable.flat_banner_2);
+
+        zippyCafeBannerList.clear();
+        zippyCafeBannerList.add(R.drawable.zippy_cafe_banner);
+
+        applyBannerSliderList(staticBannerList, true);
+
+        Log.d(TAG, "Banner slider initialized with " + staticBannerList.size() + " banners");
+    }
+
+    private void applyBannerSliderList(List<Integer> banners, boolean enableAutoScroll) {
+        if (bannerSliderPager == null || banners == null || banners.isEmpty()) {
+            return;
+        }
+
+        if (bannerSliderAdapter == null) {
+            bannerSliderAdapter = new BannerSliderAdapter(getActivity(), banners);
+            bannerSliderPager.setAdapter(bannerSliderAdapter);
+        } else {
+            bannerSliderAdapter.updateList(banners);
+        }
+
+        bannerSliderPager.setCurrentItem(0, false);
+        restartBannerSliderAutoScroll(enableAutoScroll && banners.size() > 1);
+    }
+
+    private void restartBannerSliderAutoScroll(boolean enableAutoScroll) {
+        if (autoScrollHandler != null && autoScrollRunnable != null) {
+            autoScrollHandler.removeCallbacks(autoScrollRunnable);
+        }
+
+        if (enableAutoScroll) {
+            setupBannerAutoScroll();
+        }
+    }
+
+    private void setupMoreBannerSlider() {
+        if (binding == null) {
+            return;
+        }
+
+        moreBannerSliderPager = binding.getRoot().findViewById(R.id.more_banner_slider_pager);
+        if (moreBannerSliderPager == null) {
+            Log.e(TAG, "more_banner_slider_pager not found in layout");
+            return;
+        }
+
+        moreBannerList.clear();
+        moreBannerList.add(new CashbackBannerResponse.CashbackBannerItem());
+
+        moreBannerSliderAdapter = new CashbackBannerSliderAdapter(getActivity(), moreBannerList, bannerItem -> {
+            if (getActivity() == null || bannerItem == null) {
+                return;
+            }
+
+            String cashbackType = bannerItem.getCashbackType();
+            if (cashbackType != null && cashbackType.equalsIgnoreCase("Corporate")) {
+                startActivity(new Intent(getActivity(), CorporateRewardsActivity.class));
+            } else if (cashbackType != null && cashbackType.equalsIgnoreCase("Student")) {
+                startActivity(new Intent(getActivity(), StudentRewardsActivity.class));
+            }
+        });
+        moreBannerSliderPager.setAdapter(moreBannerSliderAdapter);
+
+        setupMoreBannerAutoScroll();
+
+        Log.d(TAG, "More banner slider initialized with " + moreBannerList.size() + " banners");
+    }
+
+    private void fetchCashbackBanners() {
+        try {
+            APIClient.getInterface().getCashbackBanners().enqueue(new retrofit2.Callback<JsonObject>() {
+                @Override
+                public void onResponse(@NonNull retrofit2.Call<JsonObject> call, @NonNull retrofit2.Response<JsonObject> response) {
+                    if (!response.isSuccessful() || response.body() == null || binding == null) {
+                        return;
+                    }
+
+                    try {
+                        CashbackBannerResponse bannerResponse = new Gson().fromJson(response.body().toString(), CashbackBannerResponse.class);
+                        if (bannerResponse == null
+                                || (!"true".equalsIgnoreCase(bannerResponse.getResult()) && !"200".equalsIgnoreCase(bannerResponse.getResponseCode()))) {
+                            return;
+                        }
+
+                        List<CashbackBannerResponse.CashbackBannerItem> banners = bannerResponse != null ? bannerResponse.getBanners() : null;
+
+                        if (banners == null || banners.isEmpty()) {
+                            return;
+                        }
+
+                        moreBannerList.clear();
+                        for (CashbackBannerResponse.CashbackBannerItem item : banners) {
+                            if (item != null && item.getStatus() == 1) {
+                                moreBannerList.add(item);
+                            }
+                        }
+
+                        if (moreBannerSliderAdapter != null) {
+                            moreBannerSliderAdapter.updateList(moreBannerList);
+                        }
+                    } catch (Exception parseException) {
+                        Log.e(TAG, "Failed to parse cashback banners", parseException);
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull retrofit2.Call<JsonObject> call, @NonNull Throwable throwable) {
+                    Log.w(TAG, "Cashback banner API failed", throwable);
+                }
+            });
+        } catch (Exception e) {
+            Log.e(TAG, "Unable to fetch cashback banners", e);
+        }
+    }
+
+    private void setupMoreBannerAutoScroll() {
+        if (moreBannerSliderPager == null) {
+            return;
+        }
+
+        moreAutoScrollHandler = new Handler(Looper.getMainLooper());
+        moreAutoScrollRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (moreBannerSliderPager != null && moreBannerSliderAdapter != null && moreBannerSliderAdapter.getItemCount() > 0) {
+                    int currentItem = moreBannerSliderPager.getCurrentItem();
+                    int nextItem = (currentItem + 1) % moreBannerSliderAdapter.getItemCount();
+                    moreBannerSliderPager.setCurrentItem(nextItem, true);
+                    moreAutoScrollHandler.postDelayed(this, AUTO_SCROLL_DELAY);
+                }
+            }
+        };
+
+        moreAutoScrollHandler.postDelayed(moreAutoScrollRunnable, AUTO_SCROLL_DELAY);
+    }
+
+    private void setupBannerAutoScroll() {
+        if (bannerSliderPager == null) {
+            return;
+        }
+
+        autoScrollHandler = new Handler(Looper.getMainLooper());
+        autoScrollRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (bannerSliderPager != null
+                        && bannerSliderAdapter != null
+                        && bannerSliderAdapter.getItemCount() > 1) {
+                    int currentItem = bannerSliderPager.getCurrentItem();
+                    int nextItem = (currentItem + 1) % bannerSliderAdapter.getItemCount();
+                    bannerSliderPager.setCurrentItem(nextItem, true);
+                    autoScrollHandler.postDelayed(this, AUTO_SCROLL_DELAY);
+                }
+            }
+        };
+
+        autoScrollHandler.postDelayed(autoScrollRunnable, AUTO_SCROLL_DELAY);
+    }
+
+
 
     private void updateAddressUI() {
         if (myAddress != null) {
@@ -1332,6 +1539,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
 
         selectedHomeTab = tab;
         updateTabSelectionUI();
+        updateTopBannerForTab(selectedHomeTab);
 
         if (selectedHomeTab == TAB_TOP_RATED) {
             if (allPopularRestaurants != null && popularRestaurantsAdp != null) {
@@ -1351,6 +1559,14 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                 fetchZippyCafeMenu(zippyCafeRestaurant.getRestId());
             }
             showZippyCafeProductsInMainSection();
+        }
+    }
+
+    private void updateTopBannerForTab(int tab) {
+        if (tab == TAB_ZIPPY_CAFE) {
+            applyBannerSliderList(zippyCafeBannerList, false);
+        } else {
+            applyBannerSliderList(staticBannerList, true);
         }
     }
 
@@ -1685,6 +1901,13 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         }
         // Stop banner auto-scroll
         stopBannerAutoScroll();
+        if (moreAutoScrollHandler != null && moreAutoScrollRunnable != null) {
+            moreAutoScrollHandler.removeCallbacks(moreAutoScrollRunnable);
+        }
+        // Stop ViewPager2 banner auto-scroll
+        if (autoScrollHandler != null && autoScrollRunnable != null) {
+            autoScrollHandler.removeCallbacks(autoScrollRunnable);
+        }
         // Stop search hint rotation to avoid handler leaks
         stopSearchHintRotation();
         // Stop and release video resources
@@ -1978,6 +2201,10 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             binding.chipAllSort.setOnClickListener(this::showAllRestaurantSortMenu);
         }
 
+        if (binding.chipAllFlash != null) {
+            binding.chipAllFlash.setOnClickListener(v -> navigateToFlashTab());
+        }
+
         if (binding.chipAll99Store != null) {
             binding.chipAll99Store.setOnClickListener(v -> {
                 isNinetyNineStoreFilterEnabled = !isNinetyNineStoreFilterEnabled;
@@ -2063,6 +2290,19 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         });
 
         popupMenu.show();
+    }
+
+    private void navigateToFlashTab() {
+        if (!(getActivity() instanceof HomeActivity)) {
+            return;
+        }
+
+        HomeActivity homeActivity = (HomeActivity) getActivity();
+        com.google.android.material.bottomnavigation.BottomNavigationView bottomNav =
+            homeActivity.findViewById(R.id.bottom_navigation);
+        if (bottomNav != null) {
+            bottomNav.setSelectedItemId(R.id.menu_flash);
+        }
     }
 
     private void applyAllRestaurantFilters() {
@@ -2321,7 +2561,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     }
     
     /**
-     * Show ZippyCafe cashback popup every time home screen opens
+     * Show ZippyCafe cashback pozpup every time home screen opens
      */
     private void showCashbackPopup() {
         try {
@@ -2710,15 +2950,33 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             Log.d(TAG, "Menu Item " + i + ": " + menuItem.getTitle() + " | Image: " + menuItem.getItemImg());
             
             // Create ZippyCafeItem from MenuitemDataItem
-            String oldPrice1 = (menuItem.getOriginalPrice() != null && !menuItem.getOriginalPrice().isEmpty())
-                ? menuItem.getOriginalPrice()
-                : "";
+            double originalPriceVal = menuItem.getPrice();
+            String originalRaw = menuItem.getOriginalPrice();
+            if (!TextUtils.isEmpty(originalRaw)) {
+                try {
+                    originalPriceVal = Double.parseDouble(originalRaw.trim());
+                } catch (Exception ignored) {
+                }
+            }
+
+            double finalPriceVal = 0;
+            String finalRaw = menuItem.getFinalPrice();
+            if (!TextUtils.isEmpty(finalRaw)) {
+                try {
+                    finalPriceVal = Double.parseDouble(finalRaw.trim());
+                } catch (Exception ignored) {
+                }
+            }
+
+            boolean hasDiscount = finalPriceVal > 0 && finalPriceVal < originalPriceVal;
+            String oldPrice1 = hasDiscount ? String.valueOf((int) originalPriceVal) : "";
+            String newPrice1 = String.valueOf((int) (hasDiscount ? finalPriceVal : originalPriceVal));
             ZippyCafeItem zippyItem = new ZippyCafeItem(
                 menuItem.getId(),
                 menuItem.getTitle(),
                 menuItem.getItemImg(),
                 oldPrice1, // oldPrice (MRP / strikethrough price)
-                String.valueOf((int) menuItem.getPrice()), // newPrice
+                newPrice1, // newPrice
                 Utility.sanitizeDisplayText(importantRestaurant.getRestRating() != null ? importantRestaurant.getRestRating() : "4.0"), // rating from restaurant
                 "100+", // reviews - hardcoded as not available in menu item
                 Utility.sanitizeDisplayText(importantRestaurant.getRestTitle()),
@@ -3050,15 +3308,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         // Flash card - Navigate to Flash tab
         if (binding.cardFlash != null) {
             binding.cardFlash.setOnClickListener(v -> {
-                if (getActivity() instanceof HomeActivity) {
-                    HomeActivity homeActivity = (HomeActivity) getActivity();
-                    homeActivity.findViewById(R.id.bottom_navigation);
-                    com.google.android.material.bottomnavigation.BottomNavigationView bottomNav = 
-                        homeActivity.findViewById(R.id.bottom_navigation);
-                    if (bottomNav != null) {
-                        bottomNav.setSelectedItemId(R.id.menu_flash);
-                    }
-                }
+                navigateToFlashTab();
             });
         }
         

@@ -8,7 +8,8 @@
     android:layout_marginTop="6dp"
     android:layout_marginBottom="10dp"
     app:cardCornerRadius="14dp"
-    app:cardElevation="3dp"
+    app:cardElevation="0dp"
+    android:stateListAnimator="@null"
     app:cardBackgroundColor="@android:color/white"
     app:strokeColor="#E0E0E0"
     app:strokeWidth="0.3dp">
@@ -25,6 +26,7 @@
             android:layout_height="100dp"
             app:cardCornerRadius="12dp"
             app:cardElevation="0dp"
+            android:stateListAnimator="@null"
             app:strokeColor="#F0F0F0"
             app:strokeWidth="0.3dp">
 

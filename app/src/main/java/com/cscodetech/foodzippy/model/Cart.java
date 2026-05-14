@@ -22,6 +22,9 @@ public class Cart {
     @SerializedName("paymentdata")
     private List<PaymentItem> paymentItems;
 
+    @SerializedName("surcharge")
+    private List<Surcharge> surcharge;
+
     public String getResponseCode() {
         return responseCode;
     }
@@ -60,5 +63,13 @@ public class Cart {
 
     public void setPaymentItems(List<PaymentItem> paymentItems) {
         this.paymentItems = paymentItems;
+    }
+
+    public List<Surcharge> getSurcharge() {
+        return surcharge;
+    }
+
+    public void setSurcharge(List<Surcharge> surcharge) {
+        this.surcharge = surcharge;
     }
 }

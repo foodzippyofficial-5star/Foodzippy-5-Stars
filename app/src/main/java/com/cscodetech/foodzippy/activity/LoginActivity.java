@@ -10,10 +10,15 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.IntentSenderRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 import com.cscodetech.foodzippy.R;
 import com.cscodetech.foodzippy.databinding.ActivityLoginBinding;
@@ -27,6 +32,8 @@ import com.cscodetech.foodzippy.retrofit.GetResult;
 import com.cscodetech.foodzippy.utiles.CustPrograssbar;
 import com.cscodetech.foodzippy.utiles.SessionManager;
 import com.cscodetech.foodzippy.utiles.Utility;
+import com.google.android.gms.auth.api.identity.GetPhoneNumberHintIntentRequest;
+import com.google.android.gms.auth.api.identity.Identity;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -43,6 +50,8 @@ import retrofit2.Call;
 
 public class LoginActivity extends BaseActivity implements GetResult.MyListener {
 
+    private static final String TAG = "LoginActivity";
+
     private static final int MAX_FCM_RETRIES = 5;
     private static final long FCM_REQUEST_TIMEOUT_MS = 15000L;
     private static final long FCM_BASE_RETRY_DELAY_MS = 3000L;
@@ -52,6 +61,8 @@ public class LoginActivity extends BaseActivity implements GetResult.MyListener 
     private SessionManager sessionManager;
     private List<CountryCodeItem> cCodes = new ArrayList<>();
     private String codeSelect = "+91";
+    private ActivityResultLauncher<IntentSenderRequest> phoneHintLauncher;
+    private String pendingAutoPhoneNumber;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,12 +72,17 @@ public class LoginActivity extends BaseActivity implements GetResult.MyListener 
 
         custPrograssbar = new CustPrograssbar();
         sessionManager = new SessionManager(LoginActivity.this);
+
+        setupPhoneHintLauncher();
         
         // Back button handler
         binding.imgBack.setOnClickListener(v -> finish());
         
         // Get country codes
         getCode();
+
+        // Try to auto-detect phone number (user consent required by Google Play Services)
+        requestPhoneNumberHint();
         
         binding.spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -126,6 +142,101 @@ public class LoginActivity extends BaseActivity implements GetResult.MyListener 
         return true;
     }
 
+    private void setupPhoneHintLauncher() {
+        phoneHintLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartIntentSenderForResult(),
+            result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    try {
+                        String phoneNumber = Identity.getSignInClient(this)
+                            .getPhoneNumberFromIntent(result.getData());
+                        applyPhoneNumberHint(phoneNumber);
+                    } catch (Exception e) {
+                        Log.d(TAG, "Phone hint parse failed: " + e.getMessage());
+                    }
+                }
+            }
+        );
+    }
+
+    private void requestPhoneNumberHint() {
+        if (!TextUtils.isEmpty(binding.edMobilenumber.getText().toString())) {
+            return;
+        }
+        GetPhoneNumberHintIntentRequest request =
+            GetPhoneNumberHintIntentRequest.builder().build();
+        Identity.getSignInClient(this)
+            .getPhoneNumberHintIntent(request)
+            .addOnSuccessListener(pendingIntent -> {
+                IntentSenderRequest intentSenderRequest =
+                    new IntentSenderRequest.Builder(pendingIntent).build();
+                phoneHintLauncher.launch(intentSenderRequest);
+            })
+            .addOnFailureListener(e -> Log.d(TAG, "Phone number hint unavailable", e));
+    }
+
+    private void applyPhoneNumberHint(String rawPhoneNumber) {
+        if (TextUtils.isEmpty(rawPhoneNumber)) {
+            return;
+        }
+        if (!TextUtils.isEmpty(binding.edMobilenumber.getText().toString())) {
+            return;
+        }
+
+        String normalized = normalizePhoneNumber(rawPhoneNumber);
+        if (TextUtils.isEmpty(normalized)) {
+            return;
+        }
+
+        if (cCodes == null || cCodes.isEmpty()) {
+            pendingAutoPhoneNumber = normalized;
+            return;
+        }
+
+        String matchedCode = null;
+        for (CountryCodeItem item : cCodes) {
+            if (item == null || TextUtils.isEmpty(item.getCcode())) {
+                continue;
+            }
+            String code = item.getCcode().trim();
+            if (!code.startsWith("+")) {
+                code = "+" + code;
+            }
+            if (normalized.startsWith(code)
+                && (matchedCode == null || code.length() > matchedCode.length())) {
+                matchedCode = code;
+            }
+        }
+
+        String mobilePart = normalized;
+        if (matchedCode != null) {
+            mobilePart = normalized.substring(matchedCode.length());
+            setSpinnerByCode(matchedCode);
+            codeSelect = matchedCode;
+        } else if (normalized.startsWith("+")) {
+            mobilePart = normalized.substring(1);
+        }
+
+        binding.edMobilenumber.setText(mobilePart);
+        if (!TextUtils.isEmpty(mobilePart)) {
+            binding.edMobilenumber.setSelection(mobilePart.length());
+        }
+    }
+
+    private String normalizePhoneNumber(String rawPhoneNumber) {
+        return rawPhoneNumber.trim().replaceAll("[^\\d+]", "");
+    }
+
+    private void setSpinnerByCode(String code) {
+        if (binding.spinner.getAdapter() instanceof ArrayAdapter) {
+            ArrayAdapter<String> adapter = (ArrayAdapter<String>) binding.spinner.getAdapter();
+            int index = adapter.getPosition(code);
+            if (index >= 0) {
+                binding.spinner.setSelection(index);
+            }
+        }
+    }
+
     @Override
     public void callback(JsonObject result, String callNo) {
         try {
@@ -142,6 +253,11 @@ public class LoginActivity extends BaseActivity implements GetResult.MyListener 
                 ArrayAdapter<String> dataAdapter = new ArrayAdapter<>(this, R.layout.spinnercode_layout, arealist);
                 dataAdapter.setDropDownViewResource(R.layout.spinnercode_layout);
                 binding.spinner.setAdapter(dataAdapter);
+
+                if (!TextUtils.isEmpty(pendingAutoPhoneNumber)) {
+                    applyPhoneNumberHint(pendingAutoPhoneNumber);
+                    pendingAutoPhoneNumber = null;
+                }
             } else if (callNo.equalsIgnoreCase("2")) {
                 // Check if user exists
                 custPrograssbar.closePrograssBar();
@@ -167,7 +283,14 @@ public class LoginActivity extends BaseActivity implements GetResult.MyListener 
                     startActivity(new Intent(LoginActivity.this, VerifyPhoneActivity.class));
                 } else {
                     // User not registered
-                    Toast.makeText(LoginActivity.this, "Account not found. Please register first.", Toast.LENGTH_LONG).show();
+                    runOnUiThread(() -> {
+                        Toast.makeText(LoginActivity.this, "Account not found. Please register first.", Toast.LENGTH_LONG).show();
+                        Intent intent = new Intent(LoginActivity.this, CreateAcountActivity.class);
+                        intent.putExtra("mobile", binding.edMobilenumber.getText().toString());
+                        intent.putExtra("ccode", codeSelect);
+                        startActivity(intent);
+                        finish();
+                    });
                 }
             }
         } catch (Exception e) {

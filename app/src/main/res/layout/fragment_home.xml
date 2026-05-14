@@ -81,7 +81,7 @@
                         android:orientation="vertical"
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
-                        android:layout_toStartOf="@id/img_profile"
+                        android:layout_toStartOf="@id/img_buy_plus"
                         android:layout_marginEnd="8dp">
 
                         <LinearLayout
@@ -120,6 +120,16 @@
                             android:ellipsize="end"
                             android:layout_marginTop="2dp" />
                     </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/img_buy_plus"
+                        android:layout_width="70dp"
+                        android:layout_height="38dp"
+                        android:src="@drawable/buy_plus"
+                        android:scaleType="fitCenter"
+                        android:layout_toStartOf="@id/img_profile"
+                        android:layout_centerVertical="true"
+                        android:layout_marginEnd="8dp" />
 
                     <ImageView
                         android:id="@+id/img_profile"
@@ -233,6 +243,25 @@
             android:orientation="vertical"
             android:background="@color/white">
 
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="140dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="4dp"
+                app:cardCornerRadius="25dp"
+                app:cardElevation="0dp"
+                app:cardUseCompatPadding="false"
+                app:cardPreventCornerOverlap="false">
+
+                <androidx.viewpager2.widget.ViewPager2
+                    android:id="@+id/banner_slider_pager"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false" />
+            </com.google.android.material.card.MaterialCardView>
+
             <!-- Tabs for Popular Restaurants -->
             <LinearLayout
                 android:layout_width="match_parent"
@@ -254,7 +283,7 @@
                     android:text="TOP RATED"
                     android:textColor="#E23744"
                     android:textSize="13sp"
-                    android:textStyle="bold"
+                    android:textStyle="normal"
                     android:gravity="center"
                     android:background="@drawable/tab_selected_grey_bg"
                     android:clickable="true"
@@ -265,10 +294,10 @@
                     android:layout_width="0dp"
                     android:layout_height="36dp"
                     android:layout_weight="1"
-                    android:text="FOOD IN 10 MINS"
+                    android:text="10 MINS"
                     android:textColor="#666666"
                     android:textSize="13sp"
-                    android:textStyle="bold"
+                    android:textStyle="normal"
                     android:gravity="center"
                     android:background="@android:color/transparent"
                     android:clickable="true"
@@ -279,10 +308,10 @@
                     android:layout_width="0dp"
                     android:layout_height="36dp"
                     android:layout_weight="1"
-                    android:text="ZIPPYCAFE"
+                    android:text="CAFE99"
                     android:textColor="#666666"
                     android:textSize="13sp"
-                    android:textStyle="bold"
+                    android:textStyle="normal"
                     android:gravity="center"
                     android:background="@android:color/transparent"
                     android:clickable="true"
@@ -341,21 +370,6 @@
                     android:textColor="@color/colorPrimary"
                     android:textSize="18dp" />
             </LinearLayout> -->
-
-            <!-- Banner Image above What's on your mind -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="140dp"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="12dp"
-                app:cardElevation="4dp">
-
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/banner_offer" />
-            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -467,7 +481,7 @@
                             android:textStyle="bold" />
                     </RelativeLayout>
 
-                    <!-- Rating and Price Info Row -->
+                    <!-- Rating and Time Row -->
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -475,67 +489,45 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <!-- Checkmark -->
-                        <!-- <TextView
+                        <LinearLayout
+                            android:id="@+id/layout_zippy_rating_badge"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="âœ“"
-                            android:textColor="#1976D2"
-                            android:textSize="14sp"
-                            android:textStyle="bold" /> -->
+                            android:background="@drawable/bg_flash_rating_capsule"
+                            android:gravity="center"
+                            android:orientation="horizontal"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:paddingTop="5dp"
+                            android:paddingBottom="5dp">
 
-                        <!-- Star Icon -->
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="&#9733;"
-                            android:textSize="14sp"
-                            android:layout_marginStart="4dp" />
+                            <TextView
+                                android:id="@+id/txt_zippy_rating"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="3"
+                                android:textColor="@color/white"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
 
-                        <!-- Rating -->
-                        <TextView
-                            android:id="@+id/txt_zippy_rating"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="3"
-                            android:textColor="#333333"
-                            android:textSize="14sp"
-                            android:textStyle="bold"
-                            android:layout_marginStart="2dp" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
+                                android:text="&#9733;"
+                                android:textColor="@color/white"
+                                android:textSize="13sp" />
+                        </LinearLayout>
 
-                        <!-- Dot Separator -->
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="&#8226;"
-                            android:textColor="#666666"
-                            android:textSize="14sp" />
-
-                        <!-- Delivery Time -->
                         <TextView
                             android:id="@+id/txt_zippy_time"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
                             android:text="12 mins"
-                            android:textColor="#666666"
-                            android:textSize="13sp" />
-
-                        <!-- Dot Separator -->
-                        <!-- <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text=" â€¢ "
-                            android:textColor="#666666"
-                            android:textSize="14sp" /> -->
-
-                        <!-- Price for Two -->
-                        <!-- <TextView
-                            android:id="@+id/txt_zippy_subtitle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="â‚¹450 for two"
-                            android:textColor="#333333"
-                            android:textSize="13sp" /> -->
+                            android:textColor="@color/black"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
                     
                     <!-- Hidden Restaurant Name (keep for backward compatibility) -->
@@ -560,6 +552,23 @@
                         android:scrollbars="none" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
+
+            <!-- Banner below Important Restaurant section -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="140dp"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp">
+
+                <androidx.viewpager2.widget.ViewPager2
+                    android:id="@+id/more_banner_slider_pager"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Zippy Cafe Section (Duplicate) -->
             <androidx.cardview.widget.CardView
@@ -614,7 +623,7 @@
                             android:textColor="#1976D2"
                             android:textSize="14sp"
                             android:textStyle="bold" />
-                    </RelativeLayout>
+                    </RelativeLayout>.
 
                     <!-- Rating and Price Info Row -->
                     <LinearLayout
@@ -704,6 +713,24 @@
             </androidx.cardview.widget.CardView>
 
             <!-- More on Foodzippy Section -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="80dp"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                app:cardCornerRadius="8dp"
+                app:cardElevation="0dp">
+
+                <ImageView
+                    android:id="@+id/img_ad_banner"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/ad_banner" />
+            </com.google.android.material.card.MaterialCardView>
+
             <TextView
                 android:id="@+id/txt_more_on_foodzippy_title"
                 android:layout_width="wrap_content"
@@ -731,8 +758,8 @@
                 <!-- Flash Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_flash"
-                    android:layout_width="70dp"
-                    android:layout_height="95dp"
+                    android:layout_width="64dp"
+                    android:layout_height="88dp"
                     android:layout_marginEnd="10dp"
                     android:layout_marginTop="6dp"
                     android:layout_marginBottom="6dp"
@@ -747,13 +774,13 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:orientation="vertical"
-                        android:padding="8dp"
+                        android:padding="6dp"
                         android:gravity="center"
-                        android:background="@drawable/bg_card_border">
+                        android:background="@android:color/transparent">
 
                         <ImageView
-                            android:layout_width="40dp"
-                            android:layout_height="47dp"
+                            android:layout_width="36dp"
+                            android:layout_height="42dp"
                             android:layout_gravity="center"
                             android:src="@drawable/flash_3d"
                             android:scaleType="fitCenter" />
@@ -767,7 +794,7 @@
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
-                        <TextView
+                        <!-- <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -775,15 +802,15 @@
                             android:textColor="#FF6B00"
                             android:textSize="8sp"
                             android:gravity="center"
-                            android:textStyle="bold" />
+                            android:textStyle="bold" /> -->
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- High Protein Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_high_protein"
-                    android:layout_width="70dp"
-                    android:layout_height="95dp"
+                    android:layout_width="64dp"
+                    android:layout_height="88dp"
                     android:layout_marginEnd="10dp"
                     android:layout_marginTop="6dp"
                     android:layout_marginBottom="6dp"
@@ -798,13 +825,13 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:orientation="vertical"
-                        android:padding="8dp"
+                        android:padding="6dp"
                         android:gravity="center"
-                        android:background="@drawable/bg_card_border">
+                        android:background="@android:color/transparent">
 
                         <ImageView
-                            android:layout_width="40dp"
-                            android:layout_height="47dp"
+                            android:layout_width="36dp"
+                            android:layout_height="42dp"
                             android:layout_gravity="center"
                             android:src="@drawable/high_protein"
                             android:scaleType="fitCenter" />
@@ -818,7 +845,7 @@
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
-                        <TextView
+                        <!-- <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -826,15 +853,15 @@
                             android:textColor="#FF6B00"
                             android:textSize="8sp"
                             android:gravity="center"
-                            android:textStyle="bold" />
+                            android:textStyle="bold" /> -->
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- Reorder Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_reorder"
-                    android:layout_width="70dp"
-                    android:layout_height="95dp"
+                    android:layout_width="64dp"
+                    android:layout_height="88dp"
                     android:layout_marginTop="6dp"
                     android:layout_marginBottom="6dp"
                     app:cardCornerRadius="12dp"
@@ -848,13 +875,13 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:orientation="vertical"
-                        android:padding="8dp"
+                        android:padding="6dp"
                         android:gravity="center"
-                        android:background="@drawable/bg_card_border">
+                        android:background="@android:color/transparent">
 
                         <ImageView
-                            android:layout_width="40dp"
-                            android:layout_height="47dp"
+                            android:layout_width="36dp"
+                            android:layout_height="42dp"
                             android:layout_gravity="center"
                             android:src="@drawable/reorder"
                             android:scaleType="fitCenter" />
@@ -868,7 +895,7 @@
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
-                        <TextView
+                        <!-- <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -876,7 +903,7 @@
                             android:textColor="#FF6B00"
                             android:textSize="8sp"
                             android:gravity="center"
-                            android:textStyle="bold" />
+                            android:textStyle="bold" /> -->
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
@@ -907,6 +934,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
                     android:paddingStart="2dp"
                     android:paddingEnd="2dp">
 
@@ -944,6 +973,28 @@
                         android:textColor="#222222"
                         android:textSize="13sp"
                         android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/chip_all_flash"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_gravity="center_vertical"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:paddingStart="12dp"
+                        android:paddingTop="10dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="10dp">
+
+                        <ImageView
+                            android:layout_width="60dp"
+                            android:layout_height="60dp"
+                            android:contentDescription="@null"
+                            android:scaleType="centerInside"
+                            android:src="@drawable/flash_icon_99" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/chip_all_99_store"
@@ -1070,8 +1121,8 @@
         android:background="@drawable/bg_pending_order_bar"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
         android:visibility="gone">
 
         <!-- <ImageView
@@ -1113,14 +1164,15 @@
         </LinearLayout>
 
         <LinearLayout
-            android:layout_width="124dp"
+            android:layout_width="132dp"
             android:layout_height="40dp"
+            android:layout_gravity="center_vertical"
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_pending_order_action"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp">
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp">
 
             <TextView
                 android:id="@+id/txt_pending_orders_count"
@@ -1128,7 +1180,8 @@
                 android:layout_height="wrap_content"
                 android:text="2 Orders"
                 android:textColor="@color/white"
-                android:textSize="11sp" />
+                android:textSize="11sp"
+                android:textStyle="bold" />
 
             <View
                 android:layout_width="0dp"
@@ -1137,18 +1190,23 @@
 
             <FrameLayout
                 android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_marginStart="6dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="4dp"
+                android:layout_gravity="center_vertical"
                 android:foreground="?android:attr/selectableItemBackgroundBorderless"
                 android:clickable="false"
-                android:focusable="false">
+                android:focusable="false"
+                android:paddingStart="4dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp">
 
                 <ImageView
                     android:id="@+id/img_pending_expand"
                     android:layout_width="16dp"
                     android:layout_height="16dp"
                     android:layout_gravity="center"
-                    android:src="@drawable/ic_profile_arrow_down" />
+                    android:src="@drawable/ic_profile_arrow_down"
+                    android:tint="@android:color/white" />
             </FrameLayout>
 
             <!-- <TextView
@@ -1178,7 +1236,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
-            android:background="@color/white"
+            android:background="@drawable/bg_pending_order_sheet"
             android:padding="10dp">
 
             <TextView

@@ -114,6 +114,10 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
         sessionManager = new SessionManager(this);
         user = sessionManager.getUserDetails("");
         binding.bottomNavigation.setOnNavigationItemSelectedListener(this);
+        binding.bottomNavigation.post(() -> {
+            tuneBottomNavigationLabels(binding.bottomNavigation);
+            ensureFoodFragmentLoaded();
+        });
 
         // Check if auto-detect location flag is set (from guest home)
         boolean autoDetectLocation = getIntent().getBooleanExtra("autoDetectLocation", false);
@@ -141,7 +145,6 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
 
         // Always load Food tab after app startup so HomeFragment API runs on restart as well.
         binding.bottomNavigation.setSelectedItemId(R.id.menu_food);
-        binding.bottomNavigation.post(this::ensureFoodFragmentLoaded);
 
         cartCounter();
         requestNotificationPermissionIfNeeded();
@@ -844,14 +847,94 @@ public class HomeActivity extends BaseActivity implements BottomNavigationView.O
             return;
         }
 
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragment_frame, new HomeFragment())
-                .commitAllowingStateLoss();
+        getSupportFragmentManager().beginTransaction().replace(R.id.fragment_frame, new HomeFragment()).commitAllowingStateLoss();
 
         if (binding != null && binding.bottomNavigation != null) {
             binding.bottomNavigation.getMenu().findItem(R.id.menu_food).setChecked(true);
         }
+    }
+
+    private void tuneBottomNavigationLabels(@Nullable BottomNavigationView bottomNavigationView) {
+        if (bottomNavigationView == null) {
+            return;
+        }
+
+        View menuView = bottomNavigationView.getChildAt(0);
+        if (!(menuView instanceof BottomNavigationMenuView)) {
+            return;
+        }
+
+        BottomNavigationMenuView bottomMenuView = (BottomNavigationMenuView) menuView;
+        for (int i = 0; i < bottomMenuView.getChildCount(); i++) {
+            View child = bottomMenuView.getChildAt(i);
+            if (!(child instanceof BottomNavigationItemView)) {
+                continue;
+            }
+
+            BottomNavigationItemView itemView = (BottomNavigationItemView) child;
+            applyTwoLineLabelStyleToItem(itemView);
+
+            MenuItem menuItem = i < bottomNavigationView.getMenu().size()
+                    ? bottomNavigationView.getMenu().getItem(i)
+                    : null;
+            if (menuItem != null && menuItem.getItemId() == R.id.menu_high_protein) {
+                applySingleLineLabelStyleToItem(itemView);
+            }
+        }
+    }
+
+    private void applyTwoLineLabelStyleToItem(@NonNull View itemView) {
+        List<TextView> labels = new ArrayList<>();
+        collectLabelViews(itemView, labels);
+        for (TextView label : labels) {
+            applyTwoLineLabelStyle(label);
+        }
+    }
+
+    private void applySingleLineLabelStyleToItem(@NonNull View itemView) {
+        List<TextView> labels = new ArrayList<>();
+        collectLabelViews(itemView, labels);
+        for (TextView label : labels) {
+            applySingleLineLabelStyle(label);
+        }
+    }
+
+    private void collectLabelViews(@NonNull View view, @NonNull List<TextView> out) {
+        if (view instanceof TextView) {
+            out.add((TextView) view);
+            return;
+        }
+
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                collectLabelViews(group.getChildAt(i), out);
+            }
+        }
+    }
+
+    private void applyTwoLineLabelStyle(@Nullable TextView labelView) {
+        if (labelView == null) {
+            return;
+        }
+
+        labelView.setSingleLine(false);
+        labelView.setMaxLines(2);
+        labelView.setEllipsize(null);
+        labelView.setIncludeFontPadding(false);
+        labelView.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+    }
+
+    private void applySingleLineLabelStyle(@Nullable TextView labelView) {
+        if (labelView == null) {
+            return;
+        }
+
+        labelView.setSingleLine(true);
+        labelView.setMaxLines(1);
+        labelView.setEllipsize(TextUtils.TruncateAt.END);
+        labelView.setIncludeFontPadding(false);
+        labelView.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
     }
     
     @Override

@@ -7,10 +7,15 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputFilter;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.IntentSenderRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 
 import com.cscodetech.foodzippy.R;
 import com.cscodetech.foodzippy.databinding.ActivityCreateAcountBinding; // Generated ViewBinding class
@@ -24,6 +29,8 @@ import com.cscodetech.foodzippy.retrofit.GetResult;
 import com.cscodetech.foodzippy.utiles.CustPrograssbar;
 import com.cscodetech.foodzippy.utiles.SessionManager;
 import com.cscodetech.foodzippy.utiles.Utility;
+import com.google.android.gms.auth.api.identity.GetPhoneNumberHintIntentRequest;
+import com.google.android.gms.auth.api.identity.Identity;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.onesignal.OneSignal;
@@ -41,9 +48,11 @@ import retrofit2.Call;
 public class CreateAcountActivity extends BaseActivity implements GetResult.MyListener {
     private ActivityCreateAcountBinding binding; // ViewBinding instance
     List<CountryCodeItem> cCodes = new ArrayList<>();
-    String codeSelect;
+    String codeSelect = "+91";
     SessionManager sessionManager;
     CustPrograssbar custPrograssbar;
+    private ActivityResultLauncher<IntentSenderRequest> phoneHintLauncher;
+    private String pendingAutoPhoneNumber;
     private final InputFilter alphaNumericNameFilter = (source, start, end, dest, dstart, dend) -> {
         for (int i = start; i < end; i++) {
             char ch = source.charAt(i);
@@ -62,7 +71,24 @@ public class CreateAcountActivity extends BaseActivity implements GetResult.MyLi
         custPrograssbar = new CustPrograssbar();
         sessionManager = new SessionManager(CreateAcountActivity.this);
         binding.edName.setFilters(new InputFilter[]{alphaNumericNameFilter});
+
+        setupPhoneHintLauncher();
+        String prefillCcode = getIntent().getStringExtra("ccode");
+        String prefillMobile = getIntent().getStringExtra("mobile");
+        if (!TextUtils.isEmpty(prefillCcode) || !TextUtils.isEmpty(prefillMobile)) {
+            String ccodeValue = TextUtils.isEmpty(prefillCcode) ? "" : prefillCcode.trim();
+            if (!TextUtils.isEmpty(ccodeValue) && !ccodeValue.startsWith("+")) {
+                ccodeValue = "+" + ccodeValue;
+            }
+            String combined = ccodeValue + (prefillMobile == null ? "" : prefillMobile.trim());
+            pendingAutoPhoneNumber = normalizePhoneNumber(combined);
+        }
+
         getCode();
+
+        if (TextUtils.isEmpty(pendingAutoPhoneNumber)) {
+            requestPhoneNumberHint();
+        }
         
         // Back button click listener
         binding.imgBack.setOnClickListener(v -> finish());
@@ -95,6 +121,101 @@ public class CreateAcountActivity extends BaseActivity implements GetResult.MyLi
         getResult.callForLogin(call, "1");
     }
 
+    private void setupPhoneHintLauncher() {
+        phoneHintLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartIntentSenderForResult(),
+            result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    try {
+                        String phoneNumber = Identity.getSignInClient(this)
+                            .getPhoneNumberFromIntent(result.getData());
+                        applyPhoneNumberHint(phoneNumber);
+                    } catch (Exception e) {
+                        Log.d("CreateAcount", "Phone hint parse failed: " + e.getMessage());
+                    }
+                }
+            }
+        );
+    }
+
+    private void requestPhoneNumberHint() {
+        if (!TextUtils.isEmpty(binding.edMobilenumber.getText().toString())) {
+            return;
+        }
+        GetPhoneNumberHintIntentRequest request =
+            GetPhoneNumberHintIntentRequest.builder().build();
+        Identity.getSignInClient(this)
+            .getPhoneNumberHintIntent(request)
+            .addOnSuccessListener(pendingIntent -> {
+                IntentSenderRequest intentSenderRequest =
+                    new IntentSenderRequest.Builder(pendingIntent).build();
+                phoneHintLauncher.launch(intentSenderRequest);
+            })
+            .addOnFailureListener(e -> Log.d("CreateAcount", "Phone number hint unavailable", e));
+    }
+
+    private void applyPhoneNumberHint(String rawPhoneNumber) {
+        if (TextUtils.isEmpty(rawPhoneNumber)) {
+            return;
+        }
+        if (!TextUtils.isEmpty(binding.edMobilenumber.getText().toString())) {
+            return;
+        }
+
+        String normalized = normalizePhoneNumber(rawPhoneNumber);
+        if (TextUtils.isEmpty(normalized)) {
+            return;
+        }
+
+        if (cCodes == null || cCodes.isEmpty()) {
+            pendingAutoPhoneNumber = normalized;
+            return;
+        }
+
+        String matchedCode = null;
+        for (CountryCodeItem item : cCodes) {
+            if (item == null || TextUtils.isEmpty(item.getCcode())) {
+                continue;
+            }
+            String code = item.getCcode().trim();
+            if (!code.startsWith("+")) {
+                code = "+" + code;
+            }
+            if (normalized.startsWith(code)
+                && (matchedCode == null || code.length() > matchedCode.length())) {
+                matchedCode = code;
+            }
+        }
+
+        String mobilePart = normalized;
+        if (matchedCode != null) {
+            mobilePart = normalized.substring(matchedCode.length());
+            setSpinnerByCode(matchedCode);
+            codeSelect = matchedCode;
+        } else if (normalized.startsWith("+")) {
+            mobilePart = normalized.substring(1);
+        }
+
+        binding.edMobilenumber.setText(mobilePart);
+        if (!TextUtils.isEmpty(mobilePart)) {
+            binding.edMobilenumber.setSelection(mobilePart.length());
+        }
+    }
+
+    private String normalizePhoneNumber(String rawPhoneNumber) {
+        return rawPhoneNumber.trim().replaceAll("[^\\d+]", "");
+    }
+
+    private void setSpinnerByCode(String code) {
+        if (binding.spinner.getAdapter() instanceof ArrayAdapter) {
+            ArrayAdapter<String> adapter = (ArrayAdapter<String>) binding.spinner.getAdapter();
+            int index = adapter.getPosition(code);
+            if (index >= 0) {
+                binding.spinner.setSelection(index);
+            }
+        }
+    }
+
     @Override
     public void callback(JsonObject result, String callNo) {
         try {
@@ -111,6 +232,11 @@ public class CreateAcountActivity extends BaseActivity implements GetResult.MyLi
                 ArrayAdapter<String> dataAdapter = new ArrayAdapter<>(this, R.layout.spinnercode_layout, arealist);
                 dataAdapter.setDropDownViewResource(R.layout.spinnercode_layout);
                 binding.spinner.setAdapter(dataAdapter);
+
+                if (!TextUtils.isEmpty(pendingAutoPhoneNumber)) {
+                    applyPhoneNumberHint(pendingAutoPhoneNumber);
+                    pendingAutoPhoneNumber = null;
+                }
             } else if (callNo.equalsIgnoreCase("2")) {
                 custPrograssbar.closePrograssBar();
                 Gson gson = new Gson();
@@ -122,8 +248,8 @@ public class CreateAcountActivity extends BaseActivity implements GetResult.MyLi
                     user.setCcode(codeSelect);
                     user.setName("" + binding.edName.getText().toString());
                     user.setMobile("" + binding.edMobilenumber.getText().toString());
-                    user.setPassword("" + binding.edPassword.getText().toString());
-                    user.setRefercode("" + binding.edRefercode.getText().toString());
+                    user.setPassword("");
+                    user.setRefercode("");
                     sessionManager.setUserDetails("", user);
                     startActivity(new Intent(this, VerifyPhoneActivity.class));
                 } else {
@@ -154,10 +280,6 @@ public class CreateAcountActivity extends BaseActivity implements GetResult.MyLi
         }
         if (TextUtils.isEmpty(binding.edMobilenumber.getText().toString())) {
             binding.edMobilenumber.setError(getString(R.string.emobile));
-            return false;
-        }
-        if (TextUtils.isEmpty(binding.edPassword.getText().toString())) {
-            binding.edPassword.setError(getString(R.string.epassword));
             return false;
         }
         return true;

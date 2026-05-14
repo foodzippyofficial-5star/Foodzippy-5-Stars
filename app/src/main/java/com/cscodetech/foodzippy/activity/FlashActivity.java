@@ -2,6 +2,8 @@ package com.cscodetech.foodzippy.activity;
 
 import android.os.Bundle;
 import android.view.View;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.ImageView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,5 +24,15 @@ public class FlashActivity extends AppCompatActivity {
                 finish();
             }
         });
+
+        View popupOverlay = findViewById(R.id.flash_popup_overlay);
+        ImageView popupImage = findViewById(R.id.img_flash_popup);
+        if (popupOverlay != null && popupImage != null) {
+            popupOverlay.setVisibility(View.VISIBLE);
+            Animation popupAnim = AnimationUtils.loadAnimation(this, R.anim.popup_zoom_in);
+            popupImage.startAnimation(popupAnim);
+            popupOverlay.setOnClickListener(v -> popupOverlay.setVisibility(View.GONE));
+            popupImage.setOnClickListener(v -> popupOverlay.setVisibility(View.GONE));
+        }
     }
 }

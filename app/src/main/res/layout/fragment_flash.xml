@@ -188,6 +188,39 @@
 
 </androidx.core.widget.NestedScrollView>
 
+    <FrameLayout
+        android:id="@+id/flash_popup_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#80000000"
+        android:visibility="gone"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center">
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="24dp"
+            android:layout_gravity="center"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="6dp"
+            app:cardUseCompatPadding="true">
+
+            <ImageView
+                android:id="@+id/img_flash_popup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitCenter"
+                android:src="@drawable/flash_popup"
+                android:contentDescription="Flash popup" />
+        </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
+
     <!-- View Cart Button -->
     <LinearLayout
         android:id="@+id/lvl_viewcart"

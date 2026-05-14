@@ -100,9 +100,6 @@ public class DeliveryLocationActivity extends BaseActivity implements GetResult.
 
         binding.imgBack.setOnClickListener(v -> finish());
 
-        // Search bar → Places Autocomplete
-        binding.lvlSearch.setOnClickListener(v -> openPlacesSearch());
-
         // Use Current Location → MapActivity
         binding.lvlCurrentlocation.setOnClickListener(v ->
                 startActivity(new Intent(DeliveryLocationActivity.this, MapActivity.class)));
@@ -181,14 +178,6 @@ public class DeliveryLocationActivity extends BaseActivity implements GetResult.
             Log.e("DeliveryLocation", "Unable to share logo image", e);
             return null;
         }
-    }
-
-    private void openPlacesSearch() {
-        List<Place.Field> fields = Arrays.asList(
-                Place.Field.ID, Place.Field.NAME, Place.Field.ADDRESS, Place.Field.LAT_LNG);
-        Intent intent = new Autocomplete.IntentBuilder(AutocompleteActivityMode.OVERLAY, fields)
-                .build(this);
-        startActivityForResult(intent, AUTOCOMPLETE_REQUEST_CODE);
     }
 
     private void openMapForNewAddress(String manualLocation) {

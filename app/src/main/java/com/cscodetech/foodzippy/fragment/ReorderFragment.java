@@ -29,6 +29,7 @@ import com.cscodetech.foodzippy.retrofit.APIClient;
 import com.cscodetech.foodzippy.retrofit.GetResult;
 import com.cscodetech.foodzippy.utiles.SessionManager;
 import com.facebook.shimmer.ShimmerFrameLayout;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
@@ -51,6 +52,8 @@ public class ReorderFragment extends Fragment implements GetResult.MyListener {
     private User user;
     private EditText edtSearch;
     private ShimmerFrameLayout shimmerContainer;
+    private View emptyState;
+    private View orderNowButton;
     
     private List<OrderHistoryItem> allOrders = new ArrayList<>();
     private List<OrderHistoryItem> filteredOrders = new ArrayList<>();
@@ -69,6 +72,8 @@ public class ReorderFragment extends Fragment implements GetResult.MyListener {
         recyclerReorder = view.findViewById(R.id.recycler_reorder);
         edtSearch = view.findViewById(R.id.edt_search);
         shimmerContainer = view.findViewById(R.id.shimmer_reorder_container);
+        emptyState = view.findViewById(R.id.layout_empty_reorder);
+        orderNowButton = view.findViewById(R.id.btn_order_now);
         
         recyclerReorder.setLayoutManager(new LinearLayoutManager(getContext()));
         adapter = new ReorderAdapter(filteredOrders, new ReorderAdapter.OnReorderClickListener() {
@@ -87,6 +92,10 @@ public class ReorderFragment extends Fragment implements GetResult.MyListener {
                     getActivity().onBackPressed();
                 }
             });
+        }
+
+        if (orderNowButton != null) {
+            orderNowButton.setOnClickListener(v -> navigateToFoodTab());
         }
         
         // Filter tabs
@@ -140,6 +149,9 @@ public class ReorderFragment extends Fragment implements GetResult.MyListener {
         shimmerContainer.startShimmer();
         shimmerContainer.setVisibility(View.VISIBLE);
         recyclerReorder.setVisibility(View.GONE);
+        if (emptyState != null) {
+            emptyState.setVisibility(View.GONE);
+        }
         
         try {
             JSONObject jsonObject = new JSONObject();
@@ -193,6 +205,10 @@ public class ReorderFragment extends Fragment implements GetResult.MyListener {
                         Log.d(TAG, "No orders found");
                         filteredOrders.clear();
                         adapter.notifyDataSetChanged();
+                        if (emptyState != null) {
+                            recyclerReorder.setVisibility(View.GONE);
+                            emptyState.setVisibility(View.VISIBLE);
+                        }
                         Toast.makeText(getContext(), "No orders found", Toast.LENGTH_SHORT).show();
                     }
                 } else {
@@ -274,6 +290,27 @@ public class ReorderFragment extends Fragment implements GetResult.MyListener {
         }
 
         adapter.notifyDataSetChanged();
+
+        if (emptyState != null) {
+            if (filteredOrders.isEmpty()) {
+                recyclerReorder.setVisibility(View.GONE);
+                emptyState.setVisibility(View.VISIBLE);
+            } else {
+                recyclerReorder.setVisibility(View.VISIBLE);
+                emptyState.setVisibility(View.GONE);
+            }
+        }
+    }
+
+    private void navigateToFoodTab() {
+        if (getActivity() == null) {
+            return;
+        }
+
+        View bottomNavView = getActivity().findViewById(R.id.bottom_navigation);
+        if (bottomNavView instanceof BottomNavigationView) {
+            ((BottomNavigationView) bottomNavView).setSelectedItemId(R.id.menu_food);
+        }
     }
 
     private boolean isCompletedOrder(OrderHistoryItem order) {

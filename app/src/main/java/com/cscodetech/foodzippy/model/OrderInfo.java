@@ -24,6 +24,12 @@ public class OrderInfo{
 	@SerializedName("cou_amt")
 	private String couAmt;
 
+	@SerializedName("surcharge_list")
+	private List<Surcharge> surchargeList;
+
+	@SerializedName("total_surcharge")
+	private String totalSurcharge;
+
 	@SerializedName("o_status")
 	private String oStatus;
 
@@ -123,6 +129,14 @@ public class OrderInfo{
 
 	public String getCouAmt(){
 		return couAmt;
+	}
+
+	public List<Surcharge> getSurchargeList(){
+		return surchargeList;
+	}
+
+	public String getTotalSurcharge(){
+		return totalSurcharge;
 	}
 
 	public String getOStatus(){
