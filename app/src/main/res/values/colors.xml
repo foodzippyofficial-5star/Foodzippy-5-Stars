@@ -24,5 +24,6 @@
     <color name="green">#098430</color>
     <color name="orange">#FF9800</color>
     <color name="darkGreen">#098430</color>
+    <color name="chat_ai_button_text">#5B7CFF</color>
 
 </resources>

@@ -14,10 +14,15 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
+import android.widget.ArrayAdapter;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.VideoView;
+
+import androidx.appcompat.app.AlertDialog;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.PopupMenu;
@@ -187,11 +192,37 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
     private boolean isOpenNowFilterEnabled = false;
     private boolean isNinetyNineStoreFilterEnabled = false;
     private boolean isOffersFilterEnabled = false;
+    private boolean isVegOnlyFilterEnabled = false;
+    private boolean isRating45PlusFilterEnabled = false;
+    private boolean isFastDeliveryFilterEnabled = false;
+    private boolean isPremiumFilterEnabled = false;
+    private boolean isNewRestaurantFilterEnabled = false;
     private int allRestaurantSortMode = SORT_BY_RELEVANCE;
     
     // ImportantRestaurant (99 store) variables
     private RestuarantDataItem importantRestaurant;
     private List<MenuitemDataItem> importantRestaurantMenuItems = new ArrayList<>();
+
+    // Chatbot Q&A data
+    private static final String[] CHATBOT_QUESTIONS = {
+        "What are the delivery charges?",
+        "Can I track my order?",
+        "Do you offer vegetarian options?",
+        "What is the minimum order value?",
+        "How long is the delivery time?",
+        "Can I cancel my order?",
+        "Do you have daily offers?"
+    };
+
+    private static final String[] CHATBOT_ANSWERS = {
+        "Delivery charges depend on your location and restaurant. Typically, it ranges from ₹20 to ₹100. Check during checkout for exact charges.",
+        "Yes! You can track your order in real-time. Go to 'Your Orders' and tap on the order to see live location tracking.",
+        "We have thousands of vegetarian restaurants and dishes. You can filter by 'Veg' in the restaurant list.",
+        "The minimum order value varies by restaurant, usually between ₹100-₹200. You'll see this during checkout.",
+        "Most restaurants deliver within 30-45 minutes. You can see the estimated time before placing your order.",
+        "You can cancel your order within 1 minute of placing it. After that, contact the restaurant directly.",
+        "Yes! Check out the 'Offers' section to see daily deals and discounts from your favorite restaurants."
+    };
     
     // ZippyCafe variables
     private RestuarantDataItem zippyCafeRestaurant;
@@ -294,6 +325,9 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
         // Setup More on Foodzippy section click handlers
         setupMoreOnFoodzippySection();
 
+        // Setup chatbot click listener
+        setupChatbot();
+
         return binding.getRoot();
     }
 
@@ -325,7 +359,7 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             return;
         }
 
-        View zippySection2 = binding.getRoot().findViewById(R.id.zippy_cafe_section_2);
+        View zippySection2 = binding.getRoot().findViewById(R.id.zippy_cafe_section_2); 
         if (zippySection2 != null) {
             zippySection2.setVisibility(View.GONE);
         }
@@ -2221,6 +2255,46 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             });
         }
 
+        if (binding.chipAllVeg != null) {
+            binding.chipAllVeg.setOnClickListener(v -> {
+                isVegOnlyFilterEnabled = !isVegOnlyFilterEnabled;
+                applyAllRestaurantFilters();
+                updateAllRestaurantFilterChipsUI();
+            });
+        }
+
+        if (binding.chipAllRating != null) {
+            binding.chipAllRating.setOnClickListener(v -> {
+                isRating45PlusFilterEnabled = !isRating45PlusFilterEnabled;
+                applyAllRestaurantFilters();
+                updateAllRestaurantFilterChipsUI();
+            });
+        }
+
+        if (binding.chipAllFastDelivery != null) {
+            binding.chipAllFastDelivery.setOnClickListener(v -> {
+                isFastDeliveryFilterEnabled = !isFastDeliveryFilterEnabled;
+                applyAllRestaurantFilters();
+                updateAllRestaurantFilterChipsUI();
+            });
+        }
+
+        if (binding.chipAllPremium != null) {
+            binding.chipAllPremium.setOnClickListener(v -> {
+                isPremiumFilterEnabled = !isPremiumFilterEnabled;
+                applyAllRestaurantFilters();
+                updateAllRestaurantFilterChipsUI();
+            });
+        }
+
+        if (binding.chipAllNew != null) {
+            binding.chipAllNew.setOnClickListener(v -> {
+                isNewRestaurantFilterEnabled = !isNewRestaurantFilterEnabled;
+                applyAllRestaurantFilters();
+                updateAllRestaurantFilterChipsUI();
+            });
+        }
+
         updateAllRestaurantFilterChipsUI();
     }
 
@@ -2245,6 +2319,26 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
 
         if (binding.chipAllOffers != null) {
             setFilterChipState(binding.chipAllOffers, isOffersFilterEnabled);
+        }
+
+        if (binding.chipAllVeg != null) {
+            setFilterChipState(binding.chipAllVeg, isVegOnlyFilterEnabled);
+        }
+
+        if (binding.chipAllRating != null) {
+            setFilterChipState(binding.chipAllRating, isRating45PlusFilterEnabled);
+        }
+
+        if (binding.chipAllFastDelivery != null) {
+            setFilterChipState(binding.chipAllFastDelivery, isFastDeliveryFilterEnabled);
+        }
+
+        if (binding.chipAllPremium != null) {
+            setFilterChipState(binding.chipAllPremium, isPremiumFilterEnabled);
+        }
+
+        if (binding.chipAllNew != null) {
+            setFilterChipState(binding.chipAllNew, isNewRestaurantFilterEnabled);
         }
     }
 
@@ -2331,6 +2425,32 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                 }
 
                 if (isOffersFilterEnabled && !hasRestaurantOffer(restaurant)) {
+                    continue;
+                }
+
+                if (isVegOnlyFilterEnabled && restaurant.getRestIsVeg() != 1) {
+                    continue;
+                }
+
+                if (isRating45PlusFilterEnabled) {
+                    double rating = parseRatingValue(restaurant);
+                    if (rating < 4.5) {
+                        continue;
+                    }
+                }
+
+                if (isFastDeliveryFilterEnabled) {
+                    String deliveryTime = restaurant.getRestDeliverytime();
+                    if (!isFastDeliveryRestaurant(deliveryTime)) {
+                        continue;
+                    }
+                }
+
+                if (isPremiumFilterEnabled && !isPremiumRestaurant(restaurant)) {
+                    continue;
+                }
+
+                if (isNewRestaurantFilterEnabled && !isNewRestaurant(restaurant)) {
                     continue;
                 }
 
@@ -2471,7 +2591,43 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
             return -1;
         }
     }
-    
+
+    private boolean isFastDeliveryRestaurant(String deliveryTime) {
+        if (deliveryTime == null || deliveryTime.trim().isEmpty()) {
+            return false;
+        }
+        try {
+            String clean = deliveryTime.replaceAll("[^0-9]", "");
+            if (clean.isEmpty()) {
+                return false;
+            }
+            int minutes = Integer.parseInt(clean);
+            return minutes <= 30;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private boolean isPremiumRestaurant(RestuarantDataItem restaurant) {
+        if (restaurant == null) {
+            return false;
+        }
+        String title = restaurant.getRestTitle();
+        if (title != null && (title.toLowerCase().contains("premium") || title.toLowerCase().contains("plus"))) {
+            return true;
+        }
+        double rating = parseRatingValue(restaurant);
+        return rating >= 4.7;
+    }
+
+    private boolean isNewRestaurant(RestuarantDataItem restaurant) {
+        if (restaurant == null) {
+            return false;
+        }
+        String description = restaurant.getRestSdesc();
+        return description != null && (description.toLowerCase().contains("new") || description.toLowerCase().contains("newly"));
+    }
+
     private void filterRestaurantsByVegType() {
         applyAllRestaurantFilters();
     }
@@ -3339,5 +3495,17 @@ public class HomeFragment extends Fragment implements CategoryAdp.RecyclerTouchL
                 }
             });
         }
+    }
+
+    private void setupChatbot() {
+        if (binding.btnChatbot != null) {
+            binding.btnChatbot.setOnClickListener(v -> openChatActivity());
+        }
+    }
+
+    private void openChatActivity() {
+        if (getActivity() == null) return;
+        Intent intent = new Intent(getActivity(), com.cscodetech.foodzippy.activity.ChatActivity.class);
+        startActivity(intent);
     }
 }

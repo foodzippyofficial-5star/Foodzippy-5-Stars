@@ -2714,6 +2714,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
 
     public class TipsAdp extends RecyclerView.Adapter<TipsAdp.MyViewHolder> {
         private final Context mContext;
+        private final String[] tipEmojis = new String[]{"😀", "😊", "😋", "😍", "🤩", "🙂", "😎"};
 
         public class MyViewHolder extends RecyclerView.ViewHolder {
             private final ItemTipsBinding binding;
@@ -2738,7 +2739,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         @Override
         public void onBindViewHolder(@NonNull MyViewHolder holder, int position) {
             Tips item = tipsList.get(position);
-            holder.binding.txtTitle.setText(String.valueOf(item.getPrice()));
+            holder.binding.txtTitle.setText(getTipEmoji(position) + " " + item.getPrice());
             if (item.isSelect()) {
                 holder.binding.txtTitle.setBackground(mContext.getDrawable(R.drawable.tip1));
                 holder.binding.txtTitle.setTextColor(mContext.getResources().getColor(R.color.colorPrimary));
@@ -2770,6 +2771,14 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         @Override
         public int getItemCount() {
             return tipsList.size();
+        }
+
+        private String getTipEmoji(int position) {
+            if (tipEmojis.length == 0) {
+                return "";
+            }
+            int safeIndex = Math.abs(position) % tipEmojis.length;
+            return tipEmojis[safeIndex];
         }
     }
     
