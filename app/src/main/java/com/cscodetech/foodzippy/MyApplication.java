@@ -5,7 +5,10 @@ import android.app.Activity;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.content.ContentResolver;
 import android.content.Context;
+import android.media.AudioAttributes;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 
@@ -17,6 +20,7 @@ import com.cscodetech.foodzippy.fcm.FcmTokenSyncManager;
 import com.cscodetech.foodzippy.call.RealtimeCallManager;
 import com.google.firebase.FirebaseApp;
 import com.onesignal.OneSignal;
+import com.razorpay.Checkout;
 
 import android.util.Log;
 
@@ -29,16 +33,20 @@ public class MyApplication extends Application {
     public void onCreate() {
         super.onCreate();
         mContext = this;
+        // Create channels BEFORE FirebaseApp.initializeApp() — Firebase SDK auto-creates the+++
+        // default channel during init using the manifest channel ID, but with the system default
+        // sound. Creating ours first (or delete-recreating if wrong) ensures custom sound wins.
+        createGeneralNotificationChannel();
+        createCallNotificationChannel();
         FirebaseApp.initializeApp(this);
         initializeFcmToken();
         OneSignal.initWithContext(this);
         OneSignal.initWithContext(this,"**************************");
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+        Checkout.preload(this);
         registerAppLifecycleCallbacks();
         // Enable RTDB disk persistence BEFORE any listener is attached
         RealtimeCallManager.enablePersistence();
-        // Create notification channel for incoming calls
-        createCallNotificationChannel();
         // Start listening for incoming calls immediately on app launch
         RealtimeCallManager.getInstance().start(this);
     }
@@ -109,17 +117,73 @@ public class MyApplication extends Application {
         FcmTokenSyncManager.syncTokenIfLoggedIn(this, token);
     }
 
+    private Uri getCustomSoundUri() {
+        // Path-based URI is more reliable than integer resource ID on all Android/OEM versions
+        return Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE
+                + "://" + getPackageName() + "/raw/abe_phone_uthale");
+    }
+
+    private void createGeneralNotificationChannel() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (nm == null) return;
+
+        String channelId = "eatggy_notifications_v2";
+        Uri soundUri = getCustomSoundUri();
+
+        // Delete-recreate if the channel exists but has the wrong sound.
+        // Firebase SDK auto-creates the default channel during init with the system sound,
+        // so we must check and fix it rather than skipping if the channel already exists.
+        NotificationChannel existing = nm.getNotificationChannel(channelId);
+        if (existing != null) {
+            Uri existingSound = existing.getSound();
+            if (existingSound != null && existingSound.toString().contains("abe_phone_uthale")) {
+                return; // already correct
+            }
+            nm.deleteNotificationChannel(channelId);
+        }
+
+        AudioAttributes audioAttributes = new AudioAttributes.Builder()
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .build();
+
+        NotificationChannel channel = new NotificationChannel(
+                channelId, "General Notifications", NotificationManager.IMPORTANCE_HIGH);
+        channel.setDescription("App notifications");
+        channel.setSound(soundUri, audioAttributes);
+        channel.enableVibration(true);
+        channel.setVibrationPattern(new long[]{0, 250, 250, 250});
+        nm.createNotificationChannel(channel);
+    }
+
     private void createCallNotificationChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationManager nm = getSystemService(NotificationManager.class);
-        if (nm == null || nm.getNotificationChannel("call_channel") != null) return;
+        if (nm == null) return;
+
+        Uri soundUri = getCustomSoundUri();
+        String channelId = "call_channel";
+
+        NotificationChannel existing = nm.getNotificationChannel(channelId);
+        if (existing != null) {
+            Uri existingSound = existing.getSound();
+            if (existingSound != null && existingSound.toString().contains("abe_phone_uthale")) {
+                return;
+            }
+            nm.deleteNotificationChannel(channelId);
+        }
+
+        AudioAttributes audioAttributes = new AudioAttributes.Builder()
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                .build();
+
         NotificationChannel channel = new NotificationChannel(
-                "call_channel",
-                "Incoming Calls",
-                NotificationManager.IMPORTANCE_HIGH
-        );
+                channelId, "Incoming Calls", NotificationManager.IMPORTANCE_HIGH);
         channel.setDescription("Incoming voice calls from your delivery partner");
         channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        channel.setSound(soundUri, audioAttributes);
         channel.enableVibration(true);
         channel.setVibrationPattern(new long[]{0, 1000, 500, 1000});
         nm.createNotificationChannel(channel);

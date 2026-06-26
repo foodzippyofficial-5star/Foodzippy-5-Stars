@@ -18,6 +18,9 @@ public class ServicesBannerDatum {
     @SerializedName("status")
     private String status;
 
+    @SerializedName("is_zippy_cafe")
+    private int isZippyCafe;
+
     public String getId() { return id; }
     public void setId(String value) { this.id = value; }
 
@@ -32,4 +35,7 @@ public class ServicesBannerDatum {
 
     public String getStatus() { return status; }
     public void setStatus(String value) { this.status = value; }
+
+    public int getIsZippyCafe() { return isZippyCafe; }
+    public void setIsZippyCafe(int value) { this.isZippyCafe = value; }
 }

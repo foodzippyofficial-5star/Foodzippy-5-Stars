@@ -30,6 +30,9 @@ public class HomeData {
 	@SerializedName("ZippyCafe")
 	private RestuarantDataItem zippyCafe;
 
+	@SerializedName("pagination")
+	private Pagination pagination;
+
 	public int getWallet(){
 		return wallet;
 	}
@@ -72,5 +75,9 @@ public class HomeData {
 
 	public void setZippyCafe(RestuarantDataItem zippyCafe) {
 		this.zippyCafe = zippyCafe;
+	}
+
+	public Pagination getPagination() {
+		return pagination;
 	}
 }

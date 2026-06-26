@@ -20,7 +20,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.cscodetech.foodzippy.R;
 import com.cscodetech.foodzippy.chat.UserSupportChatSocketManager;
-import com.cscodetech.foodzippy.fcm.FcmTokenHelper;
 import com.cscodetech.foodzippy.fcm.FcmTokenSyncManager;
 import com.cscodetech.foodzippy.model.ChatAuthResponse;
 import com.cscodetech.foodzippy.model.SupportChatMessage;
@@ -54,8 +53,9 @@ public class HelpSupportChatActivity extends BaseActivity {
 
     private RecyclerView recyclerChat;
     private EditText editMessage;
-    private TextView btnSend;
+    private View btnSend;
     private TextView txtConnectionStatus;
+    private View faqSection;
 
     private ChatMessageAdapter chatAdapter;
     private final List<SupportChatMessage> chatMessages = new ArrayList<>();
@@ -106,14 +106,37 @@ public class HelpSupportChatActivity extends BaseActivity {
     }
 
     private void initViews() {
-        ImageView imgBack = findViewById(R.id.img_back);
+        View imgBack = findViewById(R.id.img_back);
         recyclerChat = findViewById(R.id.recycler_chat);
         editMessage = findViewById(R.id.edit_message);
         btnSend = findViewById(R.id.btn_send);
         txtConnectionStatus = findViewById(R.id.txt_connection_status);
+        faqSection = findViewById(R.id.faq_section);
 
         imgBack.setOnClickListener(v -> finish());
         btnSend.setOnClickListener(v -> sendMessage());
+        setupFaqClicks();
+    }
+
+    private void setupFaqClicks() {
+        String[] faqQuestions = {
+            "Can I track my order?",
+            "Do you offer vegetarian options?",
+            "What is the minimum order value?",
+            "How long is the delivery time?",
+            "Can I cancel my order?",
+            "Do you have daily offers?"
+        };
+        int[] faqIds = {R.id.faq_1, R.id.faq_2, R.id.faq_3, R.id.faq_4, R.id.faq_5, R.id.faq_6};
+        for (int i = 0; i < faqIds.length; i++) {
+            View card = findViewById(faqIds[i]);
+            if (card == null) continue;
+            final String question = faqQuestions[i];
+            card.setOnClickListener(v -> {
+                editMessage.setText(question);
+                sendMessage();
+            });
+        }
     }
 
     private void initUserSession() {
@@ -131,6 +154,7 @@ public class HelpSupportChatActivity extends BaseActivity {
     }
 
     private void bootstrapSupportChat() {
+        updateConnectionState("Getting token...", false);
         requestFcmToken(false, () -> {
             syncFcmTokenBestEffort();
             loadHistoryThenConnect();
@@ -302,6 +326,23 @@ public class HelpSupportChatActivity extends BaseActivity {
             }
 
             @Override
+            public void onServerError(String error) {
+                runOnUiThread(() -> {
+                    Log.w(TAG, "Server error: " + error);
+                    if (!TextUtils.isEmpty(error)) {
+                        String normalized = error.toLowerCase(Locale.US);
+                        if (normalized.contains("invalid or expired socket token")
+                                || normalized.contains("expired socket token")) {
+                            socketManager.disconnect();
+                            scheduleReconnect();
+                            return;
+                        }
+                    }
+                    updateConnectionState("Server: " + error, false);
+                });
+            }
+
+            @Override
             public void onError(String error) {
                 runOnUiThread(() -> handleSocketError(error));
             }
@@ -379,6 +420,16 @@ public class HelpSupportChatActivity extends BaseActivity {
         return false;
     }
 
+    private void hideFaqSection() {
+        if (faqSection == null || faqSection.getVisibility() != View.VISIBLE) return;
+        faqSection.animate()
+                .alpha(0f)
+                .translationY(-20f)
+                .setDuration(250)
+                .withEndAction(() -> faqSection.setVisibility(View.GONE))
+                .start();
+    }
+
     private void sendMessage() {
         String message = safeTrim(editMessage.getText().toString());
         if (TextUtils.isEmpty(message)) {
@@ -389,6 +440,8 @@ public class HelpSupportChatActivity extends BaseActivity {
             Toast.makeText(this, "Connecting to support. Please wait...", Toast.LENGTH_SHORT).show();
             return;
         }
+
+        hideFaqSection();
 
         String timestamp = getBackendTimestamp();
         SupportChatMessage localMessage = SupportChatMessage.createLocalOutgoing(chatId, currentUserId, message, timestamp);
@@ -473,19 +526,27 @@ public class HelpSupportChatActivity extends BaseActivity {
     private void requestFcmToken(boolean allowCachedToken,
                                  Runnable onReady,
                                  Runnable onFailure) {
-        final String cachedToken = fcmToken;
-        FcmTokenHelper.getToken(this, new FcmTokenHelper.TokenCallback() {
+        if (TextUtils.isEmpty(currentUserId)) {
+            if (onFailure != null) {
+                onFailure.run();
+            }
+            return;
+        }
+
+        APIClient.getInterface().getFcmTokenFromServer(currentUserId)
+                .enqueue(new Callback<JsonObject>() {
             @Override
-            public void onTokenSuccess(String token) {
-                String latestToken = safeTrim(token);
+            public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                if (isScreenDestroyed) {
+                    return;
+                }
+
+                String latestToken = parseFcmTokenFromResponse(
+                        response.isSuccessful() ? response.body() : null);
+
                 if (TextUtils.isEmpty(latestToken)) {
-                    if (allowCachedToken && !TextUtils.isEmpty(cachedToken)) {
-                        fcmToken = cachedToken;
-                        if (onReady != null) {
-                            onReady.run();
-                        }
-                        return;
-                    }
+                    Log.w(TAG, "get_token.php returned empty token, HTTP=" + response.code());
+                    fcmToken = "";
                     if (onFailure != null) {
                         onFailure.run();
                     }
@@ -493,7 +554,6 @@ public class HelpSupportChatActivity extends BaseActivity {
                 }
 
                 fcmToken = latestToken;
-
                 syncFcmTokenBestEffort();
                 if (onReady != null) {
                     onReady.run();
@@ -501,20 +561,37 @@ public class HelpSupportChatActivity extends BaseActivity {
             }
 
             @Override
-            public void onTokenFailure(Exception exception) {
-                Log.e(TAG, "FCM token fetch failed", exception);
-                if (allowCachedToken && !TextUtils.isEmpty(fcmToken)) {
-                    if (onReady != null) {
-                        onReady.run();
-                    }
+            public void onFailure(Call<JsonObject> call, Throwable t) {
+                if (isScreenDestroyed) {
                     return;
                 }
+
+                Log.e(TAG, "get_token.php failed: " + (t.getMessage() != null ? t.getMessage() : "error"));
+                fcmToken = "";
 
                 if (onFailure != null) {
                     onFailure.run();
                 }
             }
         });
+    }
+
+    private String parseFcmTokenFromResponse(JsonObject body) {
+        if (body == null) {
+            return "";
+        }
+        try {
+            JSONObject json = new JSONObject(body.toString());
+            for (String key : new String[]{"token", "fcm_token", "fcmToken", "device_token", "data"}) {
+                String val = json.optString(key, "").trim();
+                if (!val.isEmpty() && !val.equalsIgnoreCase("null")) {
+                    return val;
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "parseFcmToken error: " + e.getMessage());
+        }
+        return "";
     }
 
     private void syncFcmTokenBestEffort() {
@@ -573,11 +650,10 @@ public class HelpSupportChatActivity extends BaseActivity {
     }
 
     private void updateConnectionState(String text, boolean connected) {
-        txtConnectionStatus.setText(text);
-        txtConnectionStatus.setTextColor(ContextCompat.getColor(
-                this,
-                connected ? R.color.colorgreen : R.color.black1
-        ));
+        txtConnectionStatus.setText(connected ? "Online" : text);
+        txtConnectionStatus.setTextColor(
+                connected ? 0xFF22C55E : 0xFFFFCCCC
+        );
         btnSend.setEnabled(connected);
         btnSend.setAlpha(connected ? 1f : 0.45f);
     }
@@ -677,14 +753,18 @@ public class HelpSupportChatActivity extends BaseActivity {
             RecyclerView.LayoutParams layoutParams = (RecyclerView.LayoutParams) holder.container.getLayoutParams();
             if (isUserMessage) {
                 holder.container.setGravity(Gravity.END);
+                holder.avatarContainer.setVisibility(View.GONE);
                 holder.txtMessage.setBackgroundResource(R.drawable.bg_chat_user);
                 holder.txtMessage.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.white));
-                layoutParams.setMargins(72, 8, 8, 8);
+                holder.txtTime.setGravity(Gravity.END);
+                layoutParams.setMargins(80, 4, 8, 4);
             } else {
                 holder.container.setGravity(Gravity.START);
+                holder.avatarContainer.setVisibility(View.VISIBLE);
                 holder.txtMessage.setBackgroundResource(R.drawable.bg_chat_admin);
                 holder.txtMessage.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.black));
-                layoutParams.setMargins(8, 8, 72, 8);
+                holder.txtTime.setGravity(Gravity.START);
+                layoutParams.setMargins(8, 4, 80, 4);
             }
             holder.container.setLayoutParams(layoutParams);
         }
@@ -717,12 +797,14 @@ public class HelpSupportChatActivity extends BaseActivity {
 
         static class ChatViewHolder extends RecyclerView.ViewHolder {
             private final android.widget.LinearLayout container;
+            private final View avatarContainer;
             private final TextView txtMessage;
             private final TextView txtTime;
 
             ChatViewHolder(android.view.View itemView) {
                 super(itemView);
                 container = itemView.findViewById(R.id.chat_container);
+                avatarContainer = itemView.findViewById(R.id.avatar_container);
                 txtMessage = itemView.findViewById(R.id.txt_message);
                 txtTime = itemView.findViewById(R.id.txt_time);
             }

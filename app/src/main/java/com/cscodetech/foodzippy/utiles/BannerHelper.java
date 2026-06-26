@@ -2,7 +2,6 @@ package com.cscodetech.foodzippy.utiles;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.util.Log;
 import android.view.View;
@@ -12,12 +11,7 @@ import android.widget.VideoView;
 import androidx.annotation.Nullable;
 
 import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.DataSource;
-import com.bumptech.glide.load.engine.GlideException;
-import com.bumptech.glide.load.resource.gif.GifDrawable;
-import com.bumptech.glide.request.RequestListener;
-import com.bumptech.glide.request.target.Target;
-import com.cscodetech.foodzippy.R;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.cscodetech.foodzippy.model.BannerModel;
 import com.cscodetech.foodzippy.model.ServicesBannerDatum;
 import com.cscodetech.foodzippy.retrofit.APIClient;
@@ -25,8 +19,6 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
 import org.json.JSONObject;
-
-import java.util.List;
 
 import okhttp3.MediaType;
 import okhttp3.RequestBody;
@@ -136,6 +128,15 @@ public class BannerHelper {
         ServicesBannerDatum cachedBanner = loadBannerFromCache(serviceType, type);
         if (cachedBanner != null && callback != null) {
             Log.d(TAG, "Using cached banner for " + serviceType + " - " + type);
+            // Pre-warm Glide memory cache so displayBanner() loads instantly
+            if (cachedBanner.getImg() != null && !cachedBanner.getImg().isEmpty()) {
+                String preloadUrl = APIClient.baseUrl + "/" + cachedBanner.getImg();
+                try {
+                    Glide.with(context).load(preloadUrl)
+                            .diskCacheStrategy(DiskCacheStrategy.ALL)
+                            .preload();
+                } catch (Exception ignored) {}
+            }
             callback.onBannerLoaded(cachedBanner);
             // Still fetch from API in background to update cache
         }
@@ -258,31 +259,23 @@ public class BannerHelper {
             }
         } else if (extension.equals("gif")) {
             // GIF format - use Glide with GIF support
-            if (videoView != null) {
-                videoView.setVisibility(View.GONE);
-            }
+            if (videoView != null) videoView.setVisibility(View.GONE);
             if (imageView != null) {
                 imageView.setVisibility(View.VISIBLE);
-                
                 Glide.with(context)
                     .asGif()
                     .load(bannerUrl)
-                    .placeholder(R.drawable.animationbg)
-                    .error(R.drawable.animationbg)
+                    .diskCacheStrategy(DiskCacheStrategy.ALL)
                     .into(imageView);
             }
         } else {
             // Image format (png, jpg, etc.) - use Glide
-            if (videoView != null) {
-                videoView.setVisibility(View.GONE);
-            }
+            if (videoView != null) videoView.setVisibility(View.GONE);
             if (imageView != null) {
                 imageView.setVisibility(View.VISIBLE);
-                
                 Glide.with(context)
                     .load(bannerUrl)
-                    .placeholder(R.drawable.animationbg)
-                    .error(R.drawable.animationbg)
+                    .diskCacheStrategy(DiskCacheStrategy.ALL)
                     .into(imageView);
             }
         }

@@ -201,13 +201,15 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:gravity="top">
 
+                <!-- Left: status text + arriving time -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:paddingEnd="10dp">
 
                     <TextView
                         android:id="@+id/txt_delivery_status"
@@ -215,6 +217,16 @@
                         android:layout_height="wrap_content"
                         android:text="Out for delivery"
                         android:textColor="@color/black"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/txt_arriving_time"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Arriving in -- mins"
+                        android:textColor="@color/darkGreen"
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
@@ -229,39 +241,73 @@
                         android:maxLines="2" />
                 </LinearLayout>
 
-                <!-- Estimated Time Badge -->
+                <!-- Right: Mini-map card (tap to expand full map) -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/card_mini_map"
+                    android:layout_width="130dp"
+                    android:layout_height="120dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="4dp"
+                    app:cardBackgroundColor="@color/white">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent">
+
+                        <ImageView
+                            android:id="@+id/img_mini_map"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/swiggy_map"
+                            android:contentDescription="Map preview" />
+
+                        <androidx.cardview.widget.CardView
+                            android:layout_width="26dp"
+                            android:layout_height="26dp"
+                            android:layout_gravity="bottom|end"
+                            android:layout_margin="6dp"
+                            app:cardCornerRadius="13dp"
+                            app:cardElevation="2dp"
+                            app:cardBackgroundColor="#DDFFFFFF">
+
+                            <ImageView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:padding="5dp"
+                                android:src="@drawable/ic_top_map"
+                                android:tint="@color/colorPrimary"
+                                android:contentDescription="Expand map" />
+                        </androidx.cardview.widget.CardView>
+                    </FrameLayout>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Hidden views kept for Java binding compatibility -->
                 <LinearLayout
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:layout_marginStart="12dp"
-                    android:background="@drawable/rounded_botome_cart"
-                    android:gravity="center"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
                     android:orientation="vertical"
-                    android:backgroundTint="@color/darkGreen">
+                    android:visibility="gone">
 
                     <TextView
                         android:id="@+id/txt_estimated_time"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="5"
-                        android:textColor="@color/white"
-                        android:textSize="20sp"
-                        android:textStyle="bold" />
+                        android:text="5" />
 
                     <TextView
                         android:id="@+id/txt_estimated_time_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="mins"
-                        android:textColor="@color/white"
-                        android:textSize="10sp" />
+                        android:text="mins" />
 
                     <ImageView
                         android:id="@+id/img_order_completed_tick"
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:src="@drawable/ic_check_green"
-                        android:tint="@color/white"
                         android:visibility="gone"
                         android:contentDescription="Order completed" />
                 </LinearLayout>
@@ -794,24 +840,53 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
-            <ImageView
-                android:layout_width="match_parent"
-                android:layout_height="10dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/dotted" />
 
+            <!-- ORDER SUMMARY -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="vertical">
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_bill_section_card"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="Order Summary"
+                        android:src="@drawable/ic_bill_list_green"
+                        android:tint="@color/red" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:text="Order Summary"
+                        android:textColor="@color/black"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="8dp"
+                    android:background="#E0E0E0" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:paddingTop="3dp"
-                    android:paddingBottom="3dp">
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp">
 
                     <TextView
                         android:layout_width="0dp"
@@ -826,16 +901,15 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textColor="@color/black1"
-                        android:textSize="13sp"
-                        tools:text="â‚¹225" />
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:paddingTop="3dp"
-                    android:paddingBottom="3dp">
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp">
 
                     <TextView
                         android:layout_width="0dp"
@@ -850,8 +924,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textColor="@color/black1"
-                        android:textSize="13sp"
-                        tools:text="+â‚¹10" />
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -859,8 +932,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:paddingTop="3dp"
-                    android:paddingBottom="3dp">
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:visibility="gone">
 
                     <TextView
                         android:layout_width="0dp"
@@ -883,8 +957,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:paddingTop="3dp"
-                    android:paddingBottom="3dp">
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:visibility="gone">
 
                     <TextView
                         android:layout_width="0dp"
@@ -907,8 +982,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:paddingTop="3dp"
-                    android:paddingBottom="3dp">
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:visibility="gone">
 
                     <TextView
                         android:layout_width="0dp"
@@ -927,30 +1003,159 @@
                 </LinearLayout>
 
                 <View
-                    android:id="@+id/view_tracker_surcharge_divider"
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_marginStart="8dp"
                     android:layout_marginTop="6dp"
-                    android:layout_marginEnd="10dp"
                     android:layout_marginBottom="6dp"
-                    android:background="@drawable/dotted"
-                    android:visibility="gone" />
+                    android:background="#E0E0E0" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="2dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Subtotal"
+                        android:textColor="@color/black"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/txt_tracker_subtotal_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/black"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ADDITIONAL CHARGES -->
+            <LinearLayout
+                android:id="@+id/card_tracker_additional_charges"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_bill_additional_charges"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:background="@drawable/bg_lightning_circle"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:contentDescription="Charges"
+                            android:src="@drawable/ic_lightning" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:text="Additional Charges"
+                        android:textColor="@color/black"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="4dp"
+                    android:background="#FFE0B2" />
 
                 <LinearLayout
                     android:id="@+id/lvl_tracker_surcharge_container"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
+                    android:orientation="vertical" />
+
+                <View
+                    android:id="@+id/view_tracker_surcharge_divider"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
                     android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- DISCOUNTS & OFFERS -->
+            <LinearLayout
+                android:id="@+id/card_tracker_discounts_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_bill_discounts"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:background="@drawable/bg_offer_circle"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:contentDescription="Discounts"
+                            android:src="@drawable/ic_offer_tag"
+                            android:tint="@android:color/white" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:text="Discounts &amp; Offers"
+                        android:textColor="@color/black"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="4dp"
+                    android:background="#C8E6C9" />
 
                 <LinearLayout
                     android:id="@+id/lvl_tracker_discount"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:paddingTop="3dp"
-                    android:paddingBottom="3dp">
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:visibility="gone">
 
                     <TextView
                         android:layout_width="0dp"
@@ -964,7 +1169,32 @@
                         android:id="@+id/txt_tracker_discount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:textColor="@color/green"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/lvl_tracker_razorpay_discount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Razorpay Discount"
                         android:textColor="@color/black1"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/txt_tracker_razorpay_discount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/green"
                         android:textSize="13sp" />
                 </LinearLayout>
 
@@ -973,8 +1203,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:paddingTop="3dp"
-                    android:paddingBottom="3dp">
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:visibility="gone">
 
                     <TextView
                         android:layout_width="0dp"
@@ -988,41 +1219,100 @@
                         android:id="@+id/txt_tracker_wallet"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/black1"
+                        android:textColor="@color/green"
                         android:textSize="13sp" />
                 </LinearLayout>
+            </LinearLayout>
+
+            <!-- YOU SAVED -->
+            <LinearLayout
+                android:id="@+id/lvl_tracker_you_saved"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_bill_you_saved"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="12dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="Saved"
+                    android:src="@drawable/ic_check_green" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="You saved"
+                    android:textColor="@color/green"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txt_tracker_you_saved_amount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/green"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginStart="6dp"
+                    android:contentDescription="Expand"
+                    android:src="@drawable/ic_profile_arrow_down"
+                    android:tint="@color/green" />
+            </LinearLayout>
+
+            <!-- TOTAL PAID -->
+            <LinearLayout
+                android:id="@+id/lvl_tracker_total_paid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_bill_details_highlight"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="14dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="14dp">
 
                 <LinearLayout
-                    android:id="@+id/lvl_tracker_total_paid"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_bill_details_highlight"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="12dp"
-                    android:paddingTop="10dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="10dp">
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
                     <TextView
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:text="@string/total_paid"
-                        android:textColor="@color/red"
-                        android:textSize="14sp"
+                        android:textColor="@color/black"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/txt_tracker_total_paid_amount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
                         android:textColor="@color/red"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        tools:text="â‚¹255" />
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
+
+                <ImageView
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:contentDescription="Wallet"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_wallet_card" />
             </LinearLayout>
         </LinearLayout>
     </androidx.cardview.widget.CardView>
@@ -1192,30 +1482,9 @@
                     android:gravity="center_vertical">
 
                     <TextView
-                        android:id="@+id/btn_rate_later"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:text="Maybe later"
-                        android:textColor="@color/colorgreen"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        android:paddingTop="10dp"
-                        android:paddingBottom="10dp"
-                        android:clickable="true"
-                        android:focusable="true" />
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="24dp"
-                        android:background="#E6E6E6" />
-
-                    <TextView
                         android:id="@+id/btn_rate_now"
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:gravity="center"
                         android:text="Rate Zippy"
                         android:textColor="@color/colorgreen"

@@ -84,6 +84,12 @@ public class FlashFragment extends Fragment implements GetResult.MyListener, Cui
     private MyAddress myAddress;
     private FlashRestaurantAdapter flashRestaurantAdapter;
     private List<RestuarantDataItem> flashRestaurants;
+
+    // Cursor pagination
+    private String nextCursor = null;
+    private boolean isLoadingMore = false;
+    private boolean hasMoreData = true;
+    private static final int PAGE_LIMIT = 7;
     
     // Cart UI elements
     private LinearLayout lvl_viewcart;
@@ -142,6 +148,22 @@ public class FlashFragment extends Fragment implements GetResult.MyListener, Cui
         if (recyclerFlashRestaurants != null) {
             recyclerFlashRestaurants.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.VERTICAL, false));
         }
+
+        // NestedScrollView scroll listener for pagination
+        androidx.core.widget.NestedScrollView nestedScrollFlash = view.findViewById(R.id.nested_scroll_flash);
+        if (nestedScrollFlash != null) {
+            nestedScrollFlash.setOnScrollChangeListener(
+                (androidx.core.widget.NestedScrollView.OnScrollChangeListener)
+                (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
+                    if (scrollY > oldScrollY) {
+                        int totalContentHeight = v.getChildAt(0).getMeasuredHeight();
+                        int visibleHeight = v.getMeasuredHeight();
+                        if (scrollY >= totalContentHeight - visibleHeight - 300) {
+                            loadMoreRestaurants();
+                        }
+                    }
+                });
+        }
         
         // Setup popular restaurants recycler with horizontal layout
         if (recyclerPopularRestaurants != null) {
@@ -193,31 +215,29 @@ public class FlashFragment extends Fragment implements GetResult.MyListener, Cui
     }
     
     private void getHomeData() {
+        nextCursor = null;
+        hasMoreData = true;
+        isLoadingMore = false;
         Log.d(TAG, "Starting getHome API call for Flash restaurants");
-        
-        // Show shimmer and hide RecyclerView
+
         if (shimmerFlashContainer != null) {
             shimmerFlashContainer.startShimmer();
             shimmerFlashContainer.setVisibility(View.VISIBLE);
         }
-        if (recyclerFlashRestaurants != null) {
-            recyclerFlashRestaurants.setVisibility(View.GONE);
-        }
-        if (txtNoRestaurants != null) {
-            txtNoRestaurants.setVisibility(View.GONE);
-        }
-        
+        if (recyclerFlashRestaurants != null) recyclerFlashRestaurants.setVisibility(View.GONE);
+        if (txtNoRestaurants != null) txtNoRestaurants.setVisibility(View.GONE);
+
         JSONObject jsonObject = new JSONObject();
         try {
             String userId = (user != null && user.getId() != null) ? user.getId() : "0";
             String latitude = (myAddress != null && myAddress.getLatMap() != null) ? myAddress.getLatMap() : "0";
             String longitude = (myAddress != null && myAddress.getLongMap() != null) ? myAddress.getLongMap() : "0";
-            
             jsonObject.put("uid", userId);
             jsonObject.put("lats", latitude);
             jsonObject.put("longs", longitude);
             jsonObject.put("service_type", "Food Delivery");
             jsonObject.put("delivery_type", "flash");
+            jsonObject.put("limit", PAGE_LIMIT);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -226,6 +246,44 @@ public class FlashFragment extends Fragment implements GetResult.MyListener, Cui
         GetResult getResult = new GetResult();
         getResult.setMyListener(this);
         getResult.callForLogin(call, "1");
+    }
+
+    private void loadMoreRestaurants() {
+        if (isLoadingMore || !hasMoreData || nextCursor == null || nextCursor.isEmpty()) return;
+        isLoadingMore = true;
+        JSONObject jsonObject = new JSONObject();
+        try {
+            String userId = (user != null && user.getId() != null) ? user.getId() : "0";
+            String latitude = (myAddress != null && myAddress.getLatMap() != null) ? myAddress.getLatMap() : "0";
+            String longitude = (myAddress != null && myAddress.getLongMap() != null) ? myAddress.getLongMap() : "0";
+            jsonObject.put("uid", userId);
+            jsonObject.put("lats", latitude);
+            jsonObject.put("longs", longitude);
+            jsonObject.put("service_type", "Food Delivery");
+            jsonObject.put("delivery_type", "flash");
+            jsonObject.put("limit", PAGE_LIMIT);
+            jsonObject.put("cursor", nextCursor);
+            if (selectedCatId != null && !selectedCatId.isEmpty()) {
+                jsonObject.put("catid", selectedCatId);
+            }
+        } catch (Exception e) {
+            isLoadingMore = false;
+            return;
+        }
+        RequestBody bodyRequest = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
+        Call<JsonObject> call = APIClient.getInterface().getHome(bodyRequest);
+        GetResult getResult = new GetResult();
+        getResult.setMyListener(this);
+        getResult.callForLogin(call, "2");
+    }
+
+    private void updatePaginationState(Home home) {
+        if (home == null || home.getResultData() == null) { hasMoreData = false; nextCursor = null; return; }
+        com.cscodetech.foodzippy.model.Pagination pag = home.getResultData().getPagination();
+        if (pag == null) { hasMoreData = false; nextCursor = null; return; }
+        hasMoreData = pag.isHasMore();
+        nextCursor = pag.getNextCursor();
+        Log.d(TAG, "Pagination hasMore=" + hasMoreData + " cursor=" + nextCursor);
     }
 
     @Override
@@ -243,7 +301,7 @@ public class FlashFragment extends Fragment implements GetResult.MyListener, Cui
                 Log.d(TAG, "Processing home API response for Flash restaurants");
                 Home home = new Gson().fromJson(result.toString(), Home.class);
                 if (home.getResult().equalsIgnoreCase("true")) {
-                    // Set Popular Restaurants Adapter
+                    updatePaginationState(home);
                     try {
                         if (recyclerPopularRestaurants != null && home.getResultData().getPopularRestuarant() != null) {
                             List<RestuarantDataItem> popularRestaurants = home.getResultData().getPopularRestuarant();
@@ -258,13 +316,10 @@ public class FlashFragment extends Fragment implements GetResult.MyListener, Cui
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
-                    
-                    // Set Cuisines Adapter with click listener
                     try {
                         if (recyclerCuisines != null && home.getResultData().getCatlist() != null) {
                             cuisineAdp = new CuisineAdp(getActivity(), home.getResultData().getCatlist(), this);
                             recyclerCuisines.setAdapter(cuisineAdp);
-                            // Restore previous selection if any
                             if (selectedCatId != null && !selectedCatId.isEmpty()) {
                                 cuisineAdp.setSelectedById(selectedCatId);
                             }
@@ -272,16 +327,32 @@ public class FlashFragment extends Fragment implements GetResult.MyListener, Cui
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
-                    
-                    // Filter restaurants with delivery type "flash"
                     filterFlashRestaurants(home);
+                }
+            } else if (callNo.equalsIgnoreCase("2")) {
+                // Load more (cursor pagination)
+                isLoadingMore = false;
+                if (result == null) { hasMoreData = false; return; }
+                Home home = new Gson().fromJson(result.toString(), Home.class);
+                if (home != null && "true".equalsIgnoreCase(home.getResult())
+                        && home.getResultData() != null
+                        && home.getResultData().getRestuarantData() != null
+                        && !home.getResultData().getRestuarantData().isEmpty()) {
+                    List<RestuarantDataItem> more = home.getResultData().getRestuarantData();
+                    flashRestaurants.addAll(more);
+                    updatePaginationState(home);
+                    if (flashRestaurantAdapter != null) {
+                        flashRestaurantAdapter.appendRestaurants(more);
+                    }
+                    Log.d(TAG, "Flash: loaded " + more.size() + " more. hasMore=" + hasMoreData);
+                } else {
+                    hasMoreData = false;
                 }
             }
         } catch (Exception e) {
             Log.e(TAG, "Error in callback: " + e.getMessage());
             e.printStackTrace();
-            
-            // Stop and hide shimmer on error
+            isLoadingMore = false;
             if (shimmerFlashContainer != null) {
                 shimmerFlashContainer.stopShimmer();
                 shimmerFlashContainer.setVisibility(View.GONE);
@@ -519,16 +590,20 @@ public class FlashFragment extends Fragment implements GetResult.MyListener, Cui
     @Override
     public void onCuisineSelected(String catId, String title, int position) {
         Log.d(TAG, "Cuisine selected: " + title + " (catId: " + catId + ")");
-        // Persist selected category and reload data
         selectedCatId = catId;
+        nextCursor = null;
+        hasMoreData = true;
+        isLoadingMore = false;
         getHomeDataWithCategory(catId);
     }
-    
+
     @Override
     public void onCuisineDeselected() {
         Log.d(TAG, "Cuisine deselected, loading all restaurants");
-        // Clear selection and reload all
         selectedCatId = null;
+        nextCursor = null;
+        hasMoreData = true;
+        isLoadingMore = false;
         getHomeDataWithCategory(null);
     }
     
@@ -559,8 +634,8 @@ public class FlashFragment extends Fragment implements GetResult.MyListener, Cui
             jsonObject.put("longs", longitude);
             jsonObject.put("service_type", "Food Delivery");
             jsonObject.put("delivery_type", "flash");
-            
-            // Add catid if cuisine is selected
+            jsonObject.put("limit", PAGE_LIMIT);
+
             if (catId != null && !catId.isEmpty()) {
                 jsonObject.put("catid", catId);
             }

@@ -23,6 +23,18 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="m">
         <activity
+            android:name=".activity.FoodOnTrainActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Csfoodapp.NoActionBar" />
+        <activity
+            android:name=".activity.TrainScheduleActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Csfoodapp.NoActionBar" />
+        <activity
+            android:name=".activity.StationRestaurantsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Csfoodapp.NoActionBar" />
+        <activity
             android:name=".activity.RestaurantDetailsActivity"
             android:exported="true"
             android:theme="@style/Theme.Csfoodapp.NoActionBar" />
@@ -58,7 +70,7 @@
         <activity
             android:name=".activity.ChatActivity"
             android:exported="true"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="adjustNothing" />
         <activity
             android:name=".activity.SearchRestorentActivity"
             android:exported="true" />
@@ -226,6 +238,9 @@
             android:name=".activity.PaystackActivity"
             android:exported="true" />
         <activity
+            android:name=".activity.PaymentMethodActivity"
+            android:exported="true" />
+        <activity
             android:name=".activity.RazerpayActivity"
             android:exported="true" />
         <activity
@@ -372,7 +387,11 @@
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
-            android:value="eatggy_general_notifications" />
+            android:value="eatggy_notifications_v2" />
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_sound"
+            android:resource="@raw/abe_phone_uthale" />
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"

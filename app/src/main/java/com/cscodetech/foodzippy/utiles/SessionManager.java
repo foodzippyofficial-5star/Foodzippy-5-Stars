@@ -47,6 +47,19 @@ public class SessionManager {
     public static String policy = "policy";
     public static String languages = "language";
 
+    // Train order context — set when user enters cart via "Order Food on Train" flow.
+    public static String trainIsActive = "train_is_active";
+    public static String trainRestId = "train_rest_id";
+    public static String trainPnr = "train_pnr";
+    public static String trainNumber = "train_number";
+    public static String trainName = "train_name";
+    public static String trainCoach = "train_coach";
+    public static String trainSeat = "train_seat";
+    public static String trainPlatform = "train_platform";
+    public static String trainStation = "train_station";
+    public static String trainStationLat = "train_station_lat";
+    public static String trainStationLng = "train_station_lng";
+
     public SessionManager(Context context) {
         mPrefs = PreferenceManager.getDefaultSharedPreferences(context);
         mEditor = mPrefs.edit();
@@ -112,6 +125,21 @@ public class SessionManager {
 
     public void logoutUser() {
         mEditor.clear();
+        mEditor.commit();
+    }
+
+    public void clearTrainOrderContext() {
+        mEditor.remove(trainIsActive);
+        mEditor.remove(trainRestId);
+        mEditor.remove(trainPnr);
+        mEditor.remove(trainNumber);
+        mEditor.remove(trainName);
+        mEditor.remove(trainCoach);
+        mEditor.remove(trainSeat);
+        mEditor.remove(trainPlatform);
+        mEditor.remove(trainStation);
+        mEditor.remove(trainStationLat);
+        mEditor.remove(trainStationLng);
         mEditor.commit();
     }
 }

@@ -15,7 +15,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
-import android.view.MenuItem; 
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -50,7 +50,7 @@ import com.cscodetech.foodzippy.retrofit.APIClient;
 import com.cscodetech.foodzippy.retrofit.GetResult;
 import com.cscodetech.foodzippy.utiles.CustPrograssbar;
 import com.cscodetech.foodzippy.utiles.MyHelper;
-import com.cscodetech.foodzippy.utiles.SessionManager;
+import com.cscodetech.foodzippy.utiles.SessionManager; 
 import com.cscodetech.foodzippy.utiles.Utility;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
@@ -63,7 +63,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
 import org.json.JSONObject;
-
+ 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;

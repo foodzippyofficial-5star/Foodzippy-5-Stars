@@ -100,6 +100,9 @@ public class DeliveryLocationActivity extends BaseActivity implements GetResult.
 
         binding.imgBack.setOnClickListener(v -> finish());
 
+        // Search bar → Google Places Autocomplete
+        binding.lvlSearchLocation.setOnClickListener(v -> launchPlacesAutocomplete());
+
         // Use Current Location → MapActivity
         binding.lvlCurrentlocation.setOnClickListener(v ->
                 startActivity(new Intent(DeliveryLocationActivity.this, MapActivity.class)));
@@ -135,7 +138,7 @@ public class DeliveryLocationActivity extends BaseActivity implements GetResult.
             whatsappIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             whatsappIntent.setClipData(ClipData.newUri(getContentResolver(), "Foodzippy Logo", logoUri));
         } else {
-            whatsappIntent.setType("text/plain");
+            whatsappIntent.setType("text/plain"); 
         }
 
         try {
@@ -178,6 +181,13 @@ public class DeliveryLocationActivity extends BaseActivity implements GetResult.
             Log.e("DeliveryLocation", "Unable to share logo image", e);
             return null;
         }
+    }
+
+    private void launchPlacesAutocomplete() {
+        newAddress = 1;
+        Intent mapIntent = new Intent(this, MapActivity.class);
+        mapIntent.putExtra(MapActivity.EXTRA_AUTO_OPEN_SEARCH, true);
+        startActivity(mapIntent);
     }
 
     private void openMapForNewAddress(String manualLocation) {

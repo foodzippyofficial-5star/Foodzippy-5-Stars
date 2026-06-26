@@ -145,7 +145,7 @@ public class Product {
         setJoinPlayrList(lnrView, dataItem, mContext, null);
     }
 
-    private static void setJoinPlayrList(LinearLayout lnrView, MenuitemDataItem dataItem, Context mContext, Runnable refreshViewCart) {
+    public static void setJoinPlayrList(LinearLayout lnrView, MenuitemDataItem dataItem, Context mContext, Runnable refreshViewCart) {
         lnrView.removeAllViews();
         SessionManager sessionManager = new SessionManager(mContext);
 

@@ -52,6 +52,11 @@ public class DriveThruActivity extends AppCompatActivity {
     private List<RestuarantDataItem> fullRestaurantList = new ArrayList<>();
     private String searchQuery = "";
 
+    private String nextCursor = null;
+    private boolean isLoadingMore = false;
+    private boolean hasMoreData = true;
+    private static final int PAGE_LIMIT = 7;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -71,6 +76,18 @@ public class DriveThruActivity extends AppCompatActivity {
         
         // Fetch restaurant data from API
         fetchRestaurantData();
+
+        binding.nestedScrollView.setOnScrollChangeListener(
+            (androidx.core.widget.NestedScrollView.OnScrollChangeListener)
+            (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
+                if (scrollY > oldScrollY) {
+                    int totalContentHeight = v.getChildAt(0).getMeasuredHeight();
+                    int visibleHeight = v.getMeasuredHeight();
+                    if (scrollY >= totalContentHeight - visibleHeight - 300) {
+                        loadMoreRestaurants();
+                    }
+                }
+            });
     }
 
     private void setupUI() {
@@ -124,19 +141,23 @@ public class DriveThruActivity extends AppCompatActivity {
     }
     
     private void fetchRestaurantData() {
+        nextCursor = null;
+        hasMoreData = true;
+        isLoadingMore = false;
+
         // Show shimmer loading
         binding.shimmerViewContainer.setVisibility(View.VISIBLE);
         binding.shimmerViewContainer.startShimmer();
         binding.recyclerRestaurants.setVisibility(View.GONE);
-        
+
         try {
             JSONObject jsonObject = new JSONObject();
-            
+
             // Get user details with null safety
             String uid = "0";
             String lats = "26.9124";
             String longs = "75.7873";
-            
+
             try {
                 if (sessionManager.getUserDetails(SessionManager.user) != null) {
                     String tempId = sessionManager.getUserDetails(SessionManager.user).getId();
@@ -149,19 +170,20 @@ public class DriveThruActivity extends AppCompatActivity {
             } catch (Exception e) {
                 Log.e(TAG, "Error getting user data: " + e.getMessage());
             }
-            
+
             jsonObject.put("uid", uid);
             jsonObject.put("lats", lats);
             jsonObject.put("longs", longs);
             jsonObject.put("service_type", "Drive-Thru");
-            
+            jsonObject.put("limit", PAGE_LIMIT);
+
             Log.d(TAG, "API Request: " + jsonObject.toString());
-            
+
             RequestBody requestBody = RequestBody.create(
                     MediaType.parse("application/json; charset=utf-8"),
                     jsonObject.toString()
             );
-            
+
             UserService userService = APIClient.getInterface();
             userService.getHome(requestBody).enqueue(new Callback<JsonObject>() {
                 @Override
@@ -170,30 +192,22 @@ public class DriveThruActivity extends AppCompatActivity {
                     binding.shimmerViewContainer.stopShimmer();
                     binding.shimmerViewContainer.setVisibility(View.GONE);
                     binding.recyclerRestaurants.setVisibility(View.VISIBLE);
-                    
+
                     if (response.isSuccessful() && response.body() != null) {
                         try {
                             Home home = new Gson().fromJson(
-                                    response.body().toString(), 
+                                    response.body().toString(),
                                     Home.class
                             );
-                            
+
                             if (home != null && "true".equalsIgnoreCase(home.getResult())) {
-                                if (home.getResultData() != null && 
+                                if (home.getResultData() != null &&
                                     home.getResultData().getRestuarantData() != null) {
-                                    
+
                                     fullRestaurantList.clear();
                                     fullRestaurantList.addAll(home.getResultData().getRestuarantData());
-                                    restaurantList.clear();
-                                    restaurantList.addAll(fullRestaurantList);
+                                    updatePaginationState(home);
                                     filterRestaurants();
-                                    restaurantAdapter.notifyDataSetChanged();
-                                    
-                                    if (restaurantList.isEmpty()) {
-                                        binding.txtNoRestaurants.setVisibility(View.VISIBLE);
-                                    } else {
-                                        binding.txtNoRestaurants.setVisibility(View.GONE);
-                                    }
                                 }
                             }
                         } catch (Exception e) {
@@ -208,15 +222,93 @@ public class DriveThruActivity extends AppCompatActivity {
                     binding.shimmerViewContainer.stopShimmer();
                     binding.shimmerViewContainer.setVisibility(View.GONE);
                     binding.recyclerRestaurants.setVisibility(View.VISIBLE);
-                    
+                    isLoadingMore = false;
+
                     Log.e(TAG, "API failed: " + t.getMessage());
                     Toast.makeText(DriveThruActivity.this, "Failed to load restaurants", Toast.LENGTH_SHORT).show();
                 }
             });
-            
+
         } catch (Exception e) {
             Log.e(TAG, "Error creating request: " + e.getMessage());
         }
+    }
+
+    private void loadMoreRestaurants() {
+        if (isLoadingMore || !hasMoreData || nextCursor == null) return;
+        isLoadingMore = true;
+
+        try {
+            JSONObject jsonObject = new JSONObject();
+            String uid = "0";
+            String lats = "26.9124";
+            String longs = "75.7873";
+            try {
+                if (sessionManager.getUserDetails(SessionManager.user) != null) {
+                    String tempId = sessionManager.getUserDetails(SessionManager.user).getId();
+                    uid = (tempId != null && !tempId.isEmpty()) ? tempId : "0";
+                }
+                if (sessionManager.getAddress() != null) {
+                    lats = sessionManager.getAddress().getLatMap() != null ? sessionManager.getAddress().getLatMap() : "26.9124";
+                    longs = sessionManager.getAddress().getLongMap() != null ? sessionManager.getAddress().getLongMap() : "75.7873";
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "Error getting user data: " + e.getMessage());
+            }
+            jsonObject.put("uid", uid);
+            jsonObject.put("lats", lats);
+            jsonObject.put("longs", longs);
+            jsonObject.put("service_type", "Drive-Thru");
+            jsonObject.put("limit", PAGE_LIMIT);
+            jsonObject.put("cursor", nextCursor);
+
+            RequestBody requestBody = RequestBody.create(
+                    MediaType.parse("application/json; charset=utf-8"),
+                    jsonObject.toString()
+            );
+
+            UserService userService = APIClient.getInterface();
+            userService.getHome(requestBody).enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    isLoadingMore = false;
+                    if (response.isSuccessful() && response.body() != null) {
+                        try {
+                            Home home = new Gson().fromJson(response.body().toString(), Home.class);
+                            if (home != null && "true".equalsIgnoreCase(home.getResult()) &&
+                                    home.getResultData() != null &&
+                                    home.getResultData().getRestuarantData() != null) {
+                                fullRestaurantList.addAll(home.getResultData().getRestuarantData());
+                                updatePaginationState(home);
+                                filterRestaurants();
+                            } else {
+                                hasMoreData = false;
+                            }
+                        } catch (Exception e) {
+                            Log.e(TAG, "Load more parse error: " + e.getMessage());
+                        }
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                    isLoadingMore = false;
+                    Log.e(TAG, "Load more API failed: " + t.getMessage());
+                }
+            });
+        } catch (Exception e) {
+            isLoadingMore = false;
+            Log.e(TAG, "Load more request error: " + e.getMessage());
+        }
+    }
+
+    private void updatePaginationState(Home home) {
+        if (home == null || home.getResultData() == null) { hasMoreData = false; nextCursor = null; return; }
+        com.cscodetech.foodzippy.model.Pagination pag = home.getResultData().getPagination();
+        if (pag == null) { hasMoreData = false; nextCursor = null; return; }
+        hasMoreData = pag.isHasMore();
+        nextCursor = pag.getNextCursor();
+        Log.d(TAG, "Pagination — hasMore=" + hasMoreData + " cursor=" + nextCursor);
     }
     
     private void fetchDriveThruBanner() {

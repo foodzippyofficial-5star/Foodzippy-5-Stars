@@ -5,92 +5,375 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
+    android:background="#FFF5EE"
     tools:context=".activity.HelpSupportChatActivity">
 
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbar"
+    <!-- ───── Header ───── -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        app:layout_collapseMode="pin"
-        app:popupTheme="@style/ThemeOverlay.AppCompat.Light">
+        android:layout_height="66dp"
+        android:background="#FFFFFF"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:elevation="3dp">
 
         <ImageView
             android:id="@+id/img_back"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_back" />
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_circle_gray_outline"
+            android:contentDescription="Back"
+            android:padding="10dp"
+            android:src="@drawable/ic_back"
+            android:tint="#555555" />
 
-        <TextView
-            android:id="@+id/txt_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="30dp"
-            android:text="Help and Support"
-            android:textColor="@color/black"
-            android:textStyle="bold" />
-    </androidx.appcompat.widget.Toolbar>
+        <FrameLayout
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_circle_orange_fill">
 
-    <TextView
-        android:id="@+id/txt_connection_status"
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="Bot"
+                android:src="@drawable/chatbot_icon"
+                android:tint="#FFFFFF" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Foodie Assistant"
+                android:textColor="#1A1A1A"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="7dp"
+                    android:layout_height="7dp"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/bg_dot_online" />
+
+                <TextView
+                    android:id="@+id/txt_connection_status"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Online"
+                    android:textColor="#888888"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_circle_orange_outline"
+            android:contentDescription="History"
+            android:padding="10dp"
+            android:src="@drawable/ic_time"
+            android:tint="#FF7A00" />
+    </LinearLayout>
+
+    <!-- ───── FAQ Cards ───── -->
+    <LinearLayout
+        android:id="@+id/faq_section"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#F6F7F9"
-        android:paddingLeft="12dp"
-        android:paddingTop="6dp"
-        android:paddingRight="12dp"
-        android:paddingBottom="6dp"
-        android:text="Connecting..."
-        android:textColor="@color/black1"
-        android:textSize="12sp" />
+        android:background="#FFF5EE"
+        android:orientation="vertical"
+        android:paddingTop="14dp"
+        android:paddingBottom="4dp">
 
+        <!-- FAQ 1 -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/faq_1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginBottom="6dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeWidth="0dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:orientation="horizontal"
+                android:paddingStart="12dp" android:paddingEnd="14dp"
+                android:paddingTop="13dp" android:paddingBottom="13dp">
+                <FrameLayout android:layout_width="38dp" android:layout_height="38dp"
+                    android:background="@drawable/bg_faq_icon_bg">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:layout_gravity="center" android:src="@drawable/ic_timer" android:tint="#FF7A00"/>
+                </FrameLayout>
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_marginStart="13dp" android:layout_weight="1"
+                    android:text="Can I track my order?" android:textColor="#222222" android:textSize="14sp"/>
+                <ImageView android:layout_width="16dp" android:layout_height="16dp"
+                    android:src="@drawable/ic_arrow_right" android:tint="#CCCCCC"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- FAQ 2 -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/faq_2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginBottom="6dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeWidth="0dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:orientation="horizontal"
+                android:paddingStart="12dp" android:paddingEnd="14dp"
+                android:paddingTop="13dp" android:paddingBottom="13dp">
+                <FrameLayout android:layout_width="38dp" android:layout_height="38dp"
+                    android:background="@drawable/bg_faq_icon_bg">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:layout_gravity="center" android:src="@drawable/ic_offer" android:tint="#FF7A00"/>
+                </FrameLayout>
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_marginStart="13dp" android:layout_weight="1"
+                    android:text="Do you offer vegetarian options?" android:textColor="#222222" android:textSize="14sp"/>
+                <ImageView android:layout_width="16dp" android:layout_height="16dp"
+                    android:src="@drawable/ic_arrow_right" android:tint="#CCCCCC"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- FAQ 3 -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/faq_3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginBottom="6dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeWidth="0dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:orientation="horizontal"
+                android:paddingStart="12dp" android:paddingEnd="14dp"
+                android:paddingTop="13dp" android:paddingBottom="13dp">
+                <FrameLayout android:layout_width="38dp" android:layout_height="38dp"
+                    android:background="@drawable/bg_faq_icon_bg">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:layout_gravity="center" android:src="@drawable/ic_credit_card" android:tint="#FF7A00"/>
+                </FrameLayout>
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_marginStart="13dp" android:layout_weight="1"
+                    android:text="What is the minimum order value?" android:textColor="#222222" android:textSize="14sp"/>
+                <ImageView android:layout_width="16dp" android:layout_height="16dp"
+                    android:src="@drawable/ic_arrow_right" android:tint="#CCCCCC"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- FAQ 4 -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/faq_4"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginBottom="6dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeWidth="0dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:orientation="horizontal"
+                android:paddingStart="12dp" android:paddingEnd="14dp"
+                android:paddingTop="13dp" android:paddingBottom="13dp">
+                <FrameLayout android:layout_width="38dp" android:layout_height="38dp"
+                    android:background="@drawable/bg_faq_icon_bg">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:layout_gravity="center" android:src="@drawable/ic_time" android:tint="#FF7A00"/>
+                </FrameLayout>
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_marginStart="13dp" android:layout_weight="1"
+                    android:text="How long is the delivery time?" android:textColor="#222222" android:textSize="14sp"/>
+                <ImageView android:layout_width="16dp" android:layout_height="16dp"
+                    android:src="@drawable/ic_arrow_right" android:tint="#CCCCCC"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- FAQ 5 -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/faq_5"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginBottom="6dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeWidth="0dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:orientation="horizontal"
+                android:paddingStart="12dp" android:paddingEnd="14dp"
+                android:paddingTop="13dp" android:paddingBottom="13dp">
+                <FrameLayout android:layout_width="38dp" android:layout_height="38dp"
+                    android:background="@drawable/bg_faq_icon_bg">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:layout_gravity="center" android:src="@drawable/ic_close" android:tint="#FF7A00"/>
+                </FrameLayout>
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_marginStart="13dp" android:layout_weight="1"
+                    android:text="Can I cancel my order?" android:textColor="#222222" android:textSize="14sp"/>
+                <ImageView android:layout_width="16dp" android:layout_height="16dp"
+                    android:src="@drawable/ic_arrow_right" android:tint="#CCCCCC"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- FAQ 6 -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/faq_6"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginBottom="6dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="2dp"
+            app:strokeWidth="0dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:orientation="horizontal"
+                android:paddingStart="12dp" android:paddingEnd="14dp"
+                android:paddingTop="13dp" android:paddingBottom="13dp">
+                <FrameLayout android:layout_width="38dp" android:layout_height="38dp"
+                    android:background="@drawable/bg_faq_icon_bg">
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:layout_gravity="center" android:src="@drawable/ic_offer_tag" android:tint="#FF7A00"/>
+                </FrameLayout>
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_marginStart="13dp" android:layout_weight="1"
+                    android:text="Do you have daily offers?" android:textColor="#222222" android:textSize="14sp"/>
+                <ImageView android:layout_width="16dp" android:layout_height="16dp"
+                    android:src="@drawable/ic_arrow_right" android:tint="#CCCCCC"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
+
+    <!-- ───── Today divider ───── -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="6dp">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_centerVertical="true"
+            android:background="#E8D5C4" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:background="@drawable/bg_today_pill"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:text="Today"
+            android:textColor="#C0906A"
+            android:textSize="12sp" />
+    </RelativeLayout>
+
+    <!-- ───── Chat messages ───── -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_chat"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:background="#FFF5EE"
         android:clipToPadding="false"
-        android:padding="10dp"
-        android:scrollbars="vertical" />
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="8dp"
+        android:scrollbars="none" />
 
+    <!-- ───── Input bar ───── -->
     <LinearLayout
         android:id="@+id/input_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/white"
+        android:background="#FFFFFF"
+        android:elevation="6dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="10dp">
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
+
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_circle_orange_outline"
+            android:contentDescription="Add"
+            android:padding="10dp"
+            android:src="@drawable/ic_add"
+            android:tint="#FF7A00" />
 
         <EditText
             android:id="@+id/edit_message"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_chat_admin"
-            android:hint="Type your message"
+            android:background="@null"
+            android:hint="Type your message..."
             android:inputType="textCapSentences|textMultiLine"
             android:maxLines="4"
-            android:minHeight="44dp"
-            android:paddingLeft="12dp"
-            android:paddingTop="10dp"
-            android:paddingRight="12dp"
-            android:paddingBottom="10dp"
-            android:textColor="@color/black"
-            android:textColorHint="@color/black1" />
+            android:minHeight="40dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:textColor="#222222"
+            android:textColorHint="#BBBBBB"
+            android:textSize="14sp" />
 
-        <TextView
+        <ImageView
             android:id="@+id/btn_send"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="10dp"
-            android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:paddingLeft="10dp"
-            android:paddingTop="8dp"
-            android:paddingRight="10dp"
-            android:paddingBottom="8dp"
-            android:text="Send"
-            android:textColor="@color/colorPrimary"
-            android:textStyle="bold" />
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_circle_orange_fill"
+            android:clickable="true"
+            android:contentDescription="Send"
+            android:focusable="true"
+            android:padding="11dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_send"
+            android:tint="#FFFFFF" />
     </LinearLayout>
+
 </LinearLayout>

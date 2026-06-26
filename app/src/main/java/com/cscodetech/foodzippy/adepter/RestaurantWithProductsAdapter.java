@@ -47,13 +47,18 @@ import okhttp3.MediaType;
 import okhttp3.RequestBody;
 import retrofit2.Call;
 
-public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<RestaurantWithProductsAdapter.ViewHolder> {
+public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     private static final String TAG = "RestaurantProductsAdp";
+    private static final int VIEW_TYPE_RESTAURANT = 0;
+    private static final int VIEW_TYPE_BANNER = 1;
+    private static final int BANNER_INTERVAL = 15;
+
     private Context context;
     private List<RestuarantDataItem> restaurantList;
     private RecyclerTouchListener listener;
     private SessionManager sessionManager;
+    private String bannerUrl = null;
     private final Handler sliderHandler = new Handler(Looper.getMainLooper());
     private static final long IMAGE_SLIDE_INTERVAL_MS = 2200L;
 
@@ -70,81 +75,100 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
         this.sessionManager = new SessionManager(context);
     }
 
+    public void setBannerUrl(String url) {
+        this.bannerUrl = url;
+        notifyDataSetChanged();
+    }
+
+    private boolean isBannerPosition(int pos) {
+        return !TextUtils.isEmpty(bannerUrl) && pos % (BANNER_INTERVAL + 1) == BANNER_INTERVAL;
+    }
+
+    private int restaurantIndexForPosition(int pos) {
+        return pos - pos / (BANNER_INTERVAL + 1);
+    }
+
+    @Override
+    public int getItemViewType(int position) {
+        return isBannerPosition(position) ? VIEW_TYPE_BANNER : VIEW_TYPE_RESTAURANT;
+    }
+
     @NonNull
     @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        if (viewType == VIEW_TYPE_BANNER) {
+            View view = LayoutInflater.from(context).inflate(R.layout.item_ads_banner, parent, false);
+            return new BannerViewHolder(view);
+        }
         View view = LayoutInflater.from(context).inflate(R.layout.item_restorent_new, parent, false);
         return new ViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        RestuarantDataItem restaurant = restaurantList.get(position);
-        holder.boundRestaurantId = restaurant.getRestId();
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+        if (holder instanceof BannerViewHolder) {
+            if (!TextUtils.isEmpty(bannerUrl) && canStartGlideRequest()) {
+                Glide.with(((BannerViewHolder) holder).imgBanner)
+                        .load(bannerUrl)
+                        .placeholder(R.drawable.placeholder)
+                        .into(((BannerViewHolder) holder).imgBanner);
+            }
+            return;
+        }
+        int restaurantIndex = restaurantIndexForPosition(position);
+        if (restaurantList == null || restaurantIndex < 0 || restaurantIndex >= restaurantList.size()) return;
+        ViewHolder vh = (ViewHolder) holder;
+        RestuarantDataItem restaurant = restaurantList.get(restaurantIndex);
+        vh.boundRestaurantId = restaurant.getRestId();
 
-        // Restaurant Name
-        holder.txtTitle.setText(restaurant.getRestTitle());
+        vh.txtTitle.setText(restaurant.getRestTitle());
+        vh.txtLocation.setText(buildLocationText(restaurant));
+        vh.txtStar.setText(restaurant.getRestRating());
+        vh.txtReviews.setText("");
+        vh.txtTime.setText(restaurant.getRestDeliverytime() + " " + context.getString(R.string.mins));
 
-        // Location
-        holder.txtLocation.setText(buildLocationText(restaurant));
-
-        // Rating
-        holder.txtStar.setText(restaurant.getRestRating());
-
-        // Reviews - can be calculated or shown if available
-        holder.txtReviews.setText("");
-
-        // Delivery Time
-        holder.txtTime.setText(restaurant.getRestDeliverytime() + " " + context.getString(R.string.mins));
-
-        if (holder.txtOffertitle != null) {
-            holder.txtOffertitle.setVisibility(View.GONE);
+        if (vh.txtOffertitle != null) {
+            vh.txtOffertitle.setVisibility(View.GONE);
         }
 
-        bindDiscountBadges(holder, restaurant);
+        bindDiscountBadges(vh, restaurant);
+        stopImageSlider(vh);
+        startImageSlider(vh, restaurant);
 
-        // Restaurant Image slider from API fields: rest_img, rest_img1, rest_img2, rest_img3
-        stopImageSlider(holder);
-        startImageSlider(holder, restaurant);
-
-        // Set favorite icon and selected state based on model
         if (restaurant.getIsfavourite() == 1) {
-            holder.imgFavorite.setImageResource(R.drawable.ic_favorite);
-            holder.imgFavorite.setSelected(true);
+            vh.imgFavorite.setImageResource(R.drawable.ic_favorite);
+            vh.imgFavorite.setSelected(true);
         } else {
-            holder.imgFavorite.setImageResource(R.drawable.ic_favorite_profile);
-            holder.imgFavorite.setSelected(false);
+            vh.imgFavorite.setImageResource(R.drawable.ic_favorite_profile);
+            vh.imgFavorite.setSelected(false);
         }
 
-        // Hide products RecyclerView - showing simple restaurant list like Swiggy
-        holder.recyclerProducts.setVisibility(View.GONE);
-        holder.btnViewItems.setVisibility(View.GONE);
+        vh.recyclerProducts.setVisibility(View.GONE);
+        vh.btnViewItems.setVisibility(View.GONE);
 
-        // Favorite button click
-        holder.imgFavorite.setOnClickListener(v -> {
-            // Compute new state and apply immediately for instant feedback
+        vh.imgFavorite.setOnClickListener(v -> {
             int newFav = (restaurant.getIsfavourite() == 1) ? 0 : 1;
             if (newFav == 1) {
-                holder.imgFavorite.setImageResource(R.drawable.ic_favorite);
+                vh.imgFavorite.setImageResource(R.drawable.ic_favorite);
             } else {
-                holder.imgFavorite.setImageResource(R.drawable.ic_favorite_profile);
+                vh.imgFavorite.setImageResource(R.drawable.ic_favorite_profile);
             }
-            holder.imgFavorite.setSelected(newFav == 1);
-            // Call API to update favorite status (will update model on response)
-            toggleFavorite(restaurant, position);
+            vh.imgFavorite.setSelected(newFav == 1);
+            toggleFavorite(restaurant, restaurantIndex);
         });
 
-        // Whole card click - navigate to restaurant detail
-        holder.itemView.setOnClickListener(v -> {
+        vh.itemView.setOnClickListener(v -> {
             if (listener != null) {
-                listener.onRestaurantClick(restaurant.getRestId(), position, restaurant.getIsPreorder());
+                listener.onRestaurantClick(restaurant.getRestId(), restaurantIndex, restaurant.getIsPreorder());
             }
         });
     }
 
     @Override
-    public void onViewRecycled(@NonNull ViewHolder holder) {
-        stopImageSlider(holder);
+    public void onViewRecycled(@NonNull RecyclerView.ViewHolder holder) {
+        if (holder instanceof ViewHolder) {
+            stopImageSlider((ViewHolder) holder);
+        }
         super.onViewRecycled(holder);
     }
 
@@ -385,6 +409,13 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
         notifyDataSetChanged();
     }
 
+    public void appendRestaurants(List<RestuarantDataItem> newItems) {
+        if (newItems == null || newItems.isEmpty()) return;
+        if (restaurantList == null) restaurantList = new ArrayList<>();
+        restaurantList.addAll(newItems);
+        notifyDataSetChanged();
+    }
+
     @Override
     public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
         sliderHandler.removeCallbacksAndMessages(null);
@@ -401,7 +432,16 @@ public class RestaurantWithProductsAdapter extends RecyclerView.Adapter<Restaura
 
     @Override
     public int getItemCount() {
-        return restaurantList != null ? restaurantList.size() : 0;
+        int n = restaurantList != null ? restaurantList.size() : 0;
+        return TextUtils.isEmpty(bannerUrl) ? n : n + n / BANNER_INTERVAL;
+    }
+
+    static class BannerViewHolder extends RecyclerView.ViewHolder {
+        ImageView imgBanner;
+        BannerViewHolder(@NonNull View itemView) {
+            super(itemView);
+            imgBanner = itemView.findViewById(R.id.img_banner);
+        }
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {

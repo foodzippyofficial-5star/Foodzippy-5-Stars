@@ -108,6 +108,9 @@ public class OrderInfo{
 	@SerializedName("current_server_time")
 	private String currentServerTime;
 
+	@SerializedName("razorpay_discount_amount")
+	private String razorpayDiscountAmount;
+
 	@SerializedName("order_items")
 	private List<OrderItemsItem> orderItems;
 
@@ -249,5 +252,9 @@ public class OrderInfo{
 
 	public String getRid(){
 		return rid;
+	}
+
+	public String getRazorpayDiscountAmount(){
+		return razorpayDiscountAmount;
 	}
 }

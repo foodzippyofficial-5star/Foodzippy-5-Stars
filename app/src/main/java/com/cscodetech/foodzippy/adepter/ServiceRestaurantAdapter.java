@@ -119,6 +119,14 @@ public class ServiceRestaurantAdapter extends RecyclerView.Adapter<ServiceRestau
         notifyDataSetChanged();
     }
 
+    public void appendRestaurants(List<RestuarantDataItem> newItems) {
+        if (newItems == null || newItems.isEmpty()) return;
+        int oldSize = restaurantList != null ? restaurantList.size() : 0;
+        if (restaurantList == null) restaurantList = new java.util.ArrayList<>();
+        restaurantList.addAll(newItems);
+        notifyItemRangeInserted(oldSize, newItems.size());
+    }
+
     public static class ViewHolder extends RecyclerView.ViewHolder {
         ImageView imgRestaurant, imgVegIndicator;
         TextView txtName, txtRating, txtDeliveryTime, txtAddress, txtCostForTwo, txtOffer, txtDistance, txtStatus;

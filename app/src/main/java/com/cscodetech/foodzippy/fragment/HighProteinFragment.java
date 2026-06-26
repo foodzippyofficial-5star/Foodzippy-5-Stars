@@ -73,6 +73,12 @@ public class HighProteinFragment extends Fragment implements RestaurantWithProdu
     private MyAddress myAddress;
     private RestaurantWithProductsAdapter restaurantWithProductsAdapter;
     private List<RestuarantDataItem> highProteinRestaurants;
+
+    // Cursor pagination
+    private String nextCursor = null;
+    private boolean isLoadingMore = false;
+    private boolean hasMoreData = true;
+    private static final int PAGE_LIMIT = 7;
     
     // Cart UI elements
     private LinearLayout lvl_viewcart;
@@ -132,7 +138,23 @@ public class HighProteinFragment extends Fragment implements RestaurantWithProdu
         if (recyclerHighProteinRestaurants != null) {
             recyclerHighProteinRestaurants.setLayoutManager(new LinearLayoutManager(getActivity(), LinearLayoutManager.VERTICAL, false));
         }
-        
+
+        // NestedScrollView scroll listener for pagination
+        androidx.core.widget.NestedScrollView nestedScrollHP = view.findViewById(R.id.nested_scroll_high_protein);
+        if (nestedScrollHP != null) {
+            nestedScrollHP.setOnScrollChangeListener(
+                (androidx.core.widget.NestedScrollView.OnScrollChangeListener)
+                (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
+                    if (scrollY > oldScrollY) {
+                        int totalContentHeight = v.getChildAt(0).getMeasuredHeight();
+                        int visibleHeight = v.getMeasuredHeight();
+                        if (scrollY >= totalContentHeight - visibleHeight - 300) {
+                            loadMoreRestaurants();
+                        }
+                    }
+                });
+        }
+
         // Setup cart view
         setupCartView(view);
         
@@ -162,31 +184,29 @@ public class HighProteinFragment extends Fragment implements RestaurantWithProdu
     }
     
     private void getHomeData() {
+        nextCursor = null;
+        hasMoreData = true;
+        isLoadingMore = false;
         Log.d(TAG, "Starting getHome API call for High Protein restaurants");
-        
-        // Show shimmer and hide RecyclerView
+
         if (shimmerHighProteinContainer != null) {
             shimmerHighProteinContainer.startShimmer();
             shimmerHighProteinContainer.setVisibility(View.VISIBLE);
         }
-        if (recyclerHighProteinRestaurants != null) {
-            recyclerHighProteinRestaurants.setVisibility(View.GONE);
-        }
-        if (txtNoRestaurants != null) {
-            txtNoRestaurants.setVisibility(View.GONE);
-        }
-        
+        if (recyclerHighProteinRestaurants != null) recyclerHighProteinRestaurants.setVisibility(View.GONE);
+        if (txtNoRestaurants != null) txtNoRestaurants.setVisibility(View.GONE);
+
         JSONObject jsonObject = new JSONObject();
         try {
             String userId = (user != null && user.getId() != null) ? user.getId() : "0";
             String latitude = (myAddress != null && myAddress.getLatMap() != null) ? myAddress.getLatMap() : "0";
             String longitude = (myAddress != null && myAddress.getLongMap() != null) ? myAddress.getLongMap() : "0";
-            
             jsonObject.put("uid", userId);
             jsonObject.put("lats", latitude);
             jsonObject.put("longs", longitude);
             jsonObject.put("service_type", "Food Delivery");
             jsonObject.put("delivery_type", "high-protein");
+            jsonObject.put("limit", PAGE_LIMIT);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -195,6 +215,41 @@ public class HighProteinFragment extends Fragment implements RestaurantWithProdu
         GetResult getResult = new GetResult();
         getResult.setMyListener(this);
         getResult.callForLogin(call, "1");
+    }
+
+    private void loadMoreRestaurants() {
+        if (isLoadingMore || !hasMoreData || nextCursor == null || nextCursor.isEmpty()) return;
+        isLoadingMore = true;
+        JSONObject jsonObject = new JSONObject();
+        try {
+            String userId = (user != null && user.getId() != null) ? user.getId() : "0";
+            String latitude = (myAddress != null && myAddress.getLatMap() != null) ? myAddress.getLatMap() : "0";
+            String longitude = (myAddress != null && myAddress.getLongMap() != null) ? myAddress.getLongMap() : "0";
+            jsonObject.put("uid", userId);
+            jsonObject.put("lats", latitude);
+            jsonObject.put("longs", longitude);
+            jsonObject.put("service_type", "Food Delivery");
+            jsonObject.put("delivery_type", "high-protein");
+            jsonObject.put("limit", PAGE_LIMIT);
+            jsonObject.put("cursor", nextCursor);
+        } catch (Exception e) {
+            isLoadingMore = false;
+            return;
+        }
+        RequestBody bodyRequest = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
+        Call<JsonObject> call = APIClient.getInterface().getHome(bodyRequest);
+        GetResult getResult = new GetResult();
+        getResult.setMyListener(this);
+        getResult.callForLogin(call, "2");
+    }
+
+    private void updatePaginationState(Home home) {
+        if (home == null || home.getResultData() == null) { hasMoreData = false; nextCursor = null; return; }
+        com.cscodetech.foodzippy.model.Pagination pag = home.getResultData().getPagination();
+        if (pag == null) { hasMoreData = false; nextCursor = null; return; }
+        hasMoreData = pag.isHasMore();
+        nextCursor = pag.getNextCursor();
+        Log.d(TAG, "Pagination hasMore=" + hasMoreData + " cursor=" + nextCursor);
     }
 
     @Override
@@ -212,15 +267,33 @@ public class HighProteinFragment extends Fragment implements RestaurantWithProdu
                 Log.d(TAG, "Processing home API response for High Protein restaurants");
                 Home home = new Gson().fromJson(result.toString(), Home.class);
                 if (home.getResult().equalsIgnoreCase("true")) {
-                    // Filter restaurants with delivery type "high-protein"
+                    updatePaginationState(home);
                     filterHighProteinRestaurants(home);
+                }
+            } else if (callNo.equalsIgnoreCase("2")) {
+                // Load more (cursor pagination)
+                isLoadingMore = false;
+                if (result == null) { hasMoreData = false; return; }
+                Home home = new Gson().fromJson(result.toString(), Home.class);
+                if (home != null && "true".equalsIgnoreCase(home.getResult())
+                        && home.getResultData() != null
+                        && home.getResultData().getRestuarantData() != null
+                        && !home.getResultData().getRestuarantData().isEmpty()) {
+                    List<RestuarantDataItem> more = home.getResultData().getRestuarantData();
+                    highProteinRestaurants.addAll(more);
+                    updatePaginationState(home);
+                    if (restaurantWithProductsAdapter != null) {
+                        restaurantWithProductsAdapter.appendRestaurants(more);
+                    }
+                    Log.d(TAG, "HighProtein: loaded " + more.size() + " more. hasMore=" + hasMoreData);
+                } else {
+                    hasMoreData = false;
                 }
             }
         } catch (Exception e) {
             Log.e(TAG, "Error in callback: " + e.getMessage());
             e.printStackTrace();
-            
-            // Stop and hide shimmer on error
+            isLoadingMore = false;
             if (shimmerHighProteinContainer != null) {
                 shimmerHighProteinContainer.stopShimmer();
                 shimmerHighProteinContainer.setVisibility(View.GONE);

@@ -66,7 +66,12 @@ public class AgoraCallActivity extends AppCompatActivity {
     private static final String TAG = "AgoraCallActivity";
     private static final int REQ_RECORD_AUDIO = 901;
     private static final String DEFAULT_AGORA_APP_ID = "972d1793aade4ebe821f915d109e8c8c";
-    private static final String AGORA_TOKEN_API_URL = "http://192.168.1.59:8080/web.foodzippy.co/generate_agora_token.php";
+    private static final String AGORA_TOKEN_API_URL =
+            com.cscodetech.foodzippy.retrofit.APIClient.baseUrl
+            + com.cscodetech.foodzippy.retrofit.APIClient.APPEND_URL
+            + "generate_agora_token.php";
+    private static final int AGORA_ERR_TOKEN_EXPIRED = 110;
+    private boolean tokenRefreshInProgress = false;
 
     private TextView txtCallTitle;
     private TextView txtCallerName;
@@ -93,6 +98,11 @@ public class AgoraCallActivity extends AppCompatActivity {
     private Vibrator vibrator;
     private final Handler ringtoneTimeoutHandler = new Handler(Looper.getMainLooper());
     private static final long RINGING_TIMEOUT_MS = 60_000L;
+    // Minimum time the call screen must stay visible before RTDB status can dismiss it.
+    // Prevents the 1-second flash caused by the delivery-boy side marking "ended" in a
+    // race with the activity opening.
+    private static final long MIN_CALL_DISPLAY_MS = 5000L;
+    private long activityStartTimeMs = 0L;
 
     private final IRtcEngineEventHandler rtcEventHandler = new IRtcEngineEventHandler() {
         @Override
@@ -123,8 +133,18 @@ public class AgoraCallActivity extends AppCompatActivity {
         public void onError(int err) {
             runOnUiThread(() -> {
                 joiningChannel = false;
-                txtCallStatus.setText("Call error: " + err);
-                Toast.makeText(AgoraCallActivity.this, "Agora error: " + err, Toast.LENGTH_SHORT).show();
+                if (err == AGORA_ERR_TOKEN_EXPIRED && !tokenRefreshInProgress && !endingCall) {
+                    tokenRefreshInProgress = true;
+                    txtCallStatus.setText("Refreshing token...");
+                    try { if (rtcEngine != null) rtcEngine.leaveChannel(); } catch (Exception ignored) {}
+                    joinedChannel = false;
+                    joiningChannel = false;
+                    int uid = resolveCustomerUid();
+                    fetchCustomerTokenAndJoin(payload.getChannelName(), uid);
+                    return;
+                }
+                txtCallStatus.setText("Call failed to connect");
+                Toast.makeText(AgoraCallActivity.this, "Call error: " + err, Toast.LENGTH_SHORT).show();
             });
         }
     };
@@ -189,6 +209,8 @@ public class AgoraCallActivity extends AppCompatActivity {
             finish();
             return;
         }
+
+        activityStartTimeMs = System.currentTimeMillis();
 
         bindCallReference();
         bindCallStatusListener();
@@ -278,15 +300,25 @@ public class AgoraCallActivity extends AppCompatActivity {
         callStatusListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
+                // How long has this activity been visible?
+                long displayedMs = System.currentTimeMillis() - activityStartTimeMs;
+                // Guard: if the user hasn't had MIN_CALL_DISPLAY_MS to see the screen yet
+                // AND the call is still ringing (not connected, not being ended by user),
+                // ignore premature "ended"/missing-node signals. This fixes the 1-second
+                // flash caused by a race where the delivery-boy side marks "ended" before
+                // the customer's AgoraCallActivity finishes opening.
+                boolean withinGuardWindow = displayedMs < MIN_CALL_DISPLAY_MS
+                        && !joinedChannel && !endingCall;
+
                 if (!snapshot.exists()) {
-                    if (!endingCall) {
-                        finish();
-                    }
+                    if (withinGuardWindow) return;
+                    if (!endingCall) finish();
                     return;
                 }
 
                 String remoteStatus = safe(String.valueOf(snapshot.child("status").getValue()));
                 if ("ended".equalsIgnoreCase(remoteStatus)) {
+                    if (withinGuardWindow) return;
                     if (!endingCall) {
                         txtCallStatus.setText("Call ended");
                         finish();

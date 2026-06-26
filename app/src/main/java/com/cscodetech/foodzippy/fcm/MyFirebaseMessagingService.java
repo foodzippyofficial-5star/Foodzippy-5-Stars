@@ -4,8 +4,12 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
+import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
 import android.text.TextUtils;
@@ -14,7 +18,6 @@ import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
-
 import com.cscodetech.foodzippy.R;
 import com.cscodetech.foodzippy.SplashActivity;
 import com.cscodetech.foodzippy.activity.AgoraCallActivity;
@@ -33,12 +36,16 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class MyFirebaseMessagingService extends FirebaseMessagingService {
 
     private static final String TAG = "MyFcmService";
-    private static final String CHANNEL_ID = "eatggy_general_notifications";
+    private static final String CHANNEL_ID = "eatggy_notifications_v2";
     private static final String CHANNEL_NAME = "General Notifications";
     private static final String CHANNEL_DESCRIPTION = "App notifications";
     private static final String CALL_CHANNEL_ID = "call_channel";
     private static final int INCOMING_CALL_NOTIFICATION_ID = 9001;
     private static final AtomicInteger NOTIFICATION_ID_GENERATOR = new AtomicInteger(1000);
+
+    // Static reference keeps the player alive during playback — local variables get
+    // garbage-collected immediately after the method returns, cutting the sound off.
+    private static MediaPlayer sNotificationPlayer;
 
     @Override
     public void onNewToken(@NonNull String token) {
@@ -280,24 +287,85 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
 
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null || nm.getNotificationChannel(CALL_CHANNEL_ID) != null) return;
+        if (nm == null) return;
+
+        Uri soundUri = getCustomSoundUri();
+
+        NotificationChannel existing = nm.getNotificationChannel(CALL_CHANNEL_ID);
+        if (existing != null) {
+            Uri existingSound = existing.getSound();
+            if (existingSound != null && existingSound.toString().contains("abe_phone_uthale")) {
+                return; // already configured correctly
+            }
+            nm.deleteNotificationChannel(CALL_CHANNEL_ID);
+        }
+
+        AudioAttributes audioAttributes = new AudioAttributes.Builder()
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                .build();
 
         NotificationChannel channel = new NotificationChannel(
-                CALL_CHANNEL_ID,
-                "Incoming Calls",
-                NotificationManager.IMPORTANCE_HIGH
-        );
+                CALL_CHANNEL_ID, "Incoming Calls", NotificationManager.IMPORTANCE_HIGH);
         channel.setDescription("Incoming voice calls from your delivery partner");
         channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        channel.setSound(soundUri, audioAttributes);
         channel.enableVibration(true);
         channel.setVibrationPattern(new long[]{0, 1000, 500, 1000});
         nm.createNotificationChannel(channel);
+    }
+
+    private Uri getCustomSoundUri() {
+        // Path-based URI is more reliable than integer resource ID on all Android/OEM versions
+        return Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE
+                + "://" + getPackageName() + "/raw/abe_phone_uthale");
+    }
+
+    /**
+     * Plays abe_phone_uthale.mp3 via MediaPlayer held in a static field.
+     * The static reference is critical — a local Ringtone/MediaPlayer gets garbage-collected
+     * the moment the method returns, which cuts the sound off mid-playback.
+     */
+    private void playCustomSound() {
+        // Release any previous playback before starting a new one
+        if (sNotificationPlayer != null) {
+            try {
+                sNotificationPlayer.stop();
+                sNotificationPlayer.release();
+            } catch (Exception ignored) {}
+            sNotificationPlayer = null;
+        }
+
+        try {
+            Uri soundUri = getCustomSoundUri();
+            MediaPlayer mp = new MediaPlayer();
+            mp.setAudioAttributes(new AudioAttributes.Builder()
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .build());
+            mp.setDataSource(getApplicationContext(), soundUri);
+            mp.prepare();
+            // Assign to static BEFORE start() so GC never collects it mid-play
+            sNotificationPlayer = mp;
+            mp.setOnCompletionListener(player -> {
+                player.release();
+                if (sNotificationPlayer == player) sNotificationPlayer = null;
+            });
+            mp.start();
+        } catch (Exception e) {
+            Log.w(TAG, "Custom sound play failed: " + e.getMessage());
+            sNotificationPlayer = null;
+        }
     }
 
     private void showNotification(@NonNull String title,
                                   @NonNull String body,
                                   Map<String, String> data) {
         createNotificationChannel();
+
+        // Always play custom sound via RingtoneManager — reliable on all OEM devices
+        // (Samsung Brief pop-up, MIUI, ColorOS etc. suppress channel sounds).
+        playCustomSound();
 
         Intent intent = new Intent(this, SplashActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -329,14 +397,21 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
                 .setAutoCancel(true)
                 .setContentIntent(contentIntent);
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // RingtoneManager handles the sound above — mark silent so the channel
+            // doesn't also play, which would cause an overlapping double sound.
+            builder.setSilent(true);
+        } else {
+            // Android < 8: no channels, set sound directly on the builder
+            builder.setSound(getCustomSoundUri());
+        }
+
         NotificationManagerCompat.from(this)
                 .notify(NOTIFICATION_ID_GENERATOR.incrementAndGet(), builder.build());
     }
 
     private void createNotificationChannel() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            return;
-        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
 
         NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager == null) {
@@ -344,17 +419,31 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
             return;
         }
 
-        NotificationChannel existingChannel = manager.getNotificationChannel(CHANNEL_ID);
-        if (existingChannel != null) {
-            return;
+        Uri soundUri = getCustomSoundUri();
+
+        // Delete-recreate if the channel exists but has the wrong sound.
+        // Firebase SDK may auto-create this channel with the system default sound before
+        // our Application.onCreate() sets the custom sound — delete and recreate to fix it.
+        NotificationChannel existing = manager.getNotificationChannel(CHANNEL_ID);
+        if (existing != null) {
+            Uri existingSound = existing.getSound();
+            if (existingSound != null && existingSound.toString().contains("abe_phone_uthale")) {
+                return; // already correct
+            }
+            manager.deleteNotificationChannel(CHANNEL_ID);
         }
 
+        AudioAttributes audioAttributes = new AudioAttributes.Builder()
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .build();
+
         NotificationChannel channel = new NotificationChannel(
-                CHANNEL_ID,
-                CHANNEL_NAME,
-                NotificationManager.IMPORTANCE_HIGH
-        );
+                CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH);
         channel.setDescription(CHANNEL_DESCRIPTION);
+        channel.setSound(soundUri, audioAttributes);
+        channel.enableVibration(true);
+        channel.setVibrationPattern(new long[]{0, 250, 250, 250});
         manager.createNotificationChannel(channel);
     }
 

@@ -219,6 +219,14 @@ public class FlashRestaurantAdapter extends RecyclerView.Adapter<FlashRestaurant
         }
     }
 
+    public void appendRestaurants(List<RestuarantDataItem> newItems) {
+        if (newItems == null || newItems.isEmpty()) return;
+        int oldSize = restaurantList != null ? restaurantList.size() : 0;
+        if (restaurantList == null) restaurantList = new ArrayList<>();
+        restaurantList.addAll(newItems);
+        notifyItemRangeInserted(oldSize, newItems.size());
+    }
+
     @Override
     public int getItemCount() {
         return restaurantList != null ? restaurantList.size() : 0;

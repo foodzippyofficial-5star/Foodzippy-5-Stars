@@ -571,7 +571,7 @@ public class PlusBenefitsActivity extends AppCompatActivity {
      */
     private void handlePaymentMethod(String paymentTitle, PaymentItem paymentItem) {
         try {
-            if (paymentTitle.equals("Razorpay")) {
+            if (paymentTitle.equalsIgnoreCase("Razorpay") || paymentTitle.equalsIgnoreCase("GPay") || paymentTitle.equalsIgnoreCase("Google Pay")) {
                 // Launch Razorpay payment
                 Intent intent = new Intent(this, RazerpayActivity.class);
                 intent.putExtra("amount", plusPrice);

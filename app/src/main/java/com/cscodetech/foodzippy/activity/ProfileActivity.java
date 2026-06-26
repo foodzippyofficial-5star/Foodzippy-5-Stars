@@ -210,7 +210,10 @@ public class ProfileActivity extends BaseActivity implements OrderHistoryAdapter
                 Log.d(TAG, "Menu item clicked: " + title);
                 Toast.makeText(this, "Clicked: " + title, Toast.LENGTH_SHORT).show();
                 
-                if (title.equalsIgnoreCase("Favourites")) {
+                if (title.equalsIgnoreCase("Order Food on Train")) {
+                    Log.d(TAG, "Opening FoodOnTrainActivity");
+                    startActivity(new Intent(ProfileActivity.this, FoodOnTrainActivity.class));
+                } else if (title.equalsIgnoreCase("Favourites")) {
                     // Open Favourites screen
                     Log.d(TAG, "Opening FavouritesActivity");
                     Intent intent = new Intent(ProfileActivity.this, FavouritesActivity.class);

@@ -12,6 +12,7 @@ import android.widget.VideoView;
 import android.widget.Toast;
  
 import androidx.cardview.widget.CardView;
+import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -59,6 +60,11 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
 
     private static final String TAG = "DineInActivity";
     private static final double MAX_NEARBY_DISTANCE_KM = 10.0;
+
+    private String nextCursor = null;
+    private boolean isLoadingMore = false;
+    private boolean hasMoreData = true;
+    private static final int PAGE_LIMIT = 7;
     
     VideoView videoBanner;
     ImageView imgBack, imgBanner, imgProfile;
@@ -146,6 +152,11 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
         txtNoDineBookings = findViewById(R.id.txt_no_dine_bookings);
         txtViewAllPastBookings = findViewById(R.id.txt_view_all_past_bookings);
 
+        // Hide walk-in cards until API data loads
+        if (cardRestaurant1 != null) cardRestaurant1.setVisibility(View.GONE);
+        if (cardRestaurant2 != null) cardRestaurant2.setVisibility(View.GONE);
+        if (cardRestaurant3 != null) cardRestaurant3.setVisibility(View.GONE);
+
         // Initialize banner helper and fetch banner from API
         bannerHelper = new BannerHelper(this);
         fetchDineInBanner();
@@ -174,6 +185,21 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
         fetchFacilities();
         fetchSpotlightBanners();
         fetchUserDineBookings();
+
+        NestedScrollView nestedScrollView = findViewById(R.id.nested_scroll_dine_in);
+        if (nestedScrollView != null) {
+            nestedScrollView.setOnScrollChangeListener(
+                (NestedScrollView.OnScrollChangeListener)
+                (v, scrollX, scrollY, oldScrollX, oldScrollY) -> {
+                    if (scrollY > oldScrollY) {
+                        int totalContentHeight = v.getChildAt(0).getMeasuredHeight();
+                        int visibleHeight = v.getMeasuredHeight();
+                        if (scrollY >= totalContentHeight - visibleHeight - 300) {
+                            loadMoreRestaurants();
+                        }
+                    }
+                });
+        }
     }
 
     private void setupSearchBarNavigation() {
@@ -566,24 +592,28 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
     }
     
     private void fetchRestaurantData() {
+        nextCursor = null;
+        hasMoreData = true;
+        isLoadingMore = false;
+
         if (shimmerViewContainer == null || recyclerRestaurants == null) {
             Log.e(TAG, "Views are null - shimmer: " + (shimmerViewContainer == null) + ", recycler: " + (recyclerRestaurants == null));
             return;
         }
-        
+
         // Show shimmer loading
         shimmerViewContainer.setVisibility(View.VISIBLE);
         shimmerViewContainer.startShimmer();
         recyclerRestaurants.setVisibility(View.GONE);
-        
+
         try {
             JSONObject jsonObject = new JSONObject();
-            
+
             // Get user details with null safety
             String uid = "0";
             String lats = "26.9124";
             String longs = "75.7873";
-            
+
             try {
                 if (sessionManager.getUserDetails(SessionManager.user) != null) {
                     String tempId = sessionManager.getUserDetails(SessionManager.user).getId();
@@ -596,11 +626,12 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
             } catch (Exception e) {
                 Log.e(TAG, "Error getting user data: " + e.getMessage());
             }
-            
+
             jsonObject.put("uid", uid);
             jsonObject.put("lats", lats);
             jsonObject.put("longs", longs);
             jsonObject.put("service_type", "Dine-In");
+            jsonObject.put("limit", PAGE_LIMIT);
             
             Log.d(TAG, "API Request: " + jsonObject.toString());
             
@@ -637,17 +668,18 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
                                             "size=" + home.getResultData().getRestuarantData().size() : "null"));
                                 }
                                 
-                                if (home.getResultData() != null && 
+                                if (home.getResultData() != null &&
                                     home.getResultData().getRestuarantData() != null) {
                                     List<RestuarantDataItem> fetchedRestaurants = home.getResultData().getRestuarantData();
                                     List<RestuarantDataItem> nearbyRestaurants =
-                                            getNearbyRestaurantsWithinKm(fetchedRestaurants,MAX_NEARBY_DISTANCE_KM);
+                                            getNearbyRestaurantsWithinKm(fetchedRestaurants, MAX_NEARBY_DISTANCE_KM);
 
                                     allRestaurantList.clear();
                                     allRestaurantList.addAll(fetchedRestaurants);
 
                                     restaurantList.clear();
                                     restaurantList.addAll(allRestaurantList);
+                                    updatePaginationState(home);
                                     if (restaurantAdapter != null) {
                                         restaurantAdapter.updateData(new ArrayList<>(restaurantList));
                                     }
@@ -885,6 +917,86 @@ public class DineInActivity extends BaseActivity implements BannerAdp.RecyclerTo
         }
     }
     
+    private void loadMoreRestaurants() {
+        if (isLoadingMore || !hasMoreData || nextCursor == null) return;
+        isLoadingMore = true;
+
+        try {
+            JSONObject jsonObject = new JSONObject();
+            String uid = "0";
+            String lats = "26.9124";
+            String longs = "75.7873";
+            try {
+                if (sessionManager.getUserDetails(SessionManager.user) != null) {
+                    String tempId = sessionManager.getUserDetails(SessionManager.user).getId();
+                    uid = (tempId != null && !tempId.isEmpty()) ? tempId : "0";
+                }
+                if (sessionManager.getAddress() != null) {
+                    lats = sessionManager.getAddress().getLatMap() != null ? sessionManager.getAddress().getLatMap() : "26.9124";
+                    longs = sessionManager.getAddress().getLongMap() != null ? sessionManager.getAddress().getLongMap() : "75.7873";
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "Error getting user data: " + e.getMessage());
+            }
+            jsonObject.put("uid", uid);
+            jsonObject.put("lats", lats);
+            jsonObject.put("longs", longs);
+            jsonObject.put("service_type", "Dine-In");
+            jsonObject.put("limit", PAGE_LIMIT);
+            jsonObject.put("cursor", nextCursor);
+
+            RequestBody requestBody = RequestBody.create(
+                    MediaType.parse("application/json; charset=utf-8"),
+                    jsonObject.toString()
+            );
+
+            APIClient.getInterface().getHome(requestBody).enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    isLoadingMore = false;
+                    if (response.isSuccessful() && response.body() != null) {
+                        try {
+                            Home home = new Gson().fromJson(response.body().toString(), Home.class);
+                            if (home != null && "true".equalsIgnoreCase(home.getResult()) &&
+                                    home.getResultData() != null &&
+                                    home.getResultData().getRestuarantData() != null) {
+                                List<RestuarantDataItem> newItems = home.getResultData().getRestuarantData();
+                                allRestaurantList.addAll(newItems);
+                                restaurantList.addAll(newItems);
+                                updatePaginationState(home);
+                                if (restaurantAdapter != null) {
+                                    restaurantAdapter.appendRestaurants(newItems);
+                                }
+                            } else {
+                                hasMoreData = false;
+                            }
+                        } catch (Exception e) {
+                            Log.e(TAG, "Load more parse error: " + e.getMessage());
+                        }
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                    isLoadingMore = false;
+                    Log.e(TAG, "Load more API failed: " + t.getMessage());
+                }
+            });
+        } catch (Exception e) {
+            isLoadingMore = false;
+            Log.e(TAG, "Load more request error: " + e.getMessage());
+        }
+    }
+
+    private void updatePaginationState(com.cscodetech.foodzippy.model.Home home) {
+        if (home == null || home.getResultData() == null) { hasMoreData = false; nextCursor = null; return; }
+        com.cscodetech.foodzippy.model.Pagination pag = home.getResultData().getPagination();
+        if (pag == null) { hasMoreData = false; nextCursor = null; return; }
+        hasMoreData = pag.isHasMore();
+        nextCursor = pag.getNextCursor();
+        Log.d(TAG, "Pagination — hasMore=" + hasMoreData + " cursor=" + nextCursor);
+    }
+
     private void fetchDineInBanner() {
         bannerHelper.fetchBanner("Dine-In", new BannerHelper.BannerLoadCallback() {
             @Override

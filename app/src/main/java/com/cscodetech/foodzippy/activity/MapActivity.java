@@ -25,7 +25,9 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.text.TextUtils;
 import android.util.Log;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
@@ -38,6 +40,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.DividerItemDecoration;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.cscodetech.foodzippy.R;
 import com.cscodetech.foodzippy.model.Home;
@@ -61,12 +66,14 @@ import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.android.libraries.places.api.Places;
-import com.google.android.libraries.places.api.model.AutocompletePrediction;
-import com.google.android.libraries.places.api.model.Place;
-import com.google.android.libraries.places.api.net.FetchPlaceRequest;
-import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRequest;
-import com.google.android.libraries.places.api.net.PlacesClient;
+
+import okhttp3.Callback;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
+
+import org.json.JSONArray;
+import org.json.JSONException;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
@@ -88,6 +95,7 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
     private ActivityMapBinding binding;
     private static final String TAG = "MapActivity";
     public static final String EXTRA_REQUIRE_SUGGESTION_SELECTION = "require_suggestion_selection";
+    public static final String EXTRA_AUTO_OPEN_SEARCH = "auto_open_search";
 
 
 
@@ -119,10 +127,7 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
 
     Marker marker;
     List<AsyncTask> filterTaskList = new ArrayList<>();
-    private PlacesClient placesClient;
-    private ArrayAdapter<String> addressSuggestionAdapter;
-    private final List<AutocompletePrediction> predictionItems = new ArrayList<>();
-    private String pendingSuggestionQuery = "";
+    private final OkHttpClient okHttpClient = new OkHttpClient();
     private boolean suppressAddressWatcher = false;
     private boolean requireSuggestionSelection = false;
     private boolean isSuggestionAddressSelected = false;
@@ -131,9 +136,13 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
     boolean isZooming = false;
 
     private AutoCompleteTextView topSearchInput;
-    private ArrayAdapter<String> topSearchAdapter;
-    private final List<AutocompletePrediction> topSearchPredictions = new ArrayList<>();
+    private final List<PlaceSuggestion> topSearchPredictions = new ArrayList<>();
     private String topSearchPendingQuery = "";
+
+    private SearchResultAdapter searchResultAdapter;
+    private View searchOverlay;
+    private TextView txtSearchLabel;
+    private View cardSearchResults;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -144,12 +153,7 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
         sessionManager = new SessionManager(MapActivity.this);
         user = sessionManager.getUserDetails("");
 
-        if (!Places.isInitialized()) {
-            Places.initialize(getApplicationContext(), getString(R.string.api_key));
-        }
-        placesClient = Places.createClient(this);
-
-        setupAddressInputForSuggestions();
+        // no Places SDK needed — we call the REST API directly
 
         SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager().findFragmentById(R.id.map);
         mapFragment.getMapAsync(this);
@@ -224,6 +228,15 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
 
         binding.imgBack.setOnClickListener(v -> finish());
 
+        binding.btnCurrentLocation.setOnClickListener(v -> showCurrentLocationOnMap());
+
+        setupSearchOverlay();
+
+        boolean autoOpenSearch = getIntent().getBooleanExtra(EXTRA_AUTO_OPEN_SEARCH, false);
+        if (autoOpenSearch) {
+            binding.getRoot().post(this::openSearchOverlay);
+        }
+
         if (!TextUtils.isEmpty(deepLinkAddress)) {
             setAddressTextProgrammatically(deepLinkAddress);
             binding.btnLocation.setVisibility(View.VISIBLE);
@@ -248,223 +261,128 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
         });
     }
 
-    private void setupAddressInputForSuggestions() {
-        if (!(binding.txtAddress instanceof AutoCompleteTextView) || placesClient == null) {
-            return;
-        }
-
-        AutoCompleteTextView addressInput = binding.txtAddress;
-        addressSuggestionAdapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_dropdown_item_1line,
-                new ArrayList<>());
-        addressInput.setThreshold(1);
-        addressInput.setAdapter(addressSuggestionAdapter);
-
-        addressInput.setOnItemClickListener((parent, view, position, id) -> {
-            if (position < 0 || position >= predictionItems.size()) {
-                return;
-            }
-
-            AutocompletePrediction selectedPrediction = predictionItems.get(position);
-            setAddressTextProgrammatically(selectedPrediction.getFullText(null).toString());
-            addressInput.dismissDropDown();
-            fetchSelectedPlaceAndMoveMap(selectedPrediction.getPlaceId());
-        });
-
-        addressInput.setOnFocusChangeListener((v, hasFocus) -> {
-            if (hasFocus) {
-                String query = addressInput.getText() != null ? addressInput.getText().toString().trim() : "";
-                if (!TextUtils.isEmpty(query)) {
-                    requestAddressSuggestions(query);
-                }
-            }
-        });
-
-        addressInput.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                if (suppressAddressWatcher) {
-                    return;
-                }
-
-                String query = s != null ? s.toString().trim() : "";
-                clearSelectedSuggestion();
-                if (query.length() < 1) {
-                    clearAddressSuggestions();
-                    return;
-                }
-
-                requestAddressSuggestions(query);
-            }
-        });
-    }
-
     private void setupTopSearchBar() {
         topSearchInput = binding.searchLocationInput;
-        if (topSearchInput == null || placesClient == null) return;
-
-        topSearchAdapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, new ArrayList<>());
-        topSearchInput.setThreshold(1);
-        topSearchInput.setAdapter(topSearchAdapter);
-
-        topSearchInput.setOnItemClickListener((parent, view, position, id) -> {
-            if (position < 0 || position >= topSearchPredictions.size()) return;
-            AutocompletePrediction prediction = topSearchPredictions.get(position);
-            topSearchInput.setText(prediction.getFullText(null).toString());
-            topSearchInput.dismissDropDown();
-            topSearchInput.clearFocus();
-            fetchSelectedPlaceAndMoveMap(prediction.getPlaceId());
-        });
-
-        topSearchInput.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                String query = s != null ? s.toString().trim() : "";
-                clearSelectedSuggestion();
-                if (query.length() < 1) {
-                    topSearchPredictions.clear();
-                    if (topSearchAdapter != null) {
-                        topSearchAdapter.clear();
-                        topSearchAdapter.notifyDataSetChanged();
-                    }
-                    return;
-                }
-                requestTopSearchSuggestions(query);
-            }
-        });
     }
 
     private void requestTopSearchSuggestions(String query) {
-        if (placesClient == null || TextUtils.isEmpty(query)) return;
+        if (TextUtils.isEmpty(query)) return;
         topSearchPendingQuery = query;
 
-        FindAutocompletePredictionsRequest request = FindAutocompletePredictionsRequest.builder()
-                .setQuery(query)
+        String apiKey = getString(R.string.api_key);
+        String bodyStr = "{\"input\":\"" + query.replace("\"", "\\\"") + "\"}";
+
+        Request request = new Request.Builder()
+                .url("https://places.googleapis.com/v1/places:autocomplete")
+                .post(RequestBody.create(MediaType.parse("application/json"), bodyStr))
+                .addHeader("X-Goog-Api-Key", apiKey)
+                .addHeader("Content-Type", "application/json")
                 .build();
 
-        placesClient.findAutocompletePredictions(request)
-                .addOnSuccessListener(response -> {
-                    if (!TextUtils.equals(topSearchPendingQuery, query)) return;
+        okHttpClient.newCall(request).enqueue(new Callback() {
+            @Override
+            public void onFailure(@NonNull okhttp3.Call call, @NonNull IOException e) {
+                Log.w(TAG, "Places autocomplete failed", e);
+            }
+
+            @Override
+            public void onResponse(@NonNull okhttp3.Call call, @NonNull Response response) throws IOException {
+                if (!TextUtils.equals(topSearchPendingQuery, query)) return;
+                if (!response.isSuccessful()) {
+                    Log.w(TAG, "Places autocomplete error " + response.code());
+                    return;
+                }
+                try {
+                    String body = response.body().string();
+                    JSONObject json = new JSONObject(body);
+                    JSONArray suggestions = json.optJSONArray("suggestions");
                     topSearchPredictions.clear();
-                    List<String> displayValues = new ArrayList<>();
-                    for (AutocompletePrediction prediction : response.getAutocompletePredictions()) {
-                        topSearchPredictions.add(prediction);
-                        displayValues.add(prediction.getFullText(null).toString());
+                    if (suggestions != null) {
+                        for (int i = 0; i < suggestions.length(); i++) {
+                            JSONObject sugg = suggestions.getJSONObject(i);
+                            JSONObject pred = sugg.optJSONObject("placePrediction");
+                            if (pred == null) continue;
+                            String placeId = pred.optString("placeId");
+                            String mainText = "", secondaryText = "";
+                            JSONObject structured = pred.optJSONObject("structuredFormat");
+                            if (structured != null) {
+                                JSONObject mt = structured.optJSONObject("mainText");
+                                JSONObject st = structured.optJSONObject("secondaryText");
+                                if (mt != null) mainText = mt.optString("text");
+                                if (st != null) secondaryText = st.optString("text");
+                            }
+                            topSearchPredictions.add(new PlaceSuggestion(placeId, mainText, secondaryText));
+                        }
                     }
-                    if (topSearchAdapter != null) {
-                        topSearchAdapter.clear();
-                        topSearchAdapter.addAll(displayValues);
-                        topSearchAdapter.notifyDataSetChanged();
-                    }
-                    if (!displayValues.isEmpty() && topSearchInput.hasFocus()) {
-                        topSearchInput.showDropDown();
-                    }
-                })
-                .addOnFailureListener(error -> Log.w(TAG, "Top search suggestions failed", error));
+                    runOnUiThread(() -> updateSearchResultsRv());
+                } catch (JSONException e) {
+                    Log.w(TAG, "Failed to parse autocomplete response", e);
+                }
+            }
+        });
     }
 
-    private void requestAddressSuggestions(String query) {
-        if (placesClient == null || TextUtils.isEmpty(query) || !binding.txtAddress.isEnabled()) {
-            clearAddressSuggestions();
-            return;
-        }
-
-        pendingSuggestionQuery = query;
-
-        FindAutocompletePredictionsRequest request = FindAutocompletePredictionsRequest.builder()
-                .setQuery(query)
-                .build();
-
-        placesClient.findAutocompletePredictions(request)
-                .addOnSuccessListener(response -> {
-                    if (!TextUtils.equals(pendingSuggestionQuery, query)) {
-                        return;
-                    }
-
-                    predictionItems.clear();
-                    List<String> displayValues = new ArrayList<>();
-                    for (AutocompletePrediction prediction : response.getAutocompletePredictions()) {
-                        predictionItems.add(prediction);
-                        displayValues.add(prediction.getFullText(null).toString());
-                    }
-
-                    if (addressSuggestionAdapter != null) {
-                        addressSuggestionAdapter.clear();
-                        addressSuggestionAdapter.addAll(displayValues);
-                        addressSuggestionAdapter.notifyDataSetChanged();
-                    }
-
-                    if (!displayValues.isEmpty() && binding.txtAddress.hasFocus()) {
-                        binding.txtAddress.showDropDown();
-                    }
-                })
-                .addOnFailureListener(error -> {
-                    Log.w(TAG, "Address suggestions failed", error);
-                    clearAddressSuggestions();
-                });
+    private void updateSearchResultsRv() {
+        if (searchResultAdapter == null) return;
+        searchResultAdapter.notifyDataSetChanged();
+        boolean hasResults = !topSearchPredictions.isEmpty();
+        if (txtSearchLabel != null) txtSearchLabel.setVisibility(hasResults ? View.VISIBLE : View.GONE);
+        if (cardSearchResults != null) cardSearchResults.setVisibility(hasResults ? View.VISIBLE : View.GONE);
     }
 
     private void fetchSelectedPlaceAndMoveMap(String placeId) {
-        if (placesClient == null || TextUtils.isEmpty(placeId)) {
-            return;
-        }
-
+        if (TextUtils.isEmpty(placeId)) return;
         isSuggestionPlaceLoading = true;
 
-        List<Place.Field> placeFields = Arrays.asList(Place.Field.LAT_LNG, Place.Field.ADDRESS, Place.Field.NAME);
-        FetchPlaceRequest request = FetchPlaceRequest.builder(placeId, placeFields).build();
+        String apiKey = getString(R.string.api_key);
+        Request request = new Request.Builder()
+                .url("https://places.googleapis.com/v1/places/" + placeId)
+                .get()
+                .addHeader("X-Goog-Api-Key", apiKey)
+                .addHeader("X-Goog-FieldMask", "id,displayName,formattedAddress,location")
+                .build();
 
-        placesClient.fetchPlace(request)
-                .addOnSuccessListener(response -> {
-                    isSuggestionPlaceLoading = false;
-                    Place place = response.getPlace();
-                    if (place.getAddress() != null) {
-                        setAddressTextProgrammatically(place.getAddress());
-                    }
+        okHttpClient.newCall(request).enqueue(new Callback() {
+            @Override
+            public void onFailure(@NonNull okhttp3.Call call, @NonNull IOException e) {
+                runOnUiThread(() -> { isSuggestionPlaceLoading = false; clearSelectedSuggestion(); });
+            }
 
-                    String placeName = place.getName();
-                    if (!TextUtils.isEmpty(placeName)) {
-                        binding.txtSociety.setText(placeName);
-                    }
+            @Override
+            public void onResponse(@NonNull okhttp3.Call call, @NonNull Response response) throws IOException {
+                isSuggestionPlaceLoading = false;
+                if (!response.isSuccessful()) return;
+                try {
+                    JSONObject json = new JSONObject(response.body().string());
+                    JSONObject locationObj = json.optJSONObject("location");
+                    double lat = locationObj != null ? locationObj.optDouble("latitude", 0) : 0;
+                    double lng = locationObj != null ? locationObj.optDouble("longitude", 0) : 0;
 
-                    LatLng latLng = place.getLatLng();
-                    if (latLng != null && mMap != null) {
-                        selectedSuggestionLatLng = latLng;
-                        isSuggestionAddressSelected = true;
-                        mLatitude = latLng.latitude;
-                        mLongitude = latLng.longitude;
-                        mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(latLng, 16f));
-                    } else {
-                        clearSelectedSuggestion();
-                    }
+                    JSONObject displayNameObj = json.optJSONObject("displayName");
+                    String name = displayNameObj != null ? displayNameObj.optString("text", "") : "";
+                    String address = json.optString("formattedAddress", "");
 
-                    binding.btnLocation.setVisibility(View.VISIBLE);
-                })
-                .addOnFailureListener(error -> {
-                    isSuggestionPlaceLoading = false;
-                    clearSelectedSuggestion();
-                    Log.w(TAG, "Failed to fetch selected place", error);
-                });
-    }
-
-    private void clearAddressSuggestions() {
-        predictionItems.clear();
-        if (addressSuggestionAdapter != null) {
-            addressSuggestionAdapter.clear();
-            addressSuggestionAdapter.notifyDataSetChanged();
-        }
+                    LatLng latLng = (lat != 0 && lng != 0) ? new LatLng(lat, lng) : null;
+                    runOnUiThread(() -> {
+                        if (!TextUtils.isEmpty(name)) binding.txtSociety.setText(name);
+                        setAddressTextProgrammatically(address);
+                        if (latLng != null && mMap != null) {
+                            selectedSuggestionLatLng = latLng;
+                            isSuggestionAddressSelected = true;
+                            mLatitude = latLng.latitude;
+                            mLongitude = latLng.longitude;
+                            mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(latLng, 16f));
+                        } else {
+                            clearSelectedSuggestion();
+                        }
+                        binding.btnLocation.setVisibility(View.VISIBLE);
+                    });
+                } catch (JSONException e) {
+                    Log.w(TAG, "Failed to parse place details", e);
+                    runOnUiThread(() -> clearSelectedSuggestion());
+                }
+            }
+        });
     }
 
     private void setAddressTextProgrammatically(String addressText) {
@@ -522,28 +440,19 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
     }
 
     private void configureAddressInputMode() {
-        boolean allowManualAddressInput = (newAddress == 1) || !TextUtils.isEmpty(deepLinkAddress);
-
-        binding.txtAddress.setEnabled(allowManualAddressInput);
-        binding.txtAddress.setFocusable(allowManualAddressInput);
-        binding.txtAddress.setFocusableInTouchMode(allowManualAddressInput);
-        binding.txtAddress.setCursorVisible(allowManualAddressInput);
-        binding.txtAddress.setLongClickable(allowManualAddressInput);
+        binding.txtAddress.setEnabled(false);
+        binding.txtAddress.setFocusable(false);
+        binding.txtAddress.setFocusableInTouchMode(false);
+        binding.txtAddress.setCursorVisible(false);
+        binding.txtAddress.setLongClickable(false);
         binding.txtAddress.setTextIsSelectable(false);
-
-        if (!allowManualAddressInput) {
-            clearAddressSuggestions();
-        }
     }
 
     private void configureTopSearchBar() {
-        boolean showTopSearchBar = newAddress == 1;
         if (binding.topSearchBar != null) {
-            binding.topSearchBar.setVisibility(showTopSearchBar ? View.VISIBLE : View.GONE);
+            binding.topSearchBar.setVisibility(View.VISIBLE);
         }
-        if (showTopSearchBar) {
-            setupTopSearchBar();
-        }
+        setupTopSearchBar();
     }
 
     private void getLocationRequest() {
@@ -1020,6 +929,120 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
 
             Utility.hideProgress();
 
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (searchOverlay != null && searchOverlay.getVisibility() == View.VISIBLE) {
+            closeSearchOverlay();
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    private void setupSearchOverlay() {
+        searchOverlay = binding.searchOverlay;
+        txtSearchLabel = binding.txtSearchLabel;
+        cardSearchResults = binding.cardSearchResults;
+
+        RecyclerView rv = binding.rvSearchResults;
+        rv.setLayoutManager(new LinearLayoutManager(this));
+        rv.addItemDecoration(new DividerItemDecoration(this, DividerItemDecoration.VERTICAL));
+
+        searchResultAdapter = new SearchResultAdapter();
+        rv.setAdapter(searchResultAdapter);
+
+        binding.topSearchBar.setOnClickListener(v -> openSearchOverlay());
+
+        binding.btnBackSearch.setOnClickListener(v -> closeSearchOverlay());
+
+        binding.btnClearSearch.setOnClickListener(v -> {
+            binding.searchLocationInput.setText("");
+            binding.btnClearSearch.setVisibility(View.GONE);
+            topSearchPredictions.clear();
+            updateSearchResultsRv();
+        });
+
+        binding.searchLocationInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                String query = s != null ? s.toString().trim() : "";
+                binding.btnClearSearch.setVisibility(TextUtils.isEmpty(query) ? View.GONE : View.VISIBLE);
+                if (TextUtils.isEmpty(query)) {
+                    topSearchPredictions.clear();
+                    updateSearchResultsRv();
+                } else {
+                    requestTopSearchSuggestions(query);
+                }
+            }
+        });
+    }
+
+    private void openSearchOverlay() {
+        if (searchOverlay == null) return;
+        searchOverlay.setVisibility(View.VISIBLE);
+        binding.searchLocationInput.requestFocus();
+        android.view.inputmethod.InputMethodManager imm =
+            (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (imm != null) imm.showSoftInput(binding.searchLocationInput, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+    }
+
+    private void closeSearchOverlay() {
+        if (searchOverlay == null) return;
+        android.view.inputmethod.InputMethodManager imm =
+            (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (imm != null) imm.hideSoftInputFromWindow(binding.searchLocationInput.getWindowToken(), 0);
+        searchOverlay.setVisibility(View.GONE);
+    }
+
+    private static class PlaceSuggestion {
+        final String placeId;
+        final String primaryText;
+        final String secondaryText;
+        PlaceSuggestion(String placeId, String primaryText, String secondaryText) {
+            this.placeId = placeId;
+            this.primaryText = primaryText;
+            this.secondaryText = secondaryText;
+        }
+    }
+
+    private class SearchResultAdapter extends RecyclerView.Adapter<SearchResultAdapter.VH> {
+
+        @NonNull
+        @Override
+        public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            View v = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_location_suggestion, parent, false);
+            return new VH(v);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull VH holder, int position) {
+            PlaceSuggestion prediction = topSearchPredictions.get(position);
+            holder.txtName.setText(prediction.primaryText);
+            holder.txtAddress.setText(prediction.secondaryText);
+            holder.itemView.setOnClickListener(v -> {
+                closeSearchOverlay();
+                fetchSelectedPlaceAndMoveMap(prediction.placeId);
+            });
+        }
+
+        @Override
+        public int getItemCount() {
+            return topSearchPredictions.size();
+        }
+
+        class VH extends RecyclerView.ViewHolder {
+            TextView txtName, txtAddress;
+            VH(@NonNull View itemView) {
+                super(itemView);
+                txtName = itemView.findViewById(R.id.txt_place_name);
+                txtAddress = itemView.findViewById(R.id.txt_place_address);
+            }
         }
     }
 }

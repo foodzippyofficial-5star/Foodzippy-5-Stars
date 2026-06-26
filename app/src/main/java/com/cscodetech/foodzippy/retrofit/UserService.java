@@ -82,6 +82,9 @@ public interface UserService {
     @POST(APIClient.APPEND_URL + "e_faq.php")
     Call<JsonObject> getFaq(@Body RequestBody requestBody);
 
+    @POST(APIClient.APPEND_URL + "e_chatbot_faq.php")
+    Call<JsonObject> getChatbotFaq(@Body RequestBody requestBody);
+
     @POST(APIClient.APPEND_URL + "e_rate_update.php")
     Call<JsonObject> getSendRates(@Body RequestBody requestBody);
 
@@ -141,6 +144,12 @@ public interface UserService {
 
     @POST(APIClient.APPEND_URL + "e_services_banner.php")
     Call<JsonObject> getServicesBanner(@Body RequestBody requestBody);
+
+    @GET(APIClient.APPEND_URL + "e_services_banner.php")
+    Call<JsonObject> getZippyCafeBanners(@Query("is_zippy_cafe") int isZippyCafe);
+
+    @GET(APIClient.APPEND_URL + "e_ads_banners.php")
+    Call<JsonObject> getAdsBanners(@Query("is_zippy_cafe") int isZippyCafe);
 
     @POST(APIClient.APPEND_URL + "e_banner_api.php")
     Call<JsonObject> getHomeBanners();
@@ -244,6 +253,9 @@ public interface UserService {
     @POST(APIClient.APPEND_URL + "save_token.php")
     Call<JsonObject> saveFcmToken(@Body RequestBody requestBody);
 
+    @GET(APIClient.APPEND_URL + "get_token.php")
+    Call<JsonObject> getFcmTokenFromServer(@Query("user_id") String userId);
+
     @POST(APIClient.APPEND_URL + "e_chat_ws_token.php")
     Call<JsonObject> getSupportChatWsToken(@Body RequestBody requestBody);
 
@@ -264,4 +276,22 @@ public interface UserService {
 
     @POST(APIClient.APPEND_URL + "e_order_support.php")
     Call<JsonObject> submitOrderSupport(@Body RequestBody requestBody);
+
+    @GET(APIClient.APPEND_URL + "get_razorpay_offers.php")
+    Call<JsonObject> getRazorpayOffers();
+
+    @POST(APIClient.APPEND_URL + "create_razorpay_order.php")
+    Call<JsonObject> createRazorpayOrder(@Body RequestBody requestBody);
+
+    @GET(APIClient.APPEND_URL + "get_important_items.php")
+    Call<JsonObject> getImportantItems();
+
+    @GET(APIClient.APPEND_URL + "e_popup_banners.php")
+    Call<JsonObject> getPopupBanners();
+
+    @GET(APIClient.APPEND_URL + "get_item_details.php")
+    Call<JsonObject> getItemDetails(@Query("item_id") int itemId);
+
+    @POST(APIClient.APPEND_URL + "e_combined_search.php")
+    Call<JsonObject> getCombinedSearch(@Body RequestBody requestBody);
 }

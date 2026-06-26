@@ -1,5 +1,7 @@
 package com.cscodetech.foodzippy.chat;
 
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -7,16 +9,9 @@ import androidx.annotation.NonNull;
 
 import com.cscodetech.foodzippy.model.SupportChatMessage;
 import com.cscodetech.foodzippy.model.SupportChatSession;
-import com.cscodetech.foodzippy.retrofit.APIClient;
 
 import org.json.JSONObject;
 
-import java.net.URI;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
@@ -28,40 +23,33 @@ import okhttp3.WebSocketListener;
 public class UserSupportChatSocketManager {
 
     private static final String TAG = "SupportChatSocket";
-    private static final String PREFERRED_WS_URL = "ws://192.168.1.59:8081";
+    private static final String WS_URL = "wss://zippy.truebasket.in/chat-ws";
+    private static final long HEARTBEAT_INTERVAL_MS = 20_000L;
 
     private final OkHttpClient client;
+    private final Handler heartbeatHandler = new Handler(Looper.getMainLooper());
+    private Runnable heartbeatRunnable;
+
     private WebSocket webSocket;
     private SupportChatSession session;
     private Listener listener;
-    private boolean isConnected;
-    private boolean isAuthenticated;
-    private boolean isJoined;
+
+    private volatile boolean isConnected;
+    private volatile boolean chatJoined;
     private boolean isManualClose;
-    private final List<String> connectionCandidates = new ArrayList<>();
-    private int candidateIndex;
 
     public interface Listener {
         void onConnected();
-
         void onAuthOk();
-
         void onChatJoined();
-
         void onChatMessage(@NonNull SupportChatMessage message);
-
-        void onError(@NonNull String error);
-
+        void onServerError(@NonNull String error);  // server sent type=error — informational only
+        void onError(@NonNull String error);        // connection failure — triggers reconnect
         void onDisconnected(int code, @NonNull String reason);
     }
 
     public UserSupportChatSocketManager() {
-        client = new OkHttpClient.Builder()
-                .retryOnConnectionFailure(true)
-                .connectTimeout(20, TimeUnit.SECONDS)
-                .readTimeout(0, TimeUnit.MILLISECONDS)
-                .writeTimeout(20, TimeUnit.SECONDS)
-                .build();
+        client = new OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(0, TimeUnit.MILLISECONDS).writeTimeout(30, TimeUnit.SECONDS).retryOnConnectionFailure(false).build();
     }
 
     public void connect(@NonNull SupportChatSession chatSession, @NonNull Listener socketListener) {
@@ -76,135 +64,79 @@ public class UserSupportChatSocketManager {
         this.listener = socketListener;
         this.isManualClose = false;
         this.isConnected = false;
-        this.isAuthenticated = false;
-        this.isJoined = false;
-        this.candidateIndex = 0;
+        this.chatJoined = false;
 
-        String resolvedWsUrl = resolveWsUrl(chatSession.getWsUrl());
-        connectionCandidates.clear();
-        connectionCandidates.addAll(buildConnectionCandidates(chatSession.getWsUrl(), resolvedWsUrl));
+        String wsUrl = resolveWsUrl(chatSession.getWsUrl());
+        Log.d(TAG, "Connecting to: " + wsUrl);
 
-        if (connectionCandidates.isEmpty()) {
-            socketListener.onError("Invalid websocket URL");
-            return;
-        }
-
-        connectCurrentCandidate();
-    }
-
-    private void connectCurrentCandidate() {
-        if (candidateIndex < 0 || candidateIndex >= connectionCandidates.size()) {
-            String message = "Unable to connect to support websocket";
-            notifyError(message);
-            if (!isManualClose) {
-                notifyDisconnected(-1, message);
-            }
-            return;
-        }
-
-        String targetUrl = connectionCandidates.get(candidateIndex);
-        Log.d(TAG, "Connecting websocket using url: " + targetUrl + " (" + (candidateIndex + 1) + "/" + connectionCandidates.size() + ")");
-
-        Request request = new Request.Builder()
-                .url(targetUrl)
-                .build();
-
+        Request request = new Request.Builder().url(wsUrl).build();
         webSocket = client.newWebSocket(request, new WebSocketListener() {
+
             @Override
             public void onOpen(@NonNull WebSocket ws, @NonNull Response response) {
-                if (ws != webSocket) {
-                    return;
-                }
+                if (ws != webSocket) return;
                 isConnected = true;
+                Log.d(TAG, "onOpen — sending auth");
                 notifyConnected();
                 sendAuth(ws);
-                // Compatibility: some servers do not emit auth_ok before accepting join.
-                sendJoin(ws);
             }
 
             @Override
             public void onMessage(@NonNull WebSocket ws, @NonNull String text) {
-                if (ws != webSocket) {
-                    return;
-                }
+                if (ws != webSocket) return;
                 handleIncomingMessage(ws, text);
             }
 
             @Override
             public void onClosing(@NonNull WebSocket ws, int code, @NonNull String reason) {
-                if (ws != webSocket) {
-                    return;
-                }
+                if (ws != webSocket) return;
                 ws.close(code, reason);
             }
 
             @Override
             public void onClosed(@NonNull WebSocket ws, int code, @NonNull String reason) {
-                if (ws != webSocket) {
-                    return;
-                }
+                if (ws != webSocket) return;
                 isConnected = false;
-                if (!isManualClose) {
-                    notifyDisconnected(code, reason);
-                }
+                chatJoined = false;
+                stopHeartbeat();
+                Log.d(TAG, "WS closed: " + code + " " + reason);
+                if (!isManualClose) notifyDisconnected(code, reason);
             }
 
             @Override
             public void onFailure(@NonNull WebSocket ws, @NonNull Throwable t, Response response) {
-                if (ws != webSocket) {
-                    return;
-                }
-
+                if (ws != webSocket) return;
                 isConnected = false;
-                String message = t.getMessage() != null ? t.getMessage() : "Socket failure";
-                Log.e(TAG, "WebSocket failure on " + targetUrl + ": " + message, t);
-
-                boolean switched = tryNextCandidateAfterFailure(message);
-                if (switched) {
-                    return;
-                }
-
-                notifyError(message);
+                chatJoined = false;
+                stopHeartbeat();
+                String msg = t.getMessage() != null ? t.getMessage() : "Socket failure";
+                Log.e(TAG, "WS failure: " + msg);
                 if (!isManualClose) {
-                    notifyDisconnected(-1, message);
+                    notifyError(msg);
+                    notifyDisconnected(-1, msg);
                 }
             }
         });
     }
 
-    private boolean tryNextCandidateAfterFailure(@NonNull String lastError) {
-        if (isManualClose) {
-            return false;
-        }
-        if (candidateIndex + 1 >= connectionCandidates.size()) {
-            return false;
-        }
-
-        int nextIndex = candidateIndex + 1;
-        String nextUrl = connectionCandidates.get(nextIndex);
-        Log.w(TAG, "Retrying websocket with fallback url: " + nextUrl + " after error: " + lastError);
-
-        candidateIndex = nextIndex;
-        connectCurrentCandidate();
-        return true;
-    }
-
     public boolean sendChat(@NonNull String message, @NonNull String timestamp) {
         if (!isConnected || webSocket == null || session == null) {
+            Log.w(TAG, "sendChat blocked: isConnected=" + isConnected + " chatJoined=" + chatJoined);
             return false;
         }
-
         try {
             JSONObject payload = new JSONObject();
             payload.put("type", "chat");
             payload.put("chat_id", session.getChatId());
-            payload.put("sender_id", session.getSenderId());
+            payload.put("sender_id", parseId(session.getSenderId()));
             payload.put("sender_type", session.getSenderType());
             payload.put("message", message);
             payload.put("timestamp", timestamp);
-            return webSocket.send(payload.toString());
+            boolean sent = webSocket.send(payload.toString());
+            Log.d(TAG, "sendChat sent=" + sent + " msg=" + message);
+            return sent;
         } catch (Exception e) {
-            notifyError(e.getMessage() != null ? e.getMessage() : "Failed to send message");
+            Log.e(TAG, "sendChat error: " + e.getMessage());
             return false;
         }
     }
@@ -217,359 +149,181 @@ public class UserSupportChatSocketManager {
         return isConnected;
     }
 
+    public boolean isChatJoined() {
+        return chatJoined;
+    }
+
     public void disconnect() {
         isManualClose = true;
         isConnected = false;
-        isAuthenticated = false;
-        isJoined = false;
-        connectionCandidates.clear();
-        candidateIndex = 0;
+        chatJoined = false;
+        stopHeartbeat();
         if (webSocket != null) {
             webSocket.close(1000, "user_closed");
             webSocket = null;
         }
     }
 
-    private List<String> buildConnectionCandidates(String rawWsUrl, String resolvedWsUrl) {
-        LinkedHashSet<String> unique = new LinkedHashSet<>();
-        // Runbook priority: try configured LAN websocket endpoint first.
-        addCandidate(unique, PREFERRED_WS_URL);
-        addCandidate(unique, resolvedWsUrl);
-        addCandidate(unique, rawWsUrl);
-
-        URI baseUri = parseWsUri(!TextUtils.isEmpty(resolvedWsUrl) ? resolvedWsUrl : rawWsUrl);
-        if (baseUri != null) {
-            addHostVariantCandidates(unique, baseUri, baseUri.getHost());
-
-            String apiHost = getApiHost();
-            if (!TextUtils.isEmpty(apiHost) && !apiHost.equalsIgnoreCase(baseUri.getHost())) {
-                addHostVariantCandidates(unique, baseUri, apiHost);
-            }
-
-            if (isLoopbackHost(baseUri.getHost())) {
-                addHostVariantCandidates(unique, baseUri, "10.0.2.2");
-            }
-        } else {
-            String apiHost = getApiHost();
-            if (!TextUtils.isEmpty(apiHost)) {
-                String scheme = APIClient.baseUrl != null && APIClient.baseUrl.startsWith("https") ? "wss" : "ws";
-                addCandidate(unique, scheme + "://" + apiHost + ":8081/");
-            }
-        }
-
-        return new ArrayList<>(unique);
-    }
-
-    private void addHostVariantCandidates(Set<String> out, URI baseUri, String host) {
-        if (baseUri == null || TextUtils.isEmpty(host)) {
-            return;
-        }
-
-        String path = TextUtils.isEmpty(baseUri.getPath()) ? "/" : baseUri.getPath();
-        String query = baseUri.getQuery();
-        String fragment = baseUri.getFragment();
-        int port = baseUri.getPort();
-        String preferredScheme = normalizeWsScheme(baseUri.getScheme());
-
-        URI preferred = buildUriWithHost(preferredScheme, host, port, path, query, fragment);
-        URI ws = buildUriWithHost("ws", host, port, path, query, fragment);
-        URI wss = buildUriWithHost("wss", host, port, path, query, fragment);
-
-        addCandidate(out, preferred != null ? preferred.toString() : "");
-        addCandidate(out, ws != null ? ws.toString() : "");
-        addCandidate(out, wss != null ? wss.toString() : "");
-
-        if (port <= 0) {
-            URI ws8081 = buildUriWithHost("ws", host, 8081, path, query, fragment);
-            URI wss8081 = buildUriWithHost("wss", host, 8081, path, query, fragment);
-            addCandidate(out, ws8081 != null ? ws8081.toString() : "");
-            addCandidate(out, wss8081 != null ? wss8081.toString() : "");
-        }
-    }
-
-    private URI parseWsUri(String input) {
-        if (TextUtils.isEmpty(input)) {
-            return null;
-        }
-        try {
-            String normalized = input.trim();
-            if (normalized.startsWith("//")) {
-                normalized = "ws:" + normalized;
-            } else if (!normalized.contains("://")) {
-                normalized = "ws://" + normalized;
-            }
-            return new URI(normalized);
-        } catch (Exception ignored) {
-            return null;
-        }
-    }
-
-    private URI buildUriWithHost(String scheme,
-                                 String host,
-                                 int port,
-                                 String path,
-                                 String query,
-                                 String fragment) {
-        if (TextUtils.isEmpty(host)) {
-            return null;
-        }
-        try {
-            return new URI(scheme, null, host, port, path, query, fragment);
-        } catch (Exception ignored) {
-            return null;
-        }
-    }
-
-    private void addCandidate(Set<String> out, String url) {
-        if (out == null || TextUtils.isEmpty(url)) {
-            return;
-        }
-        String value = url.trim();
-        if (TextUtils.isEmpty(value)) {
-            return;
-        }
-        out.add(value);
-    }
+    // ── Private helpers ────────────────────────────────────────────────────
 
     private void sendAuth(@NonNull WebSocket ws) {
-        if (session == null) {
-            notifyError("Session unavailable");
-            return;
-        }
-
+        if (session == null) return;
         try {
             JSONObject auth = new JSONObject();
             auth.put("type", "auth");
             auth.put("sender_type", session.getSenderType());
-            auth.put("sender_id", session.getSenderId());
+            auth.put("sender_id", parseId(session.getSenderId()));
             auth.put("token", session.getSocketToken());
+            Log.d(TAG, "SENT: " + auth);
             ws.send(auth.toString());
         } catch (Exception e) {
-            notifyError(e.getMessage() != null ? e.getMessage() : "Auth failed");
+            Log.e(TAG, "sendAuth error: " + e.getMessage());
         }
     }
 
     private void sendJoin(@NonNull WebSocket ws) {
-        if (session == null) {
-            notifyError("Session unavailable");
-            return;
-        }
-        if (isJoined) {
-            return;
-        }
-
+        if (session == null) return;
         try {
             JSONObject join = new JSONObject();
             join.put("type", "chat_join");
             join.put("chat_id", session.getChatId());
-            boolean sent = ws.send(join.toString());
-            if (sent) {
-                isJoined = true;
-                notifyChatJoined();
-            }
+            Log.d(TAG, "SENT: " + join);
+            ws.send(join.toString());
         } catch (Exception e) {
-            notifyError(e.getMessage() != null ? e.getMessage() : "Join failed");
+            Log.e(TAG, "sendJoin error: " + e.getMessage());
         }
     }
 
     private void handleIncomingMessage(@NonNull WebSocket ws, @NonNull String text) {
-        if (TextUtils.isEmpty(text)) {
-            return;
-        }
-
+        if (TextUtils.isEmpty(text)) return;
+        Log.d(TAG, "RECV: " + text);
         try {
-            JSONObject jsonObject = new JSONObject(text);
-            String type = jsonObject.optString("type", jsonObject.optString("event", ""));
+            JSONObject obj = new JSONObject(text);
+            String type = obj.optString("type", obj.optString("event", "")).toLowerCase().trim();
 
-            if ("connected".equalsIgnoreCase(type)) {
-                notifyConnected();
-                return;
-            }
+            switch (type) {
+                case "connected":
+                    // Server acknowledged connection — auth already sent in onOpen
+                    notifyConnected();
+                    break;
 
-            if ("auth_ok".equalsIgnoreCase(type)) {
-                isAuthenticated = true;
-                notifyAuthOk();
-                sendJoin(ws);
-                return;
-            }
+                case "auth_ok":
+                    Log.d(TAG, "auth_ok — sending chat_join");
+                    notifyAuthOk();
+                    sendJoin(ws);
+                    break;
 
-            if ("chat_joined".equalsIgnoreCase(type)) {
-                isJoined = true;
-                notifyChatJoined();
-                return;
-            }
+                case "chat_joined":
+                    Log.d(TAG, "chat_joined — enabling input");
+                    chatJoined = true;
+                    startHeartbeat();
+                    notifyChatJoined();
+                    break;
 
-            if ("error".equalsIgnoreCase(type)) {
-                String message = jsonObject.optString("message", jsonObject.optString("error", "Socket error"));
-                notifyError(message);
-                return;
-            }
+                case "pong":
+                    // heartbeat reply — ignore
+                    break;
 
-            if (!"chat".equalsIgnoreCase(type)
-                    && !(jsonObject.has("chat_id") && jsonObject.has("message"))) {
-                return;
-            }
+                case "error": {
+                    // Server error messages are informational — DO NOT close socket or reconnect
+                    String serverErr = obj.optString("message", obj.optString("error", "Server error"));
+                    Log.w(TAG, "Server error: " + serverErr);
+                    notifyServerError(serverErr);
+                    break;
+                }
 
-            String fallbackChatId = session != null ? session.getChatId() : "";
-            SupportChatMessage message = SupportChatMessage.fromSocketJson(jsonObject, fallbackChatId);
-            if (message != null && listener != null) {
-                listener.onChatMessage(message);
+                default:
+                    // Any message carrying text — display it (covers "chat", "new_message", etc.)
+                    if (obj.has("message") || obj.has("msg") || obj.has("text")) {
+                        String fallbackChatId = session != null ? session.getChatId() : "";
+                        SupportChatMessage msg = SupportChatMessage.fromSocketJson(obj, fallbackChatId);
+                        if (msg != null) {
+                            notifyChatMessage(msg);
+                        } else {
+                            Log.w(TAG, "Message parsed to null for type=" + type);
+                        }
+                    } else {
+                        Log.w(TAG, "Unhandled type=" + type + " raw=" + text);
+                    }
+                    break;
             }
         } catch (Exception e) {
-            Log.w(TAG, "Unable to parse websocket payload: " + text, e);
+            Log.w(TAG, "Failed to parse: " + text, e);
         }
     }
 
-    private void notifyConnected() {
-        if (listener != null) {
-            listener.onConnected();
-        }
+    private void startHeartbeat() {
+        stopHeartbeat();
+        heartbeatRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (isConnected && webSocket != null) {
+                    try {
+                        webSocket.send(new JSONObject().put("type", "ping").toString());
+                        Log.d(TAG, "Heartbeat ping sent");
+                    } catch (Exception e) {
+                        Log.w(TAG, "Heartbeat ping failed: " + e.getMessage());
+                    }
+                    heartbeatHandler.postDelayed(this, HEARTBEAT_INTERVAL_MS);
+                }
+            }
+        };
+        heartbeatHandler.postDelayed(heartbeatRunnable, HEARTBEAT_INTERVAL_MS);
+        Log.d(TAG, "Heartbeat started");
     }
 
-    private void notifyAuthOk() {
-        if (listener != null) {
-            listener.onAuthOk();
-        }
-    }
-
-    private void notifyChatJoined() {
-        if (listener != null) {
-            listener.onChatJoined();
-        }
-    }
-
-    private void notifyError(@NonNull String error) {
-        if (listener != null) {
-            listener.onError(error);
-        }
-    }
-
-    private void notifyDisconnected(int code, @NonNull String reason) {
-        if (listener != null) {
-            listener.onDisconnected(code, reason);
+    private void stopHeartbeat() {
+        if (heartbeatRunnable != null) {
+            heartbeatHandler.removeCallbacks(heartbeatRunnable);
+            heartbeatRunnable = null;
         }
     }
 
     private String resolveWsUrl(String rawUrl) {
-        String wsUrl = rawUrl != null ? rawUrl.trim() : "";
-        if (TextUtils.isEmpty(wsUrl)) {
-            return wsUrl;
+        if (!TextUtils.isEmpty(rawUrl)) {
+            String url = rawUrl.trim();
+            if (url.startsWith("http://")) return "ws://" + url.substring(7);
+            if (url.startsWith("https://")) return "wss://" + url.substring(8);
+            return url;
         }
+        return WS_URL;
+    }
 
+    /** Send numeric IDs as integers so server doesn't get "432" (string) instead of 432 (int). */
+    private Object parseId(String value) {
+        if (TextUtils.isEmpty(value)) return value != null ? value : "";
         try {
-            String normalizedInput = wsUrl;
-            if (normalizedInput.startsWith("//")) {
-                normalizedInput = "ws:" + normalizedInput;
-            } else if (!normalizedInput.contains("://")) {
-                normalizedInput = "ws://" + normalizedInput;
-            }
-
-            URI original = new URI(normalizedInput);
-            String scheme = normalizeWsScheme(original.getScheme());
-            String host = original.getHost();
-            int port = original.getPort();
-            String path = TextUtils.isEmpty(original.getPath()) ? "/" : original.getPath();
-
-            if (TextUtils.isEmpty(host)) {
-                URI fallback = buildFallbackUri(scheme, getApiHost(), port, path, original.getQuery(), original.getFragment());
-                if (fallback != null) {
-                    Log.w(TAG, "ws_url host missing. Using fallback: " + fallback);
-                    return fallback.toString();
-                }
-                return normalizedInput;
-            }
-
-            if (!isLoopbackHost(host)) {
-                URI rebuilt = new URI(
-                        scheme,
-                        original.getUserInfo(),
-                        host,
-                        port,
-                        path,
-                        original.getQuery(),
-                        original.getFragment()
-                );
-                return rebuilt.toString();
-            }
-
-            String replacementHost = getApiHost();
-            if (TextUtils.isEmpty(replacementHost) || isLoopbackHost(replacementHost) || "0.0.0.0".equals(replacementHost)) {
-                replacementHost = "10.0.2.2";
-            }
-
-            URI rebuilt = new URI(
-                    scheme,
-                    original.getUserInfo(),
-                    replacementHost,
-                    port,
-                    path,
-                    original.getQuery(),
-                    original.getFragment()
-            );
-
-            Log.w(TAG, "ws_url host '" + host + "' is not client-reachable. Using: " + rebuilt);
-            return rebuilt.toString();
-        } catch (Exception e) {
-            Log.w(TAG, "Unable to normalize ws_url, trying best-effort fallback: " + wsUrl, e);
-            String apiHost = getApiHost();
-            if (!TextUtils.isEmpty(apiHost)) {
-                String scheme = APIClient.baseUrl != null && APIClient.baseUrl.startsWith("https") ? "wss" : "ws";
-                return scheme + "://" + apiHost + "/";
-            }
-            return wsUrl;
+            return Integer.parseInt(value.trim());
+        } catch (NumberFormatException e) {
+            return value;
         }
     }
 
-    private String normalizeWsScheme(String inputScheme) {
-        String scheme = TextUtils.isEmpty(inputScheme) ? "ws" : inputScheme.toLowerCase();
-        if ("http".equals(scheme)) {
-            return "ws";
-        }
-        if ("https".equals(scheme)) {
-            return "wss";
-        }
-        if (!"ws".equals(scheme) && !"wss".equals(scheme)) {
-            return "ws";
-        }
-        return scheme;
+    private void notifyConnected() {
+        if (listener != null) listener.onConnected();
     }
 
-    private URI buildFallbackUri(String scheme,
-                                 String host,
-                                 int port,
-                                 String path,
-                                 String query,
-                                 String fragment) {
-        if (TextUtils.isEmpty(host)) {
-            return null;
-        }
-        try {
-            return new URI(scheme, null, host, port, path, query, fragment);
-        } catch (Exception ignored) {
-            return null;
-        }
+    private void notifyAuthOk() {
+        if (listener != null) listener.onAuthOk();
     }
 
-    private String getApiHost() {
-        try {
-            URI apiUri = new URI(APIClient.baseUrl);
-            return apiUri.getHost();
-        } catch (Exception e) {
-            Log.w(TAG, "Unable to parse API base url host", e);
-            return "";
-        }
+    private void notifyChatJoined() {
+        if (listener != null) listener.onChatJoined();
     }
 
-    private boolean isLoopbackHost(String host) {
-        if (TextUtils.isEmpty(host)) {
-            return false;
-        }
+    private void notifyChatMessage(@NonNull SupportChatMessage msg) {
+        if (listener != null) listener.onChatMessage(msg);
+    }
 
-        String value = host.trim().toLowerCase();
-        return "0.0.0.0".equals(value)
-                || "127.0.0.1".equals(value)
-                || "localhost".equals(value)
-                || "::1".equals(value)
-                || "0:0:0:0:0:0:0:1".equals(value);
+    private void notifyServerError(@NonNull String error) {
+        if (listener != null) listener.onServerError(error);
+    }
+
+    private void notifyError(@NonNull String error) {
+        if (listener != null) listener.onError(error);
+    }
+
+    private void notifyDisconnected(int code, @NonNull String reason) {
+        if (listener != null) listener.onDisconnected(code, reason);
     }
 }

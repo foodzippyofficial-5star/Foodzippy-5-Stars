@@ -63,6 +63,8 @@ import com.cscodetech.foodzippy.adepter.CartAdp;
 import com.cscodetech.foodzippy.map.OrderTrackerActivity;
 import com.cscodetech.foodzippy.model.Address;
 import com.cscodetech.foodzippy.model.Cart;
+import com.cscodetech.foodzippy.model.RazorpayOfferItem;
+import com.google.gson.JsonArray;
 import com.cscodetech.foodzippy.model.MenuitemDataItem;
 import com.cscodetech.foodzippy.model.MenuitemDatum;
 import com.cscodetech.foodzippy.model.MyAddress;
@@ -118,6 +120,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
     private List<PaymentItem> paymentList = new ArrayList<>();
     private List<MenuitemDataItem> itemList;
     private String rid;
+    private String razorpayOfferId = null;
     private Cart cart;
     private double total = 0;
     private double surchargeTotal = 0;
@@ -149,6 +152,10 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
     // Payment persistence
     private String savedPaymentId = null;
     private String savedPaymentName = null;
+
+    // Currently selected payment method (shown in the "PAY USING" bottom bar section)
+    private PaymentItem selectedPayment = null;
+    private static final int REQ_PAYMENT_METHOD = 4101;
     
     // Membership variables
     private boolean hasMembership = false;
@@ -275,6 +282,8 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
             }
             getHome(rid);
             getCompleteMealData(rid);
+            applyTrainOrderUiIfActive();
+            fetchRazorpayOffers();
         } else {
             showEmptyCartState();
             hideCompleteMealSection();
@@ -297,37 +306,8 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         binding.txtChange.setOnClickListener(v -> getAddress());
         binding.lvlTaxs.setOnClickListener(v -> showGstOtherChargesPopup());
         binding.lvlScharge.setOnClickListener(v -> showGstOtherChargesPopup());
-        binding.txtProcess.setOnClickListener(v -> {
-            if (isLocationTooFarForDelivery) {
-                Toast.makeText(this, LOCATION_TOO_FAR_MESSAGE, Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            if (cart == null || cart.getRestuarantData() == null || cart.getRestuarantData().isEmpty()) {
-                Toast.makeText(this, "Cart details are loading, please try again", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            // Bypassed delivery check - rest_is_deliver was returning 0
-            // Original check: cart.getRestuarantData().get(0).getRestIsDeliver() == 1
-            double minimumOrderAmount = parseAmountSafely(cart.getRestuarantData().get(0).getRestMorder(), 0d);
-            if (minimumOrderAmount <= itemtotal) {
-                if (total == 0) {
-                    paymentId = "5";
-                    new AsyncTaskRunner().execute("0");
-                } else {
-                    // Load saved payment method if available
-                    loadSavedPaymentMethod();
-                    if (savedPaymentId != null && !savedPaymentId.isEmpty()) {
-                        showSavedPaymentMethodUI();
-                    } else { 
-                        bottomPaymentList();
-                    }
-                }
-            } else {
-                Toast.makeText(this, "Minimum order amount " + cart.getRestuarantData().get(0).getRestMorder(), Toast.LENGTH_LONG).show();
-            }
-        });
+        binding.lvlPlaceOrder.setOnClickListener(v -> onPlaceOrderClicked());
+        binding.lvlPayUsing.setOnClickListener(v -> openPaymentMethodScreen());
         binding.lvlStoreclose.setOnClickListener(v -> finish());
         binding.txtViewll.setOnClickListener(v -> binding.srcollview.fullScroll(View.FOCUS_DOWN));
         binding.btnLogin.setOnClickListener(v -> startActivity(new Intent(this, LoginActivity.class)));
@@ -1908,23 +1888,23 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
     }
 
     private void updateProceedButtonState() {
-        if (binding == null || binding.txtProcess == null) {
+        if (binding == null || binding.lvlPlaceOrder == null) {
             return;
         }
 
         if (isLocationTooFarForDelivery) {
-            binding.txtProcess.setText(LOCATION_TOO_FAR_MESSAGE);
-            binding.txtProcess.setEnabled(false);
-            binding.txtProcess.setClickable(false);
-            binding.txtProcess.setBackgroundResource(R.drawable.bg_button_disabled);
+            binding.lvlPlaceOrder.setEnabled(false);
+            binding.lvlPlaceOrder.setClickable(false);
+            binding.lvlPlaceOrder.setBackgroundResource(R.drawable.bg_button_disabled);
+            binding.txtProcess.setText(getString(R.string.place_order));
             binding.txtProcess.setTextColor(Color.parseColor("#444444"));
             return;
         }
 
-        binding.txtProcess.setText(getString(R.string.proceed_to_pay));
-        binding.txtProcess.setEnabled(true);
-        binding.txtProcess.setClickable(true);
-        binding.txtProcess.setBackgroundResource(R.drawable.rounded_botome_cart);
+        binding.lvlPlaceOrder.setEnabled(true);
+        binding.lvlPlaceOrder.setClickable(true);
+        binding.lvlPlaceOrder.setBackgroundResource(R.drawable.rounded_botome_cart);
+        binding.txtProcess.setText(getString(R.string.place_order));
         binding.txtProcess.setTextColor(getResources().getColor(R.color.white));
     }
 
@@ -2009,6 +1989,149 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         // Empty implementation
     }
 
+    /**
+     * Triggered by the green "Place Order" button. Validates the cart and then
+     * processes the order with the currently selected payment method (chosen in
+     * the PAY USING section / payment-method screen).
+     */
+    private void onPlaceOrderClicked() {
+        if (isLocationTooFarForDelivery) {
+            Toast.makeText(this, LOCATION_TOO_FAR_MESSAGE, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (cart == null || cart.getRestuarantData() == null || cart.getRestuarantData().isEmpty()) {
+            Toast.makeText(this, "Cart details are loading, please try again", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        double minimumOrderAmount = parseAmountSafely(cart.getRestuarantData().get(0).getRestMorder(), 0d);
+        if (minimumOrderAmount > itemtotal) {
+            Toast.makeText(this, "Minimum order amount " + cart.getRestuarantData().get(0).getRestMorder(), Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        // Free order — no payment gateway needed.
+        if (total == 0) {
+            paymentId = "5";
+            tragectionID = "";
+            new AsyncTaskRunner().execute("0");
+            return;
+        }
+
+        // Make sure we have a selected payment method.
+        if (selectedPayment == null) {
+            loadSavedPaymentMethod();
+            initSelectedPaymentFromList();
+        }
+        if (selectedPayment == null) {
+            // Nothing selected yet — let the user pick one.
+            openPaymentMethodScreen();
+            return;
+        }
+
+        paymentId = selectedPayment.getmId();
+        savePaymentMethod(selectedPayment.getmId(), selectedPayment.getmTitle());
+        processSavedPayment(selectedPayment);
+    }
+
+    /**
+     * Initializes the selected payment method after the payment list arrives from
+     * the API and refreshes the PAY USING UI.
+     */
+    private void initSelectedPayment() {
+        loadSavedPaymentMethod();
+        initSelectedPaymentFromList();
+        updatePayUsingUi();
+    }
+
+    private void initSelectedPaymentFromList() {
+        if (paymentList == null || paymentList.isEmpty()) {
+            selectedPayment = null;
+            return;
+        }
+
+        // Prefer the previously saved method.
+        if (savedPaymentId != null && !savedPaymentId.isEmpty()) {
+            for (PaymentItem item : paymentList) {
+                if (item.getmId() != null && item.getmId().equals(savedPaymentId)) {
+                    selectedPayment = item;
+                    return;
+                }
+            }
+        }
+
+        // Keep the current selection if it's still valid.
+        if (selectedPayment != null && selectedPayment.getmId() != null) {
+            for (PaymentItem item : paymentList) {
+                if (selectedPayment.getmId().equals(item.getmId())) {
+                    return;
+                }
+            }
+        }
+
+        // Default to the first available method.
+        selectedPayment = paymentList.get(0);
+    }
+
+    private void updatePayUsingUi() {
+        if (binding == null || binding.txtPaymentMethodName == null) {
+            return;
+        }
+
+        if (selectedPayment == null) {
+            binding.txtPaymentMethodName.setText(getString(R.string.select_payment_method));
+            binding.imgPaymentMethod.setImageResource(R.drawable.ic_cart);
+            return;
+        }
+
+        binding.txtPaymentMethodName.setText(selectedPayment.getmTitle());
+
+        String img = selectedPayment.getmImg();
+        if (img != null && !img.trim().isEmpty()) {
+            String url = img.startsWith("http") ? img : APIClient.baseUrl + "/" + img;
+            Glide.with(this)
+                    .load(url)
+                    .placeholder(R.drawable.ic_cart)
+                    .error(R.drawable.ic_cart)
+                    .into(binding.imgPaymentMethod);
+        } else {
+            binding.imgPaymentMethod.setImageResource(R.drawable.ic_cart);
+        }
+    }
+
+    private void openPaymentMethodScreen() {
+        if (paymentList == null || paymentList.isEmpty()) {
+            Toast.makeText(this, "No payment methods available. Please contact support.", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        Intent intent = new Intent(this, PaymentMethodActivity.class);
+        intent.putExtra(PaymentMethodActivity.EXTRA_PAYMENTS, new ArrayList<>(paymentList));
+        intent.putExtra(PaymentMethodActivity.EXTRA_TOTAL, total);
+        intent.putExtra(PaymentMethodActivity.EXTRA_CURRENCY, sessionManager.getStringData(currency));
+        intent.putExtra(PaymentMethodActivity.EXTRA_SELECTED_ID,
+                selectedPayment != null ? selectedPayment.getmId() : "");
+        startActivityForResult(intent, REQ_PAYMENT_METHOD);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_PAYMENT_METHOD && resultCode == RESULT_OK && data != null) {
+            try {
+                PaymentItem selected = (PaymentItem) data.getSerializableExtra(PaymentMethodActivity.EXTRA_SELECTED);
+                if (selected != null) {
+                    selectedPayment = selected;
+                    savePaymentMethod(selected.getmId(), selected.getmTitle());
+                    updatePayUsingUi();
+                }
+            } catch (Exception e) {
+                Log.e("CartActivity", "Error reading selected payment: " + e.getMessage());
+            }
+        }
+    }
+
     public void bottomPaymentList() {
         Log.d("CartActivity", "bottomPaymentList called - Total payment methods: " + paymentList.size());
         
@@ -2091,10 +2214,9 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                     // COD Payment - run AsyncTaskRunner which builds product data and calls orderPlace
                     tragectionID = ""; // Empty transaction ID for COD
                     new AsyncTaskRunner().execute("0");
-                } else if (paymentTitle.equals("Razorpay")) {
-                    startActivity(new Intent(this, RazerpayActivity.class)
-                            .putExtra("amount", total)
-                            .putExtra("detail", paymentItem));
+                } else if (paymentTitle.equalsIgnoreCase("Razorpay") || paymentTitle.equalsIgnoreCase("GPay") || paymentTitle.equalsIgnoreCase("Google Pay")) {
+                    confirmDialog.dismiss();
+                    createRazorpayOrderAndLaunch(paymentItem);
                 } else if (paymentTitle.equals("Paypal")) {
                     startActivity(new Intent(this, PaypalActivity.class)
                             .putExtra("amount", total)
@@ -2122,10 +2244,103 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 Toast.makeText(this, "Error processing payment", Toast.LENGTH_SHORT).show();
             }
         });
-        
+
         confirmDialog.setContentView(dialogView);
         confirmDialog.setCancelable(false);
         confirmDialog.show();
+    }
+
+    private void createRazorpayOrderAndLaunch(PaymentItem paymentItem) {
+        custPrograssbar.prograssCreate(this);
+        try {
+            JSONObject body = new JSONObject();
+            body.put("amount", total);
+            if (razorpayOfferId != null && !razorpayOfferId.isEmpty()) {
+                body.put("offer_id", razorpayOfferId);
+            }
+            RequestBody requestBody = RequestBody.create(MediaType.parse("application/json"), body.toString());
+            Call<JsonObject> call = APIClient.getInterface().createRazorpayOrder(requestBody);
+            call.enqueue(new retrofit2.Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, retrofit2.Response<JsonObject> response) {
+                    custPrograssbar.closePrograssBar();
+                    try {
+                        if (response.isSuccessful() && response.body() != null) {
+                            JsonObject res = response.body();
+                            if (res.has("status") && res.get("status").getAsBoolean()
+                                    && res.has("order_id") && res.has("amount")) {
+                                String orderId = res.get("order_id").getAsString();
+                                int amountPaise = res.get("amount").getAsInt();
+                                startActivity(new Intent(CartActivity.this, RazerpayActivity.class)
+                                        .putExtra("amount", total)
+                                        .putExtra("detail", paymentItem)
+                                        .putExtra("offer_id", razorpayOfferId != null ? razorpayOfferId : "")
+                                        .putExtra("razorpay_order_id", orderId)
+                                        .putExtra("razorpay_amount", amountPaise));
+                                return;
+                            }
+                        }
+                    } catch (Exception e) {
+                        Log.e("CartActivity", "Razorpay order parse error: " + e.getMessage());
+                    }
+                    // Fallback: launch Razorpay directly without pre-created order
+                    launchRazorpayDirectly(paymentItem);
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                    custPrograssbar.closePrograssBar();
+                    Log.e("CartActivity", "Razorpay order API failed: " + t.getMessage());
+                    launchRazorpayDirectly(paymentItem);
+                }
+            });
+        } catch (JSONException e) {
+            custPrograssbar.closePrograssBar();
+            Log.e("CartActivity", "Razorpay order JSON error: " + e.getMessage());
+            launchRazorpayDirectly(paymentItem);
+        }
+    }
+
+    private void launchRazorpayDirectly(PaymentItem paymentItem) {
+        startActivity(new Intent(CartActivity.this, RazerpayActivity.class)
+                .putExtra("amount", total)
+                .putExtra("detail", paymentItem)
+                .putExtra("offer_id", "")
+                .putExtra("razorpay_order_id", "")
+                .putExtra("razorpay_amount", 0));
+    }
+
+    private void fetchRazorpayOffers() {
+        Call<JsonObject> call = APIClient.getInterface().getRazorpayOffers();
+        call.enqueue(new retrofit2.Callback<JsonObject>() {
+            @Override
+            public void onResponse(Call<JsonObject> call, retrofit2.Response<JsonObject> response) {
+                if (!response.isSuccessful() || response.body() == null) return;
+                try {
+                    JsonObject body = response.body();
+                    if (!body.has("status") || !body.get("status").getAsBoolean()) return;
+                    if (!body.has("data")) return;
+                    JsonArray data = body.getAsJsonArray("data");
+                    if (data == null || data.size() == 0) return;
+                    RazorpayOfferItem offer = new Gson().fromJson(data.get(0), RazorpayOfferItem.class);
+                    if (offer == null) return;
+                    String currency = sessionManager.getStringData(SessionManager.currency);
+                    if (currency == null || currency.isEmpty()) currency = "₹";
+                    razorpayOfferId = offer.getOfferId();
+                    String text = offer.getDiscount() + "% off up to " + currency + offer.getMaxDiscount()
+                            + " with Razorpay " + (offer.getPaymentMethod() != null ? offer.getPaymentMethod() : "");
+                    binding.txtRazorpayOffer.setText(text.trim());
+                    binding.lvlRazorpayOffer.setVisibility(View.VISIBLE);
+                } catch (Exception e) {
+                    Log.e("CartActivity", "Razorpay offer parse failed: " + e.getMessage());
+                }
+            }
+
+            @Override
+            public void onFailure(Call<JsonObject> call, Throwable t) {
+                // Keep strip hidden on failure
+            }
+        });
     }
 
     private class AsyncTaskRunner extends AsyncTask<String, String, JSONArray> {
@@ -2235,6 +2450,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
             
             jsonObject.put("uid", userId);
             jsonObject.put("rest_id", rid);
+            jsonObject.put("offer_id", razorpayOfferId != null ? razorpayOfferId : "");
             jsonObject.put("order_type", orderType);
             jsonObject.put("takeaway_time", takeawayTime);
             jsonObject.put("p_method_id", paymentId);
@@ -2315,8 +2531,11 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 jsonObject.put("schedule_display_time", isScheduledOrder ? scheduledTime : "");
             }
             
+            // Append Order-Food-on-Train fields (and override address/lat/long with the station).
+            addTrainFieldsToOrderBody(jsonObject);
+
             Log.d("CartActivity", "Order API Request: " + jsonObject.toString());
-            
+
             RequestBody bodyRequest = RequestBody.create(MediaType.parse("application/json"), jsonObject.toString());
             Call<JsonObject> call = APIClient.getInterface().getOrderNow(bodyRequest);
             GetResult getResult = new GetResult();
@@ -2390,7 +2609,10 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                     Log.e("CartActivity", "No payment items in API response!");
                 }
                 Log.d("CartActivity", "Total enabled payment methods: " + paymentList.size());
-                
+
+                // Initialize the selected payment method shown in the PAY USING bar.
+                initSelectedPayment();
+
                 if (cart.getRestuarantData().get(0).getRestIsopen() == 0
                         && cart.getRestuarantData().get(0).getIsPreorder() != 1
                         && isPreorderFromIntent != 1) {
@@ -2408,6 +2630,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 }
                 forceDistanceRecalc = false;
                 updateCartData();
+                applyTrainOrderUiIfActive();
                 scheduleFoodPopup();
             } else if (callNo.equalsIgnoreCase("5")) {
                 Gson gson = new Gson();
@@ -2429,6 +2652,9 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 }
                 if (restResponse.getResult().equalsIgnoreCase("true")) {
                     myHelper.deleteCard();
+                    // Train order flow ends here — drop the train context so future
+                    // (non-train) orders don't accidentally inherit it.
+                    sessionManager.clearTrainOrderContext();
                     // Show order success message
                     if (isScheduledOrder) {
                         Toast.makeText(this, "Your order schedule successful!", Toast.LENGTH_SHORT).show();
@@ -2688,10 +2914,12 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 getHome(rid);
                 getCompleteMealData(rid);
             }
+            applyTrainOrderUiIfActive();
         }
         if (cart != null) {
             updateCartData();
         }
+        applyTrainOrderUiIfActive();
         scheduleFoodPopup();
         if (paymentsucsses == 1) { // Fixed typo
             paymentsucsses = 0;
@@ -2710,6 +2938,94 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         }
         foodPopupDialog = null;
         super.onDestroy();
+    }
+
+    // ------------------- Train Order (Order Food on Train) helpers -------------------
+
+    private boolean isTrainOrderActiveForThisCart() {
+        if (sessionManager == null) return false;
+        if (!sessionManager.getBooleanData(SessionManager.trainIsActive)) return false;
+        String trainRid = sessionManager.getStringData(SessionManager.trainRestId);
+        if (trainRid == null || trainRid.isEmpty()) return false;
+        if (rid == null || rid.isEmpty()) return false;
+        if (!trainRid.equals(rid)) {
+            // User switched to a different restaurant — drop train context.
+            sessionManager.clearTrainOrderContext();
+            return false;
+        }
+        return true;
+    }
+
+    private void applyTrainOrderUiIfActive() {
+        if (!isTrainOrderActiveForThisCart()) return;
+
+        String stationName = sessionManager.getStringData(SessionManager.trainStation);
+        String platform = sessionManager.getStringData(SessionManager.trainPlatform);
+        String pnr = sessionManager.getStringData(SessionManager.trainPnr);
+        String trainNum = sessionManager.getStringData(SessionManager.trainNumber);
+        String trainNm = sessionManager.getStringData(SessionManager.trainName);
+        String coach = sessionManager.getStringData(SessionManager.trainCoach);
+        String seat = sessionManager.getStringData(SessionManager.trainSeat);
+
+        binding.txtType.setText("🚂  Train Delivery");
+        binding.txtType.setTextColor(Color.parseColor("#E23744"));
+
+        StringBuilder addr = new StringBuilder();
+        if (stationName != null && !stationName.isEmpty()) addr.append(stationName);
+        if (platform != null && !platform.isEmpty()) {
+            if (addr.length() > 0) addr.append(", ");
+            addr.append("Platform ").append(platform);
+        }
+        if (trainNm != null && !trainNm.isEmpty()) {
+            addr.append("\n").append(trainNm);
+            if (trainNum != null && !trainNum.isEmpty()) addr.append(" (#").append(trainNum).append(")");
+        }
+        StringBuilder seatLine = new StringBuilder();
+        if (pnr != null && !pnr.isEmpty()) seatLine.append("PNR ").append(pnr);
+        if (coach != null && !coach.isEmpty()) {
+            if (seatLine.length() > 0) seatLine.append(" · ");
+            seatLine.append("Coach ").append(coach);
+        }
+        if (seat != null && !seat.isEmpty()) {
+            if (seatLine.length() > 0) seatLine.append(" · ");
+            seatLine.append("Seat ").append(seat);
+        }
+        if (seatLine.length() > 0) addr.append("\n").append(seatLine);
+        binding.txtAddress.setText(addr.toString());
+        binding.txtAddress.setMaxLines(4);
+
+        // Hide address-change controls — destination is locked to the train seat.
+        try { binding.txtChange.setVisibility(View.GONE); } catch (Exception ignored) {}
+        try { binding.btnAddaddres.setVisibility(View.GONE); } catch (Exception ignored) {}
+        try { binding.lvlNotlogin.setVisibility(View.GONE); } catch (Exception ignored) {}
+    }
+
+    private void addTrainFieldsToOrderBody(JSONObject jsonObject) throws JSONException {
+        if (!isTrainOrderActiveForThisCart()) {
+            jsonObject.put("is_train_order", false);
+            return;
+        }
+        jsonObject.put("is_train_order", true);
+        jsonObject.put("pnr_number", sessionManager.getStringData(SessionManager.trainPnr));
+        jsonObject.put("train_number", sessionManager.getStringData(SessionManager.trainNumber));
+        jsonObject.put("train_name", sessionManager.getStringData(SessionManager.trainName));
+        jsonObject.put("train_coach", sessionManager.getStringData(SessionManager.trainCoach));
+        jsonObject.put("train_seat_no", sessionManager.getStringData(SessionManager.trainSeat));
+        jsonObject.put("platform_no", sessionManager.getStringData(SessionManager.trainPlatform));
+        jsonObject.put("station_name", sessionManager.getStringData(SessionManager.trainStation));
+
+        // Override delivery address + lat/long with the station's
+        String station = sessionManager.getStringData(SessionManager.trainStation);
+        String platform = sessionManager.getStringData(SessionManager.trainPlatform);
+        String fullAddress = station != null ? station : "";
+        if (platform != null && !platform.isEmpty()) {
+            fullAddress = fullAddress + (fullAddress.isEmpty() ? "" : ", ") + "Platform " + platform;
+        }
+        jsonObject.put("full_address", fullAddress);
+        String sLat = sessionManager.getStringData(SessionManager.trainStationLat);
+        String sLng = sessionManager.getStringData(SessionManager.trainStationLng);
+        if (sLat != null && !sLat.isEmpty()) jsonObject.put("lats", sLat);
+        if (sLng != null && !sLng.isEmpty()) jsonObject.put("longs", sLng);
     }
 
     public class TipsAdp extends RecyclerView.Adapter<TipsAdp.MyViewHolder> {
@@ -2869,10 +3185,8 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
             if (paymentTitle.toLowerCase().contains("cash") || paymentTitle.toLowerCase().contains("cod")) {
                 tragectionID = "";
                 new AsyncTaskRunner().execute("0");
-            } else if (paymentTitle.equals("Razorpay")) {
-                startActivity(new Intent(this, RazerpayActivity.class)
-                        .putExtra("amount", total)
-                        .putExtra("detail", paymentItem));
+            } else if (paymentTitle.equalsIgnoreCase("Razorpay") || paymentTitle.equalsIgnoreCase("GPay") || paymentTitle.equalsIgnoreCase("Google Pay")) {
+                createRazorpayOrderAndLaunch(paymentItem);
             } else if (paymentTitle.equals("Paypal")) {
                 startActivity(new Intent(this, PaypalActivity.class)
                         .putExtra("amount", total)
