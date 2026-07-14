@@ -620,25 +620,29 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
     }
     
     private void updateOrderTypeText() {
-        String orderTypeText;
+        String title;
+        String time;
+        String subtitle;
         switch (getNormalizedOrderType()) {
             case "takeaway":
-                orderTypeText = getString(R.string.cart_delivery_type_takeaway_text);
-                binding.txtOrderType.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-                binding.txtOrderType.setTypeface(null, android.graphics.Typeface.BOLD);
+                title = getString(R.string.cart_takeaway_title);
+                time = getString(R.string.cart_takeaway_time);
+                subtitle = getString(R.string.cart_takeaway_subtitle);
                 break;
             case "drive-thru":
-                orderTypeText = getString(R.string.cart_delivery_type_drive_thru_text);
-                binding.txtOrderType.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-                binding.txtOrderType.setTypeface(null, android.graphics.Typeface.BOLD);
+                title = getString(R.string.cart_drive_thru_title);
+                time = getString(R.string.cart_drive_thru_time);
+                subtitle = getString(R.string.cart_drive_thru_subtitle);
                 break;
             default:
-                orderTypeText = getString(R.string.cart_delivery_type_default_text);
-                binding.txtOrderType.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-                binding.txtOrderType.setTypeface(null, android.graphics.Typeface.BOLD);
+                title = getString(R.string.cart_flash_delivery_title);
+                time = getString(R.string.cart_flash_delivery_time);
+                subtitle = getString(R.string.cart_flash_delivery_subtitle);
                 break;
         }
-        binding.txtOrderType.setText(orderTypeText);
+        binding.txtOrderTypeTitle.setText(title);
+        binding.txtOrderTypeTime.setText(time);
+        binding.txtOrderTypeSubtitle.setText(subtitle);
     }
 
     private String getNormalizedOrderType() {

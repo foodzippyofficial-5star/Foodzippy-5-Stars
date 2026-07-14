@@ -105,6 +105,17 @@
     <string name="cart_delivery_type_default_text">Flash delivery in 10-15 mins\nFast, fresh, and on time.</string>
     <string name="cart_delivery_type_takeaway_text">Takeaway order\nReady in 15-20 mins.</string>
     <string name="cart_delivery_type_drive_thru_text">Drive-thru order\nPick up from the counter.</string>
+
+    <string name="cart_flash_delivery_title">Flash Delivery</string>
+    <string name="cart_flash_delivery_time">10-15 mins</string>
+    <string name="cart_flash_delivery_subtitle">Fresh • Fast • On Time</string>
+    <string name="cart_takeaway_title">Takeaway Order</string>
+    <string name="cart_takeaway_time">15-20 mins</string>
+    <string name="cart_takeaway_subtitle">Ready for pickup at the counter</string>
+    <string name="cart_drive_thru_title">Drive-Thru Order</string>
+    <string name="cart_drive_thru_time">Ready Soon</string>
+    <string name="cart_drive_thru_subtitle">Pick up from the counter</string>
+    <string name="cart_delivered_in_label">Delivered in</string>
     <string name="cart_tip_default_message">No tip added yet.\nAdd a tip to thank your delivery partner.</string>
     <string name="cart_tip_added_message">Tip added: %1$s%2$.2f\nYour delivery partner appreciates your support.</string>
     <string name="cart_tip_add">Add Tip</string>
