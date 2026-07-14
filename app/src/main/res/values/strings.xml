@@ -65,7 +65,9 @@
     <string name="tip_your_hunger">Tip your hunger saviour</string>
     <string name="tips1">Thank your delivery partner for helping you stay safe indoors. Support them throgh these tough time with a tip.</string>
     <string name="bill_details">Bill Details</string>
+    <string name="incl_all_taxes_charges">Incl. all taxes &amp; charges</string>
     <string name="delivery_fee">Delivery Fee</string>
+    <string name="delivery_fee_note">This fee fairly goes to our delivery partners for delivering food</string>
     <string name="total_discount">Total Discount</string>
     <string name="store_charge">Store Charge</string>
     <string name="taxes_and_charges">Taxes and charges</string>

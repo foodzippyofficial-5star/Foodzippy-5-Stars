@@ -169,6 +169,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
     private Runnable showFoodPopupRunnable;
     private boolean isLocationTooFarForDelivery = false;
     private boolean forceDistanceRecalc = false;
+    private boolean billDetailsExpanded = true;
 
     // Complete your meal variables
     private final List<MenuitemDataItem> allCompleteMealItems = new ArrayList<>();
@@ -291,7 +292,8 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
 
         if (sessionManager.getIntData(wallet) != 0) {
             binding.txtWalletname.setText(sessionManager.getStringData(walletname));
-            binding.chWallet.setText(sessionManager.getStringData(currency) + sessionManager.getIntData(wallet));
+            binding.chWallet.setText("Add");
+            binding.txtWalletBalanceDisplay.setText(sessionManager.getStringData(currency) + sessionManager.getIntData(wallet));
             binding.lvlWallet.setVisibility(View.VISIBLE);
         }
 
@@ -306,6 +308,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         binding.txtChange.setOnClickListener(v -> getAddress());
         binding.lvlTaxs.setOnClickListener(v -> showGstOtherChargesPopup());
         binding.lvlScharge.setOnClickListener(v -> showGstOtherChargesPopup());
+        binding.lvlBillHeader.setOnClickListener(v -> toggleBillDetails());
         binding.lvlPlaceOrder.setOnClickListener(v -> onPlaceOrderClicked());
         binding.lvlPayUsing.setOnClickListener(v -> openPaymentMethodScreen());
         binding.lvlStoreclose.setOnClickListener(v -> finish());
@@ -1666,6 +1669,14 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
             }
             binding.txtDcharge.setText(sessionManager.getStringData(currency) + deliveryCharge);
 
+            String deliveryFeeLabel = getString(R.string.delivery_fee);
+            Double displayDistanceKm = getDeliveryDistanceKmForDisplay();
+            if (displayDistanceKm != null && displayDistanceKm > 0) {
+                deliveryFeeLabel += String.format(Locale.US, " | %.1f kms", displayDistanceKm);
+            }
+            binding.txtDeliveryFeeLabel.setText(deliveryFeeLabel);
+            binding.txtDeliveryFeeNote.setVisibility(deliveryCharge > 0 ? View.VISIBLE : View.GONE);
+
             // Store charge is now part of GST & Other Charges breakdown popup.
             binding.lvlScharge.setVisibility(View.GONE);
             binding.txtScharge.setText("");
@@ -1799,20 +1810,23 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
                 // Display wallet deduction in bill details
                 binding.lvlTwal.setVisibility(View.VISIBLE);
                 String walletUsedText = String.format(Locale.US, "%.2f", tempWallet);
-                binding.chWallet.setText(sessionManager.getStringData(currency) + walletUsedText + " used");
+                binding.chWallet.setText("Added");
+                binding.txtWalletBalanceDisplay.setText(sessionManager.getStringData(currency) + walletUsedText + " used");
                 binding.txtWaltea.setText("-" + sessionManager.getStringData(currency) + walletUsedText);
-                
-                Log.d("CartActivity", "Wallet Deduction - Amount used: " + tempWallet + 
+
+                Log.d("CartActivity", "Wallet Deduction - Amount used: " + tempWallet +
                       ", Remaining to pay: " + total + ", Wallet balance: " + walletBalance);
             } else {
                 binding.lvlTwal.setVisibility(View.GONE);
                 tempWallet = 0;
                 binding.txtWaltea.setText("");
-                binding.chWallet.setText(sessionManager.getStringData(currency) + sessionManager.getIntData(wallet));
+                binding.chWallet.setText("Add");
+                binding.txtWalletBalanceDisplay.setText(sessionManager.getStringData(currency) + sessionManager.getIntData(wallet));
             }
 
             binding.txtTopay.setText(sessionManager.getStringData(currency) + total);
             binding.txtTotal.setText(sessionManager.getStringData(currency) + total);
+            binding.txtTopayHeader.setText(getString(R.string.to_pay) + " " + sessionManager.getStringData(currency) + total);
             
             Log.d("CartActivity", "Bill updated - ItemTotal: " + itemtotal
                     + ", Delivery: " + deliveryCharge
@@ -1906,6 +1920,36 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         binding.lvlPlaceOrder.setBackgroundResource(R.drawable.rounded_botome_cart);
         binding.txtProcess.setText(getString(R.string.place_order));
         binding.txtProcess.setTextColor(getResources().getColor(R.color.white));
+    }
+
+    private void toggleBillDetails() {
+        billDetailsExpanded = !billDetailsExpanded;
+        binding.lvlBillDetailsContent.setVisibility(billDetailsExpanded ? View.VISIBLE : View.GONE);
+        binding.imgBillToggle.animate().rotation(billDetailsExpanded ? 180f : 0f).setDuration(200).start();
+    }
+
+    private Double getDeliveryDistanceKmForDisplay() {
+        if (cart == null || cart.getRestuarantData() == null || cart.getRestuarantData().isEmpty()) {
+            return null;
+        }
+
+        RestuarantDataItem restaurant = cart.getRestuarantData().get(0);
+
+        Double apiDistanceKm = parseDistanceKm(restaurant.getRestDistance());
+        if (apiDistanceKm != null && apiDistanceKm > 0d) {
+            return apiDistanceKm;
+        }
+
+        Double userLat = parseCoordinate(myAddress != null ? myAddress.getLatMap() : null);
+        Double userLng = parseCoordinate(myAddress != null ? myAddress.getLongMap() : null);
+        Double restLat = parseCoordinate(restaurant.getRestLats());
+        Double restLng = parseCoordinate(restaurant.getRestLongs());
+
+        if (userLat == null || userLng == null || restLat == null || restLng == null) {
+            return null;
+        }
+
+        return calculateDistanceKm(userLat, userLng, restLat, restLng);
     }
 
     private boolean isSelectedLocationTooFar() {
