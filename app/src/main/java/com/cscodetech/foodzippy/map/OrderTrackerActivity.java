@@ -3049,7 +3049,7 @@ public class OrderTrackerActivity extends AppCompatActivity implements OnMapRead
             binding.txtArrivingTime.setText("Arriving now");
             return;
         }
-        binding.txtArrivingTime.setText("Arriving in " + mins + " mins");
+        binding.txtArrivingTime.setText("Waiting for Vendor Acceptance");
     }
 
     private void fetchAndShowPopupBanner() {

@@ -194,7 +194,6 @@ public class DeliveryLocationActivity extends BaseActivity implements GetResult.
     private void openMapForNewAddress(String manualLocation) {
         newAddress = 1;
         Intent mapIntent = new Intent(DeliveryLocationActivity.this, MapActivity.class);
-        mapIntent.putExtra(MapActivity.EXTRA_REQUIRE_SUGGESTION_SELECTION, false);
         if (!TextUtils.isEmpty(manualLocation)) {
             mapIntent.putExtra("deep_link_address", manualLocation);
         }

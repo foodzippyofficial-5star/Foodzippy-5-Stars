@@ -94,7 +94,6 @@ import retrofit2.Call;
 public class MapActivity extends BaseActivity implements OnMapReadyCallback, LocationListener, GetResult.MyListener {
     private ActivityMapBinding binding;
     private static final String TAG = "MapActivity";
-    public static final String EXTRA_REQUIRE_SUGGESTION_SELECTION = "require_suggestion_selection";
     public static final String EXTRA_AUTO_OPEN_SEARCH = "auto_open_search";
     public static final String EXTRA_HIDE_SEARCH_BAR = "hide_search_bar";
 
@@ -130,7 +129,6 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
     List<AsyncTask> filterTaskList = new ArrayList<>();
     private final OkHttpClient okHttpClient = new OkHttpClient();
     private boolean suppressAddressWatcher = false;
-    private boolean requireSuggestionSelection = false;
     private boolean isSuggestionAddressSelected = false;
     private boolean isSuggestionPlaceLoading = false;
     private LatLng selectedSuggestionLatLng = null;
@@ -195,7 +193,6 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
                 aid = getIntent().getStringExtra("aid");
                 atype = getIntent().getStringExtra("atype");
                 deepLinkAddress = getIntent().getStringExtra("deep_link_address");
-                requireSuggestionSelection = getIntent().getBooleanExtra(EXTRA_REQUIRE_SUGGESTION_SELECTION, false);
 
                 mLatitude = getIntent().getDoubleExtra("lat", 0);
                 mLongitude = getIntent().getDoubleExtra("long", 0);
@@ -216,10 +213,6 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
             userAddress = savedInstanceState.getString("userAddress");
             currentLatitude = savedInstanceState.getDouble("currentLatitude");
             currentLongitude = savedInstanceState.getDouble("currentLongitude");
-        }
-
-        if (newAddress == 1) {
-            requireSuggestionSelection = true;
         }
 
         configureAddressInputMode();
@@ -245,9 +238,6 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
 
         binding.btnLocation.setOnClickListener(v -> {
             if (sessionManager.getBooleanData(login) && newAddress == 1) {
-                if (!validateAddressSelectionBeforeSave()) {
-                    return;
-                }
                 bottonAddressadd();
             } else {
                 LatLng latLng = mMap.getCameraPosition().target;
@@ -441,30 +431,9 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
         selectedSuggestionLatLng = null;
     }
 
-    private boolean validateAddressSelectionBeforeSave() {
-        if (!requireSuggestionSelection) {
-            return true;
-        }
-
-        if (isSuggestionPlaceLoading) {
-            Toast.makeText(this, "Please wait while location details are loading", Toast.LENGTH_SHORT).show();
-            return false;
-        }
-
-        if (!isSuggestionAddressSelected || selectedSuggestionLatLng == null) {
-            Toast.makeText(this, "Please search and select a location from the search bar", Toast.LENGTH_SHORT).show();
-            if (topSearchInput != null) {
-                topSearchInput.requestFocus();
-            }
-            return false;
-        }
-
-        return true;
-    }
-
     @Nullable
     private LatLng resolveLatLngForSave() {
-        if (requireSuggestionSelection && isSuggestionAddressSelected && selectedSuggestionLatLng != null) {
+        if (isSuggestionAddressSelected && selectedSuggestionLatLng != null) {
             return selectedSuggestionLatLng;
         }
 
