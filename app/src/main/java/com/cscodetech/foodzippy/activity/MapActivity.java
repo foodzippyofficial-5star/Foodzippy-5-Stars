@@ -96,6 +96,7 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
     private static final String TAG = "MapActivity";
     public static final String EXTRA_REQUIRE_SUGGESTION_SELECTION = "require_suggestion_selection";
     public static final String EXTRA_AUTO_OPEN_SEARCH = "auto_open_search";
+    public static final String EXTRA_HIDE_SEARCH_BAR = "hide_search_bar";
 
 
 
@@ -270,13 +271,19 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
         topSearchPendingQuery = query;
 
         String apiKey = getString(R.string.api_key);
-        String bodyStr = "{\"input\":\"" + query.replace("\"", "\\\"") + "\"}";
+        String encodedInput;
+        try {
+            encodedInput = java.net.URLEncoder.encode(query, "UTF-8");
+        } catch (java.io.UnsupportedEncodingException e) {
+            encodedInput = android.net.Uri.encode(query);
+        }
+
+        String url = "https://maps.googleapis.com/maps/api/place/autocomplete/json?input="
+                + encodedInput + "&key=" + apiKey;
 
         Request request = new Request.Builder()
-                .url("https://places.googleapis.com/v1/places:autocomplete")
-                .post(RequestBody.create(MediaType.parse("application/json"), bodyStr))
-                .addHeader("X-Goog-Api-Key", apiKey)
-                .addHeader("Content-Type", "application/json")
+                .url(url)
+                .get()
                 .build();
 
         okHttpClient.newCall(request).enqueue(new Callback() {
@@ -289,35 +296,57 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
             public void onResponse(@NonNull okhttp3.Call call, @NonNull Response response) throws IOException {
                 if (!TextUtils.equals(topSearchPendingQuery, query)) return;
                 if (!response.isSuccessful()) {
-                    Log.w(TAG, "Places autocomplete error " + response.code());
+                    String errorBody = response.body() != null ? response.body().string() : "";
+                    Log.w(TAG, "Places autocomplete error " + response.code() + ": " + errorBody);
                     return;
                 }
+                // Parse on this background thread into a local list, then hand the finished
+                // list to the UI thread. The shared list backing the adapter must only ever
+                // be mutated on the main thread, otherwise the RecyclerView can crash with
+                // "Inconsistency detected" or silently fail to render.
+                final List<PlaceSuggestion> parsed = new ArrayList<>();
                 try {
                     String body = response.body().string();
                     JSONObject json = new JSONObject(body);
-                    JSONArray suggestions = json.optJSONArray("suggestions");
-                    topSearchPredictions.clear();
-                    if (suggestions != null) {
-                        for (int i = 0; i < suggestions.length(); i++) {
-                            JSONObject sugg = suggestions.getJSONObject(i);
-                            JSONObject pred = sugg.optJSONObject("placePrediction");
-                            if (pred == null) continue;
-                            String placeId = pred.optString("placeId");
-                            String mainText = "", secondaryText = "";
-                            JSONObject structured = pred.optJSONObject("structuredFormat");
+                    String status = json.optString("status", "");
+                    if (!"OK".equals(status) && !"ZERO_RESULTS".equals(status)) {
+                        final String errMsg = json.optString("error_message", "");
+                        Log.w(TAG, "Places autocomplete status " + status + ": " + errMsg);
+                        runOnUiThread(() -> Toast.makeText(MapActivity.this,
+                                "Location search error: " + status
+                                        + (TextUtils.isEmpty(errMsg) ? "" : " – " + errMsg),
+                                Toast.LENGTH_LONG).show());
+                        return;
+                    }
+                    JSONArray predictions = json.optJSONArray("predictions");
+                    if (predictions != null) {
+                        for (int i = 0; i < predictions.length(); i++) {
+                            JSONObject pred = predictions.getJSONObject(i);
+                            String placeId = pred.optString("place_id");
+                            String mainText = "";
+                            String secondaryText = "";
+                            JSONObject structured = pred.optJSONObject("structured_formatting");
                             if (structured != null) {
-                                JSONObject mt = structured.optJSONObject("mainText");
-                                JSONObject st = structured.optJSONObject("secondaryText");
-                                if (mt != null) mainText = mt.optString("text");
-                                if (st != null) secondaryText = st.optString("text");
+                                mainText = structured.optString("main_text", "");
+                                secondaryText = structured.optString("secondary_text", "");
                             }
-                            topSearchPredictions.add(new PlaceSuggestion(placeId, mainText, secondaryText));
+                            if (TextUtils.isEmpty(mainText)) {
+                                mainText = pred.optString("description", "");
+                            }
+                            parsed.add(new PlaceSuggestion(placeId, mainText, secondaryText));
                         }
                     }
-                    runOnUiThread(() -> updateSearchResultsRv());
                 } catch (JSONException e) {
                     Log.w(TAG, "Failed to parse autocomplete response", e);
+                    return;
                 }
+                runOnUiThread(() -> {
+                    // Ignore stale responses if the user has since typed something else.
+                    if (!TextUtils.equals(topSearchPendingQuery, query)) return;
+                    topSearchPredictions.clear();
+                    topSearchPredictions.addAll(parsed);
+                    updateSearchResultsRv();
+                });
             }
         });
     }
@@ -335,11 +364,12 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
         isSuggestionPlaceLoading = true;
 
         String apiKey = getString(R.string.api_key);
+        String url = "https://maps.googleapis.com/maps/api/place/details/json?place_id="
+                + placeId + "&fields=name,formatted_address,geometry&key=" + apiKey;
+
         Request request = new Request.Builder()
-                .url("https://places.googleapis.com/v1/places/" + placeId)
+                .url(url)
                 .get()
-                .addHeader("X-Goog-Api-Key", apiKey)
-                .addHeader("X-Goog-FieldMask", "id,displayName,formattedAddress,location")
                 .build();
 
         okHttpClient.newCall(request).enqueue(new Callback() {
@@ -351,16 +381,28 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
             @Override
             public void onResponse(@NonNull okhttp3.Call call, @NonNull Response response) throws IOException {
                 isSuggestionPlaceLoading = false;
-                if (!response.isSuccessful()) return;
+                if (!response.isSuccessful()) {
+                    String errorBody = response.body() != null ? response.body().string() : "";
+                    Log.w(TAG, "Place details error " + response.code() + ": " + errorBody);
+                    runOnUiThread(MapActivity.this::clearSelectedSuggestion);
+                    return;
+                }
                 try {
                     JSONObject json = new JSONObject(response.body().string());
-                    JSONObject locationObj = json.optJSONObject("location");
-                    double lat = locationObj != null ? locationObj.optDouble("latitude", 0) : 0;
-                    double lng = locationObj != null ? locationObj.optDouble("longitude", 0) : 0;
+                    String status = json.optString("status", "");
+                    if (!"OK".equals(status)) {
+                        Log.w(TAG, "Place details status " + status + ": " + json.optString("error_message", ""));
+                        runOnUiThread(MapActivity.this::clearSelectedSuggestion);
+                        return;
+                    }
+                    JSONObject result = json.optJSONObject("result");
+                    JSONObject geometry = result != null ? result.optJSONObject("geometry") : null;
+                    JSONObject locationObj = geometry != null ? geometry.optJSONObject("location") : null;
+                    double lat = locationObj != null ? locationObj.optDouble("lat", 0) : 0;
+                    double lng = locationObj != null ? locationObj.optDouble("lng", 0) : 0;
 
-                    JSONObject displayNameObj = json.optJSONObject("displayName");
-                    String name = displayNameObj != null ? displayNameObj.optString("text", "") : "";
-                    String address = json.optString("formattedAddress", "");
+                    String name = result != null ? result.optString("name", "") : "";
+                    String address = result != null ? result.optString("formatted_address", "") : "";
 
                     LatLng latLng = (lat != 0 && lng != 0) ? new LatLng(lat, lng) : null;
                     runOnUiThread(() -> {
@@ -449,8 +491,9 @@ public class MapActivity extends BaseActivity implements OnMapReadyCallback, Loc
     }
 
     private void configureTopSearchBar() {
+        boolean hideSearchBar = getIntent().getBooleanExtra(EXTRA_HIDE_SEARCH_BAR, false);
         if (binding.topSearchBar != null) {
-            binding.topSearchBar.setVisibility(View.VISIBLE);
+            binding.topSearchBar.setVisibility(hideSearchBar ? View.GONE : View.VISIBLE);
         }
         setupTopSearchBar();
     }

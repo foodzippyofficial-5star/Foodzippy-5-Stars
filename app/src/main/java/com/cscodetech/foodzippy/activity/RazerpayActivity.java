@@ -65,6 +65,13 @@ public class RazerpayActivity extends AppCompatActivity implements PaymentResult
             return;
         }
 
+        Log.d(TAG, "Using Razorpay key: " + razorpayKey + " (mode: "
+                + (razorpayKey.startsWith("rzp_live_") ? "LIVE"
+                   : razorpayKey.startsWith("rzp_test_") ? "TEST" : "UNKNOWN/INVALID FORMAT") + ")");
+        if (!razorpayKey.startsWith("rzp_live_") && !razorpayKey.startsWith("rzp_test_")) {
+            Log.e(TAG, "Razorpay key does not match expected rzp_live_/rzp_test_ format — this will cause checkout to fail with 'No appropriate payment method found'.");
+        }
+
         if (amount <= 0) {
             Toast.makeText(this, "Invalid payment amount", Toast.LENGTH_LONG).show();
             finish();

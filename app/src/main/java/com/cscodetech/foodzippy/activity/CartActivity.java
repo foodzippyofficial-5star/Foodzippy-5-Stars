@@ -121,6 +121,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
     private List<MenuitemDataItem> itemList;
     private String rid;
     private String razorpayOfferId = null;
+    private boolean isRazorpayOfferApplicable = false;
     private Cart cart;
     private double total = 0;
     private double surchargeTotal = 0;
@@ -2063,6 +2064,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
         if (total == 0) {
             paymentId = "5";
             tragectionID = "";
+            isRazorpayOfferApplicable = false;
             new AsyncTaskRunner().execute("0");
             return;
         }
@@ -2253,9 +2255,14 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
             paymentId = paymentItem.getmId();
             String paymentTitle = paymentItem.getmTitle();
             savePaymentMethod(paymentId, paymentTitle);
-            
+
+            // Razorpay discount only applies when the order is actually paid via Razorpay.
+            isRazorpayOfferApplicable = paymentTitle.equalsIgnoreCase("Razorpay")
+                    || paymentTitle.equalsIgnoreCase("GPay")
+                    || paymentTitle.equalsIgnoreCase("Google Pay");
+
             Log.d("CartActivity", "Payment confirmed: " + paymentTitle + ", ID: " + paymentId);
-            
+
             try {
                 // Check for COD variations
                 if (paymentTitle.toLowerCase().contains("cash") || paymentTitle.toLowerCase().contains("cod")) {
@@ -2498,7 +2505,7 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
             
             jsonObject.put("uid", userId);
             jsonObject.put("rest_id", rid);
-            jsonObject.put("offer_id", razorpayOfferId != null ? razorpayOfferId : "");
+            jsonObject.put("offer_id", (isRazorpayOfferApplicable && razorpayOfferId != null) ? razorpayOfferId : "");
             jsonObject.put("order_type", orderType);
             jsonObject.put("takeaway_time", takeawayTime);
             jsonObject.put("p_method_id", paymentId);
@@ -3227,7 +3234,12 @@ public class CartActivity extends BaseActivity implements CartAdp.RecyclerTouchL
     private void processSavedPayment(PaymentItem paymentItem) {
         String paymentTitle = paymentItem.getmTitle();
         Log.d("CartActivity", "Processing saved payment: " + paymentTitle + ", ID: " + paymentItem.getmId());
-        
+
+        // Razorpay discount only applies when the order is actually paid via Razorpay.
+        isRazorpayOfferApplicable = paymentTitle.equalsIgnoreCase("Razorpay")
+                || paymentTitle.equalsIgnoreCase("GPay")
+                || paymentTitle.equalsIgnoreCase("Google Pay");
+
         try {
             // Check for COD variations
             if (paymentTitle.toLowerCase().contains("cash") || paymentTitle.toLowerCase().contains("cod")) {

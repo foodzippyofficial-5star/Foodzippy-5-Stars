@@ -103,9 +103,10 @@ public class DeliveryLocationActivity extends BaseActivity implements GetResult.
         // Search bar → Google Places Autocomplete
         binding.lvlSearchLocation.setOnClickListener(v -> launchPlacesAutocomplete());
 
-        // Use Current Location → MapActivity
+        // Use Current Location → MapActivity (no search bar here)
         binding.lvlCurrentlocation.setOnClickListener(v ->
-                startActivity(new Intent(DeliveryLocationActivity.this, MapActivity.class)));
+                startActivity(new Intent(DeliveryLocationActivity.this, MapActivity.class)
+                        .putExtra(MapActivity.EXTRA_HIDE_SEARCH_BAR, true)));
 
         // Add New Address -> suggestions are optional; map swipe/pin selection is also valid.
         binding.lvlAddAddress.setOnClickListener(v -> openMapForNewAddress(""));

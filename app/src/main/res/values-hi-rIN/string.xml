@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">ईटगी</string>
-    <string name="api_key">******************</string>
     <string name="home">घर</string>
     <string name="search">खोज</string>
     <string name="cart">कार्ट</string>

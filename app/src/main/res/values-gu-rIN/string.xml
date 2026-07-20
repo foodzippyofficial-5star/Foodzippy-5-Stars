@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">ખાય છે</string>
-    <string name="api_key">*****</string>
     <string name="home">ઘર</string>
     <string name="search">શોધો</string>
     <string name="cart">કાર્ટ</string>

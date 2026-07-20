@@ -27,9 +27,9 @@
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:904807828502:android:aff2b13db77431c8683937",
+        "mobilesdk_app_id": "1:904807828502:android:34cce1ec92400645683937",
         "android_client_info": {
-          "package_name": "com.eatggy.deliveryboy"
+          "package_name": "com.foodzippy.deliveryboy"
         }
       },
       "oauth_client": [],
@@ -46,9 +46,9 @@
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:904807828502:android:26c970a76c5e0874683937",
+        "mobilesdk_app_id": "1:904807828502:android:89635b34849abdb0683937",
         "android_client_info": {
-          "package_name": "com.example.foodzippy_vendor"
+          "package_name": "com.fzvendor.app"
         }
       },
       "oauth_client": [],

@@ -7,7 +7,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.location.Location;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -18,7 +17,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -33,21 +31,15 @@ import com.cscodetech.foodzippy.retrofit.APIClient;
 import com.cscodetech.foodzippy.retrofit.GetResult;
 import com.cscodetech.foodzippy.utiles.CustPrograssbar;
 import com.cscodetech.foodzippy.utiles.SessionManager;
-import com.google.android.gms.common.api.Status;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.libraries.places.api.Places;
-import com.google.android.libraries.places.api.model.Place;
-import com.google.android.libraries.places.widget.Autocomplete;
-import com.google.android.libraries.places.widget.AutocompleteActivity;
-import com.google.android.libraries.places.widget.model.AutocompleteActivityMode;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.util.Arrays;
 import java.util.List;
 
 import okhttp3.MediaType;
@@ -55,8 +47,6 @@ import okhttp3.RequestBody;
 import retrofit2.Call;
 
 public class AddressListActivity extends BaseActivity implements GetResult.MyListener {
-
-    private static final int AUTOCOMPLETE_REQUEST_CODE = 2001;
 
     private ActivityAddressListBinding binding;
     private CustPrograssbar custPrograssbar;
@@ -91,12 +81,13 @@ public class AddressListActivity extends BaseActivity implements GetResult.MyLis
         // Back button
         binding.imgBack.setOnClickListener(v -> finish());
 
-        // Search bar – opens Places Autocomplete
+        // Search bar – opens MapActivity's search overlay
         binding.lvlSearch.setOnClickListener(v -> openPlacesSearch());
 
-        // Use Current Location → opens MapActivity
+        // Use Current Location → opens MapActivity (no search bar here)
         binding.lvlCurrentLocation.setOnClickListener(v ->
-                startActivity(new Intent(this, MapActivity.class)));
+                startActivity(new Intent(this, MapActivity.class)
+                        .putExtra(MapActivity.EXTRA_HIDE_SEARCH_BAR, true)));
 
         // Add New Address → opens MapActivity in add-mode
         binding.lvlAddAddress.setOnClickListener(v -> {
@@ -129,13 +120,17 @@ public class AddressListActivity extends BaseActivity implements GetResult.MyLis
         getAddress();
     }
 
-    /** Launch Google Places Autocomplete overlay */
+    /**
+     * Opens MapActivity's built-in search overlay, which calls the legacy Places Web Service
+     * REST API directly. The Places SDK's bundled Autocomplete overlay (Autocomplete.IntentBuilder)
+     * requires "Places API (New)" to be enabled for the key, which isn't the case here — this
+     * mirrors the same fix already applied in DeliveryLocationActivity.
+     */
     private void openPlacesSearch() {
-        List<Place.Field> fields = Arrays.asList(
-                Place.Field.ID, Place.Field.NAME, Place.Field.ADDRESS, Place.Field.LAT_LNG);
-        Intent intent = new Autocomplete.IntentBuilder(AutocompleteActivityMode.OVERLAY, fields)
-                .build(this);
-        startActivityForResult(intent, AUTOCOMPLETE_REQUEST_CODE);
+        newAddress = 1;
+        Intent mapIntent = new Intent(this, MapActivity.class);
+        mapIntent.putExtra(MapActivity.EXTRA_AUTO_OPEN_SEARCH, true);
+        startActivity(mapIntent);
     }
 
     @SuppressLint("MissingPermission")
@@ -295,28 +290,6 @@ public class AddressListActivity extends BaseActivity implements GetResult.MyLis
                 txtSelectedBadge = itemView.findViewById(R.id.txt_selected_badge);
                 txtDistance = itemView.findViewById(R.id.txt_distance);
                 imgMore = itemView.findViewById(R.id.img_more);
-            }
-        }
-    }
-
-    // ── Places autocomplete result ───────────────────────────────────────────
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == AUTOCOMPLETE_REQUEST_CODE) {
-            if (resultCode == RESULT_OK && data != null) {
-                Place place = Autocomplete.getPlaceFromIntent(data);
-                // Navigate to MapActivity centred on selected place
-                Intent intent = new Intent(this, MapActivity.class);
-                if (place.getLatLng() != null) {
-                    intent.putExtra("lat", place.getLatLng().latitude);
-                    intent.putExtra("long", place.getLatLng().longitude);
-                }
-                newAddress = 1;
-                startActivity(intent);
-            } else if (resultCode == AutocompleteActivity.RESULT_ERROR && data != null) {
-                Status status = Autocomplete.getStatusFromIntent(data);
-                Log.e("AddressList", "Places error: " + status.getStatusMessage());
             }
         }
     }

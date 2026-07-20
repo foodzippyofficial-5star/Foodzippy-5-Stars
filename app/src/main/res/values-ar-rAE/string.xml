@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">أكل</string>
-    <string name="api_key">*******************</string>
     <string name="home">بيت</string>
     <string name="search">يبحث</string>
     <string name="cart">عربة التسوق</string>
