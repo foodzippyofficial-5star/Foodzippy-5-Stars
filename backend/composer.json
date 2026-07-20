@@ -1,0 +1,8 @@
+{
+    "require": {
+        "google/auth": "^1.50",
+        "dompdf/dompdf": "2.0",
+        "php-amqplib/php-amqplib": "^2.8",
+        "firebase/php-jwt": "^7.1"
+    }
+}

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS API Tester - FoodZippy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #FF6B35;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .api-section {
+            margin-bottom: 30px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .api-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        textarea {
+            min-height: 100px;
+            font-family: 'Courier New', monospace;
+        }
+        button {
+            background: #FF6B35;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #e55a2b;
+        }
+        .response-box {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍔 POS API Tester</h1>
+        <p class="subtitle">Test all POS APIs for FoodZippy Restaurant System</p>
+
+        <div class="grid">
+            <!-- Get Categories -->
+            <div class="api-section">
+                <h2>1. Get Categories</h2>
+                <div class="input-group">
+                    <label>Restaurant ID:</label>
+                    <input type="text" id="rest_id_cat" value="1" placeholder="Enter Restaurant ID">
+                </div>
+                <button onclick="testGetCategories()">Test API</button>
+                <div id="response_cat" class="response-box" style="display:none;"></div>
+            </div>
+
+            <!-- Get Menu Items -->
+            <div class="api-section">
+                <h2>2. Get Menu Items</h2>
+                <div class="input-group">
+                    <label>Restaurant ID:</label>
+                    <input type="text" id="rest_id_items" value="1">
+                </div>
+                <div class="input-group">
+                    <label>Category ID:</label>
+                    <input type="text" id="category_id" value="1">
+                </div>
+                <button onclick="testGetMenuItems()">Test API</button>
+                <div id="response_items" class="response-box" style="display:none;"></div>
+            </div>
+
+            <!-- Add to Cart -->
+            <div class="api-section">
+                <h2>3. Add to Cart</h2>
+                <div class="input-group">
+                    <label>Restaurant ID:</label>
+                    <input type="text" id="rest_id_cart" value="1">
+                </div>
+                <div class="input-group">
+                    <label>Product ID:</label>
+                    <input type="text" id="product_id" value="1">
+                </div>
+                <div class="input-group">
+                    <label>Menu ID:</label>
+                    <input type="text" id="menuid" value="1">
+                </div>
+                <div class="input-group">
+                    <label>Quantity:</label>
+                    <input type="number" id="quantity" value="1">
+                </div>
+                <div class="input-group">
+                    <label>Addon (optional):</label>
+                    <input type="text" id="addon" value="">
+                </div>
+                <button onclick="testAddToCart()">Test API</button>
+                <div id="response_add" class="response-box" style="display:none;"></div>
+            </div>
+
+            <!-- Get Cart -->
+            <div class="api-section">
+                <h2>4. Get Cart</h2>
+                <div class="input-group">
+                    <label>Restaurant ID:</label>
+                    <input type="text" id="rest_id_getcart" value="1">
+                </div>
+                <button onclick="testGetCart()">Test API</button>
+                <div id="response_getcart" class="response-box" style="display:none;"></div>
+            </div>
+
+            <!-- Get Customers -->
+            <div class="api-section">
+                <h2>5. Get Customers</h2>
+                <div class="input-group">
+                    <label>Restaurant ID:</label>
+                    <input type="text" id="rest_id_cust" value="1">
+                </div>
+                <button onclick="testGetCustomers()">Test API</button>
+                <div id="response_cust" class="response-box" style="display:none;"></div>
+            </div>
+
+            <!-- Checkout -->
+            <div class="api-section">
+                <h2>6. Checkout</h2>
+                <div class="input-group">
+                    <label>Restaurant ID:</label>
+                    <input type="text" id="rest_id_checkout" value="1">
+                </div>
+                <div class="input-group">
+                    <label>Customer ID (optional):</label>
+                    <input type="text" id="customer_id" value="">
+                </div>
+                <div class="input-group">
+                    <label>Payment Type:</label>
+                    <select id="payment_type">
+                        <option value="Cash">Cash</option>
+                        <option value="Card">Card</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <button onclick="testCheckout()">Test API</button>
+                <div id="response_checkout" class="response-box" style="display:none;"></div>
+            </div>
+
+            <!-- Get Orders List -->
+            <div class="api-section">
+                <h2>7. Get Orders List</h2>
+                <div class="input-group">
+                    <label>Restaurant ID:</label>
+                    <input type="text" id="rest_id_orders" value="1">
+                </div>
+                <button onclick="testGetOrders()">Test API</button>
+                <div id="response_orders" class="response-box" style="display:none;"></div>
+            </div>
+
+            <!-- Clear Cart -->
+            <div class="api-section">
+                <h2>8. Clear Cart</h2>
+                <div class="input-group">
+                    <label>Restaurant ID:</label>
+                    <input type="text" id="rest_id_clear" value="1">
+                </div>
+                <button onclick="testClearCart()">Test API</button>
+                <div id="response_clear" class="response-box" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function callAPI(endpoint, data, responseId) {
+            const responseBox = document.getElementById(responseId);
+            responseBox.style.display = 'block';
+            responseBox.className = 'response-box';
+            responseBox.textContent = 'Loading...';
+
+            try {
+                const response = await fetch(`sapi/${endpoint}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                
+                if(result.ResponseCode === "200") {
+                    responseBox.className = 'response-box success';
+                } else {
+                    responseBox.className = 'response-box error';
+                }
+                
+                responseBox.textContent = JSON.stringify(result, null, 2);
+            } catch (error) {
+                responseBox.className = 'response-box error';
+                responseBox.textContent = 'Error: ' + error.message;
+            }
+        }
+
+        function testGetCategories() {
+            const data = {
+                rest_id: document.getElementById('rest_id_cat').value
+            };
+            callAPI('pos_get_categories.php', data, 'response_cat');
+        }
+
+        function testGetMenuItems() {
+            const data = {
+                rest_id: document.getElementById('rest_id_items').value,
+                category_id: document.getElementById('category_id').value
+            };
+            callAPI('pos_get_menu_items.php', data, 'response_items');
+        }
+
+        function testAddToCart() {
+            const data = {
+                rest_id: document.getElementById('rest_id_cart').value,
+                product_id: document.getElementById('product_id').value,
+                menuid: document.getElementById('menuid').value,
+                quantity: parseInt(document.getElementById('quantity').value),
+                addon: document.getElementById('addon').value
+            };
+            callAPI('pos_add_to_cart.php', data, 'response_add');
+        }
+
+        function testGetCart() {
+            const data = {
+                rest_id: document.getElementById('rest_id_getcart').value
+            };
+            callAPI('pos_get_cart.php', data, 'response_getcart');
+        }
+
+        function testGetCustomers() {
+            const data = {
+                rest_id: document.getElementById('rest_id_cust').value
+            };
+            callAPI('pos_get_customers.php', data, 'response_cust');
+        }
+
+        function testCheckout() {
+            const data = {
+                rest_id: document.getElementById('rest_id_checkout').value,
+                customer_id: document.getElementById('customer_id').value,
+                payment_type: document.getElementById('payment_type').value
+            };
+            callAPI('pos_checkout.php', data, 'response_checkout');
+        }
+
+        function testGetOrders() {
+            const data = {
+                rest_id: document.getElementById('rest_id_orders').value,
+                limit: 10,
+                offset: 0
+            };
+            callAPI('pos_order_list.php', data, 'response_orders');
+        }
+
+        function testClearCart() {
+            const data = {
+                rest_id: document.getElementById('rest_id_clear').value
+            };
+            callAPI('pos_clear_cart.php', data, 'response_clear');
+        }
+    </script>
+</body>
+</html>

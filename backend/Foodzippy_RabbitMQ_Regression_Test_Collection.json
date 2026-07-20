@@ -1,0 +1,307 @@
+{
+  "info": {
+    "name": "Foodzippy - RabbitMQ Migration Regression Tests",
+    "description": "Every API touched during the RabbitMQ async migration. Purpose: confirm each endpoint still responds exactly as before (same response shape, same success behavior) now that their notification/audit/earning side-effects are queued instead of inline. Run these locally with RabbitMQ running to test the full async path, or with RabbitMQ stopped to test the graceful-fallback path (should behave identically either way).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8080/web.foodzippy.co" }
+  ],
+  "item": [
+    {
+      "name": "User APIs (eapi)",
+      "item": [
+        {
+          "name": "test_notification",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/eapi/test_notification.php",
+            "body": { "mode": "raw", "raw": "{}" },
+            "description": "No input needed — hardcoded to user_id=419 internally. Expect: 'Notification queued successfully!' (or 'Queue unavailable...' if RabbitMQ is stopped, but still 200, never a crash)."
+          }
+        },
+        {
+          "name": "e_order_now (Place Regular Order)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/eapi/e_order_now.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 418,\n  \"rest_id\": 14,\n  \"p_method_id\": 1,\n  \"full_address\": \"Test Address, Jaipur\",\n  \"product_total\": 200,\n  \"product_subtotal\": 200,\n  \"d_charge\": 30,\n  \"tax\": 10,\n  \"tip\": 0,\n  \"rest_charge\": 20,\n  \"cou_id\": 0,\n  \"cou_amt\": 0,\n  \"wall_amt\": 0,\n  \"transaction_id\": \"\",\n  \"offer_id\": \"\",\n  \"lats\": \"26.9124\",\n  \"longs\": \"75.7873\",\n  \"atype\": \"Delivery\",\n  \"ProductData\": [\n    { \"pid\": 357, \"qty\": 1, \"price\": 150 }\n  ]\n}"
+            },
+            "description": "Expect: ResponseCode 200, order_id present, response returns immediately (notifications now queued, not blocking)."
+          }
+        },
+        {
+          "name": "e_group_place_order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/eapi/e_group_place_order.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"REPLACE_WITH_REAL_GROUP_TOKEN\",\n  \"uid\": 418,\n  \"p_method_id\": 1,\n  \"full_address\": \"Test Address, Jaipur\",\n  \"d_charge\": 30,\n  \"tax\": 10,\n  \"tip\": 0,\n  \"rest_charge\": 20,\n  \"wall_amt\": 0,\n  \"cou_id\": 0,\n  \"cou_amt\": 0,\n  \"transaction_id\": \"\",\n  \"atype\": \"Delivery\",\n  \"lats\": \"26.9124\",\n  \"longs\": \"75.7873\",\n  \"a_note\": \"Group Order Test\"\n}"
+            },
+            "description": "Needs a real active group token (create via e_group_create.php/e_group_lock.php first). Expect: order placed, push notifications queued not blocking."
+          }
+        },
+        {
+          "name": "e_reorder",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/eapi/e_reorder.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 418,\n  \"order_id\": 1\n}"
+            },
+            "description": "order_id must be a real past tbl_order row belonging to this uid. Expect: new order created from old order's items, notifications queued."
+          }
+        },
+        {
+          "name": "e_subscription_order (Place Subscription Order)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/eapi/e_subscription_order.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 418,\n  \"plan_id\": 1,\n  \"rest_id\": 14,\n  \"txn_no\": \"TEST_TXN_001\",\n  \"start_date\": \"2026-07-20\",\n  \"delivery_lats\": \"26.9124\",\n  \"delivery_longs\": \"75.7873\",\n  \"delivery_address\": \"Test Address, Jaipur\",\n  \"method\": \"online\"\n}"
+            },
+            "description": "plan_id must be a real active tiffin_subscription_plans row for rest_id 14. Expect: order_id + rider_assignment in response, notifications queued (this file already committed before notifying, best-behaved of the 3 order endpoints)."
+          }
+        },
+        {
+          "name": "e_wallet_up (Add Wallet Balance)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/eapi/e_wallet_up.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 418,\n  \"wallet\": 50\n}"
+            },
+            "description": "Expect: ResponseCode 200, updated wallet balance returned. wallet_report audit row now queued instead of inline INSERT."
+          }
+        },
+        {
+          "name": "e_apply_referral",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/eapi/e_apply_referral.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 418,\n  \"referral_code\": \"REPLACE_WITH_REAL_CODE\"\n}"
+            },
+            "description": "referral_code must belong to a different real user (not uid 418 itself). Expect: signup bonus credited, wallet_report audit queued."
+          }
+        },
+        {
+          "name": "e_corporate_cashback_send_otp",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/eapi/e_corporate_cashback_send_otp.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\"\n}"
+            },
+            "description": "Expect: ResponseCode 200, 'OTP sent successfully'. Email now queued (foodzippy.otp.email) instead of the old fastcgi_finish_request hack. Requires corporate cashback setting is_active=1."
+          }
+        },
+        {
+          "name": "e_student_cashback_send_otp",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/eapi/e_student_cashback_send_otp.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\"\n}"
+            },
+            "description": "Same as corporate variant. Requires student cashback setting is_active=1."
+          }
+        },
+        {
+          "name": "e_corporate_cashback_verify_otp",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/eapi/e_corporate_cashback_verify_otp.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"otp\": \"REPLACE_WITH_REAL_OTP_FROM_EMAIL\",\n  \"uid\": 418\n}"
+            },
+            "description": "Run send_otp first to get a real OTP. Expect: wallet credited immediately in response, wallet_report audit queued after."
+          }
+        },
+        {
+          "name": "e_student_cashback_verify_otp",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/eapi/e_student_cashback_verify_otp.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"otp\": \"REPLACE_WITH_REAL_OTP_FROM_EMAIL\",\n  \"uid\": 418\n}"
+            }
+          }
+        },
+        {
+          "name": "e_login_user (JWT issuance check)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/eapi/e_login_user.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"1234567890\"\n}"
+            },
+            "description": "Not RabbitMQ, but touched this session for JWT Phase 1. Expect: same UserLogin/AddressExist fields as before PLUS a new 'token' field. Old app fields must be byte-identical to pre-migration response."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delivery Boy APIs (rapi)",
+      "item": [
+        {
+          "name": "order_status_change (accept/pickup/reject/complete)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/rapi/order_status_change.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"oid\": 1,\n  \"status\": \"accept\",\n  \"rid\": 5\n}"
+            },
+            "description": "status can be: accept, pickup (needs \"otp\" field too), reject, complete. oid must be a real tbl_order row assigned to rid. Expect: all 7 raw curl_exec blocks now queued — response should return fast, notifications delivered via workers."
+          }
+        },
+        {
+          "name": "r_accept_order (Subscription)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/rapi/r_accept_order.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 5,\n  \"order_id\": 6\n}"
+            },
+            "description": "order_id must be a real pending subscription_orders row. Expect: OTP generated, vendor notification queued (was blocking before the fix)."
+          }
+        },
+        {
+          "name": "r_reject_order (Subscription)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/rapi/r_reject_order.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 5,\n  \"order_id\": 6,\n  \"reason\": \"Cannot deliver to this area\"\n}"
+            }
+          }
+        },
+        {
+          "name": "r_verify_otp (Subscription)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/rapi/r_verify_otp.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 5,\n  \"order_id\": 7,\n  \"otp\": \"REPLACE_WITH_REAL_OTP\"\n}"
+            }
+          }
+        },
+        {
+          "name": "r_update_meal_status (Subscription)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/rapi/r_update_meal_status.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 5,\n  \"order_id\": 7,\n  \"meal_id\": 123,\n  \"status\": \"delivered\"\n}"
+            },
+            "description": "meal_id must be a real subscription_products row. Expect: status updates immediately, distance-earning Google Routes API call now queued (previously inline, try/catch swallowed)."
+          }
+        },
+        {
+          "name": "r_subscription_complete",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/rapi/r_subscription_complete.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 5,\n  \"order_id\": 12,\n  \"notes\": \"Delivered at entry door\"\n}"
+            },
+            "description": "All meals for the day must already be marked delivered via r_update_meal_status.php first. Distance-earning calc now queued."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vendor APIs (sapi)",
+      "item": [
+        {
+          "name": "make_decision (Accept/Reject Regular Order)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/sapi/make_decision.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"oid\": 1,\n  \"status\": 1\n}"
+            },
+            "description": "status: 1=accept, 2=reject. oid must be a real pending tbl_order row. Expect: rider auto-assign runs, both OneSignal notifications now queued (previously blocking, no timeout set)."
+          }
+        },
+        {
+          "name": "update_subscription_order_status",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/sapi/update_subscription_order_status.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": 6,\n  \"rest_id\": 14,\n  \"status\": \"active\",\n  \"notes\": \"Confirmed by vendor\"\n}"
+            },
+            "description": "status: active, cancelled, completed, pending. Expect: rider assignment + notification queued, distance-earning calc queued."
+          }
+        },
+        {
+          "name": "pos_checkout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/sapi/pos_checkout.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 13,\n  \"payment_type\": \"Cash\"\n}"
+            },
+            "description": "Requires at least 1 item already added to tbl_pos_order for this rest_id (via pos_add_to_cart.php first). Expect: order + items created atomically now (transaction wrapper added), cart cleared, wallet_report audit queued if payment_type=Wallet."
+          }
+        },
+        {
+          "name": "dine_update_status",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/sapi/dine_update_status.php",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"booking_id\": 1,\n  \"rest_id\": 14,\n  \"new_status\": \"Confirmed\"\n}"
+            },
+            "description": "booking_id must be a real tbl_dine_bookings row in 'Pending' status, belonging to rest_id. new_status: Confirmed, Completed, Cancelled, No-Show (only valid transitions from current status allowed). Push notification now ACTIVATED (was a dead commented-out stub before) and queued via existing FCM infra."
+          }
+        }
+      ]
+    }
+  ]
+}

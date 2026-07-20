@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZippyBOT + Live Chat — Backend Test</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; color: #333; }
+
+/* ── Layout ── */
+.container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+h1 { text-align: center; color: #7367F0; margin-bottom: 6px; }
+.subtitle { text-align: center; color: #888; font-size: 13px; margin-bottom: 24px; }
+
+/* ── Config Panel ── */
+.config-panel {
+    background: #fff; border-radius: 10px; padding: 18px 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08); margin-bottom: 20px;
+}
+.config-panel h3 { color: #7367F0; margin-bottom: 12px; font-size: 14px; text-transform: uppercase; letter-spacing: .5px; }
+.config-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.config-grid label { font-size: 12px; color: #666; display: block; margin-bottom: 4px; }
+.config-grid input {
+    width: 100%; padding: 7px 10px; border: 1px solid #ddd;
+    border-radius: 6px; font-size: 13px;
+}
+.config-grid input:focus { outline: none; border-color: #7367F0; }
+.btn-save { margin-top: 12px; background: #7367F0; color: #fff; border: none; padding: 8px 20px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+.btn-save:hover { background: #5e50ee; }
+
+/* ── Tabs ── */
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.tab {
+    padding: 9px 22px; border-radius: 8px; cursor: pointer;
+    background: #fff; border: 2px solid #e0e0e0; font-size: 14px; font-weight: 600; color: #888;
+    transition: all .2s;
+}
+.tab.active { background: #7367F0; border-color: #7367F0; color: #fff; }
+
+/* ── Two-column layout ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media(max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+/* ── Card ── */
+.card {
+    background: #fff; border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    display: flex; flex-direction: column; height: 580px;
+}
+.card-header {
+    padding: 14px 18px; border-bottom: 1px solid #f0f0f0;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.card-header h3 { font-size: 15px; color: #333; }
+.badge { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 600; }
+.badge-purple { background: #ede9ff; color: #7367F0; }
+.badge-green  { background: #e3f9e5; color: #28a745; }
+.badge-red    { background: #ffe3e3; color: #dc3545; }
+.badge-grey   { background: #f0f0f0; color: #888; }
+
+/* ── Chat area ── */
+.chat-body {
+    flex: 1; overflow-y: auto; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 10px;
+    background: #fafafa;
+}
+
+/* ── Bubbles ── */
+.bubble-wrap { display: flex; }
+.bubble-wrap.user { justify-content: flex-end; }
+.bubble-wrap.bot  { justify-content: flex-start; }
+.bubble {
+    max-width: 80%; padding: 9px 13px; border-radius: 14px;
+    font-size: 13px; line-height: 1.5;
+}
+.bubble-wrap.user .bubble { background: #7367F0; color: #fff; border-bottom-right-radius: 3px; }
+.bubble-wrap.bot  .bubble { background: #fff; color: #333; border-bottom-left-radius: 3px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.bubble-wrap.admin .bubble { background: #28a745; color: #fff; border-bottom-left-radius: 3px; }
+.bubble-meta { font-size: 10px; color: #aaa; margin-top: 3px; text-align: right; }
+.bubble-wrap.bot .bubble-meta,
+.bubble-wrap.admin .bubble-meta { text-align: left; }
+
+/* ── FAQ chips ── */
+.chips-area { padding: 10px 16px; border-top: 1px solid #f0f0f0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+    background: #ede9ff; color: #7367F0; border: none;
+    padding: 6px 12px; border-radius: 20px; cursor: pointer;
+    font-size: 12px; font-weight: 600; transition: background .2s;
+}
+.chip:hover { background: #d4ceff; }
+.chip.secondary { background: #f0f0f0; color: #666; }
+.chip.secondary:hover { background: #e0e0e0; }
+
+/* ── Input area ── */
+.chat-input-area {
+    padding: 10px 14px; border-top: 1px solid #f0f0f0;
+    display: flex; gap: 8px; align-items: center;
+}
+.chat-input-area input {
+    flex: 1; padding: 9px 12px; border: 1px solid #ddd;
+    border-radius: 20px; font-size: 13px; outline: none;
+}
+.chat-input-area input:focus { border-color: #7367F0; }
+.btn-send {
+    background: #7367F0; color: #fff; border: none;
+    width: 36px; height: 36px; border-radius: 50%;
+    cursor: pointer; font-size: 16px; display: flex;
+    align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.btn-send:hover { background: #5e50ee; }
+.btn-send:disabled { background: #ccc; cursor: not-allowed; }
+
+/* ── Debug log ── */
+.log-panel {
+    background: #1e1e1e; border-radius: 10px; margin-top: 20px;
+    overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.log-header {
+    padding: 10px 16px; background: #252526;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.log-header span { color: #ccc; font-size: 13px; font-family: monospace; }
+.btn-clear { background: none; border: 1px solid #555; color: #aaa; padding: 3px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+.btn-clear:hover { background: #555; color: #fff; }
+.log-body { height: 200px; overflow-y: auto; padding: 10px 16px; font-family: monospace; font-size: 12px; }
+.log-line { margin-bottom: 4px; line-height: 1.4; }
+.log-time { color: #569cd6; }
+.log-info { color: #9cdcfe; }
+.log-ok   { color: #4ec9b0; }
+.log-err  { color: #f48771; }
+.log-ws   { color: #dcdcaa; }
+.log-rx   { color: #ce9178; }
+.log-tx   { color: #b5cea8; }
+
+/* ── WS status ── */
+.ws-status-bar {
+    padding: 8px 16px; font-size: 12px; border-top: 1px solid #f0f0f0;
+    display: flex; align-items: center; gap: 8px; color: #888;
+}
+.ws-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #ccc;
+    flex-shrink: 0; transition: background .3s;
+}
+.ws-dot.connected    { background: #28a745; }
+.ws-dot.connecting   { background: #ffc107; animation: pulse .8s infinite; }
+.ws-dot.disconnected { background: #dc3545; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ── Action buttons ── */
+.action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-action {
+    padding: 6px 14px; border-radius: 6px; cursor: pointer;
+    font-size: 12px; font-weight: 600; border: none;
+}
+.btn-action.purple { background: #7367F0; color: #fff; }
+.btn-action.green  { background: #28a745; color: #fff; }
+.btn-action.red    { background: #dc3545; color: #fff; }
+.btn-action.grey   { background: #e0e0e0; color: #555; }
+.btn-action:hover { opacity: .85; }
+.btn-action:disabled { opacity: .45; cursor: not-allowed; }
+
+.section-hidden { display: none; }
+
+/* ── Warning banner ── */
+.warn-banner {
+    background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px;
+    padding: 10px 16px; margin-bottom: 16px; font-size: 13px; color: #856404;
+    display: none; align-items: flex-start; gap: 10px;
+}
+.warn-banner.show { display: flex; }
+.warn-banner strong { display: block; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+    <h1>🤖 ZippyBOT + Live Chat</h1>
+    <p class="subtitle">Backend Developer Test Page — Tests FAQ API + WebSocket Live Chat</p>
+
+    <!-- Warning banner (shown if issues detected) -->
+    <div class="warn-banner" id="warnBanner">
+        <span style="font-size:20px;">⚠️</span>
+        <div id="warnText"></div>
+    </div>
+
+    <!-- Config Panel -->
+    <div class="config-panel">
+        <h3>⚙ Test Configuration</h3>
+        <div class="config-grid">
+            <div>
+                <label>API Base URL</label>
+                <input type="text" id="cfg_base" value="https://zippy.truebasket.in">
+            </div>
+            <div>
+                <label>WebSocket URL (override)</label>
+                <input type="text" id="cfg_ws" value="wss://zippy.truebasket.in/chat-ws">
+            </div>
+            <div>
+                <label>User ID (for Live Chat)</label>
+                <input type="number" id="cfg_uid" value="1" min="1">
+            </div>
+            <div>
+                <label>FCM Token (any string is ok for testing)</label>
+                <input type="text" id="cfg_token" value="test_fcm_token_123">
+            </div>
+        </div>
+        <div style="margin-top:12px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+            <button class="btn-save" onclick="saveConfig()">Apply Config</button>
+            <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer; color:#555;">
+                <input type="checkbox" id="chkTestMode" checked onchange="TEST_MODE=this.checked; log('info','Test Mode: '+(TEST_MODE?'ON (bypass FCM)':'OFF (real FCM token required)'))">
+                <strong>Test Mode</strong> <span style="color:#888;">(bypass FCM token check — uses test_ws_token.php)</span>
+            </label>
+            <button class="btn-save" style="background:#28a745;" onclick="loadUserList()">Load User List</button>
+        </div>
+
+        <!-- User list for picking valid user_id -->
+        <div id="userListWrap" style="display:none; margin-top:12px;">
+            <p style="font-size:12px; color:#666; margin-bottom:6px;">Click a user to fill User ID field:</p>
+            <div id="userListChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('faq')">Part 1 — ZippyBOT FAQ</div>
+        <div class="tab" onclick="switchTab('ws')">Part 2 — Live Support Chat (WebSocket)</div>
+    </div>
+
+    <!-- ═══════════════════════════════════ FAQ TAB ═══════════════════════════════════ -->
+    <div id="tab-faq">
+        <div class="two-col">
+
+            <!-- Left: FAQ bot chat -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>ZippyBOT Chat Preview</h3>
+                    <span class="badge badge-purple">FAQ Mode</span>
+                </div>
+                <div class="chat-body" id="faqChat">
+                    <div class="bubble-wrap bot">
+                        <div>
+                            <div class="bubble">👋 Hi! I'm ZippyBOT. Tap a question below to get started.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chips-area" id="faqChips">
+                    <span style="color:#aaa; font-size:12px;">Loading questions…</span>
+                </div>
+            </div>
+
+            <!-- Right: API response viewer -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>API Response</h3>
+                    <div class="action-row">
+                        <button class="btn-action purple" onclick="loadFaq()">GET /eapi/e_chatbot_faq.php</button>
+                        <button class="btn-action grey" onclick="clearFaqResponse()">Clear</button>
+                    </div>
+                </div>
+                <div class="chat-body" style="background:#f8f8f8;">
+                    <pre id="faqResponse" style="font-size:12px; white-space:pre-wrap; color:#333;">
+Click "GET /eapi/e_chatbot_faq.php" to fetch FAQ data.
+                    </pre>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ WS TAB ═══════════════════════════════════ -->
+    <div id="tab-ws" class="section-hidden">
+        <div class="two-col">
+
+            <!-- Left: Live chat UI -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Live Support Chat</h3>
+                    <span class="badge badge-grey" id="wsStatusBadge">Disconnected</span>
+                </div>
+                <div class="chat-body" id="wsChat">
+                    <div class="bubble-wrap bot">
+                        <div>
+                            <div class="bubble">Connect to WebSocket to start testing live chat.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ws-status-bar">
+                    <div class="ws-dot disconnected" id="wsDot"></div>
+                    <span id="wsStatusText">Not connected</span>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="wsInput" placeholder="Type a message… (WebSocket must be connected)" disabled
+                        onkeydown="if(event.key==='Enter') sendWsMessage()">
+                    <button class="btn-send" id="wsSendBtn" disabled onclick="sendWsMessage()">&#9658;</button>
+                </div>
+            </div>
+
+            <!-- Right: Controls + steps -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>WS Control Panel</h3>
+                </div>
+                <div class="chat-body" style="background:#f8f8f8; gap:14px; padding:16px;">
+
+                    <div>
+                        <p style="font-size:12px; color:#888; margin-bottom:6px;"><strong>Step 1</strong> — Get WS Token</p>
+                        <div class="action-row">
+                            <button class="btn-action purple" onclick="getWsToken()">POST /eapi/e_chat_ws_token.php</button>
+                        </div>
+                        <pre id="wsTokenResult" style="font-size:11px; margin-top:8px; background:#fff; border:1px solid #eee; border-radius:6px; padding:8px; white-space:pre-wrap; color:#555; max-height:120px; overflow-y:auto;">—</pre>
+                    </div>
+
+                    <div>
+                        <p style="font-size:12px; color:#888; margin-bottom:6px;"><strong>Step 2</strong> — Load Chat History</p>
+                        <div class="action-row">
+                            <button class="btn-action purple" onclick="loadHistory()">POST /eapi/e_chat_history.php</button>
+                        </div>
+                        <pre id="wsHistoryResult" style="font-size:11px; margin-top:8px; background:#fff; border:1px solid #eee; border-radius:6px; padding:8px; white-space:pre-wrap; color:#555; max-height:120px; overflow-y:auto;">—</pre>
+                    </div>
+
+                    <div>
+                        <p style="font-size:12px; color:#888; margin-bottom:6px;"><strong>Step 3</strong> — WebSocket Connection</p>
+                        <div class="action-row">
+                            <button class="btn-action green" id="btnConnect" onclick="connectWs()">Connect WebSocket</button>
+                            <button class="btn-action red" id="btnDisconnect" onclick="disconnectWs()" disabled>Disconnect</button>
+                        </div>
+                        <p style="font-size:11px; color:#aaa; margin-top:6px;">Token must be fetched first (Step 1).</p>
+                    </div>
+
+                    <div>
+                        <p style="font-size:12px; color:#888; margin-bottom:6px;"><strong>Quick Actions</strong></p>
+                        <div class="action-row">
+                            <button class="btn-action grey" onclick="runAllSteps()">▶ Run All Steps (1→2→3)</button>
+                            <button class="btn-action grey" onclick="clearWsChat()">Clear Chat</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Debug Log -->
+    <div class="log-panel">
+        <div class="log-header">
+            <span>📋 Debug Log</span>
+            <button class="btn-clear" onclick="clearLog()">Clear</button>
+        </div>
+        <div class="log-body" id="logBody"></div>
+    </div>
+
+</div>
+
+<script>
+// ── Config ──────────────────────────────────────────────────────────────────
+// Same domain as the live site — no CORS issues
+let BASE = 'https://zippy.truebasket.in';
+let WS_URL = 'wss://zippy.truebasket.in/chat-ws';
+let TEST_MODE = true; // uses test_ws_token.php (bypasses FCM check)
+let USER_ID = 1;
+let FCM_TOKEN = 'test_fcm_token_123';
+
+function saveConfig() {
+    BASE      = document.getElementById('cfg_base').value.replace(/\/$/, '');
+    WS_URL    = document.getElementById('cfg_ws').value;
+    USER_ID   = parseInt(document.getElementById('cfg_uid').value) || 1;
+    FCM_TOKEN = document.getElementById('cfg_token').value;
+
+    log('info', `Config saved — Base: ${BASE} | WS: ${WS_URL} | user_id: ${USER_ID}`);
+    checkWarnings();
+}
+
+function checkWarnings() {
+    const warnings = [];
+
+    // Mixed content check
+    if (location.protocol === 'https:' && WS_URL.startsWith('ws://')) {
+        warnings.push('<strong>Mixed Content — WebSocket blocked!</strong> Page is HTTPS but WS URL uses <code>ws://</code>. Change it to <code>wss://</code> and click Apply Config.');
+    }
+
+    // CORS check: page origin != API origin
+    try {
+        const apiOrigin = new URL(BASE).origin;
+        if (apiOrigin !== location.origin) {
+            warnings.push(`<strong>Cross-Origin (CORS)</strong> — Page is on <b>${location.origin}</b> but API is on <b>${apiOrigin}</b>. CORS headers have been added to the PHP APIs — upload the updated eapi files to the live server.`);
+        }
+    } catch(e) {}
+
+    const banner = document.getElementById('warnBanner');
+    const text   = document.getElementById('warnText');
+    if (warnings.length > 0) {
+        text.innerHTML = warnings.join('<br><br>');
+        banner.classList.add('show');
+    } else {
+        banner.classList.remove('show');
+    }
+}
+
+// ── Tab switching ─────────────────────────────────────────────────────────
+function switchTab(name) {
+    document.getElementById('tab-faq').classList.add('section-hidden');
+    document.getElementById('tab-ws').classList.add('section-hidden');
+    document.getElementById('tab-' + name).classList.remove('section-hidden');
+    document.querySelectorAll('.tab').forEach((t, i) => {
+        t.classList.toggle('active', (i === 0 && name === 'faq') || (i === 1 && name === 'ws'));
+    });
+}
+
+// ── Log ───────────────────────────────────────────────────────────────────
+function log(type, msg) {
+    const body = document.getElementById('logBody');
+    const now = new Date().toLocaleTimeString('en-GB');
+    const icons = { info:'ℹ', ok:'✔', err:'✘', ws:'⚡', rx:'←', tx:'→' };
+    const classes = { info:'log-info', ok:'log-ok', err:'log-err', ws:'log-ws', rx:'log-rx', tx:'log-tx' };
+    const line = document.createElement('div');
+    line.className = 'log-line';
+    line.innerHTML = `<span class="log-time">[${now}]</span> <span class="${classes[type] || 'log-info'}">${icons[type] || '·'} ${escHtml(msg)}</span>`;
+    body.appendChild(line);
+    body.scrollTop = body.scrollHeight;
+}
+function clearLog() { document.getElementById('logBody').innerHTML = ''; }
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── FAQ ────────────────────────────────────────────────────────────────────
+let faqData = [];
+
+async function loadFaq() {
+    const url = `${BASE}/eapi/e_chatbot_faq.php`;
+    log('info', `GET ${url}`);
+    try {
+        const res = await fetch(url);
+        const data = await res.json();
+        document.getElementById('faqResponse').textContent = JSON.stringify(data, null, 2);
+        if (data.Result === 'true' && Array.isArray(data.faqs)) {
+            faqData = data.faqs;
+            renderFaqChips(faqData);
+            log('ok', `FAQ loaded — ${faqData.length} questions`);
+        } else {
+            log('err', 'FAQ response Result != true or no faqs array');
+        }
+    } catch (e) {
+        document.getElementById('faqResponse').textContent = 'Error: ' + e.message;
+        log('err', 'FAQ fetch failed: ' + e.message);
+    }
+}
+
+function renderFaqChips(faqs) {
+    const area = document.getElementById('faqChips');
+    area.innerHTML = '';
+    faqs.forEach(faq => {
+        const chip = document.createElement('button');
+        chip.className = 'chip';
+        chip.textContent = faq.question;
+        chip.onclick = () => showFaqAnswer(faq);
+        area.appendChild(chip);
+    });
+    const more = document.createElement('button');
+    more.className = 'chip secondary';
+    more.textContent = '💬 Something else? (Live Chat)';
+    more.onclick = () => {
+        switchTab('ws');
+        appendFaqBubble('user', 'Something else? Connect me to support.');
+    };
+    area.appendChild(more);
+}
+
+function showFaqAnswer(faq) {
+    appendFaqBubble('user', faq.question);
+    setTimeout(() => appendFaqBubble('bot', faq.answer), 300);
+}
+
+function appendFaqBubble(side, text) {
+    const chat = document.getElementById('faqChat');
+    const wrap = document.createElement('div');
+    wrap.className = `bubble-wrap ${side}`;
+    wrap.innerHTML = `<div><div class="bubble">${escHtml(text)}</div></div>`;
+    chat.appendChild(wrap);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function clearFaqResponse() {
+    document.getElementById('faqResponse').textContent = 'Click the button above to fetch FAQ data.';
+}
+
+// ── WebSocket Live Chat ────────────────────────────────────────────────────
+let ws = null;
+let chatId = null;
+let socketToken = null;
+
+async function getWsToken() {
+    // Test Mode: uses test_ws_token.php (no FCM check needed)
+    // Real Mode:  uses e_chat_ws_token.php (FCM token must match DB)
+    const url = TEST_MODE
+        ? `${BASE}/test_ws_token.php`
+        : `${BASE}/eapi/e_chat_ws_token.php`;
+
+    const body = TEST_MODE
+        ? { user_id: USER_ID }
+        : { user_id: USER_ID, token: FCM_TOKEN };
+
+    log('info', `POST ${url} ${JSON.stringify(body)} [${TEST_MODE ? 'TEST MODE' : 'REAL MODE'}]`);
+
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        document.getElementById('wsTokenResult').textContent = JSON.stringify(data, null, 2);
+        if (data.Result === 'true') {
+            chatId      = data.chat.chat_id;
+            socketToken = data.chat.socket_token;
+            // Use config WS URL (overrides what server returns, avoids ws:// issue)
+            log('ok', `Token OK — chat_id: ${chatId} | server ws_url: ${data.chat.ws_url}`);
+            if (data.user_name) log('info', `User: ${data.user_name} | FCM in DB: ${data.fcm_token_in_db}`);
+            return true;
+        } else {
+            log('err', `Token failed: ${data.ResponseMsg}`);
+            if (!TEST_MODE) log('info', 'Tip: Enable "Test Mode" checkbox to bypass FCM token check');
+            return false;
+        }
+    } catch (e) {
+        document.getElementById('wsTokenResult').textContent = 'Error: ' + e.message;
+        log('err', 'Token fetch failed: ' + e.message);
+        return false;
+    }
+}
+
+async function loadUserList() {
+    const url = `${BASE}/test_ws_token.php?action=users`;
+    log('info', `GET ${url}`);
+    try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.Result === 'true' && data.users.length > 0) {
+            const wrap  = document.getElementById('userListWrap');
+            const chips = document.getElementById('userListChips');
+            chips.innerHTML = '';
+            data.users.forEach(u => {
+                const btn = document.createElement('button');
+                btn.className = 'chip' + (u.has_fcm_token ? '' : ' secondary');
+                btn.textContent = `#${u.id} ${u.name} ${u.mobile}${u.has_fcm_token ? '' : ' (no FCM)'}`;
+                btn.title = u.has_fcm_token ? 'Has FCM token — works in both modes' : 'No FCM token — Test Mode only';
+                btn.onclick = () => {
+                    USER_ID = u.id;
+                    document.getElementById('cfg_uid').value = u.id;
+                    log('info', `Selected user #${u.id} — ${u.name} | has FCM: ${u.has_fcm_token}`);
+                };
+                chips.appendChild(btn);
+            });
+            wrap.style.display = 'block';
+            log('ok', `${data.users.length} users loaded`);
+        } else {
+            log('err', 'No users found in tbl_user');
+        }
+    } catch(e) {
+        log('err', 'User list fetch failed: ' + e.message);
+    }
+}
+
+async function loadHistory() {
+    const url = `${BASE}/eapi/e_chat_history.php`;
+    log('info', `POST ${url} {user_id:${USER_ID}, limit:50}`);
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: USER_ID, token: socketToken || FCM_TOKEN, limit: 50 })
+        });
+        const data = await res.json();
+        document.getElementById('wsHistoryResult').textContent = JSON.stringify(data, null, 2);
+        if (data.Result === 'true' && Array.isArray(data.messages)) {
+            clearWsChat();
+            data.messages.forEach(m => appendWsBubble(m.sender_type, m.message, m.timestamp));
+            log('ok', `History loaded — ${data.messages.length} messages`);
+        } else {
+            log('err', 'History: Result != true or no messages');
+        }
+    } catch (e) {
+        document.getElementById('wsHistoryResult').textContent = 'Error: ' + e.message;
+        log('err', 'History fetch failed: ' + e.message);
+    }
+}
+
+function connectWs() {
+    if (!socketToken) { log('err', 'Get WS token first (Step 1)'); return; }
+    if (ws && ws.readyState === WebSocket.OPEN) { log('info', 'Already connected'); return; }
+
+    const url = WS_URL;
+    log('ws', `Connecting to ${url} …`);
+    setWsStatus('connecting', 'Connecting…');
+
+    ws = new WebSocket(url);
+
+    ws.onopen = () => {
+        log('ws', 'WebSocket connected — sending auth…');
+        const auth = { type: 'auth', sender_type: 'user', sender_id: USER_ID, token: socketToken };
+        ws.send(JSON.stringify(auth));
+        log('tx', 'SENT → ' + JSON.stringify(auth));
+    };
+
+    ws.onmessage = (event) => {
+        log('rx', 'RECV ← ' + event.data);
+        try {
+            const msg = JSON.parse(event.data);
+            handleWsMessage(msg);
+        } catch(e) {
+            log('err', 'JSON parse error: ' + e.message);
+        }
+    };
+
+    ws.onerror = (e) => {
+        log('err', 'WebSocket error (check WS URL + server is running)');
+        setWsStatus('disconnected', 'Connection error');
+    };
+
+    ws.onclose = (e) => {
+        log('ws', `WebSocket closed — code: ${e.code}, reason: ${e.reason || 'none'}`);
+        setWsStatus('disconnected', `Disconnected (${e.code})`);
+        setInputEnabled(false);
+        document.getElementById('btnConnect').disabled = false;
+        document.getElementById('btnDisconnect').disabled = true;
+        stopHeartbeat();
+    };
+
+    document.getElementById('btnConnect').disabled = true;
+    document.getElementById('btnDisconnect').disabled = false;
+}
+
+function handleWsMessage(msg) {
+    switch (msg.type) {
+        case 'connected':
+            setWsStatus('connecting', 'Authenticating…');
+            break;
+        case 'auth_ok':
+            log('ok', 'Auth OK — joining chat room ' + chatId);
+            setWsStatus('connected', `Authenticated as user_${USER_ID}`);
+            const join = { type: 'chat_join', chat_id: chatId };
+            ws.send(JSON.stringify(join));
+            log('tx', 'SENT → ' + JSON.stringify(join));
+            break;
+        case 'chat_joined':
+            log('ok', 'Joined chat room: ' + (msg.chat_id || chatId));
+            setWsStatus('connected', `Connected — room: ${chatId}`);
+            setInputEnabled(true);
+            appendWsSystemMsg('Connected to live support. You can now send messages.');
+            startHeartbeat();
+            break;
+        case 'chat':
+            appendWsBubble(msg.sender_type, msg.message, msg.timestamp || null);
+            break;
+        case 'error':
+            log('err', 'Server error: ' + (msg.message || JSON.stringify(msg)));
+            appendWsSystemMsg('Server error: ' + (msg.message || 'Unknown'));
+            break;
+        default:
+            log('info', 'Unknown message type: ' + msg.type);
+    }
+}
+
+function sendWsMessage() {
+    const input = document.getElementById('wsInput');
+    const text = input.value.trim();
+    if (!text || !ws || ws.readyState !== WebSocket.OPEN) return;
+
+    const payload = {
+        type: 'chat',
+        chat_id: chatId,
+        sender_id: USER_ID,
+        sender_type: 'user',
+        message: text
+    };
+    ws.send(JSON.stringify(payload));
+    log('tx', 'SENT → ' + JSON.stringify(payload));
+    appendWsBubble('user', text, null);
+    input.value = '';
+}
+
+let heartbeatTimer = null;
+
+function startHeartbeat() {
+    stopHeartbeat();
+    heartbeatTimer = setInterval(() => {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify({ type: 'ping' }));
+            log('tx', 'PING sent (keep-alive)');
+        }
+    }, 20000); // every 20 seconds
+}
+
+function stopHeartbeat() {
+    if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+}
+
+function disconnectWs() {
+    stopHeartbeat();
+    if (ws) { ws.close(1000, 'Manual disconnect'); ws = null; }
+}
+
+function appendWsBubble(senderType, text, timestamp) {
+    const chat = document.getElementById('wsChat');
+    const isUser  = senderType === 'user';
+    const isAdmin = senderType === 'admin';
+    const side = isUser ? 'user' : (isAdmin ? 'admin' : 'bot');
+    const label = isUser ? `You (user_${USER_ID})` : `Admin / Support`;
+    const time = timestamp ? new Date(timestamp).toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit'}) : new Date().toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit'});
+
+    const wrap = document.createElement('div');
+    wrap.className = `bubble-wrap ${side}`;
+    wrap.innerHTML = `<div>
+        <div class="bubble">${escHtml(text)}</div>
+        <div class="bubble-meta">${escHtml(label)} · ${time}</div>
+    </div>`;
+    chat.appendChild(wrap);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function appendWsSystemMsg(text) {
+    const chat = document.getElementById('wsChat');
+    const el = document.createElement('div');
+    el.style.cssText = 'text-align:center; font-size:11px; color:#aaa; padding:4px;';
+    el.textContent = text;
+    chat.appendChild(el);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function clearWsChat() {
+    document.getElementById('wsChat').innerHTML = '';
+}
+
+// Run all steps sequentially
+async function runAllSteps() {
+    log('info', '▶ Running all steps sequentially…');
+    const ok = await getWsToken();
+    if (!ok) { log('err', 'Stopped — token step failed'); return; }
+    await loadHistory();
+    connectWs();
+}
+
+// ── Status helpers ────────────────────────────────────────────────────────
+function setWsStatus(state, text) {
+    const dot   = document.getElementById('wsDot');
+    const badge = document.getElementById('wsStatusBadge');
+    const label = document.getElementById('wsStatusText');
+
+    dot.className = `ws-dot ${state}`;
+    label.textContent = text;
+
+    const badgeMap = { connected: 'badge-green', connecting: 'badge-purple', disconnected: 'badge-red' };
+    badge.className = `badge ${badgeMap[state] || 'badge-grey'}`;
+    badge.textContent = state.charAt(0).toUpperCase() + state.slice(1);
+}
+
+function setInputEnabled(enabled) {
+    document.getElementById('wsInput').disabled = !enabled;
+    document.getElementById('wsSendBtn').disabled = !enabled;
+    if (enabled) document.getElementById('wsInput').focus();
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+window.onload = () => {
+    log('info', 'Test page loaded');
+    log('info', `API: ${BASE} | WS: ${WS_URL}`);
+    if (location.protocol === 'https:') {
+        log('info', 'Page is HTTPS → WebSocket must use wss:// (not ws://)');
+    }
+    log('info', 'Test Mode ON — FCM token check bypassed. Click "Load User List" to pick a valid user.');
+
+    checkWarnings();
+    loadFaq();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,6834 @@
+{
+  "info": {
+    "name": "Foodzippy - Full API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://zippy.truebasket.in"
+    }
+  ],
+  "item": [
+    {
+      "name": "User App APIs",
+      "item": [
+        {
+          "name": "create_razorpay_order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/create_razorpay_order.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "create_razorpay_order.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": \"1\",\n  \"offer_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete_token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/delete_token.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "delete_token.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_add_delete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_add_delete.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_add_delete.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"aid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_address_delete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_address_delete.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_address_delete.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"aid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_address_link",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_address_link.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_address_link.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_address_list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_address_list.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_address_list.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_address_user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_address_user.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_address_user.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"address\": \"\",\n  \"houseno\": \"\",\n  \"apartment\": \"\",\n  \"type\": \"\",\n  \"lat_map\": \"1\",\n  \"long_map\": \"1\",\n  \"aid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_ads_banners",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_ads_banners.php?banner_type=&is_zippy_cafe=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_ads_banners.php"
+              ],
+              "query": [
+                {
+                  "key": "banner_type",
+                  "value": ""
+                },
+                {
+                  "key": "is_zippy_cafe",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_apply_membership_discount",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_apply_membership_discount.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_apply_membership_discount.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 0,\n  \"order_amount\": \"1\",\n  \"delivery_charge\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_apply_referral",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_apply_referral.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_apply_referral.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"referral_code\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_auto_coupon",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_auto_coupon.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_auto_coupon.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"filter\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_banner_api",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_banner_api.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_banner_api.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_cancel_membership",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_cancel_membership.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_cancel_membership.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 0,\n  \"membership_id\": 0,\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_cart_data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_cart_data.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_cart_data.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rid\": 0,\n  \"lats\": \"1\",\n  \"longs\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_cashback",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_cashback.php?uid=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_cashback.php"
+              ],
+              "query": [
+                {
+                  "key": "uid",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_cashback_banner",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_cashback_banner.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_cashback_banner.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"cashback_type\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_cashback_redeem",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_cashback_redeem.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_cashback_redeem.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 0,\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_cat_data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_cat_data.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_cat_data.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cid\": 0,\n  \"lats\": \"1\",\n  \"longs\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_chat_history",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_chat_history.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_chat_history.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 0,\n  \"token\": \"\",\n  \"chat_id\": 0,\n  \"limit\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_chat_ws_token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_chat_ws_token.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_chat_ws_token.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 0,\n  \"token\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_chatbot_faq",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_chatbot_faq.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_chatbot_faq.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_check_coupon",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_check_coupon.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_check_coupon.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"cid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_check_user_membership",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_check_user_membership.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_check_user_membership.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_combined_search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_combined_search.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_combined_search.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keyword\": \"\",\n  \"lats\": \"1\",\n  \"longs\": \"1\",\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_corporate_cashback_send_otp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_corporate_cashback_send_otp.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_corporate_cashback_send_otp.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_corporate_cashback_verify_otp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_corporate_cashback_verify_otp.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_corporate_cashback_verify_otp.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"\",\n  \"otp\": \"\",\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_country_code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_country_code.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_country_code.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_couponlist",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_couponlist.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_couponlist.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rid\": 0,\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_dine_book_table",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_dine_book_table.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_dine_book_table.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"rest_id\": 0,\n  \"number_of_guests\": 1,\n  \"visiting_date\": \"\",\n  \"meal_type\": \"\",\n  \"booking_time\": \"\",\n  \"customer_name\": \"\",\n  \"customer_phone\": \"\",\n  \"customer_email\": \"\",\n  \"special_request\": \"\",\n  \"discount\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_dine_get_settings",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_dine_get_settings.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_dine_get_settings.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_facility_list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_facility_list.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_facility_list.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_faq",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_faq.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_faq.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_fav",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_fav.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_fav.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"rid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_fav_list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_fav_list.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_fav_list.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"lats\": \"1\",\n  \"longs\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_forget_password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_forget_password.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_forget_password.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_get_all_referrals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_get_all_referrals.php?status=1&limit=1&offset=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_get_all_referrals.php"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "1"
+                },
+                {
+                  "key": "offset",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_get_offer_popup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_get_offer_popup.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_get_offer_popup.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_getdata",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_getdata.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_getdata.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_group_cancel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_group_cancel.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_group_cancel.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"\",\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_group_cart_add",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_group_cart_add.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_group_cart_add.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"\",\n  \"uid\": 0,\n  \"pid\": \"\",\n  \"ptitle\": \"\",\n  \"pprice\": \"1\",\n  \"qty\": 1,\n  \"addon\": \"\",\n  \"is_veg\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_group_cart_get",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_group_cart_get.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_group_cart_get.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"\",\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_group_cart_remove",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_group_cart_remove.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_group_cart_remove.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"\",\n  \"uid\": 0,\n  \"cart_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_group_create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_group_create.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_group_create.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_group_join",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_group_join.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_group_join.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"\",\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_group_lock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_group_lock.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_group_lock.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"\",\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_group_place_order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_group_place_order.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_group_place_order.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"\",\n  \"uid\": 0,\n  \"p_method_id\": 0,\n  \"full_address\": \"\",\n  \"d_charge\": \"1\",\n  \"tax\": \"1\",\n  \"tip\": \"1\",\n  \"rest_charge\": \"1\",\n  \"wall_amt\": \"1\",\n  \"cou_id\": 0,\n  \"cou_amt\": \"1\",\n  \"transaction_id\": 0,\n  \"atype\": \"\",\n  \"lats\": \"1\",\n  \"longs\": \"1\",\n  \"a_note\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_holiday_requests",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_holiday_requests.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_holiday_requests.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 0,\n  \"status\": \"1\",\n  \"order_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_home_banners",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_home_banners.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_home_banners.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"is_zippy_cafe\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_home_data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_home_data.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_home_data.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"lats\": \"1\",\n  \"longs\": \"1\",\n  \"service_type\": \"\",\n  \"delivery_type\": \"\",\n  \"catid\": \"\",\n  \"facility_id\": 0,\n  \"cursor\": \"\",\n  \"limit\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_home_offer_restaurants",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_home_offer_restaurants.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_home_offer_restaurants.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"lats\": \"1\",\n  \"longs\": \"1\",\n  \"offer_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_home_offers",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_home_offers.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_home_offers.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_ios_banner",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_ios_banner.php?service_type=&type=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_ios_banner.php"
+              ],
+              "query": [
+                {
+                  "key": "service_type",
+                  "value": ""
+                },
+                {
+                  "key": "type",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_login_user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_login_user.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_login_user.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_map_info",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_map_info.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_map_info.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderid\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_membership_history",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_membership_history.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_membership_history.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_membership_plans",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_membership_plans.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_membership_plans.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_mobile_check",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_mobile_check.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_mobile_check.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_offerlist",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_offerlist.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_offerlist.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"lats\": \"1\",\n  \"longs\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_order_cancle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_order_cancle.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_order_cancle.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"order_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_order_history",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_order_history.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_order_history.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"page\": 1,\n  \"status_filter\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_order_information",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_order_information.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_order_information.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderid\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_order_now",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_order_now.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_order_now.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"wall_amt\": \"1\",\n  \"cashback_amount\": \"1\",\n  \"p_method_id\": 0,\n  \"full_address\": \"\",\n  \"d_charge\": \"1\",\n  \"cou_id\": 0,\n  \"rest_id\": 0,\n  \"total_discount\": \"\",\n  \"transaction_id\": 0,\n  \"product_total\": \"1\",\n  \"product_subtotal\": \"1\",\n  \"a_note\": \"\",\n  \"order_type\": \"\",\n  \"takeaway_time\": \"\",\n  \"is_scheduled\": \"1\",\n  \"schedule_date\": \"\",\n  \"schedule_time\": \"\",\n  \"schedule_display_date\": \"\",\n  \"schedule_display_time\": \"\",\n  \"cutlery_needed\": \"1\",\n  \"doorbell\": \"1\",\n  \"delivery_boy_note\": \"\",\n  \"is_train_order\": \"1\",\n  \"pnr_number\": \"\",\n  \"train_number\": \"\",\n  \"train_name\": \"\",\n  \"train_coach\": \"\",\n  \"train_seat_no\": \"\",\n  \"platform_no\": \"\",\n  \"station_name\": \"\",\n  \"offer_id\": 0,\n  \"tax\": \"1\",\n  \"tip\": \"1\",\n  \"rest_charge\": \"1\",\n  \"atype\": \"\",\n  \"lats\": \"1\",\n  \"longs\": \"1\",\n  \"ProductData\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_pagelist",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_pagelist.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_pagelist.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_paymentgateway",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_paymentgateway.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_paymentgateway.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_popup_banners",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_popup_banners.php?banner_type=&rest_id=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_popup_banners.php"
+              ],
+              "query": [
+                {
+                  "key": "banner_type",
+                  "value": ""
+                },
+                {
+                  "key": "rest_id",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_profile_edit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_profile_edit.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_profile_edit.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"password\": \"\",\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_purchase_membership",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_purchase_membership.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_purchase_membership.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 0,\n  \"plan_id\": 0,\n  \"payment_method\": \"\",\n  \"transaction_no\": \"\",\n  \"coupon_code\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_rate_data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_rate_data.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_rate_data.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderid\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_rate_update",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_rate_update.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_rate_update.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"orderid\": \"\",\n  \"rest_rate\": \"\",\n  \"rest_text\": \"\",\n  \"rider_rate\": \"\",\n  \"rider_text\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_referral_code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_referral_code.php?uid=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_referral_code.php"
+              ],
+              "query": [
+                {
+                  "key": "uid",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_referral_history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_referral_history.php?uid=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_referral_history.php"
+              ],
+              "query": [
+                {
+                  "key": "uid",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_referrals_cashback",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_referrals_cashback.php?uid=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_referrals_cashback.php"
+              ],
+              "query": [
+                {
+                  "key": "uid",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_reg_user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_reg_user.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_reg_user.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"mobile\": \"\",\n  \"ccode\": \"\",\n  \"password\": \"\",\n  \"refercode\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_register_restaurant_link",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_register_restaurant_link.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_register_restaurant_link.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"register_link\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_reorder",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_reorder.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_reorder.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"order_id\": 0,\n  \"p_method_id\": 0,\n  \"full_address\": \"\",\n  \"order_type\": \"\",\n  \"takeaway_time\": \"\",\n  \"atype\": \"\",\n  \"lats\": \"1\",\n  \"longs\": \"1\",\n  \"a_note\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_request_holiday",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_request_holiday.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_request_holiday.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": 0,\n  \"user_id\": 0,\n  \"requested_date\": \"\",\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_rest_banner",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_rest_banner.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_rest_banner.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_rest_data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_rest_data.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_rest_data.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rid\": 0,\n  \"lats\": \"1\",\n  \"longs\": \"1\",\n  \"fid\": 0,\n  \"sid\": 0,\n  \"delivery_type\": \"\",\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_rest_product_search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_rest_product_search.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_rest_product_search.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rid\": 0,\n  \"keyword\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_rest_search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_rest_search.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_rest_search.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"lats\": \"1\",\n  \"longs\": \"1\",\n  \"keyword\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_sbi_add_money",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_sbi_add_money.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_sbi_add_money.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": \"1\",\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_sbi_check_payment_status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_sbi_check_payment_status.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_sbi_check_payment_status.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transaction_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_sbi_get_transactions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_sbi_get_transactions.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_sbi_get_transactions.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"limit\": 1,\n  \"offset\": 1,\n  \"status\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_sbi_get_wallet_balance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_sbi_get_wallet_balance.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_sbi_get_wallet_balance.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_sbi_payment_verify",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_sbi_payment_verify.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_sbi_payment_verify.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"razorpay_payment_id\": 0,\n  \"razorpay_order_id\": 0,\n  \"razorpay_signature\": \"\",\n  \"transaction_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_sbi_razorpay_webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_sbi_razorpay_webhook.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_sbi_razorpay_webhook.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event\": \"payment.authorized\",\n  \"created_at\": 1234567890,\n  \"payload\": {\n    \"payment\": {\n      \"entity\": \"payment\",\n      \"id\": \"pay_xxx\",\n      \"amount\": 100000,\n      \"currency\": \"INR\",\n      \"status\": \"authorized\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_services_banner",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_services_banner.php?service_type=&type=&is_zippy_cafe=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_services_banner.php"
+              ],
+              "query": [
+                {
+                  "key": "service_type",
+                  "value": ""
+                },
+                {
+                  "key": "type",
+                  "value": ""
+                },
+                {
+                  "key": "is_zippy_cafe",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_student_cashback_send_otp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_student_cashback_send_otp.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_student_cashback_send_otp.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_student_cashback_verify_otp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_student_cashback_verify_otp.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_student_cashback_verify_otp.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"\",\n  \"otp\": \"\",\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_subscription_banners",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_subscription_banners.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_subscription_banners.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page_type\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_subscription_order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_subscription_order.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_subscription_order.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 0,\n  \"plan_id\": 0,\n  \"rest_id\": 0,\n  \"txn_no\": \"\",\n  \"start_date\": \"\",\n  \"method\": \"\",\n  \"aid\": 0,\n  \"delivery_lats\": \"\",\n  \"delivery_longs\": \"\",\n  \"delivery_address\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_subscription_plans",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_subscription_plans.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_subscription_plans.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rid\": 0,\n  \"lats\": \"1\",\n  \"longs\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_track_offer_click",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_track_offer_click.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_track_offer_click.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"offer_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_user_dine_bookings",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_user_dine_bookings.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_user_dine_bookings.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"status_filter\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_user_profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_user_profile.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_user_profile.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_user_refund",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_user_refund.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_user_refund.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 0,\n  \"order_id\": 0,\n  \"amount\": \"1\",\n  \"reason\": \"\",\n  \"refund_method\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_user_refund_list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_user_refund_list.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_user_refund_list.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 0,\n  \"status\": \"1\",\n  \"limit\": 1,\n  \"offset\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_user_subscription",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_user_subscription.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_user_subscription.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_user_subscriptions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_user_subscriptions.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_user_subscriptions.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_verify_coupon",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_verify_coupon.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_verify_coupon.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"coupon_code\": \"\",\n  \"plan_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_wallet_activate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_wallet_activate.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_wallet_activate.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fname\": \"\",\n  \"lname\": \"\",\n  \"mobile\": \"\",\n  \"title\": \"\",\n  \"gnum\": \"\",\n  \"dob\": \"\",\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_wallet_report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_wallet_report.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_wallet_report.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "e_wallet_up",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/e_wallet_up.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "e_wallet_up.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0,\n  \"wallet\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get_important_items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/get_important_items.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "get_important_items.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get_item_details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/get_item_details.php?item_id=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "get_item_details.php"
+              ],
+              "query": [
+                {
+                  "key": "item_id",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get_razorpay_offers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/get_razorpay_offers.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "get_razorpay_offers.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get_token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/get_token.php?user_id=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "get_token.php"
+              ],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "home_offer_action",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/home_offer_action.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "home_offer_action.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"offer_id\": 0,\n  \"action\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "home_offer_list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/home_offer_list.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "home_offer_list.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "save_token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/save_token.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "save_token.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 0,\n  \"token\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "test_notification",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/eapi/test_notification.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "test_notification.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "user_logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/eapi/user_logout.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "eapi",
+                "user_logout.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Vendor App APIs",
+      "item": [
+        {
+          "name": "add_addon_category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/add_addon_category.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "add_addon_category.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"category_name\": \"\",\n  \"addon_type\": \"\",\n  \"main_type\": \"\",\n  \"limit\": 1,\n  \"required\": \"1\",\n  \"status\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "add_addon_item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/add_addon_item.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "add_addon_item.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"addon_cat_id\": 0,\n  \"addon_item_name\": \"\",\n  \"price\": \"1\",\n  \"status\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "add_category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/add_category.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "add_category.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"category_name\": \"\",\n  \"status\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "add_menu_item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/add_menu_item.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "add_menu_item.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"item_name\": \"\",\n  \"price\": \"1\",\n  \"preparation_time\": 1,\n  \"menu_category_id\": 0,\n  \"status\": \"1\",\n  \"is_veg\": \"1\",\n  \"is_customize\": \"1\",\n  \"is_egg\": \"1\",\n  \"is_subscription\": \"1\",\n  \"description\": \"\",\n  \"addon_categories\": \"\",\n  \"item_image\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "add_offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/add_offer.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "add_offer.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"title\": \"\",\n  \"description\": \"\",\n  \"offer_percentage\": \"1\",\n  \"status\": \"1\",\n  \"start_date\": \"\",\n  \"end_date\": \"\",\n  \"offer_image\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "add_subscription_plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/add_subscription_plan.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "add_subscription_plan.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"plan_title\": \"\",\n  \"description\": \"\",\n  \"days\": 1,\n  \"total_price\": \"1\",\n  \"status\": \"1\",\n  \"plan_items\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "addon_category_list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/addon_category_list.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "addon_category_list.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "approve_holiday_request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/approve_holiday_request.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "approve_holiday_request.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request_id\": 0,\n  \"rest_id\": 0,\n  \"admin_notes\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "category_list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/category_list.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "category_list.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "chat_history",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/chat_history.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "chat_history.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"token\": \"\",\n  \"chat_id\": 0,\n  \"limit\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "chat_ws_token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/chat_ws_token.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "chat_ws_token.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"token\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete_addon_category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/delete_addon_category.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "delete_addon_category.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"addon_cat_id\": 0,\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete_category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/delete_category.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "delete_category.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": 0,\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete_menu_item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/delete_menu_item.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "delete_menu_item.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": 0,\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete_subscription_plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/delete_subscription_plan.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "delete_subscription_plan.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan_id\": 0,\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete_token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/delete_token.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "delete_token.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "dine_update_status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/dine_update_status.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "dine_update_status.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"booking_id\": 0,\n  \"rest_id\": 0,\n  \"new_status\": \"\",\n  \"cancellation_reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "earning_report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/earning_report.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "earning_report.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sid\": 0,\n  \"rest_id\": 0,\n  \"start_date\": \"\",\n  \"end_date\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "edit_addon_category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/edit_addon_category.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "edit_addon_category.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"addon_cat_id\": 0,\n  \"rest_id\": 0,\n  \"category_name\": \"\",\n  \"addon_type\": \"\",\n  \"main_type\": \"\",\n  \"limit\": 1,\n  \"required\": \"1\",\n  \"status\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "edit_category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/edit_category.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "edit_category.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": 0,\n  \"rest_id\": 0,\n  \"category_name\": \"\",\n  \"status\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "edit_menu_item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/edit_menu_item.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "edit_menu_item.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": 0,\n  \"rest_id\": 0,\n  \"item_name\": \"\",\n  \"price\": \"1\",\n  \"preparation_time\": 1,\n  \"menu_category_id\": 0,\n  \"status\": \"1\",\n  \"is_veg\": \"1\",\n  \"is_customize\": \"1\",\n  \"is_egg\": \"1\",\n  \"is_subscription\": \"1\",\n  \"description\": \"\",\n  \"addon_categories\": \"\",\n  \"item_image\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "edit_subscription_plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/edit_subscription_plan.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "edit_subscription_plan.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan_id\": 0,\n  \"rest_id\": 0,\n  \"plan_title\": \"\",\n  \"description\": \"\",\n  \"days\": 1,\n  \"total_price\": \"1\",\n  \"status\": \"1\",\n  \"plan_items\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get_delivery_schedule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/get_delivery_schedule.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "get_delivery_schedule.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": 0,\n  \"rest_id\": 0,\n  \"date_filter\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get_holiday_request_details",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/get_holiday_request_details.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "get_holiday_request_details.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request_id\": 0,\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get_holiday_statistics",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/get_holiday_statistics.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "get_holiday_statistics.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get_offer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/sapi/get_offer.php?rest_id=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "get_offer.php"
+              ],
+              "query": [
+                {
+                  "key": "rest_id",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get_order_statistics",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/get_order_statistics.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "get_order_statistics.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get_subscription_menu_items",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/get_subscription_menu_items.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "get_subscription_menu_items.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get_subscription_order_details",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/get_subscription_order_details.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "get_subscription_order_details.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": 0,\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get_subscription_plan_details",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/get_subscription_plan_details.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "get_subscription_plan_details.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan_id\": 0,\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "holiday_requests_list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/holiday_requests_list.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "holiday_requests_list.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"status\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "home_offer_action",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/home_offer_action.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "home_offer_action.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"offer_id\": 0,\n  \"action\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "home_offer_list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/home_offer_list.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "home_offer_list.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "make_decision",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/make_decision.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "make_decision.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"oid\": 0,\n  \"status\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "noti",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/noti.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "noti.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "order_product_list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/order_product_list.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "order_product_list.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sid\": 0,\n  \"order_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "order_status_wise",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/order_status_wise.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "order_status_wise.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sid\": 0,\n  \"status\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "payout_api",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/payout_api.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "payout_api.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"\",\n  \"vendor_id\": 0,\n  \"email\": \"\",\n  \"amount\": \"1\",\n  \"request_id\": 0,\n  \"limit\": 1,\n  \"offset\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pos_add_customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/pos_add_customer.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "pos_add_customer.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"name\": \"\",\n  \"mobile\": \"\",\n  \"email\": \"\",\n  \"address\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pos_add_to_cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/pos_add_to_cart.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "pos_add_to_cart.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"product_id\": 0,\n  \"menuid\": \"\",\n  \"quantity\": 1,\n  \"addon\": \"\",\n  \"addon_item_ids\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pos_check_customer_mobile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/pos_check_customer_mobile.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "pos_check_customer_mobile.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"\",\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pos_checkout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/pos_checkout.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "pos_checkout.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"customer_id\": 0,\n  \"payment_type\": \"\",\n  \"sub_total\": \"\",\n  \"discount_type\": \"\",\n  \"tax_type\": \"\",\n  \"discount_value\": \"\",\n  \"tax_value\": \"\",\n  \"final_total\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pos_clear_cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/pos_clear_cart.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "pos_clear_cart.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pos_get_addons",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/pos_get_addons.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "pos_get_addons.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pos_get_cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/pos_get_cart.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "pos_get_cart.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pos_get_categories",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/pos_get_categories.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "pos_get_categories.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pos_get_customer_wallet",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/pos_get_customer_wallet.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "pos_get_customer_wallet.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": 0,\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pos_get_customers",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/pos_get_customers.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "pos_get_customers.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pos_get_menu_items",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/pos_get_menu_items.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "pos_get_menu_items.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"category_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pos_get_order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/pos_get_order.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "pos_get_order.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"order_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pos_order_list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/pos_order_list.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "pos_order_list.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"limit\": 1,\n  \"offset\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pos_remove_item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/pos_remove_item.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "pos_remove_item.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"cart_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pos_update_quantity",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/pos_update_quantity.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "pos_update_quantity.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"cart_id\": 0,\n  \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "product_status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/product_status.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "product_status.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 0,\n  \"status\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "reject_holiday_request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/reject_holiday_request.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "reject_holiday_request.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request_id\": 0,\n  \"rest_id\": 0,\n  \"admin_notes\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "save_token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/save_token.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "save_token.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"token\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "store_appstatus",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/store_appstatus.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "store_appstatus.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sid\": 0,\n  \"status\": \"1\",\n  \"rstatus\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "store_login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/store_login.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "store_login.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"\",\n  \"mobile\": \"\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "subscription_invoice",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/sapi/subscription_invoice.php?rest_id=0&id=0&format=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "subscription_invoice.php"
+              ],
+              "query": [
+                {
+                  "key": "rest_id",
+                  "value": "0"
+                },
+                {
+                  "key": "id",
+                  "value": "0"
+                },
+                {
+                  "key": "format",
+                  "value": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "subscription_orders_list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/subscription_orders_list.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "subscription_orders_list.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"status\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "subscription_plans_list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/subscription_plans_list.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "subscription_plans_list.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "test_connection",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/sapi/test_connection.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "test_connection.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "test_php_execution",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/sapi/test_php_execution.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "test_php_execution.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "test_pos_connection",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/sapi/test_pos_connection.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "test_pos_connection.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "total_order_report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/total_order_report.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "total_order_report.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "total_product_list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/total_product_list.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "total_product_list.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update_category_status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/update_category_status.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "update_category_status.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": 0,\n  \"rest_id\": 0,\n  \"status\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update_delivery_status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/update_delivery_status.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "update_delivery_status.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": 0,\n  \"rest_id\": 0,\n  \"status\": \"1\",\n  \"notes\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update_subscription_order_status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/update_subscription_order_status.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "update_subscription_order_status.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": 0,\n  \"rest_id\": 0,\n  \"status\": \"1\",\n  \"notes\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "v_banner_get",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/v_banner_get.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "v_banner_get.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "v_dine_get_bookings",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/v_dine_get_bookings.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "v_dine_get_bookings.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"status\": \"1\",\n  \"date\": \"\",\n  \"page\": 1,\n  \"limit\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "v_dine_get_settings",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/v_dine_get_settings.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "v_dine_get_settings.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "v_dine_update_settings",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/sapi/v_dine_update_settings.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "sapi",
+                "v_dine_update_settings.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rest_id\": 0,\n  \"is_dine_booking_enabled\": \"\",\n  \"lunch_start_time\": \"\",\n  \"lunch_end_time\": \"\",\n  \"lunch_per_guest_amount\": \"1\",\n  \"dinner_start_time\": \"\",\n  \"dinner_end_time\": \"\",\n  \"dinner_per_guest_amount\": \"1\",\n  \"max_guests_per_booking\": 1,\n  \"advance_booking_days\": 1,\n  \"min_booking_hours\": 1,\n  \"allow_cancellation\": \"\",\n  \"cancellation_hours\": 1,\n  \"require_advance_payment\": \"\",\n  \"advance_payment_percent\": \"1\",\n  \"tax_percent\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Delivery Boy App APIs",
+      "item": [
+        {
+          "name": "chat_history",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/chat_history.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "chat_history.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 0,\n  \"token\": \"\",\n  \"chat_id\": 0,\n  \"limit\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "chat_ws_token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/chat_ws_token.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "chat_ws_token.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 0,\n  \"token\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "dboy_appstatus",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/dboy_appstatus.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "dboy_appstatus.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rid\": 0,\n  \"status\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "dboy_login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/dboy_login.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "dboy_login.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobile\": \"\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete_token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/delete_token.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "delete_token.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "noti",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/noti.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "noti.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "order_status_change",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/order_status_change.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "order_status_change.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"oid\": 0,\n  \"status\": \"1\",\n  \"rid\": 0,\n  \"lats\": \"1\",\n  \"longs\": \"1\",\n  \"otp\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "pending_order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/pending_order.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "pending_order.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rid\": 0,\n  \"status\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "r_accept_order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/r_accept_order.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "r_accept_order.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 0,\n  \"order_id\": 0,\n  \"delivery_entry_id\": 0,\n  \"meal_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "r_dboy_balance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/r_dboy_balance.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "r_dboy_balance.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "r_dboy_earning_summary",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/r_dboy_earning_summary.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "r_dboy_earning_summary.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 0,\n  \"start_date\": \"\",\n  \"end_date\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "r_dboy_payout_request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/r_dboy_payout_request.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "r_dboy_payout_request.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 0,\n  \"amount\": \"1\",\n  \"payment_method\": \"\",\n  \"device_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "r_dboy_payout_requests_list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/r_dboy_payout_requests_list.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "r_dboy_payout_requests_list.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 0,\n  \"status\": \"1\",\n  \"limit\": 1,\n  \"offset\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "r_help_support",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/r_help_support.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "r_help_support.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"\",\n  \"rider_id\": 0,\n  \"subject\": \"\",\n  \"message\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "r_reject_order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/r_reject_order.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "r_reject_order.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 0,\n  \"order_id\": 0,\n  \"delivery_entry_id\": 0,\n  \"meal_id\": 0,\n  \"reason\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "r_subscription_complete",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/r_subscription_complete.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "r_subscription_complete.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 0,\n  \"order_id\": 0,\n  \"delivery_entry_id\": 0,\n  \"meal_id\": 0,\n  \"notes\": \"\",\n  \"delivery_date\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "r_subscription_details",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/r_subscription_details.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "r_subscription_details.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 0,\n  \"order_id\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "r_subscription_history",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/r_subscription_history.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "r_subscription_history.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 0,\n  \"limit\": 1,\n  \"offset\": 1,\n  \"filter_date\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "r_subscription_pending",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/r_subscription_pending.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "r_subscription_pending.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 0,\n  \"status\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "r_update_live_location",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/r_update_live_location.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "r_update_live_location.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 0,\n  \"lats\": \"1\",\n  \"longs\": \"1\",\n  \"is_online\": \"1\",\n  \"timestamp\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "r_update_meal_status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/r_update_meal_status.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "r_update_meal_status.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 0,\n  \"order_id\": 0,\n  \"meal_id\": 0,\n  \"status\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "r_verify_otp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/r_verify_otp.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "r_verify_otp.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 0,\n  \"order_id\": 0,\n  \"delivery_entry_id\": 0,\n  \"meal_id\": 0,\n  \"otp\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "save_token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/save_token.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "save_token.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rider_id\": 0,\n  \"token\": \"\",\n  \"fcm_token\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "total_order_report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/total_order_report.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "total_order_report.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "up_profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/rapi/up_profile.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "rapi",
+                "up_profile.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"mobile\": \"\",\n  \"password\": \"\",\n  \"address\": \"\",\n  \"uid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin/Misc APIs",
+      "item": [
+        {
+          "name": "cancel_membership",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/cancel_membership.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "cancel_membership.php"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "id",
+                  "value": "0",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete_benefit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/delete_benefit.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "delete_benefit.php"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "id",
+                  "value": "0",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete_coupon",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/delete_coupon.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "delete_coupon.php"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "id",
+                  "value": "0",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete_membership_plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/delete_membership_plan.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "delete_membership_plan.php"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "id",
+                  "value": "0",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get_razorpay_offers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/get_razorpay_offers.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "get_razorpay_offers.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update_benefit_order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/update_benefit_order.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "update_benefit_order.php"
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "id",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "sort_order",
+                  "value": "0",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update_cashback_config",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/update_cashback_config.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "update_cashback_config.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 0,\n  \"cashback_percentage\": \"1\",\n  \"rest_id\": 0,\n  \"restaurant_name\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update_delivery_status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/update_delivery_status.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "update_delivery_status.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": 0,\n  \"status\": \"1\",\n  \"notes\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update_holiday_request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/update_holiday_request.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "update_holiday_request.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"request_id\": 0,\n  \"status\": \"1\",\n  \"admin_notes\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update_subscription_status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/update_subscription_status.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "update_subscription_status.php"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": 0,\n  \"status\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

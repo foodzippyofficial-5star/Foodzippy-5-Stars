@@ -1,0 +1,14 @@
+{
+  "type": "service_account",
+  "project_id": "foodzippy-java-2025",
+  "private_key_id": "5c0ee9f89382ff668a324c416b037d3efbb199a5",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCosVnZJy3J9xxX\nmv5IhTXC07qliGQm/Gwmcvpj2q2moZPyFXp/uxWpIju1hybawRUPB0RRB+Y9DNI4\nGvuGn7mQ9m8xmuPNLJG65oUdOMCNuD2hy75wvtMFBQ3zJFm3fbcFSBI5sp8l/4yt\nk4+x8L4p9HxzhcrSRpz1HINpr/mbGhEJAfx8sWcvAbo10gY026CHAPUwb0MaJg7p\nOXCss1AZ+VdFkeV8/0KiaopKSS1LJVuVS94HK2Qnlts9RJAoWsXjXozzoQBHq2H5\n/K653RepZcwR3iAfqXHQJQrDplKUwzf1q6LjSZD+PmkINZ4xGDN568IAW9/n+iKn\n2Gcc93FHAgMBAAECggEAEdpzP+A9oFpezYbB0rsGbZAq+Mnuj5G3gHo6tca3CiOf\nnMdZJ5uNN1FAMH4VRqGYsPZ77HeBjoSE2xs/84eEBCuQqRdTdKt64OT0wZr4Bgex\nviXqCdSoUKewSkNWm2zaqdxu0VxuK39YTCaJ1rM77QTLBw7p4EdI5UgXQGA3coqr\npSYd21hfll7U/lwgIFoPj22MDgx9FNeC0EiB7RKxM0LW2XnifLu7wVltlhovof/8\nMARbhM/BIC7Q3GyCvMBL1HpyngVDbfo0MMx7gMchRRLckeMv4ZtfG/bikWDhu361\n25ZZB9ePjaTrwX6Yi27S+kj3ipz5YH/0E5zBj94pAQKBgQDbiiYN4P6t8w+f0hEf\nc4OiTHchPut5AZcKzvziHq4w97QrVNwXF5UC6WbkYp5ORqjrTbo+e6B4tKb9AIH3\nicTghyvDvDxe2OLEYh9fnhq+35XZmNy9kEkabPMVAIU2GDH70OrylvSqni1GzY2E\nSlRZiUAxoPqta6aSTaPi0JhIVwKBgQDEtWtSprBAz1gkiFNpZSNwJfnnANlNcUQH\np0DnhUlkmR2HBQ6JWo5BAu+b4hDSwcTYzjE7/t9xgRy19f36Ayk2+VidNCZGXqGP\nTzP1vg+h3EMKzg1tA0w8itXjva/oW3sKKG+dLCARloblKqANuG5ICQg2LsnfBGWz\npz16rdJIkQKBgQCloWB8cBc03YAYL8BDXj8dn1rxdirpLE3sFaWsY0FAKGGBn5A8\ny8ncXIMII28T1zNx8z5kDZlP99tUXaGwQ/yI+PIHxmg1lqPfTbglx36eKsk/VZiU\nW9sLWM88NRxLZ42uUjwvsbv9TUETfdkayYlB087eonj9hY4yKulOIdoCGQKBgDV0\nGzr1gvXJomkjBo+gZTXni/ZDG8nYmqT9xTxk0uHcXdLABAg9LGTsOFKC5xFuiGBl\n/6kPBIcij7u+ogqba0q+DV+CuVfsBTkdS8Beqn7QjQNVpP5XpBLbo23ksPWSTmgf\nPt1WDUzaO8PwhlfUI1u94JZgtoi8+CoOqz04GOmRAoGALyBLMGUqUNdhxo6U/re/\n+1NW3MBeMG6LUjFy7A5qXAQc8JfYiJD5H2UzWf7M7bR6ObTdeV8d1O67oVpgyzGN\nC2kaEYJshbWttxPlyYg0ktpsTnuOpuH+Q/Q1WZJAdvU2hVxK/XYtAAs7rTkPrKpq\n88Sta/J/UE6u2d6MeLKtqlA=\n-----END PRIVATE KEY-----\n",
+  "client_email": "firebase-adminsdk-fbsvc@foodzippy-java-2025.iam.gserviceaccount.com",
+  "client_id": "118012063604313596093",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-fbsvc%40foodzippy-java-2025.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
+

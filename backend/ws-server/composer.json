@@ -1,0 +1,13 @@
+{
+    "name": "foodzippy/ws-server",
+    "description": "Order room websocket server for rider live location",
+    "type": "project",
+    "require": {
+        "cboden/ratchet": "^0.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "WsServer\\": "src/"
+        }
+    }
+}

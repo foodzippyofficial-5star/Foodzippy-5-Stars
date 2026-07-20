@@ -1,0 +1,229 @@
+FCM PRODUCTION INTEGRATION DOCUMENT (USER APP + VENDOR APP + RIDER APP)
+
+Project Base URL
+- Local: http://localhost:8080/web.foodzippy.co
+- Production: Use your live domain with same API paths
+
+====================================================
+1) TOKEN REGISTRATION APIS (MANDATORY)
+====================================================
+
+A) USER APP TOKEN SAVE
+Endpoint
+- POST /eapi/save_token.php
+
+Request JSON
+{
+  "user_id": 419,
+  "token": "FCM_DEVICE_TOKEN"
+}
+
+Success Response
+{
+  "ResponseCode": "200",
+  "Result": "true",
+  "ResponseMsg": "Token saved successfully"
+}
+
+Failure Response (example)
+{
+  "ResponseCode": "404",
+  "Result": "false",
+  "ResponseMsg": "User not found"
+}
+
+
+B) VENDOR APP TOKEN SAVE
+Endpoint
+- POST /sapi/save_token.php
+
+Request JSON
+{
+  "rest_id": 14,
+  "token": "FCM_DEVICE_TOKEN"
+}
+
+Success Response
+{
+  "ResponseCode": "200",
+  "Result": "true",
+  "ResponseMsg": "Vendor FCM token saved successfully"
+}
+
+Failure Response (example)
+{
+  "ResponseCode": "404",
+  "Result": "false",
+  "ResponseMsg": "Restaurant not found"
+}
+
+
+C) RIDER APP TOKEN SAVE
+Endpoint
+- POST /rapi/save_token.php
+
+Request JSON
+{
+  "rider_id": 7,
+  "token": "FCM_DEVICE_TOKEN"
+}
+
+Success Response
+{
+  "ResponseCode": "200",
+  "Result": "true",
+  "ResponseMsg": "Rider FCM token saved successfully"
+}
+
+Failure Response (example)
+{
+  "ResponseCode": "404",
+  "Result": "false",
+  "ResponseMsg": "Delivery boy not found"
+}
+
+
+Important Frontend Rules for all 3 apps
+- Save token at login.
+- Save token again whenever FCM token refreshes.
+- Retry token save on network failure.
+- Keep latest token in backend (overwrite old token).
+
+====================================================
+2) NOTIFICATION EVENTS WIRED IN BACKEND
+====================================================
+
+Event 1: Order Placed (Regular or Subscription)
+- Receiver: Vendor app
+- Token source: rest_details.fcm_token
+
+Triggered by
+- Regular order create: POST /eapi/e_order_now.php
+- Subscription order create: POST /eapi/e_subscription_order.php
+
+
+Event 2: Vendor Accept
+- Receiver: Rider app
+- Token source: tbl_rider.fcm_token
+
+Triggered by
+- Regular order vendor accept: POST /sapi/make_decision.php (status=1)
+- Subscription activate from pending->active: POST /sapi/update_subscription_order_status.php
+
+
+Event 3: Out For Delivery
+- Receiver: User app
+- Token source: tbl_user.fcm_token
+
+Triggered by
+- Regular order pickup flow: POST /rapi/order_status_change.php (status=pickup)
+- Subscription OTP verified -> on_the_way: POST /rapi/r_verify_otp.php
+
+
+Event 4: Delivered
+- Receiver: User app
+- Token source: tbl_user.fcm_token
+
+Triggered by
+- Regular delivered flow: POST /rapi/order_status_change.php (status=complete)
+- Subscription delivered flow: POST /rapi/r_subscription_complete.php
+
+====================================================
+3) PAYLOAD KEYS SENT IN FCM DATA
+====================================================
+
+Common keys used by backend
+- event
+- order_type (regular | subscription)
+- order_id
+- user_id (when target is user)
+- rest_id (when target is vendor/rider context)
+- rider_id (when target is rider)
+
+Frontend should read these in notification click handler and route to proper screen.
+
+====================================================
+4) MOBILE APP CLICK ACTION ROUTING (RECOMMENDED)
+====================================================
+
+If event=order_placed
+- Vendor app open: order detail page for order_id
+
+If event=vendor_accepted
+- Rider app open: assigned order detail page for order_id
+
+If event=out_for_delivery
+- User app open: live tracking/order detail page for order_id
+
+If event=delivered
+- User app open: completed order detail + rating screen for order_id
+
+====================================================
+5) STEP-BY-STEP QA TEST PLAN (REAL DEVICE)
+====================================================
+
+Phase A: Token Save Validation
+1. Login user app and call /eapi/save_token.php.
+2. Verify DB: tbl_user.fcm_token is updated.
+3. Login vendor app and call /sapi/save_token.php.
+4. Verify DB: rest_details.fcm_token is updated.
+5. Login rider app and call /rapi/save_token.php.
+6. Verify DB: tbl_rider.fcm_token is updated.
+
+Phase B: Vendor Notification
+1. Place regular order from user app.
+2. Check vendor device receives new order notification.
+3. Place subscription order from user app.
+4. Check vendor device receives new subscription notification.
+
+Phase C: Rider Notification
+1. Ensure rider is assigned to order.
+2. Vendor accepts regular order.
+3. Check rider receives vendor accepted notification.
+4. Vendor activates pending subscription order.
+5. Check rider receives accepted notification.
+
+Phase D: User Out-for-Delivery and Delivered
+1. Rider moves regular order to pickup/on route.
+2. Check user receives out-for-delivery notification.
+3. Rider completes regular order.
+4. Check user receives delivered notification.
+5. Rider verifies OTP in subscription flow.
+6. Check user receives out-for-delivery notification.
+7. Rider completes subscription delivery.
+8. Check user receives delivered notification.
+
+Phase E: Negative Test
+1. Clear one app token in DB.
+2. Trigger event.
+3. Verify backend flow does not fail and app with missing token gets no push.
+4. Restore token and retest.
+
+====================================================
+6) FRONTEND IMPLEMENTATION CHECKLIST
+====================================================
+
+- Android/iOS permissions handled.
+- FCM token fetch on app start.
+- Token refresh listener implemented.
+- Backend token save API call wired with retries.
+- Foreground notification handling done.
+- Background tap/deep link navigation implemented.
+- Logout behavior: optional token clear or keep per business requirement.
+
+====================================================
+7) QUICK TROUBLESHOOTING
+====================================================
+
+Issue: No notification received
+- Check token exists in DB for that role/table.
+- Check app notification permissions.
+- Check Firebase project key file exists and valid.
+- Check internet on device.
+- Check correct environment (prod token with prod backend).
+
+Issue: API success but no push
+- Token may be stale/expired. Re-save latest token.
+- App may be force-stopped or notification channel disabled.
+
+End of Document

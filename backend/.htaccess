@@ -1,0 +1,8 @@
+RewriteEngine On
+
+RewriteCond %{HTTP:Upgrade} websocket [NC]
+RewriteCond %{HTTP:Connection} upgrade [NC]
+
+RewriteRule ^chat-ws/?(.*) "ws://127.0.0.1:8081/$1" [P,L]
+
+

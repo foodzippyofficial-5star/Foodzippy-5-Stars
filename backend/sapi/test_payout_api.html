@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payout API Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .response {
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .response.success {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        
+        .response.error {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 5px;
+        }
+        
+        .badge-post {
+            background: #28a745;
+            color: white;
+        }
+        
+        .badge-get {
+            background: #007bff;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Payout API Tester</h1>
+        
+        <!-- Authentication -->
+        <div class="card">
+            <h2>🔐 Authentication</h2>
+            <div class="form-group">
+                <label>Vendor ID</label>
+                <input type="number" id="vendor_id" value="1" placeholder="Enter vendor ID">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email" value="vendor@example.com" placeholder="Enter vendor email">
+            </div>
+        </div>
+        
+        <!-- API Tests -->
+        <div class="grid">
+            <!-- Get Wallet Balance -->
+            <div class="card">
+                <h2><span class="badge badge-post">POST</span> Get Wallet Balance</h2>
+                <button onclick="getWalletBalance()">Get Wallet Balance</button>
+                <div id="wallet_response" class="response" style="display:none;"></div>
+            </div>
+            
+            <!-- Get Bank Details -->
+            <div class="card">
+                <h2><span class="badge badge-post">POST</span> Get Bank Details</h2>
+                <button onclick="getBankDetails()">Get Bank Details</button>
+                <div id="bank_response" class="response" style="display:none;"></div>
+            </div>
+        </div>
+        
+        <!-- Request Payout -->
+        <div class="card">
+            <h2><span class="badge badge-post">POST</span> Request Payout</h2>
+            <div class="form-group">
+                <label>Amount</label>
+                <input type="number" id="amount" value="500" placeholder="Enter amount">
+            </div>
+            <button onclick="requestPayout()">Request Payout</button>
+            <div id="request_response" class="response" style="display:none;"></div>
+        </div>
+        
+        <div class="grid">
+            <!-- Get Payout History -->
+            <div class="card">
+                <h2><span class="badge badge-get">GET</span> Get Payout History</h2>
+                <div class="form-group">
+                    <label>Limit</label>
+                    <input type="number" id="limit" value="10" placeholder="Limit">
+                </div>
+                <div class="form-group">
+                    <label>Offset</label>
+                    <input type="number" id="offset" value="0" placeholder="Offset">
+                </div>
+                <button onclick="getPayoutHistory()">Get Payout History</button>
+                <div id="history_response" class="response" style="display:none;"></div>
+            </div>
+            
+            <!-- Get Payout Details -->
+            <div class="card">
+                <h2><span class="badge badge-get">GET</span> Get Payout Details</h2>
+                <div class="form-group">
+                    <label>Request ID</label>
+                    <input type="text" id="request_id" placeholder="Enter request ID">
+                </div>
+                <button onclick="getPayoutDetails()">Get Payout Details</button>
+                <div id="details_response" class="response" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = '../sapi/payout_api.php';
+        
+        function getAuth() {
+            return {
+                vendor_id: parseInt(document.getElementById('vendor_id').value),
+                email: document.getElementById('email').value
+            };
+        }
+        
+        function showResponse(elementId, data, success = true) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = 'response ' + (success ? 'success' : 'error');
+            element.textContent = JSON.stringify(data, null, 2);
+        }
+        
+        async function getWalletBalance() {
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'get_wallet_balance',
+                        ...getAuth()
+                    })
+                });
+                
+                const data = await response.json();
+                showResponse('wallet_response', data, data.success);
+            } catch (error) {
+                showResponse('wallet_response', { error: error.message }, false);
+            }
+        }
+        
+        async function getBankDetails() {
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'get_bank_details',
+                        ...getAuth()
+                    })
+                });
+                
+                const data = await response.json();
+                showResponse('bank_response', data, data.success);
+            } catch (error) {
+                showResponse('bank_response', { error: error.message }, false);
+            }
+        }
+        
+        async function requestPayout() {
+            const amount = parseFloat(document.getElementById('amount').value);
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'request_payout',
+                        ...getAuth(),
+                        amount: amount
+                    })
+                });
+                
+                const data = await response.json();
+                showResponse('request_response', data, data.success);
+            } catch (error) {
+                showResponse('request_response', { error: error.message }, false);
+            }
+        }
+        
+        async function getPayoutHistory() {
+            const limit = parseInt(document.getElementById('limit').value);
+            const offset = parseInt(document.getElementById('offset').value);
+            const auth = getAuth();
+            
+            try {
+                const url = new URL(API_URL, window.location.href);
+                url.searchParams.append('action', 'payout_history');
+                url.searchParams.append('vendor_id', auth.vendor_id);
+                url.searchParams.append('email', auth.email);
+                url.searchParams.append('limit', limit);
+                url.searchParams.append('offset', offset);
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                showResponse('history_response', data, data.success);
+            } catch (error) {
+                showResponse('history_response', { error: error.message }, false);
+            }
+        }
+        
+        async function getPayoutDetails() {
+            const request_id = document.getElementById('request_id').value;
+            const auth = getAuth();
+            
+            if (!request_id) {
+                alert('Please enter a request ID');
+                return;
+            }
+            
+            try {
+                const url = new URL(API_URL, window.location.href);
+                url.searchParams.append('action', 'payout_details');
+                url.searchParams.append('vendor_id', auth.vendor_id);
+                url.searchParams.append('email', auth.email);
+                url.searchParams.append('request_id', request_id);
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                showResponse('details_response', data, data.success);
+            } catch (error) {
+                showResponse('details_response', { error: error.message }, false);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Deny all direct web access to log files — they may contain sensitive
+# data (tokens, transaction details) and must only be readable on the server.
+Require all denied
+
+# Fallback for older Apache (2.2) config syntax
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>

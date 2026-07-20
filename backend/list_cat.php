@@ -1,0 +1,143 @@
+<?php
+include 'include/main_header.php';
+if($_SESSION['ltype'] == 'Restaurant')
+	{
+		header('HTTP/1.1 401 Unauthorized');
+	?>
+	<style>.loader-wrapper { display:none; }</style>
+	<?php
+	exit('You are not authorized');
+	}
+
+// Handle delete
+if (isset($_GET['delete'])) {
+    $del_id = intval($_GET['delete']);
+    if ($del_id > 0) {
+        $mysqli->query("DELETE FROM tbl_category WHERE id = $del_id");
+        header("Location: list_cat.php?deleted=1");
+        exit;
+    }
+}
+?>
+<body>
+
+   
+    <?php include 'include/nav_header.php';?>
+        
+		
+		<!--**********************************
+            Header start
+        ***********************************-->
+        <?php include 'include/header.php';?>
+        <!--**********************************
+            Header end ti-comment-alt
+        ***********************************-->
+
+        <!--**********************************
+            Sidebar start
+        ***********************************-->
+        <?php include 'include/sidebar.php';?>
+        <!--**********************************
+            Sidebar end
+        ***********************************-->
+		
+		<!--**********************************
+            Content body start
+        ***********************************-->
+        <div class="content-body">
+            <!-- row -->
+			<div class="container-fluid">
+				
+						<div class="row">
+							<div class="col-12">
+                        <div class="fz-page-header">
+                            <div>
+                                <h4>Category List</h4>
+                                <p>View and manage all categories</p>
+                            </div>
+                            <a href="add_cat.php" class="btn-fz-primary">
+                                <i class="fa fa-plus"></i> Add Category
+                            </a>
+                        </div>
+                        <?php if (isset($_GET['deleted'])): ?>
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            Category deleted successfully.
+                            <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        </div>
+                        <?php endif; ?>
+                        <div class="fz-card">
+                            <div class="fz-card-body">
+                                <div class="table-responsive">
+                                    <table id="example" class="fz-table w-100">
+                                        <thead>
+                                            <tr>
+                                                <th>Sr No.</th>
+                                                <th>Category Name</th>
+                                                <th>Category Image</th>
+                                                
+                                                
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                           <?php 
+											 $stmt = $mysqli->query("SELECT * FROM `tbl_category`");
+$i = 0;
+while($row = $stmt->fetch_assoc())
+{
+	$i = $i + 1;
+											?>
+                                                <tr>
+                                                <td>
+                                                    <?php echo $i; ?>
+                                                </td>
+                                                <td> <?php echo $row['cat_name']; ?></td>
+                                                <td class="align-middle">
+                                                   <img src="<?php echo $row['cat_img']; ?>" width="60" height="60"/>
+                                                </td>
+                                                
+                                               
+												
+												<?php if($row['cat_status'] == 1) { ?>
+                                                <td><div class="badge light badge-success">Publish</div></td>
+												<?php } else { ?>
+												<td><div class="badge light badge-danger">Unpublish</div></td>
+												<?php } ?>
+												
+                                                <td>
+                                                    <a href="add_cat.php?id=<?php echo $row['id']; ?>" class="btn-fz-primary shadow btn-xs sharp mr-1"><i class="fa fa-edit"></i></a>
+                                                    <a href="list_cat.php?delete=<?php echo $row['id']; ?>"
+                                                       class="btn btn-danger shadow btn-xs sharp"
+                                                       onclick="return confirm('Are you sure you want to delete category \'<?php echo addslashes($row['cat_name']); ?>\'? This cannot be undone.');">
+                                                        <i class="fa fa-trash"></i>
+                                                    </a>
+                                                </td>
+                                                </tr>
+<?php } ?>                                           
+                                        </tbody>
+                                        
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+						
+							
+						</div>
+					
+            </div>
+			
+        </div>
+      
+
+
+	</div>
+  
+    <?php include 'include/eatgft.php';?>
+    
+	
+	
+</body>
+
+</html>

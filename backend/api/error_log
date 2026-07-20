@@ -1,0 +1,28 @@
+[26-Dec-2025 14:41:58 Asia/Kolkata] PHP Warning:  Undefined array key "ccode" in /home/a7t7etqgprf5/web.foodzippy.co/api/update_holiday_request.php on line 153
+[26-Dec-2025 14:52:13 Asia/Kolkata] PHP Warning:  Undefined array key "ccode" in /home/a7t7etqgprf5/web.foodzippy.co/api/update_holiday_request.php on line 153
+[26-Dec-2025 15:27:05 Asia/Kolkata] PHP Warning:  Undefined array key "ccode" in /home/a7t7etqgprf5/web.foodzippy.co/api/update_holiday_request.php on line 153
+[26-Dec-2025 17:27:27 Asia/Kolkata] PHP Warning:  Undefined array key "ccode" in /home/a7t7etqgprf5/web.foodzippy.co/api/update_holiday_request.php on line 153
+[26-Dec-2025 17:36:56 Asia/Kolkata] PHP Warning:  Undefined array key "ccode" in /home/a7t7etqgprf5/web.foodzippy.co/api/update_holiday_request.php on line 153
+[26-Dec-2025 18:24:03 Asia/Kolkata] PHP Warning:  Undefined array key "ccode" in /home/a7t7etqgprf5/web.foodzippy.co/api/update_holiday_request.php on line 153
+[29-Dec-2025 13:50:13 Asia/Kolkata] PHP Warning:  Undefined array key "ccode" in /home/a7t7etqgprf5/web.foodzippy.co/api/update_holiday_request.php on line 153
+[30-Dec-2025 12:29:03 UTC] PHP Warning:  include(/home/a7t7etqgprf5/web.foodzippy.co/db.php): Failed to open stream: No such file or directory in /home/a7t7etqgprf5/web.foodzippy.co/api/cancel_membership.php on line 2
+[30-Dec-2025 12:29:03 UTC] PHP Warning:  include(): Failed opening '/home/a7t7etqgprf5/web.foodzippy.co/db.php' for inclusion (include_path='.:/opt/alt/php83/usr/share/pear:/opt/alt/php83/usr/share/php:/usr/share/pear:/usr/share/php') in /home/a7t7etqgprf5/web.foodzippy.co/api/cancel_membership.php on line 2
+[30-Dec-2025 12:29:03 UTC] PHP Warning:  Undefined variable $mysqli in /home/a7t7etqgprf5/web.foodzippy.co/api/cancel_membership.php on line 17
+[30-Dec-2025 12:29:03 UTC] PHP Fatal error:  Uncaught Error: Call to a member function prepare() on null in /home/a7t7etqgprf5/web.foodzippy.co/api/cancel_membership.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/a7t7etqgprf5/web.foodzippy.co/api/cancel_membership.php on line 17
+[30-Dec-2025 12:29:11 UTC] PHP Warning:  include(/home/a7t7etqgprf5/web.foodzippy.co/db.php): Failed to open stream: No such file or directory in /home/a7t7etqgprf5/web.foodzippy.co/api/cancel_membership.php on line 2
+[30-Dec-2025 12:29:11 UTC] PHP Warning:  include(): Failed opening '/home/a7t7etqgprf5/web.foodzippy.co/db.php' for inclusion (include_path='.:/opt/alt/php83/usr/share/pear:/opt/alt/php83/usr/share/php:/usr/share/pear:/usr/share/php') in /home/a7t7etqgprf5/web.foodzippy.co/api/cancel_membership.php on line 2
+[30-Dec-2025 12:29:11 UTC] PHP Warning:  Undefined variable $mysqli in /home/a7t7etqgprf5/web.foodzippy.co/api/cancel_membership.php on line 17
+[30-Dec-2025 12:29:11 UTC] PHP Fatal error:  Uncaught Error: Call to a member function prepare() on null in /home/a7t7etqgprf5/web.foodzippy.co/api/cancel_membership.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/a7t7etqgprf5/web.foodzippy.co/api/cancel_membership.php on line 17
+[30-Dec-2025 12:29:14 UTC] PHP Warning:  include(/home/a7t7etqgprf5/web.foodzippy.co/db.php): Failed to open stream: No such file or directory in /home/a7t7etqgprf5/web.foodzippy.co/api/cancel_membership.php on line 2
+[30-Dec-2025 12:29:14 UTC] PHP Warning:  include(): Failed opening '/home/a7t7etqgprf5/web.foodzippy.co/db.php' for inclusion (include_path='.:/opt/alt/php83/usr/share/pear:/opt/alt/php83/usr/share/php:/usr/share/pear:/usr/share/php') in /home/a7t7etqgprf5/web.foodzippy.co/api/cancel_membership.php on line 2
+[30-Dec-2025 12:29:14 UTC] PHP Warning:  Undefined variable $mysqli in /home/a7t7etqgprf5/web.foodzippy.co/api/cancel_membership.php on line 17
+[30-Dec-2025 12:29:14 UTC] PHP Fatal error:  Uncaught Error: Call to a member function prepare() on null in /home/a7t7etqgprf5/web.foodzippy.co/api/cancel_membership.php:17
+Stack trace:
+#0 {main}
+  thrown in /home/a7t7etqgprf5/web.foodzippy.co/api/cancel_membership.php on line 17

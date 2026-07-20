@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Earning Report API Tester - FoodZippy Vendor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+        }
+        
+        .test-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .response-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+        }
+        
+        .response-section.active {
+            display: block;
+        }
+        
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .summary-card h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .summary-card p {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .order-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .order-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        
+        .detail-item {
+            padding: 8px 0;
+        }
+        
+        .detail-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        .detail-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .earning-highlight {
+            background: #28a745;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .json-output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            background: #dc3545;
+            color: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+        
+        .success-message {
+            background: #28a745;
+            color: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+        
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab-btn {
+            background: #f8f9fa;
+            color: #333;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍕 Earning Report API Tester</h1>
+            <p>Test the Vendor Admin Earning Report API - FoodZippy Platform</p>
+        </div>
+        
+        <div class="test-section">
+            <h2 style="margin-bottom: 20px;">API Request Parameters</h2>
+            
+            <div class="form-group">
+                <label for="sid">Restaurant ID (use sid or rest_id) *</label>
+                <input type="number" id="sid" placeholder="Enter restaurant ID (e.g., 14)" value="">
+                <small style="color: #666; display: block; margin-top: 5px;">
+                    💡 Tip: You can use either 'sid' or 'rest_id' parameter - both work!
+                </small>
+            </div>
+            
+            <div class="form-group">
+                <label for="start_date">Start Date (Optional)</label>
+                <input type="date" id="start_date" value="">
+            </div>
+            
+            <div class="form-group">
+                <label for="end_date">End Date (Optional)</label>
+                <input type="date" id="end_date" value="">
+            </div>
+            
+            <button class="btn" onclick="fetchEarningReport()">
+                📊 Get Earning Report
+            </button>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Loading earning report...</p>
+            </div>
+        </div>
+        
+        <div class="response-section" id="response">
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="switchTab('visual')">📊 Visual Report</button>
+                <button class="tab-btn" onclick="switchTab('json')">{ } JSON Response</button>
+            </div>
+            
+            <div class="tab-content active" id="visual-tab">
+                <div id="restaurant-info"></div>
+                <div id="summary-section"></div>
+                <div id="orders-section"></div>
+            </div>
+            
+            <div class="tab-content" id="json-tab">
+                <pre class="json-output" id="json-output"></pre>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Set default date to current month
+        const today = new Date();
+        const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+        const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+        
+        document.getElementById('start_date').valueAsDate = firstDay;
+        document.getElementById('end_date').valueAsDate = lastDay;
+        
+        function switchTab(tab) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            if (tab === 'visual') {
+                document.getElementById('visual-tab').classList.add('active');
+            } else {
+                document.getElementById('json-tab').classList.add('active');
+            }
+        }
+        
+        async function fetchEarningReport() {
+            const sid = document.getElementById('sid').value;
+            const start_date = document.getElementById('start_date').value;
+            const end_date = document.getElementById('end_date').value;
+            
+            if (!sid) {
+                alert('Please enter Restaurant ID');
+                return;
+            }
+            
+            // Prepare request data - using rest_id to match database column
+            const requestData = {
+                rest_id: sid
+            };
+            
+            if (start_date) requestData.start_date = start_date;
+            if (end_date) requestData.end_date = end_date;
+            
+            // Show loading
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('response').classList.remove('active');
+            
+            try {
+                const response = await fetch('sapi/earning_report.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                const data = await response.json();
+                
+                // Hide loading
+                document.getElementById('loading').classList.remove('active');
+                
+                // Show response
+                document.getElementById('response').classList.add('active');
+                
+                // Display JSON
+                document.getElementById('json-output').textContent = JSON.stringify(data, null, 2);
+                
+                // Display visual report
+                if (data.ResponseCode === "200") {
+                    displayVisualReport(data);
+                } else {
+                    displayError(data.ResponseMsg);
+                }
+                
+            } catch (error) {
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('response').classList.add('active');
+                displayError('Error: ' + error.message);
+            }
+        }
+        
+        function displayVisualReport(data) {
+            // Restaurant Info
+            const restaurantInfo = document.getElementById('restaurant-info');
+            restaurantInfo.innerHTML = `
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                    <h2 style="color: #333; margin-bottom: 10px;">${data.restaurant_name}</h2>
+                    <p style="color: #666;">Restaurant ID: ${data.restaurant_id}</p>
+                    ${data.summary.date_filter_applied ? 
+                        `<p style="color: #666;">Period: ${formatDate(data.summary.start_date)} to ${formatDate(data.summary.end_date)}</p>` 
+                        : '<p style="color: #666;">All Time Report</p>'}
+                </div>
+            `;
+            
+            // Summary Cards
+            const summarySection = document.getElementById('summary-section');
+            const summary = data.summary;
+            summarySection.innerHTML = `
+                <h3 style="margin-bottom: 20px; color: #333;">📈 Summary Statistics</h3>
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <h3>Total Orders</h3>
+                        <p>${summary.total_orders}</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Total Amount</h3>
+                        <p>${summary.currency} ${summary.total_amount}</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Delivery Charges</h3>
+                        <p>${summary.currency} ${summary.total_delivery_charge}</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Delivery Tips</h3>
+                        <p>${summary.currency} ${summary.total_delivery_tip}</p>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Admin Commission</h3>
+                        <p>${summary.currency} ${summary.total_admin_commission}</p>
+                    </div>
+                    <div class="summary-card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                        <h3>💰 Total Earning</h3>
+                        <p>${summary.currency} ${summary.total_earning}</p>
+                    </div>
+                </div>
+            `;
+            
+            // Orders List
+            const ordersSection = document.getElementById('orders-section');
+            if (data.orders && data.orders.length > 0) {
+                let ordersHTML = `<h3 style="margin: 30px 0 20px 0; color: #333;">📋 Order Details (${data.orders.length} orders)</h3>`;
+                
+                data.orders.forEach(order => {
+                    ordersHTML += `
+                        <div class="order-card">
+                            <div class="order-header">
+                                <div>
+                                    <h4 style="color: #333; margin-bottom: 5px;">${order.order_number}</h4>
+                                    <p style="color: #666; font-size: 14px;">${order.order_date}</p>
+                                </div>
+                                <div class="earning-highlight">
+                                    Earned: ${order.currency} ${order.vendor_earning}
+                                </div>
+                            </div>
+                            <div class="order-details">
+                                <div class="detail-item">
+                                    <div class="detail-label">Customer</div>
+                                    <div class="detail-value">${order.customer_name}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Order Total</div>
+                                    <div class="detail-value">${order.currency} ${order.order_total}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Delivery Charge</div>
+                                    <div class="detail-value">${order.currency} ${order.delivery_charge}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Delivery Tip</div>
+                                    <div class="detail-value">${order.currency} ${order.delivery_tip}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Admin Commission</div>
+                                    <div class="detail-value">${order.currency} ${order.admin_commission_amount} (${order.admin_commission_rate})</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Payment Method</div>
+                                    <div class="detail-value">${order.payment_method.toUpperCase()}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                ordersSection.innerHTML = ordersHTML;
+            } else {
+                ordersSection.innerHTML = `
+                    <div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 8px; margin-top: 20px;">
+                        <p style="color: #666; font-size: 18px;">No orders found for the selected period.</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function displayError(message) {
+            document.getElementById('restaurant-info').innerHTML = '';
+            document.getElementById('summary-section').innerHTML = '';
+            document.getElementById('orders-section').innerHTML = `
+                <div class="error-message">
+                    <h3>❌ Error</h3>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+        
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+    </script>
+</body>
+</html>

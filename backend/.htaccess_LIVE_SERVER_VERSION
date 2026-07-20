@@ -1,0 +1,79 @@
+# ==========================================
+# LIVE SERVER .htaccess (For cPanel/Linux)
+# ==========================================
+# If the standard .htaccess doesn't work on your live server,
+# try this version. Copy this content to your .htaccess files
+# in sapi/, eapi/, and rapi/ folders on the live server.
+
+# Allow API access from all sources
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+</IfModule>
+
+# Allow from all
+<IfModule mod_authz_core.c>
+    Require all granted
+</IfModule>
+
+# For older Apache versions
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Allow from all
+</IfModule>
+
+# Enable CORS for API requests
+<IfModule mod_headers.c>
+    Header always set Access-Control-Allow-Origin "*"
+    Header always set Access-Control-Allow-Methods "POST, GET, OPTIONS, DELETE, PUT"
+    Header always set Access-Control-Allow-Headers "Content-Type, Authorization, X-Requested-With"
+</IfModule>
+
+# PHP Execution - cPanel/Live Server Specific
+# Remove the hash (#) from ONE of the lines below based on your PHP version:
+
+# For PHP 7.4 on cPanel:
+# AddHandler application/x-httpd-ea-php74 .php
+
+# For PHP 8.0 on cPanel:
+# AddHandler application/x-httpd-ea-php80 .php
+
+# For PHP 8.1 on cPanel:
+# AddHandler application/x-httpd-ea-php81 .php
+
+# For PHP 8.2 on cPanel:
+# AddHandler application/x-httpd-ea-php82 .php
+
+# Generic PHP handler (works on most servers):
+AddType application/x-httpd-php .php
+
+# Alternative PHP handlers (try if above doesn't work):
+<IfModule mod_mime.c>
+    AddHandler application/x-httpd-php .php
+    AddHandler x-httpd-php .php
+</IfModule>
+
+# Prevent directory listing
+Options -Indexes
+
+# Allow all user agents (including Postman)
+<IfModule mod_setenvif.c>
+    SetEnvIfNoCase User-Agent ".*" allow_request
+</IfModule>
+
+# ==========================================
+# TROUBLESHOOTING STEPS:
+# ==========================================
+# 1. Check if .htaccess is enabled on your server
+#    Contact your hosting provider if needed
+#
+# 2. Check PHP version in cPanel
+#    Go to cPanel > Select PHP Version
+#    Note the version (e.g., 7.4, 8.0, 8.1, 8.2)
+#
+# 3. Uncomment the matching AddHandler line above
+#    For example, if PHP 8.0, uncomment:
+#    AddHandler application/x-httpd-ea-php80 .php
+#
+# 4. If still not working, add this at the top:
+#    RemoveHandler .php
+#    Then add your handler line
