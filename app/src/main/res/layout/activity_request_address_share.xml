@@ -153,7 +153,19 @@
                 android:layout_width="match_parent"
                 android:layout_height="280dp"
                 android:layout_marginTop="12dp"
-                android:background="@drawable/bg_ios_card" />
+                android:background="@drawable/bg_ios_card">
+
+                <ImageView
+                    android:id="@+id/img_map_center_marker"
+                    android:layout_width="32dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="center"
+                    android:layout_marginBottom="20dp"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/location_img" />
+            </FrameLayout>
 
             <Button
                 android:id="@+id/btn_share_current_location"

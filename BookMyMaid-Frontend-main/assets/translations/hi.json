@@ -1,0 +1,259 @@
+{
+  "app": {
+    "title": "घरा साथी ऐप"
+  },
+  "common": {
+    "retry": "फिर से कोशिश करें"
+  },
+  "maidLanguage": {
+    "title": "भाषा",
+    "choosePreferred": "अपनी पसंदीदा भाषा चुनें",
+    "english": "अंग्रेज़ी",
+    "hindi": "हिंदी",
+    "selectedMessage": "चुनी गई भाषा: {language}"
+  },
+  "maidProfile": {
+    "title": "मेरी प्रोफाइल",
+    "reviews": "रिव्यू",
+    "accountSettings": "अकाउंट सेटिंग्स",
+    "comingSoon": "यह सेक्शन जल्द उपलब्ध होगा।",
+    "errors": {
+      "missingToken": "पार्टनर टोकन नहीं मिला। कृपया दोबारा लॉगिन करें।",
+      "unableToLoad": "अभी प्रोफाइल ओवरव्यू लोड नहीं हो पाया।",
+      "failedToLoad": "प्रोफाइल ओवरव्यू लोड करने में विफल।"
+    },
+    "stats": {
+      "jobsDone": "पूरे किए गए काम",
+      "experience": "अनुभव",
+      "earnings": "कमाई"
+    },
+    "settings": {
+      "setting": "सेटिंग",
+      "personalInformation": "व्यक्तिगत जानकारी",
+      "servicePreferences": "सेवा प्राथमिकताएं",
+      "availabilityTimings": "उपलब्धता और समय",
+      "bankAccountDetails": "बैंक खाता विवरण",
+      "documentVerification": "दस्तावेज़ और सत्यापन",
+      "helpSupport": "मदद और समर्थन",
+      "logout": "लॉग आउट"
+    },
+    "logoutDialog": {
+      "title": "लॉग आउट",
+      "message": "क्या आप वाकई लॉग आउट करना चाहते हैं?",
+      "cancel": "रद्द करें",
+      "confirm": "लॉग आउट"
+    },
+    "bottomNav": {
+      "home": "होम",
+      "myJobs": "मेरे काम",
+      "myEarnings": "मेरी कमाई",
+      "profile": "प्रोफाइल"
+    }
+  },
+  "maidEarnings": {
+    "title": "मेरी कमाई",
+    "totalEarnings": "कुल कमाई",
+    "today": "आज",
+    "thisWeek": "इस सप्ताह",
+    "thisMonth": "इस महीने",
+    "weeklyOverview": "साप्ताहिक कमाई अवलोकन",
+    "recentPayments": "हाल की पेमेंट्स",
+    "viewAll": "सभी देखें",
+    "noRecentPayments": "हाल की कोई पेमेंट नहीं मिली।",
+    "paymentLabel": "पेमेंट #{id}",
+    "unknown": "अज्ञात",
+    "errors": {
+      "missingToken": "पार्टनर टोकन नहीं मिला। कृपया दोबारा लॉगिन करें।",
+      "unableToLoad": "अभी कमाई का ओवरव्यू लोड नहीं हो पाया।",
+      "failedToLoad": "कमाई का ओवरव्यू लोड करने में विफल।"
+    },
+    "weekDays": {
+      "mon": "सोम",
+      "tue": "मंगल",
+      "wed": "बुध",
+      "thu": "गुरु",
+      "fri": "शुक्र",
+      "sat": "शनि",
+      "sun": "रवि"
+    },
+    "months": {
+      "jan": "जन",
+      "feb": "फ़र",
+      "mar": "मार्च",
+      "apr": "अप्रै",
+      "may": "मई",
+      "jun": "जून",
+      "jul": "जुल",
+      "aug": "अग",
+      "sep": "सित",
+      "oct": "अक्टू",
+      "nov": "नव",
+      "dec": "दिस"
+    }
+  },
+  "partnerHome": {
+    "partner": "पार्टनर",
+    "greeting": "वापसी पर स्वागत है,",
+    "helloName": "नमस्ते, {name}",
+    "verification": "वेरिफिकेशन",
+    "searchRadius": "सर्च रेडियस:",
+    "ratingValue": "{rating} रेटिंग",
+    "ratingNA": "रेटिंग उपलब्ध नहीं",
+    "earnedToday": "₹ {amount}\nआज की कमाई",
+    "newJobRequests": "नए जॉब रिक्वेस्ट",
+    "newJobRequestsCount": "नए जॉब रिक्वेस्ट ({count})",
+    "upcomingJobs": "आने वाले जॉब्स",
+    "acceptedJobs": "स्वीकृत जॉब्स",
+    "upcomingJobsCount": "आने वाले जॉब्स ({count})",
+    "seeAll": "सभी देखें",
+    "somethingWentWrong": "कुछ गलत हो गया",
+    "noNewJobRequests": "कोई नया जॉब रिक्वेस्ट उपलब्ध नहीं है।",
+    "jobRequest": "जॉब रिक्वेस्ट",
+    "customer": "ग्राहक",
+    "locationUnavailable": "लोकेशन उपलब्ध नहीं है",
+    "service": "सेवा",
+    "scheduleNotAvailable": "शेड्यूल उपलब्ध नहीं है",
+    "today": "आज",
+    "todayUpper": "आज",
+    "scheduled": "निर्धारित",
+    "started": "शुरू हो गया",
+    "startsInHr": "{value} घंटे में शुरू",
+    "startsInMin": "{value} मिनट में शुरू",
+    "noUpcomingJobs": "कोई आने वाला जॉब उपलब्ध नहीं है।",
+    "soonUpper": "जल्द",
+    "confirmed": "पुष्ट",
+    "verificationPending": "वेरिफिकेशन लंबित",
+    "verificationPendingDesc": "हमारी टीम आपके दस्तावेज़ों की समीक्षा कर रही है। इसमें सामान्यतः 12-24 घंटे लगते हैं",
+    "checkStatus": "स्थिति जांचें",
+    "whatHappensNext": "आगे क्या होगा?",
+    "info": {
+      "documentReviewTitle": "दस्तावेज़ समीक्षा",
+      "documentReviewSubtitle": "हमारी टीम आपके जमा किए गए दस्तावेज़ सत्यापित करती है",
+      "notificationTitle": "सूचना",
+      "notificationSubtitle": "सत्यापन होने पर आपको ईमेल/SMS मिलेगा",
+      "startWorkingTitle": "काम शुरू करें",
+      "startWorkingSubtitle": "तुरंत बुकिंग स्वीकार करना शुरू करें"
+    },
+    "actions": {
+      "accept": "स्वीकार करें",
+      "reject": "अस्वीकार करें"
+    },
+    "errors": {
+      "missingPartnerToken": "पार्टनर टोकन नहीं मिला। कृपया दोबारा लॉगिन करें।",
+      "unableToLoadDashboard": "अभी डैशबोर्ड लोड नहीं हो पाया।",
+      "failedToLoadDashboard": "डैशबोर्ड लोड करने में विफल।"
+    },
+    "messages": {
+      "jobAccepted": "जॉब स्वीकार हो गया।",
+      "unableToAcceptJob": "जॉब स्वीकार नहीं हो पाया।",
+      "failedToAcceptJob": "जॉब स्वीकार करने में विफल।",
+      "jobRejectedSuccessfully": "जॉब सफलतापूर्वक अस्वीकार हुआ।",
+      "unableToRejectJob": "जॉब अस्वीकार नहीं हो पाया।",
+      "failedToRejectJob": "जॉब अस्वीकार करने में विफल।"
+    },
+    "common": {
+      "cancel": "रद्द करें"
+    },
+    "dialogs": {
+      "rejectJob": {
+        "title": "जॉब रिक्वेस्ट अस्वीकार करें",
+        "reasonHint": "अस्वीकार करने का कारण लिखें",
+        "reasonRequired": "कृपया अस्वीकार करने का कारण दर्ज करें।"
+      }
+    },
+    "success": {
+      "profileSubmitted": "प्रोफाइल सफलतापूर्वक\nसबमिट हुई",
+      "profileUnderReview": "आपकी प्रोफाइल समीक्षा में है।\nसत्यापन में 12-24 घंटे लगते हैं।",
+      "goToDashboard": "डैशबोर्ड पर जाएं"
+    },
+    "months": {
+      "jan": "जन",
+      "feb": "फ़र",
+      "mar": "मार्च",
+      "apr": "अप्रै",
+      "may": "मई",
+      "jun": "जून",
+      "jul": "जुल",
+      "aug": "अग",
+      "sep": "सित",
+      "oct": "अक्टू",
+      "nov": "नव",
+      "dec": "दिस"
+    },
+    "monthsUpper": {
+      "jan": "जन",
+      "feb": "फ़र",
+      "mar": "मार्च",
+      "apr": "अप्रै",
+      "may": "मई",
+      "jun": "जून",
+      "jul": "जुल",
+      "aug": "अग",
+      "sep": "सित",
+      "oct": "अक्टू",
+      "nov": "नव",
+      "dec": "दिस"
+    }
+  },
+  "maidJobs": {
+    "title": "जॉब विवरण",
+    "filter": "फ़िल्टर",
+    "tabs": {
+      "upcoming": "आने वाले",
+      "ongoing": "चल रहे",
+      "completed": "पूर्ण"
+    },
+    "errors": {
+      "missingToken": "पार्टनर टोकन नहीं मिला। कृपया दोबारा लॉगिन करें।",
+      "missingTokenShort": "पार्टनर टोकन नहीं मिला।",
+      "failedUpcoming": "आने वाले जॉब्स लोड नहीं हो पाए।",
+      "failedOngoing": "चल रहे जॉब्स लोड नहीं हो पाए।",
+      "failedCompleted": "पूर्ण जॉब्स लोड नहीं हो पाए।",
+      "failedAccept": "जॉब स्वीकार करने में विफल।",
+      "failedReject": "जॉब अस्वीकार करने में विफल।",
+      "unableAccept": "जॉब स्वीकार नहीं हो पाया।",
+      "bookingIdUnavailable": "बुकिंग आईडी उपलब्ध नहीं है।"
+    },
+    "empty": {
+      "noPending": "कोई लंबित जॉब उपलब्ध नहीं है।",
+      "noOngoing": "कोई चल रहा जॉब उपलब्ध नहीं है।",
+      "noCompleted": "कोई पूर्ण जॉब उपलब्ध नहीं है।"
+    },
+    "rejectDialog": {
+      "title": "जॉब अस्वीकार करें",
+      "hint": "अस्वीकार करने का कारण (वैकल्पिक)",
+      "cancel": "रद्द करें",
+      "reject": "अस्वीकार करें"
+    },
+    "snack": {
+      "accepted": "जॉब स्वीकार हो गया।",
+      "rejected": "जॉब अस्वीकार हो गया।",
+      "calling": "{phone} को कॉल हो रहा है..."
+    },
+    "card": {
+      "viewDetails": "विवरण देखें",
+      "accept": "स्वीकार करें",
+      "reject": "अस्वीकार करें",
+      "callClient": "क्लाइंट को कॉल करें",
+      "status": "स्थिति",
+      "completedBtn": "पूर्ण"
+    },
+    "scheduleNotAvailable": "शेड्यूल उपलब्ध नहीं है"
+  },
+  "notifications": {
+    "title": "सूचनाएं",
+    "today": "आज",
+    "yesterday": "कल",
+    "older": "पहले की",
+    "empty": "अभी तक कोई सूचना नहीं।",
+    "newJobRequest": "नया जॉब रिक्वेस्ट",
+    "defaultBody": "देखें और स्वीकार करें",
+    "justNow": "अभी",
+    "minAgo": "{value} मिनट पहले",
+    "hrAgo": "{value} घंटे पहले",
+    "dayAgo": "{value} दिन पहले",
+    "errors": {
+      "missingToken": "पार्टनर टोकन नहीं मिला। कृपया दोबारा लॉगिन करें।"
+    }
+  }
+}

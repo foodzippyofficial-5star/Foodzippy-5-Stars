@@ -32,7 +32,6 @@ import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.LatLng;
-import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.libraries.places.api.Places;
 import com.google.android.libraries.places.api.model.AutocompletePrediction;
 import com.google.android.libraries.places.api.model.AutocompleteSessionToken;
@@ -68,6 +67,11 @@ public class RequestAddressShareActivity extends BaseActivity {
     private final List<AutocompletePrediction> suggestionList = new ArrayList<>();
     private AddressSuggestionAdapter suggestionAdapter;
     private boolean isAddressSelectionInProgress = false;
+
+    @Nullable
+    private GoogleMap googleMap;
+    private int lastCameraMoveReason = -1;
+    private boolean isSyncingFieldsFromMap = false;
 
     @Nullable
     private Location currentLocation;
@@ -262,6 +266,9 @@ public class RequestAddressShareActivity extends BaseActivity {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (isSyncingFieldsFromMap) {
+                    return;
+                }
                 updateMapFromEditors();
             }
 
@@ -310,17 +317,67 @@ public class RequestAddressShareActivity extends BaseActivity {
                     .commitNowAllowingStateLoss();
         }
 
-        mapFragment.getMapAsync(googleMap -> renderLocationOnMap(googleMap, lat, lng));
+        mapFragment.getMapAsync(map -> {
+            boolean isFirstSetup = googleMap == null;
+            googleMap = map;
+            if (isFirstSetup) {
+                setupMapDefaults(map);
+            }
+            moveMapCamera(lat, lng);
+
+            View centerMarker = findViewById(R.id.img_map_center_marker);
+            if (centerMarker != null) {
+                centerMarker.bringToFront();
+            }
+        });
     }
 
-    private void renderLocationOnMap(GoogleMap googleMap, double lat, double lng) {
-        LatLng currentLatLng = new LatLng(lat, lng);
-        googleMap.clear();
-        googleMap.getUiSettings().setMapToolbarEnabled(false);
-        googleMap.getUiSettings().setZoomControlsEnabled(false);
-        googleMap.getUiSettings().setCompassEnabled(false);
-        googleMap.addMarker(new MarkerOptions().position(currentLatLng).title("Current Location"));
-        googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLatLng, 16f));
+    private void setupMapDefaults(GoogleMap map) {
+        map.getUiSettings().setMapToolbarEnabled(false);
+        map.getUiSettings().setZoomControlsEnabled(false);
+        map.getUiSettings().setCompassEnabled(false);
+
+        // The pin is a fixed overlay in the center of the view; only react when the
+        // USER drags/zooms the map, not when we move the camera programmatically,
+        // otherwise updating the fields would re-trigger a camera move in a loop.
+        map.setOnCameraMoveStartedListener(reason -> lastCameraMoveReason = reason);
+
+        map.setOnCameraIdleListener(() -> {
+            if (lastCameraMoveReason != GoogleMap.OnCameraMoveStartedListener.REASON_GESTURE) {
+                return;
+            }
+            LatLng target = map.getCameraPosition().target;
+            if (target != null) {
+                handleMapCenterChanged(target.latitude, target.longitude);
+            }
+        });
+    }
+
+    private void moveMapCamera(double lat, double lng) {
+        if (googleMap == null) return;
+        googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(lat, lng), 16f));
+    }
+
+    private void handleMapCenterChanged(double lat, double lng) {
+        isSyncingFieldsFromMap = true;
+        setCoordinateEditors(lat, lng);
+        if (txtCoordinates != null) {
+            txtCoordinates.setText("Lat: " + lat + "   Lng: " + lng);
+        }
+        isSyncingFieldsFromMap = false;
+
+        new Thread(() -> {
+            String addressFromMap = getAddressFromCoordinates(lat, lng);
+            runOnUiThread(() -> {
+                if (!TextUtils.isEmpty(addressFromMap) && edtAddress != null) {
+                    isAddressSelectionInProgress = true;
+                    edtAddress.setText(addressFromMap);
+                    edtAddress.setSelection(edtAddress.getText().length());
+                    isAddressSelectionInProgress = false;
+                }
+                clearAddressSuggestions();
+            });
+        }).start();
     }
 
     private void shareEditedAddress() {

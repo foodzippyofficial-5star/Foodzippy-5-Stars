@@ -1,0 +1,259 @@
+{
+  "app": {
+    "title": "Ghra Saathi App"
+  },
+  "common": {
+    "retry": "Retry"
+  },
+  "maidLanguage": {
+    "title": "Language",
+    "choosePreferred": "Choose your preferred language",
+    "english": "English",
+    "hindi": "Hindi",
+    "selectedMessage": "Language selected: {language}"
+  },
+  "maidProfile": {
+    "title": "My Profile",
+    "reviews": "Reviews",
+    "accountSettings": "Account Settings",
+    "comingSoon": "This section will be available soon.",
+    "errors": {
+      "missingToken": "Missing partner token. Please log in again.",
+      "unableToLoad": "Unable to load profile overview right now.",
+      "failedToLoad": "Failed to load profile overview."
+    },
+    "stats": {
+      "jobsDone": "Jobs Done",
+      "experience": "Exp.",
+      "earnings": "Earnings"
+    },
+    "settings": {
+      "setting": "Setting",
+      "personalInformation": "Personal Information",
+      "servicePreferences": "Service Preferences",
+      "availabilityTimings": "Availability & Timings",
+      "bankAccountDetails": "Bank Account Details",
+      "documentVerification": "Document & Verification",
+      "helpSupport": "Help & Support",
+      "logout": "Logout"
+    },
+    "logoutDialog": {
+      "title": "Log out",
+      "message": "Are you sure you want to log out?",
+      "cancel": "Cancel",
+      "confirm": "Log out"
+    },
+    "bottomNav": {
+      "home": "Home",
+      "myJobs": "My Jobs",
+      "myEarnings": "My Earnings",
+      "profile": "Profile"
+    }
+  },
+  "maidEarnings": {
+    "title": "My Earnings",
+    "totalEarnings": "Total Earnings",
+    "today": "Today",
+    "thisWeek": "This Week",
+    "thisMonth": "This Month",
+    "weeklyOverview": "Weekly Earnings Overview",
+    "recentPayments": "Recent Payments",
+    "viewAll": "View all",
+    "noRecentPayments": "No recent payments found.",
+    "paymentLabel": "Payment #{id}",
+    "unknown": "Unknown",
+    "errors": {
+      "missingToken": "Missing partner token. Please log in again.",
+      "unableToLoad": "Unable to load earnings overview right now.",
+      "failedToLoad": "Failed to load earnings overview."
+    },
+    "weekDays": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "months": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Aug",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dec"
+    }
+  },
+  "partnerHome": {
+    "partner": "Partner",
+    "greeting": "Welcome Back,",
+    "helloName": "Hello, {name}",
+    "verification": "Verification",
+    "searchRadius": "Search Radius:",
+    "ratingValue": "{rating} Rating",
+    "ratingNA": "Rating N/A",
+    "earnedToday": "₹ {amount}\nEarned Today",
+    "newJobRequests": "New Job Requests",
+    "newJobRequestsCount": "New Job Requests ({count})",
+    "upcomingJobs": "Upcoming Jobs",
+    "acceptedJobs": "Accepted Jobs",
+    "upcomingJobsCount": "Upcoming Jobs ({count})",
+    "seeAll": "See all",
+    "somethingWentWrong": "Something went wrong",
+    "noNewJobRequests": "No new job requests available.",
+    "jobRequest": "Job Request",
+    "customer": "Customer",
+    "locationUnavailable": "Location unavailable",
+    "service": "Service",
+    "scheduleNotAvailable": "Instant booking — reach within 30 minutes",
+    "today": "Today",
+    "todayUpper": "TODAY",
+    "scheduled": "Scheduled",
+    "started": "Started",
+    "startsInHr": "Starts in {value} hr",
+    "startsInMin": "Starts in {value} min",
+    "noUpcomingJobs": "No upcoming jobs available.",
+    "soonUpper": "SOON",
+    "confirmed": "Confirmed",
+    "verificationPending": "Verification Pending",
+    "verificationPendingDesc": "Our team is reviewing your documents. This usually takes 12-24 hours",
+    "checkStatus": "Check Status",
+    "whatHappensNext": "What happens next?",
+    "info": {
+      "documentReviewTitle": "Document Review",
+      "documentReviewSubtitle": "Our team verifies your submitted documents",
+      "notificationTitle": "Notification",
+      "notificationSubtitle": "You'll receive an email/SMS once verified",
+      "startWorkingTitle": "Start Working",
+      "startWorkingSubtitle": "Begin accepting bookings immediately"
+    },
+    "actions": {
+      "accept": "Accept",
+      "reject": "Reject"
+    },
+    "errors": {
+      "missingPartnerToken": "Missing partner token. Please log in again.",
+      "unableToLoadDashboard": "Unable to load dashboard right now.",
+      "failedToLoadDashboard": "Failed to load dashboard."
+    },
+    "messages": {
+      "jobAccepted": "Job accepted.",
+      "unableToAcceptJob": "Unable to accept job.",
+      "failedToAcceptJob": "Failed to accept job.",
+      "jobRejectedSuccessfully": "Job rejected successfully.",
+      "unableToRejectJob": "Unable to reject job.",
+      "failedToRejectJob": "Failed to reject job."
+    },
+    "common": {
+      "cancel": "Cancel"
+    },
+    "dialogs": {
+      "rejectJob": {
+        "title": "Reject Job Request",
+        "reasonHint": "Enter rejection reason",
+        "reasonRequired": "Please enter a reason to reject."
+      }
+    },
+    "success": {
+      "profileSubmitted": "Profile Submitted\nSuccessfully",
+      "profileUnderReview": "Your Profile is under review.\nVerification takes 12-24 hours.",
+      "goToDashboard": "Go to Dashboard"
+    },
+    "months": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Aug",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dec"
+    },
+    "monthsUpper": {
+      "jan": "JAN",
+      "feb": "FEB",
+      "mar": "MAR",
+      "apr": "APR",
+      "may": "MAY",
+      "jun": "JUN",
+      "jul": "JUL",
+      "aug": "AUG",
+      "sep": "SEP",
+      "oct": "OCT",
+      "nov": "NOV",
+      "dec": "DEC"
+    }
+  },
+  "maidJobs": {
+    "title": "Job Details",
+    "filter": "Filter",
+    "tabs": {
+      "upcoming": "Upcoming",
+      "ongoing": "Ongoing",
+      "completed": "Completed"
+    },
+    "errors": {
+      "missingToken": "Missing partner token. Please log in again.",
+      "missingTokenShort": "Missing partner token.",
+      "failedUpcoming": "Failed to load upcoming jobs.",
+      "failedOngoing": "Failed to load ongoing jobs.",
+      "failedCompleted": "Failed to load completed jobs.",
+      "failedAccept": "Failed to accept job.",
+      "failedReject": "Failed to reject job.",
+      "unableAccept": "Unable to accept job.",
+      "bookingIdUnavailable": "Booking id not available."
+    },
+    "empty": {
+      "noPending": "No pending jobs available.",
+      "noOngoing": "No ongoing jobs available.",
+      "noCompleted": "No completed jobs available."
+    },
+    "rejectDialog": {
+      "title": "Reject Job",
+      "hint": "Reason for rejection (optional)",
+      "cancel": "Cancel",
+      "reject": "Reject"
+    },
+    "snack": {
+      "accepted": "Job accepted.",
+      "rejected": "Job rejected.",
+      "calling": "Calling {phone}..."
+    },
+    "card": {
+      "viewDetails": "View Details",
+      "accept": "Accept",
+      "reject": "Reject",
+      "callClient": "Call Client",
+      "status": "Status",
+      "completedBtn": "Completed"
+    },
+    "scheduleNotAvailable": "Instant booking — reach within 30 minutes"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "older": "Earlier",
+    "empty": "No notifications yet.",
+    "newJobRequest": "New Job Request",
+    "defaultBody": "Review and Accept now",
+    "justNow": "Just now",
+    "minAgo": "{value} min ago",
+    "hrAgo": "{value} hr ago",
+    "dayAgo": "{value} day ago",
+    "errors": {
+      "missingToken": "Missing partner token. Please log in again."
+    }
+  }
+}

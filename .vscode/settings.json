@@ -1,3 +1,4 @@
 {
-    "java.configuration.updateBuildConfiguration": "interactive"
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "cmake.sourceDirectory": "C:/flutter Projects/Java Projects/Foodzippy_both_app/Eatggy CustomerApp v1.8/BookMyMaid-Frontend-main/linux"
 }
